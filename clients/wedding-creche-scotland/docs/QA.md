@@ -7,6 +7,7 @@ Run on 28 November 2026 against the local static server (`npx serve site`, port 
 | Gate | Result |
 |---|---|
 | Static tests (`npm test`) | **15 / 15 pass** |
+| Impeccable design review (isolated Assessment A) | **26 / 36, specific.** 4 serious accessibility or usability items, logged below as the port fix list |
 | Browser tests (`node tests/e2e.js`) | **32 / 32 pass**. Raw output: `docs/e2e-results.json` |
 | axe-core 4.10.3, every page at 390 and 1440px, plus the form's error and thank-you states | **0 serious or critical issues**. One minor issue was found on the home page and fixed (see below) |
 | Impeccable detector, 5 pages × 5 viewports (25 scans) | **1 finding per page per viewport** (maximum allowed: 7). It's the same finding everywhere and is intentional (see below) |
@@ -81,4 +82,59 @@ Fixes made because of the detector (no rules were disabled and no ignore files w
 
 ### Design review (Impeccable critique, Assessment A)
 
-Added once the isolated review completes.
+A separate agent ran the review in isolation. It never saw the detector output, and it made no edits. It used the rubric, with typeset and clarify as lenses, and its own Playwright runs at all five widths. Its working files were kept outside the repository.
+
+**Score:** 26 / 36 (72%), "Good, at the low end". Cognitive load is moderate. **Design specificity verdict: specific.** It feels authored for a wedding crèche. The main ways it slips toward generic:
+- the six-card grid on `/our-childcare/`;
+- the icon trust row;
+- too many tracked-caps labels.
+
+No P0 (blocking) issues. Fixed straight away: the team-section sentence "not just a love of kids". It hinted that other carers are less qualified, which breaks a rule in the brief. It now reads "people who work in childcare every day."
+
+The prototype has moved to the project's own repository, so the rest are recorded here as the fix list for the port. They aren't patched in this copy.
+
+**Serious accessibility and usability issues (must be fixed before review sign-off)**
+
+| Ref | Issue | Fix |
+|---|---|---|
+| S1 | The focus ring (#4b5a44) is 1.76:1 on the dark footer and prototype bar | On dark surfaces, use `--peach` (about 8:1) |
+| E2 | Input borders (#c9b8a3 on white) are 1.9:1, below the 3:1 minimum | Border colour `--ink-soft` (about 6:1) |
+| H3 | The selected seating card is shown only by a 1.88:1 sage bar and a lift. On phones the detail sits below all six cards. The feature card's selected state shows the wrong colour, because a rule is declared out of order | A full sage-ink border plus a printed "seated" mark. Reorder the rule. On phones, put the detail directly under the chosen card's row |
+| E3 | After a successful send there's no h1 and the document title doesn't change. Two "next steps" lists say different things. The card lands under the sticky header | Make the thank-you heading the h1 and update the title. Hide the aside once sent. Scroll with an offset |
+
+**Major and minor (P2)**
+- **Placement and layout**
+  - The Little Guest Experience appears only once and isn't explained, linked or offered on the form.
+  - `/our-childcare/` has no enquiry action for about 6,600 to 7,700px.
+- **Typography**
+  - Pinyon descenders touch the text below "Seating plan" and the intro heading.
+  - The mobile intro heading breaks mid-sentence.
+- **Repetition and wording drift**
+  - Duplicated process steps with different wording.
+  - Too many tracked-caps labels: delete `.order-num` and the board kicker.
+  - The six-card grid should become one stationery sheet.
+- **Enquiry form**
+  - Fieldset legends sit on their rule.
+  - The failed-send email address isn't a link.
+  - The error boxes use a side stripe.
+  - The site offers christenings and other events, but the form only asks about weddings.
+
+**Polish (P3)**
+- **Accessibility and loading**
+  - The consent notice is last in reading order.
+  - The script fallback ends in `cursive`, which is Comic Sans on Windows.
+- **Script type**
+  - Polaroid captions need a 1.5rem minimum.
+  - Pinyon numerals and "RSVP" in script capitals read poorly.
+- **Copy**
+  - Use curly quotes.
+  - Hyphenate "four-year-old" and "grown-ups".
+  - "Send us your RSVP" flips the metaphor, because the couple are the hosts.
+  - "We'll call" conflicts with the optional phone number.
+  - The keepsakes photo-permission line needs a confirmation marker.
+- **Page details**
+  - The privacy page should link to the ICO and add a "Last updated" date.
+  - The 404 should draw the empty place card and fill the viewport.
+  - At 768px the hero sprig is clipped. A thistle or heather line drawing would make it recognisably Scottish.
+
+The full report, with evidence and exact selectors, came back to the builder session, and every item above comes from it.

@@ -99,7 +99,7 @@ Nothing here is approved until Lesley signs it off. The free personalised propos
 - **Caption:** The Wedding Crèche Scotland team. **[TO CONFIRM: Names and roles of the people in the photograph]**
 - **H2:** Meet the professionals
 - **Paragraph:** Childcare is what we do, every day.
-- **Paragraph:** Weddings are new to some children and busy for all of them. That's why your little guests are looked after by people with real childcare experience, not just a love of kids.
+- **Paragraph:** Weddings are new to some children and busy for all of them. That's why your little guests are looked after by people who work in childcare every day.
 - **Paragraph:** Our team works in childcare all year round. We know how to settle a nervous toddler, keep a group of eight year olds busy and spot when someone just needs a cuddle. **[TO CONFIRM: Experience claim and wording about the parent provider]**
 - **List item:** Registered childcare Registered with the Care Inspectorate, Scotland's regulator for childcare services. **[TO CONFIRM: Care Inspectorate registration status and number for this service]**
 - **List item:** Safer recruitment Every member of our team is checked through the PVG scheme before they work with children. **[TO CONFIRM: PVG scheme membership for every team member]**
