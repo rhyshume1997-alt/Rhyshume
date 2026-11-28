@@ -1,0 +1,123 @@
+{
+  "_meta": {
+    "purpose": "Single source of truth for the service directory, enquiry routing and structured data. Drafted from the live site on 2026-11-28. Nothing here is confirmed until Lesley signs it off.",
+    "source": "https://clarkstonafterschool.com/our-services (and /holiday-club, /prices, /contact-us)",
+    "status_values": {
+      "from_live_site": "Copied from the existing site. Not yet confirmed by CASS.",
+      "missing": "Not on the existing site. Needs supplying by CASS.",
+      "conflict": "The existing site contradicts itself. Needs a decision from CASS."
+    },
+    "rule": "Do not render a field in the prototype unless its status is from_live_site or confirmed. Conflicts and missing fields show a visible placeholder in the private prototype only."
+  },
+  "services": [
+    {
+      "id": "riverside",
+      "name": "Riverside",
+      "schools": ["Carolside Primary School", "Busby Primary School"],
+      "venue": "Newford Grove, Clarkston",
+      "postcode": "G76 8QZ",
+      "email": "riverside@clarkstonafterschool.com",
+      "phone": "07710 618891",
+      "manager": { "name": null, "status": "missing" },
+      "opening_times": { "value": null, "status": "conflict", "note": "See breakfast club conflict in the register." },
+      "offers": ["Breakfast club", "After school care", "Holiday club (all holiday club sessions run from Riverside)"],
+      "offers_status": "from_live_site",
+      "fields_status": "from_live_site",
+      "held_back_regulatory": { "care_inspectorate_ref": "CS2014324238", "note": "Also quoted as the Tax-Free Childcare reference on /prices. Confirm before showing." }
+    },
+    {
+      "id": "carlibar",
+      "name": "Carlibar",
+      "schools": ["Carlibar Primary School", "St John's Primary School"],
+      "venue": "Carlibar Primary School",
+      "postcode": null,
+      "street_address": { "value": null, "status": "missing", "note": "Live site gives no street address or postcode." },
+      "email": "carlibar@clarkstonafterschool.com",
+      "phone": "07307 456625",
+      "manager": { "name": null, "status": "missing" },
+      "opening_times": { "value": null, "status": "conflict" },
+      "offers": ["Breakfast club", "After school care"],
+      "offers_status": "from_live_site (inferred from the site-wide offer, confirm per service)",
+      "held_back_regulatory": { "care_inspectorate_ref": "CS2025000341", "note": "A 2025 registration number on a service the site says has run since 2014. Confirm." }
+    },
+    {
+      "id": "netherlee",
+      "name": "Netherlee",
+      "schools": ["Netherlee Primary School"],
+      "venue": "Netherlee Church Halls, Ormond Drive",
+      "postcode": "G44 3SL",
+      "email": "netherlee@clarkstonafterschool.com",
+      "phone": "07561 411728",
+      "manager": { "name": null, "status": "missing" },
+      "opening_times": { "value": null, "status": "conflict" },
+      "offers": ["Breakfast club", "After school care"],
+      "offers_status": "from_live_site (inferred, confirm per service)",
+      "held_back_regulatory": { "care_inspectorate_ref": "CS2017360298" }
+    },
+    {
+      "id": "st-clares-and-calderwood-lodge",
+      "name": "St Clare's and Calderwood Lodge",
+      "schools": ["St Clare's Primary School", "Calderwood Lodge Primary School"],
+      "venue": "St Clare's and Calderwood Lodge building, Waterfoot Road, Newton Mearns",
+      "postcode": "G77 5GU",
+      "email": "stclares@clarkstonafterschool.com",
+      "phone": "07738 245943",
+      "manager": { "name": null, "status": "missing" },
+      "opening_times": { "value": null, "status": "conflict" },
+      "offers": ["Breakfast club", "After school care"],
+      "offers_status": "from_live_site (inferred, confirm per service)",
+      "held_back_regulatory": { "care_inspectorate_ref": "CS2017354277" },
+      "note": "Mailbox is stclares@ but the service covers both schools. Keep the address as it is. Schools and other sites may link to it."
+    },
+    {
+      "id": "eaglesham",
+      "name": "Eaglesham",
+      "schools": ["Eaglesham Primary School"],
+      "venue": "Eaglesham Primary School, 35 Strathaven Road",
+      "postcode": "G76 0LF",
+      "email": "eaglesham@clarkstonafterschool.com",
+      "phone": "07949 328053",
+      "manager": { "name": null, "status": "missing" },
+      "opening_times": { "value": null, "status": "conflict" },
+      "offers": ["Breakfast club", "After school care"],
+      "offers_status": "from_live_site (inferred, confirm per service)",
+      "held_back_regulatory": { "care_inspectorate_ref": "CS2021000125" }
+    },
+    {
+      "id": "giffnock",
+      "name": "Giffnock",
+      "schools": ["Giffnock Primary School", "Braidbar Primary School"],
+      "venue": "Glasgow Maccabi, May Terrace, Giffnock",
+      "postcode": "G46 6LD",
+      "email": "giffnock@clarkstonafterschool.com",
+      "phone": "07949 328295",
+      "manager": { "name": null, "status": "missing" },
+      "opening_times": { "value": null, "status": "conflict" },
+      "offers": ["Breakfast club", "After school care"],
+      "offers_status": "from_live_site (inferred, confirm per service)",
+      "held_back_regulatory": { "care_inspectorate_ref": "CS2023000408" },
+      "note": "Giffnock Primary's school blog lists this email and phone as CASS's contact, so they must keep working."
+    }
+  ],
+  "holiday_club": {
+    "name": "Holiday club",
+    "venue": "Riverside base, Newford Grove, Clarkston",
+    "postcode": "G76 8QZ",
+    "email": "hello@clarkstonafterschool.com",
+    "hours": { "value": "7.45am to 6pm full day", "status": "from_live_site", "note": "Prices page also lists a 10am to 3pm five hour session." },
+    "manager": { "name": null, "status": "missing" },
+    "routing": { "status": "missing", "note": "Needs its own approved route. The live site uses hello@." },
+    "closure_wording": { "status": "conflict" }
+  },
+  "recruitment": {
+    "live_site": "Home page 'We're Hiring' form with CV attachment. Recipient unknown.",
+    "routing": { "status": "missing", "note": "Needs an approved inbox and a decision on CV handling (see register)." }
+  },
+  "global": {
+    "enquiry_form": "https://app.famly.co/#/customInquiryForm/af63eba2-1288-4a95-a69c-c9125c3b216a/to/50278c03-51a6-4a65-aa7d-67f2403e04be/submit",
+    "enquiry_form_note": "Existing Famly enquiry form. Keep working and keep this exact URL. The new enquiry form sits alongside it, it does not replace it until CASS decides.",
+    "general_email": "hello@clarkstonafterschool.com",
+    "established": { "value": 2014, "status": "from_live_site" },
+    "schools_total": { "value": 10, "status": "from_live_site" }
+  }
+}
