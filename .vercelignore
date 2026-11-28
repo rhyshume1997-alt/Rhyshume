@@ -14,3 +14,5 @@ tools/build-portfolio.py
 tools/build-website-concepts.py
 tools/featured-markup.py
 tools/upgrade-sheet.gs
+# Client prototypes are private and never deploy with rhyshume.co.uk
+clients

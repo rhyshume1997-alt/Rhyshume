@@ -1,0 +1,6 @@
+# Production robots file for Wedding Crèche Scotland.
+# While the site is a private prototype, every page also carries a noindex meta tag (see docs/LAUNCH.md).
+User-agent: *
+Allow: /
+
+Sitemap: https://www.weddingcrechescotland.example/sitemap.xml

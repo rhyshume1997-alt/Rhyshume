@@ -1,0 +1,16 @@
+{
+  "name": "wedding-creche-scotland-prototype",
+  "private": true,
+  "description": "Private visual prototype for Wedding Crèche Scotland. Static HTML, CSS and vanilla JS.",
+  "scripts": {
+    "serve": "npx --yes serve -l 4321 site",
+    "test": "node --test tests/static.test.js",
+    "e2e": "node tests/e2e.js",
+    "shots": "node tests/shoot.js",
+    "launch-check": "node tests/launch-check.js",
+    "partials": "python3 tools/sync-partials.py"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3"
+  }
+}

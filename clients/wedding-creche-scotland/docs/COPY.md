@@ -1,0 +1,356 @@
+# Wedding Crèche Scotland: copy deck
+
+Draft copy for client approval. Generated from the prototype by `tools/extract-copy.py`, so it matches the site word for word.
+Edit the pages, then run the script again rather than editing this file by hand.
+
+Items marked **[TO CONFIRM]** depend on facts the client still needs to confirm. The reason is in brackets.
+Nothing here is approved until Lesley signs it off. The free personalised proposal is a proposed incentive, not an agreed service.
+
+## Home
+
+- **Page title:** Wedding Crèche Scotland | Wedding and Event Childcare
+- **Meta description:** Professional wedding and event childcare across Scotland, built around your celebration. A crèche at your venue, so every little guest has a place on the day.
+- **H1:** Every little guest deserves a place.
+- **Paragraph:** Professional wedding and event childcare across Scotland, built around your celebration.
+- **Link:** Start your enquiry
+- **Link:** See how the day works
+- **Paragraph:** Tell us about your day and we'll send you a personalised childcare proposal, free of charge. **[TO CONFIRM: Free personalised proposal is still waiting for Lesley's approval]**
+- **Label:** Reserved for little guests **[TO CONFIRM: What's included in The Little Guest Experience]**
+- **Place card name:** The Little Guest Experience **[TO CONFIRM: What's included in The Little Guest Experience]**
+- **Paragraph:** A crèche at your venue, planned around your day, so the children are part of it too. **[TO CONFIRM: What's included in The Little Guest Experience]**
+- **H2:** Bring the children. Leave the planning to us.
+- **Paragraph:** You want the children you love at your wedding. You also want to hear your vows, enjoy your meal and dance without checking the door.
+- **Paragraph:** That's where we come in. We set up a crèche at your venue and look after your little guests through the parts of the day you choose. They're close by, they're having fun and they're with people who do this for a living.
+- **Paragraph:** Wedding Crèche Scotland is run by an established Scottish childcare provider. The same care and standards we keep every day, brought to your celebration. **[TO CONFIRM: Name of the parent childcare provider and how to describe the link]**
+- **Paragraph:** How our wedding childcare works
+- **H3:** On the day
+- **List item:** A space of their own: A crèche room at your venue, set up before guests arrive.
+- **List item:** A team who know children: Experienced childcare professionals, with numbers planned around the children's ages. **[TO CONFIRM: Staffing approach and how ratios are worked out]**
+- **List item:** Plans that fit your timings: We work to your order of the day, not the other way round.
+- **List item:** Parents who can relax: Mums and dads know exactly where their children are, all day.
+- **H2:** Find their place at every moment
+- **Paragraph:** Pick a card to see how childcare could fit around that part of your wedding. Every day is different, so we'll shape it around yours.
+- **Paragraph:** Seating planFor the little guests
+- **List item:** Moment one The Ceremony Vows, then confetti
+- **List item:** Moment two Drinks Reception Photos on the lawn
+- **List item:** Moment three Wedding Breakfast Dinner is served
+- **List item:** Moment four The Speeches Stories and toasts
+- **List item:** Moment five The Evening First dance and the ceilidh
+- **List item:** Table for The Little Guests A table of their own
+- **H3:** The Ceremony
+- **Paragraph:** Some couples want the children in the room for the vows. Others would love a hush. Both are fine. We'll plan whichever suits you.
+- **Term:** The little guests
+- **Detail:** Can join you for the aisle and the confetti, then come back to us. Or they settle into the crèche before you walk in.
+- **Term:** You and your guests
+- **Detail:** Parents get to watch the vows without one eye on the door.
+- **Term:** How we plan it
+- **Detail:** We'll agree with you who comes in, when and where they sit, and we'll be ready nearby if anyone needs a break.
+- **H3:** Drinks Reception
+- **Paragraph:** The photos take a while. Little legs get restless. We keep the children busy and happy while the grown ups catch up.
+- **Term:** The little guests
+- **Detail:** Games and activities close by, with a hand to hold for any family photos you'd like them in.
+- **Term:** You and your guests
+- **Detail:** Your photographer gets the family shots without a search party.
+- **Term:** How we plan it
+- **Detail:** We'll check your photo list and your venue's grounds, so we know where to be and when.
+- **H3:** Wedding Breakfast
+- **Paragraph:** A long meal is a lot to ask of a four year old. The children can eat with us, or sit at their own table with our team beside them.
+- **Term:** The little guests
+- **Detail:** A relaxed meal at their pace, then off to play before the adults have finished their starters.
+- **Term:** You and your guests
+- **Detail:** Every course, served warm, enjoyed in peace.
+- **Term:** How we plan it **[TO CONFIRM: How children's meals are arranged with venues]**
+- **Detail:** Children's meals come from your venue. We'll share timings and any dietary needs with the venue in advance. **[TO CONFIRM: How children's meals are arranged with venues]**
+- **H3:** The Speeches
+- **Paragraph:** The best man has been practising for weeks. We'll make sure he gets to finish his story.
+- **Term:** The little guests
+- **Detail:** Something calm and fun in the crèche, like stories or a film, with the option to come back in for the toast.
+- **Term:** You and your guests
+- **Detail:** Every word heard, and every joke gets its laugh.
+- **Term:** How we plan it
+- **Detail:** We'll follow your timings on the day, so the children are settled before the first speaker stands up.
+- **H3:** The Evening
+- **Paragraph:** They'll want to see the first dance. After that, a cosy space to wind down while the ceilidh carries on.
+- **Term:** The little guests
+- **Detail:** Pyjamas, a quieter room and a familiar face. The youngest can sleep, the older ones can relax.
+- **Term:** You and your guests
+- **Detail:** Parents stay for the dancing and collect their children when they're ready.
+- **Term:** How we plan it **[TO CONFIRM: Latest finish time and how late evenings are priced]**
+- **Detail:** We'll agree a finish time with you and set out late evening care clearly in your proposal. **[TO CONFIRM: Latest finish time and how late evenings are priced]**
+- **H3:** A table of their own **[TO CONFIRM: Little guests' table inclusions]**
+- **Paragraph:** Not the corner table. A table set with as much thought as yours, with their names on the place cards and one of our team beside them. **[TO CONFIRM: Little guests' table inclusions]**
+- **Term:** The little guests **[TO CONFIRM: Little guests' table inclusions]**
+- **Detail:** They feel part of the celebration, because they are. Their own place, their own activities and someone to help with the tricky bits. **[TO CONFIRM: Little guests' table inclusions]**
+- **Term:** You and your guests **[TO CONFIRM: Little guests' table inclusions]**
+- **Detail:** The children are in the room and in the photos, and nobody's parent is missing their dinner. **[TO CONFIRM: Little guests' table inclusions]**
+- **Term:** How we plan it **[TO CONFIRM: Little guests' table inclusions]**
+- **Detail:** We'll work with you and your venue on where the table goes, who sits there and what's on it. **[TO CONFIRM: Little guests' table inclusions]**
+- **Paragraph:** These are ideas, not a fixed package. You choose the moments, we plan the care.
+- **H2:** Little moments, kept
+- **Paragraph:** Weddings are full of small moments. We make sure the children get theirs.
+- **List item:** Confetti at the ready
+- **List item:** A place card with their name on
+- **List item:** A den for after dinner
+- **List item:** Dressed for the occasion
+- **List item:** Colouring in the order of the day
+- **List item:** Fairy lights for the evening
+- **Paragraph:** We share photos of the children only with their parents' permission.
+- **Script line:** Meet the team **[TO CONFIRM: Approved panoramic team photograph]**
+- **Caption:** The Wedding Crèche Scotland team. **[TO CONFIRM: Names and roles of the people in the photograph]**
+- **H2:** Meet the professionals
+- **Paragraph:** Childcare is what we do, every day.
+- **Paragraph:** Weddings are new to some children and busy for all of them. That's why your little guests are looked after by people with real childcare experience, not just a love of kids.
+- **Paragraph:** Our team works in childcare all year round. We know how to settle a nervous toddler, keep a group of eight year olds busy and spot when someone just needs a cuddle. **[TO CONFIRM: Experience claim and wording about the parent provider]**
+- **List item:** Registered childcare Registered with the Care Inspectorate, Scotland's regulator for childcare services. **[TO CONFIRM: Care Inspectorate registration status and number for this service]**
+- **List item:** Safer recruitment Every member of our team is checked through the PVG scheme before they work with children. **[TO CONFIRM: PVG scheme membership for every team member]**
+- **List item:** First aid trained Our team holds paediatric first aid training. **[TO CONFIRM: Paediatric first aid training for every team member]**
+- **List item:** Fully insured Public liability insurance for every event we cover. Venues can ask us for a copy. **[TO CONFIRM: Public liability insurance and cover level]**
+- **H2:** From first hello to the last dance
+- **Paragraph:** You've got enough to organise. Here's how we take the childcare off your list.
+- **List item:** First Send us your RSVP Tell us your date, venue and roughly how many children are coming. If you don't know everything yet, that's fine.
+- **List item:** Then We'll have a chat We'll call to hear about your day, your guests and what would help you most.
+- **List item:** Next Your personalised proposal We'll send a clear plan for your day. It covers the moments, the team and the cost, free of charge. **[TO CONFIRM: Free personalised proposal is still waiting for Lesley's approval]**
+- **List item:** Before the day We plan with your venue We'll check the room, the timings and the practical bits with your venue, and gather what we need to know about each child from their parents.
+- **List item:** On the day Your little guests are with us We arrive early, set up and welcome the children. You get on with getting married.
+- **H2:** Good questions to ask
+- **FAQ question:** What ages do you look after?
+- **FAQ answer:** We plan for babies right through to older primary school children. Tell us the ages of your little guests and we'll plan the space, activities and team around them. **[TO CONFIRM: Youngest and oldest ages the service accepts]**
+- **FAQ question:** Where does the crèche take place?
+- **FAQ answer:** Usually in a separate room at your venue, close to the celebration. We'll talk to your venue about the best space and check it before the day.
+- **FAQ question:** How many staff will there be?
+- **FAQ answer:** That depends on how many children are coming and how old they are. We'll set out the team for your day clearly in your proposal. **[TO CONFIRM: How staffing numbers are calculated]**
+- **FAQ question:** Does an enquiry reserve our date?
+- **FAQ answer:** No. An enquiry starts the conversation. Your date is only booked once you've accepted your proposal and we've confirmed it in writing.
+- **FAQ question:** Do you travel to our venue?
+- **FAQ answer:** Yes. We cover weddings and events across Scotland. Any travel is included in your proposal, so there are no surprises later. **[TO CONFIRM: Coverage area across Scotland, including islands and travel costs]**
+- **Paragraph:** More questions about our childcare
+- **H2:** Kindly reply
+- **Paragraph:** Tell us about your day. We'll come back to you with ideas and a plan for your little guests.
+- **Link:** Start your enquiry
+- **Paragraph:** It only takes a couple of minutes. It doesn't commit you to anything.
+
+## Our childcare
+
+- **Page title:** Wedding Childcare and Mobile Crèche | Wedding Crèche Scotland
+- **Meta description:** How our wedding childcare works: a mobile crèche at your venue, run by childcare professionals. Wedding nanny or crèche, coverage across Scotland and pricing.
+- **List item:** Home
+- **List item:** Our childcare
+- **H1:** Childcare that fits around your day
+- **Paragraph:** A crèche at your venue, run by childcare professionals, so the children can be part of your wedding and you don't have to manage them.
+- **H2:** Everything the children need, at your venue
+- **Paragraph:** We bring the people, the plan and the play. Your venue provides the room. You don't need to organise a thing.
+- **List item:** A professional childcare team Experienced childcare practitioners, with numbers set by the ages and number of children coming.
+- **List item:** A crèche room that feels welcoming We set up a safe, inviting space with activities, a calm corner and room to play, before your guests arrive.
+- **List item:** Care around the moments you choose The ceremony, the meal, the speeches, the evening. Use us for one part of the day or all of it.
+- **List item:** The little guests' table If you'd like the children in the room for the meal, we'll sit with them at a table set just for them.
+- **List item:** Information from every parent Before the day, we'll ask each family about their child's needs, allergies and routines, and keep it secure.
+- **List item:** A clear plan with your venue We'll agree the room, the timings and the practical details with your venue coordinator, so it all runs smoothly.
+- **H2:** Five steps, then you're off the hook
+- **List item:** First Send us your RSVP Our short enquiry form asks for your date, venue and a rough idea of the children coming. Unsure about some of it? Say so. We can work with that.
+- **List item:** Then We'll have a chat We'll get in touch to talk about your day, your guests and the parts you'd like covered.
+- **List item:** Next Your personalised proposal You'll get a clear written plan with the moments, the team and the price. It's free, and there's no obligation. **[TO CONFIRM: Free personalised proposal is still waiting for Lesley's approval]**
+- **List item:** Before the day We plan with your venue and families Once you've booked, we'll speak to your venue and collect what we need from each family.
+- **List item:** On the day We look after the little guests We arrive early, set up, welcome the children and hand them back happy at the end.
+- **H2:** Wedding nanny or wedding crèche?
+- **Paragraph:** Couples searching for a wedding nanny often find a crèche is what they need, and the other way round. Both can be excellent. Here's an honest guide.
+- **H3:** A wedding nanny
+- **Paragraph:** Often a good fit when:
+- **List item:** You're looking after one family's children, often your own.
+- **List item:** You'd like one person with the children throughout the day.
+- **List item:** The children are staying close to their parents, like in a hotel room nearby.
+- **List item:** There are only a few children to look after.
+- **H3:** A wedding crèche
+- **Paragraph:** Often a good fit when:
+- **List item:** Several families are bringing children of different ages.
+- **List item:** You'd like a dedicated space at the venue, set up for play and rest.
+- **List item:** You want a team, with numbers planned around the children coming.
+- **List item:** You'd like the children to share in the day together, with their own table and activities.
+- **Paragraph:** That's what we do: we're a wedding crèche. If a nanny would suit your day better, we'll tell you so. Not sure? Send us your details and we'll help you work it out.
+- **H2:** The team behind the crèche
+- **Paragraph:** Your little guests are looked after by people who work in childcare every day. They know how to make a busy day feel safe and fun for children, and they've seen every kind of wedding wobble.
+- **Paragraph:** We're part of an established Scottish childcare provider, so we bring the same standards to your venue that families rely on all year. **[TO CONFIRM: Name of the parent provider and how long it has operated]**
+- **List item:** Registered childcare Registered with the Care Inspectorate, Scotland's regulator for childcare services. **[TO CONFIRM: Care Inspectorate registration status and number for this service]**
+- **List item:** Safer recruitment Every member of our team is checked through the PVG scheme before they work with children. **[TO CONFIRM: PVG scheme membership for every team member]**
+- **List item:** First aid trained Our team holds paediatric first aid training. **[TO CONFIRM: Paediatric first aid training for every team member]**
+- **List item:** Fully insured Public liability insurance for every event we cover. Venues can ask us for a copy. **[TO CONFIRM: Public liability insurance and cover level]**
+- **H2:** Weddings across Scotland
+- **Paragraph:** From city hotels to country estates and island venues, we travel to weddings and events across Scotland. Travel is worked out for your venue and shown clearly in your proposal. **[TO CONFIRM: Coverage area, including the islands, and how travel is charged]**
+- **Paragraph:** Holding a christening, a family party or a corporate event? We can help with those too.
+- **H2:** A price built around your day
+- **Paragraph:** Every wedding is different, so we don't sell set packages. Your price depends on a few things.
+- **List item:** The number of children: And their ages, which set how many of our team you need. **[TO CONFIRM: Pricing factors, and whether to publish a starting price]**
+- **List item:** The hours: Which parts of the day you'd like covered, from the ceremony to the evening. **[TO CONFIRM: Pricing factors, and whether to publish a starting price]**
+- **List item:** Your venue: Where it is and how far our team travels. **[TO CONFIRM: Pricing factors, and whether to publish a starting price]**
+- **List item:** Any extras: Such as a little guests' table or activity packs. **[TO CONFIRM: Pricing factors, and whether to publish a starting price]**
+- **H2:** Questions couples ask us
+- **FAQ question:** What ages do you look after?
+- **FAQ answer:** We plan for babies right through to older primary school children. Tell us the ages of your little guests and we'll plan the space, activities and team around them. **[TO CONFIRM: Youngest and oldest ages the service accepts]**
+- **FAQ question:** Where does the crèche take place?
+- **FAQ answer:** Usually in a separate room at your venue, close to the celebration. We'll talk to your venue about the best space and check it before the day.
+- **FAQ question:** How many staff will there be?
+- **FAQ answer:** That depends on how many children are coming and how old they are. We'll set out the team for your day clearly in your proposal. **[TO CONFIRM: How staffing numbers are calculated]**
+- **FAQ question:** What about food and allergies?
+- **FAQ answer:** Children's meals come from your venue. Before the day, we ask every family about allergies and dietary needs and share what's needed with the venue. **[TO CONFIRM: How children's meals and allergy information are handled]**
+- **FAQ question:** Can babies and toddlers nap with you?
+- **FAQ answer:** Yes. We'll create a calm space for naps and follow each family's routine as closely as we can. Parents tell us what their little one needs. **[TO CONFIRM: Sleep provision, travel cots and nappy changing]**
+- **FAQ question:** Can parents pop in during the day?
+- **FAQ answer:** Of course. Parents are welcome to check in whenever they like. We'll also come and find them if their child needs them.
+- **FAQ question:** Do you provide wedding nannies?
+- **FAQ answer:** We run a wedding crèche, with a team and a dedicated space at your venue. If you need one-to-one care for a single family, a wedding nanny might suit you better, and we'll happily talk it through.
+- **FAQ question:** Does an enquiry reserve our date?
+- **FAQ answer:** No. An enquiry starts the conversation. Your date is only booked once you've accepted your proposal and we've confirmed it in writing.
+- **FAQ question:** How far ahead should we book?
+- **FAQ answer:** As soon as you know you'd like childcare. Popular summer dates go early. You don't need final numbers to get in touch. **[TO CONFIRM: Booking lead times and deposit terms]**
+- **H2:** Kindly reply
+- **Paragraph:** Tell us about your day. We'll come back to you with ideas and a plan for your little guests.
+- **Link:** Start your enquiry
+- **Paragraph:** It only takes a couple of minutes. It doesn't commit you to anything.
+
+## Enquire
+
+- **Page title:** Enquire About Wedding Childcare | Wedding Crèche Scotland
+- **Meta description:** Tell us your wedding date, venue and the children coming. We'll reply with ideas and a personalised plan. Not sure of the details yet? That's fine.
+- **H1:** Tell us about your day
+- **Paragraph:** A few details are all we need to start. If you haven't decided something yet, just tick the box and carry on.
+- **H2:** Please check a few details
+- **Group label:** The day
+- **Label:** Wedding date
+- **Label:** We haven't fixed a date yet
+- **Label:** Roughly when? (optional)
+- **Placeholder:** For example, summer 2027
+- **Label:** Venue
+- **Hint:** The venue's name and town is plenty.
+- **Label:** We haven't chosen a venue yet
+- **Group label:** Which parts of the day? (optional)
+- **Label:** Ceremony
+- **Label:** Drinks reception
+- **Label:** Wedding breakfast
+- **Label:** Speeches
+- **Label:** Evening
+- **Label:** Not sure yet
+- **Group label:** The little guests
+- **Label:** Roughly how many children?
+- **Option:** Choose a number
+- **Option:** 1 to 5
+- **Option:** 6 to 10
+- **Option:** 11 to 20
+- **Option:** 21 to 30
+- **Option:** More than 30
+- **Option:** Not sure yet
+- **Group label:** Their ages
+- **Hint:** Tick all that apply.
+- **Label:** Under 1 **[TO CONFIRM: Age bands, and the oldest age the service accepts]**
+- **Label:** 1 to 2 **[TO CONFIRM: Age bands, and the oldest age the service accepts]**
+- **Label:** 3 to 5 **[TO CONFIRM: Age bands, and the oldest age the service accepts]**
+- **Label:** 6 to 8 **[TO CONFIRM: Age bands, and the oldest age the service accepts]**
+- **Label:** 9 to 12 **[TO CONFIRM: Age bands, and the oldest age the service accepts]**
+- **Label:** Not sure yet **[TO CONFIRM: Age bands, and the oldest age the service accepts]**
+- **Group label:** Your details
+- **Label:** Your name
+- **Label:** Email address
+- **Label:** Phone number (optional)
+- **Hint:** Only if you'd like a call.
+- **Group label:** Anything else
+- **Label:** Anything else we should know? (optional)
+- **Hint:** Please don't include medical details here. We'll ask families about allergies and needs securely once we're planning together. **[TO CONFIRM: How and when medical and allergy details are collected securely]**
+- **H2:** Sorry, that didn't send
+- **Paragraph:** Nothing you've typed has been lost. Please try again in a moment. If it still won't send, email us at hello@weddingcrechescotland.example. **[TO CONFIRM: Public email address for enquiries]**
+- **Button:** Send your enquiry
+- **Paragraph:** Sending this doesn't reserve your date or confirm a booking. We'll only use your details to reply to you. Read our privacy notice.
+- **H2:** Thank you
+- **Paragraph:** Your reply has arrived safely. We're looking forward to hearing more about your day.
+- **List item:** We'll read it properly: And get back to you, usually within two working days. **[TO CONFIRM: Usual reply time]**
+- **List item:** We'll have a chat: To hear about your plans and your little guests.
+- **List item:** Your personalised proposal: A clear plan and price for your day, free of charge. **[TO CONFIRM: Free personalised proposal is still waiting for Lesley's approval]**
+- **Paragraph:** Your date isn't reserved yet. It's booked once you've accepted your proposal and we've confirmed it in writing.
+- **Link:** Read more about our childcare
+- **H2:** What happens next
+- **List item:** We'll be in touch: Usually within two working days. **[TO CONFIRM: Usual reply time]**
+- **List item:** We'll talk it through: Your day, your venue and your little guests.
+- **List item:** You'll get a proposal: A clear plan and price, free and with no obligation. **[TO CONFIRM: Free personalised proposal is still waiting for Lesley's approval]**
+- **H2:** Good to know
+- **Paragraph:** You don't need final numbers. Rough is fine at this stage.
+- **Paragraph:** An enquiry doesn't reserve your date or commit you to anything.
+
+## Privacy notice (draft)
+
+- **Page title:** Privacy Notice | Wedding Crèche Scotland
+- **Meta description:** How Wedding Crèche Scotland uses the details you share when you enquire about wedding or event childcare, and the choices you have.
+- **List item:** Home
+- **List item:** Privacy notice
+- **H1:** Privacy notice
+- **Paragraph:** This notice explains what happens to the details you share with Wedding Crèche Scotland through this website, and the choices you have.
+- **H2:** Who we are
+- **Paragraph:** Wedding Crèche Scotland is the data controller for the details you send us. Our full company name, address and Information Commissioner's Office registration number will be listed here. **[TO CONFIRM: Legal entity name, address, ICO registration number and contact for data protection]**
+- **H2:** What we collect through our enquiry form
+- **List item:** Your name, email address and, if you choose to give it, your phone number.
+- **List item:** Details about your event: the date, the venue and the parts of the day you'd like covered.
+- **List item:** The approximate number of children and their age groups. We don't ask for children's names or medical details on this form.
+- **List item:** Anything else you choose to tell us in the message box.
+- **H2:** Why we use it
+- **Paragraph:** We use your details to reply to your enquiry and, if you'd like, to prepare a proposal for your event. Our lawful basis is taking steps at your request before entering into a contract with you. **[TO CONFIRM: Lawful basis wording]**
+- **H2:** How long we keep it
+- **Paragraph:** If your enquiry doesn't go ahead, we delete your details after a set period. That period will be confirmed here. **[TO CONFIRM: Retention period for enquiries that don't go ahead]**
+- **H2:** Who we share it with
+- **Paragraph:** We don't sell your details or share them for marketing. The services that help us run this website and receive enquiries, such as our email and hosting providers, process them on our behalf. They'll be listed here. **[TO CONFIRM: Email and hosting providers that process enquiry data]**
+- **H2:** Analytics and cookies
+- **Paragraph:** With your permission, we use analytics to count visits and see which pages help couples most. Nothing you type into our enquiry form is ever sent to analytics. You can change your choice at any time using the cookie settings link at the bottom of every page. **[TO CONFIRM: Analytics provider, cookies set and how long they last]**
+- **H2:** Your rights
+- **Paragraph:** You can ask to see the details we hold about you, ask us to correct or delete them, or object to how we use them. Contact us using the details above and we'll respond within one month.
+- **Paragraph:** If you're unhappy with how we've handled your details, you can complain to the Information Commissioner's Office at ico.org.uk.
+
+## Page not found
+
+- **Page title:** Page Not Found | Wedding Crèche Scotland
+- **Meta description:** This page has wandered off. Head back to Wedding Crèche Scotland to find wedding and event childcare across Scotland.
+- **H1:** This seat seems to be empty
+- **Paragraph:** The page you're looking for has moved or never existed. Let's get you back to the celebration.
+- **Link:** Back to the home page
+- **Link:** Start your enquiry
+
+## Shared header and footer
+
+- **Header link:** Wedding Crèche Scotland
+- **Header list item:** Our childcareChildcare
+- **Header list item:** Enquire
+- **Footer link:** Wedding Crèche Scotland
+- **Footer paragraph:** Professional wedding and event childcare across Scotland.
+- **Footer h2:** Explore
+- **Footer list item:** Home
+- **Footer list item:** Our childcare
+- **Footer list item:** Enquire
+- **Footer h2:** The small print
+- **Footer list item:** Privacy notice
+- **Footer list item:** Cookie settings
+- **Footer small print:** © Wedding Crèche Scotland. Company details to follow. **[TO CONFIRM: Registered company name, number and registration details]**
+- **Footer small print:** Part of an established Scottish childcare provider.
+- **Header note:** on phones the Our childcare link reads Childcare.
+
+## Form messages and states (enquire.js)
+
+- Enter your wedding date, or tick that you haven't fixed one yet.
+- Enter the date as day, month and year.
+- That date has already passed. Please check the year.
+- Enter your venue, or tick that you haven't chosen one yet.
+- Choose roughly how many children. "Not sure yet" is fine.
+- Tick at least one age group, or "Not sure yet".
+- Enter your name.
+- Enter your email address.
+- Enter an email address like name@example.com.
+- Send your enquiry
+- Sending…
+
+## Cookie notice (analytics.js)
+
+- Can we count visits?
+- We'd like to use analytics cookies to see which pages help couples most. Nothing you type into our enquiry form is ever shared with analytics.
+- Allow
+- No thanks
+
+## Prototype-only text (removed at launch)
+
+- Private prototype. Draft copy for client approval. Enquiries are simulated and nothing is sent.
+- Show what still needs confirming
+- Prototype only: make the next send fail
+- Prototype: nothing was sent
+- Draft for approval. This notice is a structure, not legal advice. (privacy page banner)

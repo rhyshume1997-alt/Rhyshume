@@ -1,0 +1,168 @@
+{
+  "run": "2026-11-28T22:51:49.085Z",
+  "base": "http://localhost:4321",
+  "passed": 32,
+  "failed": 0,
+  "results": [
+    {
+      "name": "no horizontal overflow or errors at 360px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow or errors at 390px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow or errors at 768px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow or errors at 1440px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow or errors at 1920px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "headline and enquiry button above the fold at 360x640",
+      "ok": true,
+      "detail": "button bottom at 577px"
+    },
+    {
+      "name": "headline and enquiry button above the fold at 390x844",
+      "ok": true,
+      "detail": "button bottom at 503px"
+    },
+    {
+      "name": "headline and enquiry button above the fold at 1440x900",
+      "ok": true,
+      "detail": "button bottom at 714px"
+    },
+    {
+      "name": "seating cards work with the keyboard (arrows, Home, End)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seating cards work with a tap on a phone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "without JavaScript all six moments and the keepsakes are visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: keepsakes are never hidden or held back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "keepsakes are visible even if they never scroll into view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "empty enquiry shows a focused error summary with every problem",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "\"not decided yet\" boxes let couples skip the date and venue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "past dates and malformed emails are caught kindly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a valid enquiry shows the thank you card, focused, with next steps",
+      "ok": true,
+      "detail": "enquiry_start, enquiry_submit_attempt, enquiry_success"
+    },
+    {
+      "name": "a failed send keeps every answer and explains what to do",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a filled honeypot is quietly ignored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no analytics events are recorded before consent, and they are after",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the review toggle outlines every claim that needs confirming",
+      "ok": true,
+      "detail": "25 marked items on the home page"
+    },
+    {
+      "name": "axe: no serious or critical issues on / at 390px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /our-childcare/ at 390px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /enquire/ at 390px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /privacy/ at 390px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /404.html at 390px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on / at 1440px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /our-childcare/ at 1440px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /enquire/ at 1440px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /privacy/ at 1440px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: no serious or critical issues on /404.html at 1440px",
+      "ok": true,
+      "detail": "clean"
+    },
+    {
+      "name": "axe: enquiry error and thank you states",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
