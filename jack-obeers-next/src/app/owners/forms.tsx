@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -15,6 +15,7 @@ export function LoginForm({ siteKey }: { siteKey: string | null }) {
       <SpamGuard siteKey={siteKey} resetKey={state} />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
+      <p><a href="/owners/forgot">Forgot your password?</a></p>
     </form>
   );
 }
@@ -60,6 +61,36 @@ export function PasswordForm() {
       <input id="pw-a" name="again" type="password" autoComplete="new-password" minLength={10} required />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Change my password"}</button>
       <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+export function ForgotForm({ siteKey }: { siteKey: string | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(requestReset, undefined);
+  return (
+    <form action={action} className="own-form">
+      <label htmlFor="f-name">Your name (michael or tanya)</label>
+      <input id="f-name" name="name" type="text" autoComplete="username" required />
+      <SpamGuard siteKey={siteKey} resetKey={state} />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Sending…" : "Email me a reset link"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status">{state.message}</p>}
+    </form>
+  );
+}
+
+export function ResetForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(resetPassword, undefined);
+  if (state?.ok) return <p role="status">{state.message} <a href="/owners">Sign in</a></p>;
+  return (
+    <form action={action} className="own-form" autoComplete="off">
+      <input type="hidden" name="t" value={token} />
+      <label htmlFor="r-next">New password (10 characters or more)</label>
+      <input id="r-next" name="next" type="password" autoComplete="new-password" minLength={10} required />
+      <label htmlFor="r-again">New password again</label>
+      <input id="r-again" name="again" type="password" autoComplete="new-password" minLength={10} required />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save new password"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
     </form>
   );
 }

@@ -22,3 +22,6 @@ The routes are 404 unless the flag is `1`, and the token is never logged or stor
 
 ## Going live
 Production needs the same envs set on the Production scope, plus Michael's go ahead. A second app that was installed from Michael's own org is redundant and can be uninstalled.
+
+## Owner password reset by email
+`/owners/forgot` emails a 30 minute, one-use link to `/owners/reset`. It is off until these Vercel envs exist: `RESEND_API_KEY`, `NOTIFY_FROM` (a Resend-verified domain address), and `OWNER_EMAILS` written as `michael:addr@x.com;tanya:addr@y.com`. The reply never says whether a name exists. Until then the page tells people to ask Rhys.

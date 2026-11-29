@@ -98,3 +98,49 @@ export async function getOwner(): Promise<Owner | null> {
     return null;
   }
 }
+
+/**
+ * Password reset by email. A link holds a signed token: name, expiry (30 minutes) and the first 12 characters of the
+ * current password hash, so the link stops working the moment the password changes (one use only).
+ * Needs OWNER_EMAILS ("michael:a@x.com;tanya:b@y.com") and the mail switches in notify.ts. Without them nothing is sent.
+ */
+export function ownerEmail(nameRaw: string): string | null {
+  const name = nameRaw.trim().toLowerCase();
+  for (const part of (process.env.OWNER_EMAILS || "").split(";")) {
+    const i = part.indexOf(":");
+    if (i > 0 && part.slice(0, i).trim().toLowerCase() === name) {
+      const e = part.slice(i + 1).trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : null;
+    }
+  }
+  return null;
+}
+
+async function currentHashStamp(name: string): Promise<string | null> {
+  const u = (await storedHashes())[name] || users()[name];
+  return u ? u.hash.slice(0, 12) : null;
+}
+
+export async function makeResetToken(nameRaw: string): Promise<string | null> {
+  const name = nameRaw.trim().toLowerCase();
+  const stamp = await currentHashStamp(name);
+  if (!secret() || !stamp) return null;
+  const body = Buffer.from(JSON.stringify({ n: name, h: stamp, e: Date.now() + 30 * 60_000, k: "reset" })).toString("base64url");
+  return `${body}.${sign(body)}`;
+}
+
+export async function readResetToken(token: string): Promise<string | null> {
+  if (!secret()) return null;
+  const [body, sig] = String(token || "").split(".");
+  if (!body || !sig) return null;
+  const want = sign(body);
+  if (sig.length !== want.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (p.k !== "reset" || typeof p.n !== "string" || typeof p.e !== "number" || p.e < Date.now()) return null;
+    if ((await currentHashStamp(p.n)) !== p.h) return null;
+    return p.n;
+  } catch {
+    return null;
+  }
+}

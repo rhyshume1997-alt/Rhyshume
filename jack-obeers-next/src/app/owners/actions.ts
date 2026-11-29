@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { checkLogin, endSession, getOwner, setOwnPassword, startSession } from "@/lib/auth";
+import { checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
+import { headers } from "next/headers";
+import { sendMail } from "@/lib/notify";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
 import { multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
 import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
@@ -182,4 +184,36 @@ export async function changePassword(_prev: FormState, form: FormData): Promise<
   try { await setOwnPassword(owner.name, next); } catch (e) { console.error("password save failed", e); return { error: "Could not save it. Nothing has changed." }; }
   revalidatePath("/owners");
   return { ok: true, message: "Password changed. Use it next time you sign in." };
+}
+
+const RESET_REPLY = "If that name has an email address on file, we have sent a link to reset the password. It works for 30 minutes.";
+
+export async function requestReset(_prev: FormState, form: FormData): Promise<FormState> {
+  const name = String(form.get("name") || "").slice(0, 80).trim().toLowerCase();
+  const guard = await guardForm(form, await visitorIp(), "reset", { limit: 4, windowMs: 15 * 60_000 });
+  if (!guard.ok) return guard.kind === "bot" ? { ok: true, message: RESET_REPLY } : { error: guard.message };
+  if (!rateLimit(`reset:name:${name}`, 3, 30 * 60_000).ok) return { ok: true, message: RESET_REPLY };
+  const to = ownerEmail(name);
+  const token = to ? await makeResetToken(name) : null;
+  if (to && token) {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") || h.get("host") || "";
+    const link = `https://${host}/owners/reset?t=${encodeURIComponent(token)}`;
+    await sendMail(to, "Reset your Jack O'Beers owners password", `Someone asked to reset the owners password for ${name}.\n\nOpen this link within 30 minutes to choose a new one:\n${link}\n\nIf it was not you, ignore this email and nothing changes.`);
+  }
+  await wait(500);
+  return { ok: true, message: RESET_REPLY }; // the same answer whether or not the name exists
+}
+
+export async function resetPassword(_prev: FormState, form: FormData): Promise<FormState> {
+  const name = await readResetToken(String(form.get("t") || ""));
+  if (!name) return { error: "This link has expired or was already used. Ask for a new one." };
+  if (!rateLimit(`resetpw:${name}`, 6, 15 * 60_000).ok) return { error: "Too many tries. Please wait a few minutes." };
+  const next = String(form.get("next") || "");
+  const again = String(form.get("again") || "");
+  if (next.length < 10) return { error: "Choose a password of at least 10 characters." };
+  if (next.length > 200) return { error: "That password is too long." };
+  if (next !== again) return { error: "The two passwords do not match." };
+  try { await setOwnPassword(name, next); } catch (e) { console.error("reset save failed", e); return { error: "Could not save it. Nothing has changed." }; }
+  return { ok: true, message: "Password changed. You can sign in with it now." };
 }

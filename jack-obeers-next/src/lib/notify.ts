@@ -27,3 +27,25 @@ export async function notifyOwners(subject: string, body: string, replyTo?: stri
     return false;
   }
 }
+
+/** Sends one email to one person (password reset). Same switches as notifyOwners, but the address is passed in. */
+export function mailReady(): boolean {
+  return !!(process.env.RESEND_API_KEY && process.env.NOTIFY_FROM);
+}
+
+export async function sendMail(to: string, subject: string, body: string): Promise<boolean> {
+  if (!mailReady()) return false;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: process.env.NOTIFY_FROM, to: [to], subject: subject.replace(/[\r\n]+/g, " ").slice(0, 150), text: body.slice(0, 4000) }),
+      cache: "no-store",
+    });
+    if (!res.ok) console.error("mail failed", res.status);
+    return res.ok;
+  } catch (e) {
+    console.error("mail failed", e);
+    return false;
+  }
+}
