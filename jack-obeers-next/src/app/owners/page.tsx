@@ -11,6 +11,7 @@ import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { EventForm, LoginForm, PasswordForm, PriceRowForm, ProductForm } from "./forms";
 import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
+import { customerReport, type Bucket, type CustomerReport } from "@/lib/customer-report";
 
 export const metadata = { title: "Owners", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -21,6 +22,14 @@ function when(date: string, time: string): string {
   return time ? `${day}, ${time}` : day;
 }
 
+const BucketTable = ({ title, rows }: { title: string; rows: Bucket[] }) => (
+  <table className="own-table" style={{ width: "100%", borderCollapse: "collapse", marginBottom: "1.25rem" }}>
+    <caption style={{ textAlign: "left", fontWeight: 700, padding: ".25rem 0" }}>{title}</caption>
+    <thead><tr><th scope="col" style={{ textAlign: "left" }}>Area</th><th scope="col" style={{ textAlign: "right" }}>Customers</th><th scope="col" style={{ textAlign: "right" }}>Orders</th></tr></thead>
+    <tbody>{rows.map((r) => <tr key={r.label}><td>{r.label}</td><td style={{ textAlign: "right" }}>{r.customers}</td><td style={{ textAlign: "right" }}>{r.orders}</td></tr>)}</tbody>
+  </table>
+);
+
 export default async function Page() {
   const catalogue = await getCatalogue();
   const owner = await getOwner();
@@ -29,6 +38,11 @@ export default async function Page() {
   const mustChange = !!owner && !owner.demo && !(await hasOwnPassword(owner.name));
   const events = owner && !mustChange ? await listOwnerEvents() : [];
   const settings = owner ? await getSettings() : null;
+  let report: CustomerReport | null = null;
+  let reportError = false;
+  if (owner && priceEditorReady()) {
+    try { report = await customerReport(); } catch (e) { console.error("customer report failed", e); reportError = true; }
+  }
   let priceRows: Awaited<ReturnType<typeof listPriceRows>> = [];
   let priceError = false;
   if (owner && !owner.demo && !mustChange && priceEditorReady()) { try { priceRows = await listPriceRows(); } catch (e) { console.error("price list failed", e); priceError = true; } }
@@ -189,6 +203,20 @@ export default async function Page() {
                   </ul>
                 )}
                 <p className="note-s">This changes the real price in Shopify. Descriptions, photos of existing products and stock levels are done in Shopify itself.</p>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Where your customers live</h2>
+                {reportError ? <p className="note-s">Could not load the customer report just now. Try again in a few minutes.</p> : report ? (
+                  <>
+                    <p>{report.total} customers in Shopify. {report.withAddress} have an address, {report.inDeliveryArea} of those are in your delivery area, and {report.subscribed} have joined the newsletter.{report.truncated ? " (Showing the first 5,000 only.)" : ""}</p>
+                    {report.withAddress === 0 ? <p className="note-s">No customers have an address saved yet. This fills in as people order and sign up with a delivery address.</p> : (
+                      <>
+                        <BucketTable title="By postcode area" rows={report.districts} />
+                        <BucketTable title="By postcode sector (the delivery area is made of these)" rows={report.sectors} />
+                        <BucketTable title="By town" rows={report.towns} />
+                      </>
+                    )}
+                    <p className="note-s">Counts only. No names, emails or street addresses are shown here.</p>
+                  </>
+                ) : <p className="note-s">The customer report appears once the shop is connected.</p>}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Where to change things</h2>
                 <ul className="own-help">
                   <li><b>On this page:</b> new products, product prices, hiding products, events, keezer hire requests and prices, sponsors, your password.</li>
