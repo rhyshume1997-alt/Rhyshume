@@ -1,3 +1,4 @@
+import { adminToken } from "@/lib/hire-store";
 import { getEvents, type ShopEvent } from "@/lib/catalogue";
 
 /**
@@ -27,7 +28,7 @@ export type NewEvent = Omit<OwnerEvent, "id" | "createdBy">;
 const ADMIN_VERSION = "2025-07";
 
 export function eventsBackend(): "mock" | "shopify" {
-  return process.env.EVENTS_BACKEND === "shopify" && process.env.SHOPIFY_STORE_DOMAIN && process.env.SHOPIFY_ADMIN_TOKEN ? "shopify" : "mock";
+  return process.env.EVENTS_BACKEND === "shopify" && process.env.SHOPIFY_STORE_DOMAIN && (process.env.SHOPIFY_ADMIN_TOKEN || (process.env.SHOPIFY_CLIENT_ID && process.env.SHOPIFY_CLIENT_SECRET)) ? "shopify" : "mock";
 }
 
 /* ---------- mock ---------- */
@@ -38,7 +39,7 @@ const mock = (): OwnerEvent[] => (g.__joEvents ||= []);
 async function admin<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   const res = await fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/api/${ADMIN_VERSION}/graphql.json`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": process.env.SHOPIFY_ADMIN_TOKEN as string },
+    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": await adminToken() },
     body: JSON.stringify({ query, variables }),
     cache: "no-store",
   });
