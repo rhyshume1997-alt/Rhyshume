@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -106,6 +106,37 @@ export function PriceRowForm({ productId, variantId, price }: { productId: strin
       <button className="btn dk sm" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
       {state?.error && <small role="alert" className="own-err">{state.error}</small>}
       {state?.message && <small role="status">{state.message}</small>}
+    </form>
+  );
+}
+
+export function ProductForm({ siteKey, types }: { siteKey: string | null; types: readonly string[] }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(addProduct, undefined);
+  return (
+    <form action={action} className="own-form" key={state?.ok ? state.message : "p"}>
+      <label htmlFor="p-title">Product name (include the brewery and ABV for drinks)</label>
+      <input id="p-title" name="title" type="text" maxLength={140} required />
+      <div className="own-row">
+        <div>
+          <label htmlFor="p-type">What is it?</label>
+          <select id="p-type" name="type" required defaultValue="">
+            <option value="" disabled>Pick one</option>
+            {types.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="p-price">Price, in pounds</label>
+          <input id="p-price" name="price" inputMode="decimal" required />
+        </div>
+      </div>
+      <label htmlFor="p-desc">Description (optional)</label>
+      <textarea id="p-desc" name="description" rows={3} maxLength={1500} />
+      <label htmlFor="p-photo">Photo (optional, JPG, PNG or WebP, under 4 MB)</label>
+      <input id="p-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+      <SpamGuard siteKey={siteKey} resetKey={state} />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Adding…" : "Add the product"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status">{state.message}</p>}
     </form>
   );
 }

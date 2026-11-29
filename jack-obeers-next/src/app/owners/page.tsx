@@ -2,15 +2,15 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
-import { addSponsor, deleteEvent, logout, logPints, removeSponsor, savePrices, setHireStatus } from "./actions";
+import { toggleProduct, addSponsor, deleteEvent, logout, logPints, removeSponsor, savePrices, setHireStatus } from "./actions";
 import { getSettings } from "@/lib/settings-store";
 import { notifyReady } from "@/lib/notify";
 import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, PasswordForm, PriceRowForm } from "./forms";
-import { listPriceRows, priceEditorReady } from "@/lib/product-prices";
+import { EventForm, LoginForm, PasswordForm, PriceRowForm, ProductForm } from "./forms";
+import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
 
 export const metadata = { title: "Owners", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -172,13 +172,18 @@ export default async function Page() {
                   <input id="sp-u" name="url" type="url" />
                   <button className="btn" type="submit">Add sponsor</button>
                 </form>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Add a product</h2>
+                {priceEditorReady() ? <ProductForm siteKey={turnstileSiteKey()} types={PRODUCT_TYPES} /> : <p className="note-s">Adding products works once the shop is connected.</p>}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Product prices</h2>
                 {priceError ? <p className="note-s">Could not load the products just now. Try again in a minute, or use Shopify.</p> : !priceRows.length ? <p className="note-s">Product prices appear here once the shop is connected.</p> : (
                   <ul className="own-list">
                     {priceRows.map((r) => (
                       <li key={r.variantId}>
                         <div><b>{r.title}</b>{r.variant ? ` (${r.variant})` : ""}<small>{r.type || "No type"}{r.status !== "ACTIVE" ? ` · ${r.status.toLowerCase()}` : ""}</small></div>
-                        <PriceRowForm productId={r.productId} variantId={r.variantId} price={r.price} />
+                        <div style={{ display: "grid", gap: ".4rem", justifyItems: "end" }}>
+                          <PriceRowForm productId={r.productId} variantId={r.variantId} price={r.price} />
+                          <form action={toggleProduct}><input type="hidden" name="productId" value={r.productId} /><input type="hidden" name="active" value={r.status === "ACTIVE" ? "0" : "1"} /><button className="btn dk sm" type="submit">{r.status === "ACTIVE" ? "Hide from the shop" : "Show on the shop"}</button></form>
+                        </div>
                       </li>
                     ))}
                   </ul>

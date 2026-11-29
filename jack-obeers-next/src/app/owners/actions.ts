@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
 import { sendMail } from "@/lib/notify";
-import { cleanPrice, setVariantPrice } from "@/lib/product-prices";
+import { checkImage, cleanPrice, createShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice } from "@/lib/product-prices";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
 import { multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
 import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
@@ -236,4 +236,44 @@ export async function saveProductPrice(_prev: FormState, form: FormData): Promis
   console.log(`[owners] ${owner.name} set ${String(form.get("variantId")).split("/").pop()} to ${price}`);
   revalidatePath("/", "layout");
   return { ok: true, message: `Saved £${price}. It shows on the site within about 5 minutes.` };
+}
+
+export async function addProduct(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await getOwner();
+  if (!owner) return { error: "Please sign in again." };
+  if (owner.demo) return { error: "The demo login cannot add products." };
+  if (!(await hasOwnPassword(owner.name))) return { error: "Choose your own password first." };
+  const guard = await guardForm(form, await visitorIp(), "product", { limit: 15, windowMs: 15 * 60_000 });
+  if (!guard.ok) return guard.kind === "bot" ? { ok: true, message: "Added." } : { error: guard.message };
+  const title = stripLinks(oneLine(form.get("title"), 140)).slice(0, 140);
+  const type = String(form.get("type") || "");
+  const price = cleanPrice(form.get("price"));
+  const description = stripLinks(multiLine(form.get("description"), 1500)).slice(0, 1500);
+  const file = form.get("photo");
+  const image = file instanceof File ? file : null;
+  if (title.length < 3) return { error: "Give the product a name (3 characters or more)." };
+  if (!(PRODUCT_TYPES as readonly string[]).includes(type)) return { error: "Pick what kind of product it is." };
+  if (!price) return { error: "Type a price in pounds, like 4.50." };
+  const bad = checkImage(image);
+  if (bad) return { error: bad };
+  try {
+    await createShopProduct({ title, type, price, description, image });
+  } catch (e) {
+    console.error("add product failed", e);
+    return { error: "Could not add it. Nothing was saved." };
+  }
+  console.log(`[owners] ${owner.name} added product "${title}" (${type}) at ${price}`);
+  revalidatePath("/owners");
+  revalidatePath("/", "layout");
+  return { ok: true, message: `Added "${title}". It shows on the site within about 5 minutes.` };
+}
+
+export async function toggleProduct(form: FormData): Promise<void> {
+  const owner = await getOwner();
+  if (!owner || owner.demo || !(await hasOwnPassword(owner.name))) redirect("/owners");
+  const on = String(form.get("active")) === "1";
+  try { await setProductActive(String(form.get("productId") || ""), on); console.log(`[owners] ${owner.name} ${on ? "restored" : "hid"} a product`); } catch (e) { console.error("toggle product failed", e); }
+  revalidatePath("/owners");
+  revalidatePath("/", "layout");
+  redirect("/owners");
 }
