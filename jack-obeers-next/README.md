@@ -53,5 +53,5 @@ pnpm build && pnpm start
 - Not done: login rate limiting beyond a short delay (use the Vercel Firewall), two-step sign-in, password reset.
 
 ## Owners screen: prices, sponsors, hire alerts (added on claude/jack-obeers-extras)
-- Keezer prices and the sponsors list are typed in on `/owners` and kept as one JSON metafield on the shop (app-owned namespace, free). Needs `HIRE_BACKEND=shopify`, `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_ADMIN_TOKEN` (custom app with read/write draft orders and write metafields). Untested against a real store; without them the screen runs in practice mode and forgets everything on restart.
+- Keezer prices and the sponsors list are typed in on `/owners` and kept as one JSON metafield on the shop (app-owned namespace, free). Needs `HIRE_BACKEND=shopify`, `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` (a Dev Dashboard app, swapped for a 24 hour key automatically; or an old fixed `SHOPIFY_ADMIN_TOKEN`) with read/write draft orders and write metafields). Untested against a real store; without them the screen runs in practice mode and forgets everything on restart.
 - Email alerts for hire requests use Resend (free tier) and are off unless `RESEND_API_KEY`, `NOTIFY_FROM` and `OWNER_NOTIFY_EMAIL` are all set.

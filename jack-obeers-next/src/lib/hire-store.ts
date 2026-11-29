@@ -17,8 +17,32 @@ import type { HireBooking, HireMode, HireStatus } from "@/lib/hire";
 const ADMIN_VERSION = "2025-07";
 const TAG = "keezer-hire";
 
+const haveCreds = () => !!(process.env.SHOPIFY_ADMIN_TOKEN || (process.env.SHOPIFY_CLIENT_ID && process.env.SHOPIFY_CLIENT_SECRET));
+
 export function hireBackend(): "mock" | "shopify" {
-  return process.env.HIRE_BACKEND === "shopify" && process.env.SHOPIFY_STORE_DOMAIN && process.env.SHOPIFY_ADMIN_TOKEN ? "shopify" : "mock";
+  return process.env.HIRE_BACKEND === "shopify" && process.env.SHOPIFY_STORE_DOMAIN && haveCreds() ? "shopify" : "mock";
+}
+
+/**
+ * The key for Shopify's Admin API. Apps made in Shopify's Dev Dashboard (the only kind that can be made now) give a client id and secret,
+ * and the website swaps those for a key that lasts about 24 hours; it is kept in memory and renewed shortly before it runs out.
+ * An older fixed SHOPIFY_ADMIN_TOKEN still works if one exists. UNTESTED against a real store.
+ */
+let cached: { token: string; until: number } | null = null;
+export async function adminToken(): Promise<string> {
+  if (process.env.SHOPIFY_ADMIN_TOKEN) return process.env.SHOPIFY_ADMIN_TOKEN;
+  if (cached && cached.until > Date.now() + 120_000) return cached.token;
+  const res = await fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/oauth/access_token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: process.env.SHOPIFY_CLIENT_ID || "", client_secret: process.env.SHOPIFY_CLIENT_SECRET || "" }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Shopify token ${res.status}`);
+  const j = (await res.json()) as { access_token?: string; expires_in?: number };
+  if (!j.access_token) throw new Error("Shopify gave no token");
+  cached = { token: j.access_token, until: Date.now() + (j.expires_in || 3600) * 1000 };
+  return cached.token;
 }
 
 /* ---------- mock ---------- */
@@ -29,7 +53,7 @@ const mock = (): HireBooking[] => (g.__joHire ||= []);
 export async function admin<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   const res = await fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/api/${ADMIN_VERSION}/graphql.json`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": process.env.SHOPIFY_ADMIN_TOKEN as string },
+    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": await adminToken() },
     body: JSON.stringify({ query, variables }),
     cache: "no-store",
   });

@@ -6,7 +6,7 @@ Status: built and tested on `claude/jack-obeers-beers`. Not merged, not deployed
 
 ## 1. Christmas look (temporary)
 
-- **When.** On from 1 December 2026 00:00 Europe/London, off from 1 January 2027 00:00 Europe/London. It is off again in December 2027 and every later year until new dates are chosen (that needs approval).
+- **When.** On from 1 December 2026 00:00 Europe/London, off from 1 January 2027 00:00 Europe/London. It is off again in December 2027 and every later year until new dates are chosen (that needs approval). **Michael confirmed the end date: 31 December 2026 (29 Nov 2026), which is what the rule already does.**
 - **One rule.** `src/lib/season.ts` (`christmasOn`, `SEASON`). The same rule is sent to the browser as a tiny script in `<head>` (`seasonScript`), which sets `<html data-xmas="on|off">` before the page paints. A test proves the script and `christmasOn` agree on every date.
 - **Why in the browser.** The pages are cached, so the server could be a day out. The browser decides from the shop's London date. `SeasonWatcher` re-checks every 30 seconds and when the tab comes back, so a page left open over midnight switches by itself. No deployment, no switch, no stored setting.
 - **Preview-only override.** `?xmas=on` or `?xmas=off` (remembered for the tab) works on preview builds only. The override code is not sent on the live site, and a test checks that `?xmas=on` does nothing there.
