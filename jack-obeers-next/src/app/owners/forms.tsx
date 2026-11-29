@@ -128,6 +128,10 @@ export function ProductForm({ siteKey, types }: { siteKey: string | null; types:
           <label htmlFor="p-price">Price, in pounds</label>
           <input id="p-price" name="price" inputMode="decimal" required />
         </div>
+        <div>
+          <label htmlFor="p-stock">How many in stock (optional)</label>
+          <input id="p-stock" name="stock" inputMode="numeric" />
+        </div>
       </div>
       <label htmlFor="p-desc">Description (optional)</label>
       <textarea id="p-desc" name="description" rows={3} maxLength={1500} />

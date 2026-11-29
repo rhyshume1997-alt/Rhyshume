@@ -65,7 +65,7 @@ const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE = 4 * 1024 * 1024;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export type NewProduct = { title: string; type: string; price: string; description: string; image: File | null };
+export type NewProduct = { title: string; type: string; price: string; description: string; image: File | null; stock: number | null };
 
 export function checkImage(f: File | null): string | null {
   if (!f || f.size === 0) return null;
@@ -93,17 +93,34 @@ async function attachImage(productId: string, f: File, alt: string): Promise<voi
   if (m.productCreateMedia.mediaUserErrors.length) throw new Error("Shopify would not attach the photo");
 }
 
+/** Turns on stock counting for the item and sets how many are in. */
+async function setStock(inventoryItemId: string, qty: number): Promise<void> {
+  const q = Math.max(0, Math.min(100000, Math.floor(qty)));
+  await admin(`mutation($id: ID!) { inventoryItemUpdate(id: $id, input: { tracked: true }) { userErrors { message } } }`, { id: inventoryItemId });
+  const loc = await admin<{ locations: { nodes: { id: string }[] } }>(`{ locations(first: 1) { nodes { id } } }`, {});
+  const locationId = loc.locations.nodes[0]?.id;
+  if (!locationId) throw new Error("no location");
+  const r = await admin<{ inventorySetQuantities: { userErrors: { message: string }[] } }>(
+    `mutation($input: InventorySetQuantitiesInput!) { inventorySetQuantities(input: $input) { userErrors { message } } }`,
+    { input: { name: "available", reason: "correction", ignoreCompareQuantity: true, quantities: [{ inventoryItemId, locationId, quantity: q }] } },
+  );
+  if (r.inventorySetQuantities.userErrors.length) throw new Error(r.inventorySetQuantities.userErrors.map((x) => x.message).join("; "));
+}
+
 /** Makes an active product with one price, publishes it to the shop's channels and attaches the photo. Returns the product id. */
 export async function createShopProduct(p: NewProduct): Promise<string> {
   if (!(PRODUCT_TYPES as readonly string[]).includes(p.type)) throw new Error("bad type");
-  const made = await admin<{ productCreate: { product: { id: string; variants: { nodes: { id: string }[] } } | null; userErrors: { message: string }[] } }>(
-    `mutation($product: ProductCreateInput!) { productCreate(product: $product) { product { id variants(first: 1) { nodes { id } } } userErrors { message } } }`,
+  const made = await admin<{ productCreate: { product: { id: string; variants: { nodes: { id: string; inventoryItem: { id: string } }[] } } | null; userErrors: { message: string }[] } }>(
+    `mutation($product: ProductCreateInput!) { productCreate(product: $product) { product { id variants(first: 1) { nodes { id inventoryItem { id } } } } userErrors { message } } }`,
     { product: { title: p.title, descriptionHtml: p.description ? `<p>${esc(p.description).replace(/\n+/g, "</p><p>")}</p>` : "", productType: p.type, status: "ACTIVE" } },
   );
   const prod = made.productCreate.product;
   if (!prod || made.productCreate.userErrors.length) throw new Error("Shopify would not create the product");
   const variant = prod.variants.nodes[0];
   if (variant) await setVariantPrice(prod.id, variant.id, p.price);
+  if (variant && p.stock !== null) {
+    try { await setStock(variant.inventoryItem.id, p.stock); } catch (e) { console.error("stock failed", e); }
+  }
   const pubs = await publicationIds();
   if (pubs.length) {
     await admin(`mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) { userErrors { message } } }`, { id: prod.id, input: pubs.map((publicationId) => ({ publicationId })) });
