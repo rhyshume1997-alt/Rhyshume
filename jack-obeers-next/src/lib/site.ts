@@ -17,7 +17,7 @@ export const ADDRESS_LINE = `${ADDRESS.street}, ${ADDRESS.town}, ${ADDRESS.postc
  *   Facebook, Untappd venue, CAMRA WhatPub, Bing Places, Apple Business Connect, TripAdvisor, West Highland Way listing.
  */
 const GOOGLE_REVIEW_LINK = "https://g.page/r/CdfUxddA7FDHEBM/review"; // the real review link from the Google Business Profile, supplied by Rhys
-export const SAME_AS: string[] = [LINKS.instagram, LINKS.google, GOOGLE_REVIEW_LINK];
+export const SAME_AS: string[] = [LINKS.instagram, LINKS.facebook, LINKS.google, GOOGLE_REVIEW_LINK];
 
 /** Latitude and longitude of the shop on Google Maps, supplied by Rhys. */
 export const GEO: { lat: number; lng: number } | null = { lat: 55.9419793, lng: -4.3166612 };

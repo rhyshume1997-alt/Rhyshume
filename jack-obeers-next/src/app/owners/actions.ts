@@ -4,11 +4,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
-import { sendMail } from "@/lib/notify";
+import { mailReady, sendMail } from "@/lib/notify";
 import { checkImage, cleanPrice, createShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice } from "@/lib/product-prices";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
 import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
 import { createMember, getOffers, newClaimCode, removeMember, saveOffers, setMemberTier } from "@/lib/member-store";
+import { listSubscribers, unsubscribeLink } from "@/lib/newsletter-store";
 import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
 
 export type FormState = { ok?: boolean; error?: string; message?: string } | undefined;
@@ -370,5 +371,34 @@ export async function saveOffer(_prev: FormState, form: FormData): Promise<FormS
   } catch (e) {
     console.error("save offer failed", e);
     return { error: "Could not save that. Nothing was changed." };
+  }
+}
+
+export async function sendNewsletter(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await memberOwner();
+  if ("error" in o) return o;
+  if (!mailReady()) return { error: "Email is not switched on yet. It needs the shop mailbox details." };
+  const guard = await guardForm(form, await visitorIp(), "newsletter-send", { limit: 5, windowMs: 60 * 60_000 });
+  if (!guard.ok) return guard.kind === "bot" ? { ok: true, message: "Sent." } : { error: guard.message };
+  const subject = oneLine(form.get("subject"), 120);
+  const text = multiLine(form.get("body"), 3000);
+  if (subject.length < 3) return { error: "Type a subject." };
+  if (text.length < 10) return { error: "Type your message." };
+  const test = String(form.get("intent")) === "test";
+  try {
+    const to = test ? [{ id: "", email: ownerEmail(o.name) || "" }].filter((x) => x.email) : await listSubscribers();
+    if (!to.length) return { error: test ? "No email set for your login." : "Nobody is signed up yet." };
+    if (to.length > 200) return { error: `${to.length} people is more than the mailbox can send in one go (200). Use Shopify Email for this one.` };
+    let sent = 0;
+    for (const s of to) {
+      const footer = test ? "" : `\n\n--\nJack O'Beers & Deli, 13 Station Road, Milngavie G62 8PG\nDon't want these? Unsubscribe: ${unsubscribeLink(s.email)}`;
+      if (await sendMail(s.email, subject, text + footer)) sent++;
+      await wait(300);
+    }
+    console.log(`[owners] ${o.name} sent a ${test ? "test" : "newsletter"} to ${sent}`);
+    return { ok: true, message: test ? `Test sent to your own email.` : `Sent to ${sent} of ${to.length} people.` };
+  } catch (e) {
+    console.error("newsletter send failed", e);
+    return { error: "Could not send. Nothing may have gone out, check before trying again." };
   }
 }

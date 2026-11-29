@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -210,6 +210,25 @@ export function OfferForm({ offer }: { offer?: { id: string; title: string; text
       </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status">{state.message}</p>}
+    </form>
+  );
+}
+
+export function NewsletterSendForm({ siteKey }: { siteKey: string | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(sendNewsletter, undefined);
+  return (
+    <form action={action} className="own-form">
+      <label htmlFor="nl-sub">Subject</label>
+      <input id="nl-sub" name="subject" type="text" maxLength={120} required />
+      <label htmlFor="nl-body">Your message</label>
+      <textarea id="nl-body" name="body" rows={8} maxLength={3000} required />
+      <SpamGuard siteKey={siteKey} resetKey={state} />
+      <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+        <button className="btn dk" name="intent" value="test" type="submit" disabled={pending}>Send a test to me</button>
+        <button className="btn" name="intent" value="send" type="submit" disabled={pending}>{pending ? "Sending…" : "Send to everyone"}</button>
+      </div>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>
   );
 }

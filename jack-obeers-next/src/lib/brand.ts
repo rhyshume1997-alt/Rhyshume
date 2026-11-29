@@ -33,6 +33,7 @@ export const SHOP = {
 /** Where the shop is online. The Instagram and Google links were supplied by the owner. YouTube is not supplied yet. */
 export const LINKS = {
   instagram: "https://www.instagram.com/jack.o.beers/",
+  facebook: "https://www.facebook.com/share/1c3sUpRtgm/",
   google: "https://maps.app.goo.gl/MegXAVddMbibLx6J6",
   youtube: null as string | null,
 };

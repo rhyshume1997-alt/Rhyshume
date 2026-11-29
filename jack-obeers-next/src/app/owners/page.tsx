@@ -9,7 +9,8 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm } from "./forms";
+import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
 import { customerReport, type Bucket, type CustomerReport } from "@/lib/customer-report";
@@ -44,10 +45,12 @@ export default async function Page() {
   if (owner && priceEditorReady()) {
     try { report = await customerReport(); } catch (e) { console.error("customer report failed", e); reportError = true; }
   }
+  let subs: Subscriber[] = [];
   let members: MemberRow[] = [];
   let membersError = false;
   let offers: LiveOffer[] = [];
   if (owner && !owner.demo && !mustChange && membersLive()) {
+    try { subs = await listSubscribers(); } catch (e) { console.error("subscribers load failed", e); }
     try { [members, offers] = await Promise.all([listMembers(), getOffers()]); } catch (e) { console.error("members load failed", e); membersError = true; }
   }
   let priceRows: Awaited<ReturnType<typeof listPriceRows>> = [];
@@ -193,6 +196,14 @@ export default async function Page() {
                   <input id="sp-u" name="url" type="url" />
                   <button className="btn" type="submit">Add sponsor</button>
                 </form>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Newsletter</h2>
+                {!newsletterLive() ? <p className="note-s">The newsletter works once the shop is connected.</p> : (
+                  <>
+                    <p className="note-s">{subs.length} {subs.length === 1 ? "person is" : "people are"} signed up. Type your message, press &ldquo;Send a test to me&rdquo; first, then &ldquo;Send to everyone&rdquo;. Every email gets an unsubscribe link automatically.</p>
+                    <NewsletterSendForm siteKey={turnstileSiteKey()} />
+                    {subs.length > 0 && (<details><summary>Who is signed up</summary><ul className="own-list">{subs.map((s) => (<li key={s.id}><div><small>{s.email}</small></div></li>))}</ul></details>)}
+                  </>
+                )}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Draught Club members</h2>
                 {!membersLive() ? <p className="note-s">Members work once the shop is connected.</p> : membersError ? <p className="note-s">Could not load the members just now. Try again in a minute.</p> : (
                   <>
