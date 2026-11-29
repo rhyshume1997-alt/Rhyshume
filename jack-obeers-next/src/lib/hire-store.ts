@@ -32,7 +32,7 @@ let cached: { token: string; until: number } | null = null;
 export async function adminToken(): Promise<string> {
   if (process.env.SHOPIFY_ADMIN_TOKEN) return process.env.SHOPIFY_ADMIN_TOKEN;
   if (cached && cached.until > Date.now() + 120_000) return cached.token;
-  const res = await fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/oauth/access_token`, {
+  const res = await fetch(`https://${process.env.SHOPIFY_ADMIN_DOMAIN || process.env.SHOPIFY_STORE_DOMAIN}/admin/oauth/access_token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "client_credentials", client_id: process.env.SHOPIFY_CLIENT_ID || "", client_secret: process.env.SHOPIFY_CLIENT_SECRET || "" }),
@@ -51,7 +51,7 @@ const mock = (): HireBooking[] => (g.__joHire ||= []);
 
 /* ---------- shopify ---------- */
 export async function admin<T>(query: string, variables: Record<string, unknown>): Promise<T> {
-  const res = await fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/api/${ADMIN_VERSION}/graphql.json`, {
+  const res = await fetch(`https://${process.env.SHOPIFY_ADMIN_DOMAIN || process.env.SHOPIFY_STORE_DOMAIN}/admin/api/${ADMIN_VERSION}/graphql.json`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": await adminToken() },
     body: JSON.stringify({ query, variables }),

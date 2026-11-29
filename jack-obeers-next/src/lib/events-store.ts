@@ -37,7 +37,7 @@ const mock = (): OwnerEvent[] => (g.__joEvents ||= []);
 
 /* ---------- shopify ---------- */
 async function admin<T>(query: string, variables: Record<string, unknown>): Promise<T> {
-  const res = await fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/api/${ADMIN_VERSION}/graphql.json`, {
+  const res = await fetch(`https://${process.env.SHOPIFY_ADMIN_DOMAIN || process.env.SHOPIFY_STORE_DOMAIN}/admin/api/${ADMIN_VERSION}/graphql.json`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": await adminToken() },
     body: JSON.stringify({ query, variables }),
