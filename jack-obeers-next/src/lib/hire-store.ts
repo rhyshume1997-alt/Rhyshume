@@ -38,7 +38,10 @@ export async function adminToken(): Promise<string> {
     body: new URLSearchParams({ grant_type: "client_credentials", client_id: process.env.SHOPIFY_CLIENT_ID || "", client_secret: process.env.SHOPIFY_CLIENT_SECRET || "" }),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Shopify token ${res.status}`);
+  if (!res.ok) {
+    const why = (await res.text().catch(() => "")).slice(0, 200);
+    throw new Error(`Shopify token ${res.status} ${why}`);
+  }
   const j = (await res.json()) as { access_token?: string; expires_in?: number };
   if (!j.access_token) throw new Error("Shopify gave no token");
   cached = { token: j.access_token, until: Date.now() + (j.expires_in || 3600) * 1000 };
