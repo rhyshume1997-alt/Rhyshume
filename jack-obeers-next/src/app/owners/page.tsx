@@ -188,11 +188,11 @@ export default async function Page() {
                     ))}
                   </ul>
                 )}
-                <p className="note-s">This changes the real price in Shopify. Photos, descriptions, stock and new products are done in Shopify itself.</p>
+                <p className="note-s">This changes the real price in Shopify. Descriptions, photos of existing products and stock levels are done in Shopify itself.</p>
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Where to change things</h2>
                 <ul className="own-help">
-                  <li><b>On this page:</b> events, keezer hire requests and prices, sponsors, your password.</li>
-                  <li><b>In your Shopify admin:</b> product prices, descriptions, photos, stock, new products (beer, cider, wine, deli, hampers, art and merch), orders and delivery settings. <a href="https://admin.shopify.com/store/jack-o-beers/products" target="_blank" rel="noopener noreferrer">Open Shopify products<span className="vh"> (opens in a new tab)</span></a></li>
+                  <li><b>On this page:</b> new products, product prices, hiding products, events, keezer hire requests and prices, sponsors, your password.</li>
+                  <li><b>In your Shopify admin:</b> descriptions, photos of existing products, stock levels, orders and delivery settings. <a href="https://admin.shopify.com/store/jack-o-beers/products" target="_blank" rel="noopener noreferrer">Open Shopify products<span className="vh"> (opens in a new tab)</span></a></li>
                   <li><b>Changes to wording, layout or new pages:</b> ask Rhys.</li>
                 </ul>
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Change my password</h2>
