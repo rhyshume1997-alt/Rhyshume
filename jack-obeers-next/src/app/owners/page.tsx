@@ -2,7 +2,10 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
-import { deleteEvent, logout } from "./actions";
+import { deleteEvent, logout, logPints, setHireStatus } from "./actions";
+import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
+import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
+import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { EventForm, LoginForm } from "./forms";
 
@@ -21,6 +24,7 @@ export default async function Page() {
   const status = authStatus();
   const backend = eventsBackend();
   const events = owner ? await listOwnerEvents() : [];
+  const hires = owner ? (await listBookings()).filter((b) => HOLDING.includes(b.status) || b.status === "completed").reverse() : [];
   return (
     <>
       <main id="main">
@@ -75,6 +79,50 @@ export default async function Page() {
                         </details>
                       </li>
                     ))}
+                  </ul>
+                )}
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Keezer hire</h2>
+                {hireBackend() === "mock" && <p className="own-warn"><b>Practice mode.</b> Hire requests are kept in memory only and disappear when the site restarts. Nobody is told about a new request, so check here.</p>}
+                {HIRE.commissionNote && <p className="note-s">Commission: {HIRE.commissionNote}</p>}
+                {hires.length === 0 ? <p>No hire requests yet.</p> : (
+                  <ul className="own-list">
+                    {hires.map((b) => {
+                      const next: Record<string, [HireStatus, string][]> = { requested: [["confirmed", "Confirm"], ["declined", "Decline"]], confirmed: [["collected", "Mark as out with customer"], ["cancelled", "Cancel"]], collected: [["completed", "Mark as returned and done"]] };
+                      const bill = b.pints != null ? settle(b, b.pints) : null;
+                      return (
+                        <li key={b.id}>
+                          <div>
+                            <b>{b.name}</b> <span className="tbc">{STATUS_LABEL[b.status]}</span>
+                            <br />
+                            <small>{prettyDate(b.start)} to {prettyDate(b.end)} · {b.mode === "deliver" ? `deliver to ${b.address}` : "collects from shop"} · ref {refOf(b.id)}</small>
+                            <br />
+                            <small><a href={`mailto:${b.email}`}>{b.email}</a> · <a href={`tel:${b.phone}`}>{b.phone}</a>{b.notes ? ` · ${b.notes}` : ""}</small>
+                            {bill && (
+                              <small style={{ display: "block", marginTop: ".4rem" }}>
+                                {bill.lines.map((l) => `${l.label}: ${l.amount === null ? "price not set" : `£${l.amount.toFixed(2)}`}`).join(" · ")}
+                                {" · "}{bill.due === null ? "Total due not worked out until every price is set" : `Due after deposit: £${bill.due.toFixed(2)}`}
+                              </small>
+                            )}
+                          </div>
+                          <div>
+                            {(next[b.status] || []).map(([to, text]) => (
+                              <form key={to} action={setHireStatus} style={{ display: "inline-block", marginRight: ".4rem" }}>
+                                <input type="hidden" name="id" value={b.id} /><input type="hidden" name="from" value={b.status} /><input type="hidden" name="to" value={to} />
+                                <button className="btn dk sm" type="submit">{text}</button>
+                              </form>
+                            ))}
+                            {(b.status === "collected" || b.status === "completed") && (
+                              <form action={logPints} style={{ marginTop: ".4rem" }}>
+                                <input type="hidden" name="id" value={b.id} />
+                                <label className="vh" htmlFor={`p-${b.id}`}>Pints poured</label>
+                                <input id={`p-${b.id}`} name="pints" type="number" min="0" max="4999" step="1" defaultValue={b.pints ?? ""} placeholder="Pints poured" />
+                                <button className="btn ghost on-cream sm" type="submit">Save pints</button>
+                              </form>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </>

@@ -2052,3 +2052,39 @@ html[data-xmas="on"] .xkicker::before { content: ""; width: .5rem; height: .5rem
 .ot-price small { font-weight: 400; opacity: .75; }
 .ot-meta { margin: .3rem 0 .5rem; display: flex; flex-wrap: wrap; gap: .2rem .9rem; font: 600 .82rem var(--ui); letter-spacing: .04em; color: #8a4b12; }
 .ot-desc { margin: 0; }
+
+/* ---- trademark, sponsors (added with the Rev 1 extras) ---- */
+.tm { font-size: .45em; vertical-align: super; margin-left: .12em; font-weight: 400; opacity: .85; line-height: 0; }
+.legal-line { font-size: .82rem; opacity: .85; margin: 0; }
+.sponsors p { margin: .4rem 0 0; }
+.sp-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.sp-card { padding: 1rem 1.2rem; display: grid; gap: .3rem; align-content: center; min-height: 5rem; }
+.sp-card a { text-decoration: none; color: inherit; display: grid; gap: .3rem; }
+.sp-card img { max-height: 4rem; width: auto; max-width: 100%; object-fit: contain; }
+
+/* ---- artwork and merchandise ---- */
+.merch-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.merch-card { padding: 1rem; display: grid; gap: .5rem; align-content: start; }
+.merch-img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
+.merch-credit { margin: 0; font: 600 .85rem var(--ui); letter-spacing: .04em; opacity: .8; }
+.merch-desc { margin: 0; }
+.merch-pick { display: grid; gap: .25rem; font-weight: 600; }
+.merch-pick select { min-height: 2.75rem; padding: 0 .6rem; }
+
+/* ---- keezer hire ---- */
+.hire-prices { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .4rem; max-width: 32rem; }
+.hire-prices li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid rgba(0, 0, 0, .12); padding: .35rem 0; }
+.hire-form { margin-top: 2rem; max-width: 36rem; }
+.hire-cal { max-width: 24rem; }
+.hire-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.hire-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; }
+.hire-dow { font-size: .75rem; text-align: center; opacity: .65; }
+.hire-day { min-height: 2.75rem; border: 1px solid rgba(0, 0, 0, .15); background: #fff; border-radius: .4rem; font: inherit; cursor: pointer; }
+.hire-day:disabled { opacity: .35; cursor: not-allowed; }
+.hire-day.full:disabled { text-decoration: line-through; background: rgba(0, 0, 0, .08); }
+.hire-day.in { background: rgba(200, 140, 40, .25); }
+.hire-day.on { background: var(--ink, #1d0f0a); color: #fff; }
+.hire-pick { font-weight: 600; }
+.hire-mode { border: 0; padding: 0; display: grid; gap: .5rem; }
+.hire-mode label { display: flex; gap: .6rem; align-items: flex-start; }
+.hire-done { max-width: 36rem; margin-top: 2rem; }

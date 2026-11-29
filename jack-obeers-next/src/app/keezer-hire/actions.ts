@@ -1,0 +1,42 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { guardForm, visitorIp } from "@/lib/antispam";
+import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks } from "@/lib/sanitize";
+import { londonDate } from "@/lib/london";
+import { checkRequest } from "@/lib/hire";
+import { createBooking, listBookings, refOf } from "@/lib/hire-store";
+
+export type HireState = { ok?: boolean; error?: string; ref?: string } | undefined;
+
+/** A request only. Nothing is charged and nothing is promised: the shop answers by phone or email. */
+export async function requestHire(_prev: HireState, form: FormData): Promise<HireState> {
+  const guard = await guardForm(form, await visitorIp(), "hire", { limit: 4, windowMs: 30 * 60_000 });
+  if (!guard.ok) return guard.kind === "bot" ? { ok: true, ref: "OK" } : { error: guard.message };
+  const input = {
+    start: String(form.get("start") || ""),
+    end: String(form.get("end") || ""),
+    mode: String(form.get("mode") || ""),
+    name: cleanName(form.get("name")),
+    email: cleanEmail(form.get("email")),
+    phone: oneLine(form.get("phone"), 30),
+    address: stripLinks(multiLine(form.get("address"), 200)),
+  };
+  const notes = stripLinks(multiLine(form.get("notes"), 500));
+  if (tooManyLinks(String(form.get("notes") || ""))) return { error: "Please leave links out of the notes." };
+  const existing = await listBookings();
+  const problem = checkRequest(input, londonDate(), existing);
+  if (problem) return { error: problem };
+  try {
+    const id = await createBooking({
+      name: input.name, email: input.email as string, phone: input.phone, start: input.start, end: input.end,
+      mode: input.mode as "deliver" | "collect", address: input.mode === "deliver" ? input.address : "", notes, pints: null, settled: null,
+    });
+    revalidatePath("/keezer-hire");
+    revalidatePath("/owners");
+    return { ok: true, ref: refOf(id) };
+  } catch (e) {
+    console.error("keezer request failed", e);
+    return { error: "Sorry, that did not go through. Nothing was booked. Please call the shop on 07405 480950." };
+  }
+}

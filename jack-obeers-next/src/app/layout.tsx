@@ -34,6 +34,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const shop = await getCatalogue();
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <head>
@@ -53,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <JsonLd data={[storeSchema(), websiteSchema()]} />
         <a className="skip" href="#main">Skip to the content</a>
-        <SiteHeader hampers={(await getCatalogue()).all.some((p) => p.category === "hampers")} />
+        <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} />
         {children}
         <SiteFooter />
         <CartFallback />

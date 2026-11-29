@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { clientIp, rateLimit, sameOrigin } from "@/lib/antispam";
-import { endpoint, forBasket, getCatalogue } from "@/lib/catalogue";
+import { endpoint, forBasket, getCatalogue, memberProductsFor } from "@/lib/catalogue";
+import { getMember } from "@/lib/members";
 import { pickVariant } from "@/lib/variants";
 import { MAX_PER_LINE, MIN_ORDER_GBP } from "@/lib/limits";
 
@@ -65,6 +66,10 @@ export async function POST(req: Request) {
 
   // Prices and variants always come from Shopify, never from the browser. Nothing is quietly dropped or cut: a basket this route
   // cannot sell exactly as it stands is refused with a reason, so the customer is never checked out with something different.
+  // Public products, plus the members-only products THIS signed-in member's tier allows. The member is read from the signed cookie on the
+  // server, never from anything the browser says, so a members-only handle sent by anyone else is simply "unavailable".
+  const member = (body.lines || []).length ? await getMember() : null;
+  const pool = [...forBasket(catalogue.all), ...memberProductsFor(catalogue.members, member ? member.tier : null)];
   const lines: { merchandiseId: string; quantity: number }[] = [];
   const perVariant = new Map<string, number>();
   let subtotal = 0;
@@ -73,7 +78,7 @@ export async function POST(req: Request) {
   for (const l of wanted) {
     const q = Number(l.q);
     if (!Number.isInteger(q) || q < 1 || q > MAX_PER_LINE) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
-    const p = forBasket(catalogue.all).find((x) => x.handle === l.h);
+    const p = pool.find((x) => x.handle === l.h);
     // The size comes from the basket line when it names one of this product's online sizes that is on sale, otherwise the default.
     // A line that names a size we do not offer (or that is sold out) is refused, never swapped for another size.
     const named = typeof l.v === "string" && l.v ? l.v : null;

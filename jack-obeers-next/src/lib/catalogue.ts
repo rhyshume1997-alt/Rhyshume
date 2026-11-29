@@ -6,7 +6,7 @@ import { isAvailable, pickVariant } from "@/lib/variants";
 export type Variant = { id: string; title: string; price: number; available: boolean; stock?: number | null };
 
 export { categoryOf, type Category } from "@/lib/categories";
-import { categoryOf, hiddenReason, type Category } from "@/lib/categories";
+import { categoryOf, hiddenReason, memberTierOf, tierAllows, type Category, type Tier } from "@/lib/categories";
 
 export type Profile = {
   match: string;
@@ -73,8 +73,10 @@ export type Catalogue = {
   collections: Record<string, { title: string; lede: string }>;
   /** Drinks only (beer, cider, wine). The older shelf code uses this. */
   products: Product[];
-  /** Every product Shopify returned, including event tickets and subscriptions. */
+  /** Every PUBLIC product Shopify returned, including event tickets and subscriptions. Members-only products are NOT in here. */
   all: Product[];
+  /** Products tagged members:regular or members:legend. Never shown publicly; offered only to a signed-in member of that tier or above. */
+  members: Product[];
   live: boolean;
 };
 
@@ -196,7 +198,7 @@ function enrich(r: Raw, sample = false): Product {
   const style = profile ? profile.style : styles[0] || (category === "beer" ? "" : r.productType.trim());
   const buy = pickVariant(r.variants);
   const blob = [profile ? profile.style : "", ...r.tags, r.title, r.productType].join(" ");
-  const col: Record<Category, string> = { beer: "beers", cider: "ciders", wine: "wines", events: "events", subscriptions: "subscriptions", deli: "deli", hampers: "hampers", other: "other" };
+  const col: Record<Category, string> = { beer: "beers", cider: "ciders", wine: "wines", events: "events", subscriptions: "subscriptions", deli: "deli", hampers: "hampers", art: "art", merch: "merch", other: "other" };
   return {
     handle: r.handle,
     title: r.title.trim(),
@@ -343,7 +345,7 @@ function sampleCatalogue(): Catalogue {
   const products = SAMPLE.products.map((p) =>
     enrich({ handle: p.handle, title: p.title, description: p.description, productType: p.collection === "ciders" ? "Hard Cider" : p.collection === "wines" ? "Wine" : "Beer", vendor: "", tags: p.tags, image: p.image, variants: p.variants }, true),
   );
-  return { collections: SAMPLE.collections, products, all: products, live: false };
+  return { collections: SAMPLE.collections, products, all: products, members: [], live: false };
 }
 
 /**
@@ -373,11 +375,14 @@ export async function getCatalogue(): Promise<Catalogue> {
   try {
     const stock = await fetchStock(domain, token);
     const nodes = await fetchAll(domain, token);
-    const all = nodes.map((n) => fromNode(n, stock)).filter((p): p is Product => !!p);
+    const everything = nodes.map((n) => fromNode(n, stock)).filter((p): p is Product => !!p);
+    // Members-only products leave the public list here, so nothing on the public site (shelves, pages, search, sitemap, basket, checkout) can show or sell them.
+    const members = everything.filter((p) => memberTierOf(p.tags));
+    const all = everything.filter((p) => !memberTierOf(p.tags));
     reportVisibility(nodes.length, all);
     if (!all.length) return sample;
     const products = all.filter((p) => p.category === "beer" || p.category === "cider" || p.category === "wine");
-    return { collections: SAMPLE.collections, products, all, live: true };
+    return { collections: SAMPLE.collections, products, all, members, live: true };
   } catch (e) {
     console.error("Shopify catalogue failed, using sample data", e);
     return sample;
@@ -385,7 +390,7 @@ export async function getCatalogue(): Promise<Catalogue> {
 }
 
 /** Everything that can go in the basket: drinks, deli, hampers and event tickets. Subscriptions are joined in another way. */
-export const BASKET_CATEGORIES: Category[] = ["beer", "cider", "wine", "deli", "hampers", "events"];
+export const BASKET_CATEGORIES: Category[] = ["beer", "cider", "wine", "deli", "hampers", "events", "art", "merch"];
 export const forBasket = (all: Product[]): Product[] => all.filter((p) => BASKET_CATEGORIES.includes(p.category));
 
 /**
@@ -514,4 +519,13 @@ export async function getBestSellers(all: Product[], max = 6): Promise<Product[]
   } catch {
     return [];
   }
+}
+
+
+/** The members-only products a member of this tier may buy: at or below their tier, in the basket categories. Server side only. */
+export function memberProductsFor(members: Product[], tier: Tier | null | undefined): Product[] {
+  return forBasket(members).filter((p) => {
+    const min = memberTierOf(p.tags);
+    return !!min && tierAllows(tier, min);
+  });
 }

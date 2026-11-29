@@ -78,3 +78,40 @@ export async function deleteEvent(form: FormData): Promise<void> {
   revalidatePath("/owners");
   redirect("/owners");
 }
+
+/* ---------- keezer hire ---------- */
+import { updateBooking } from "@/lib/hire-store";
+import type { HireStatus } from "@/lib/hire";
+
+const NEXT: Record<string, HireStatus[]> = {
+  requested: ["confirmed", "declined", "cancelled"],
+  confirmed: ["collected", "cancelled"],
+  collected: ["completed"],
+};
+
+export async function setHireStatus(form: FormData): Promise<void> {
+  const owner = await getOwner();
+  if (!owner) redirect("/owners");
+  if (!rateLimit(`hire:${owner.name}`, 30, 60_000).ok) redirect("/owners");
+  const id = String(form.get("id") || "");
+  const from = String(form.get("from") || "");
+  const to = String(form.get("to") || "") as HireStatus;
+  if (id && (NEXT[from] || []).includes(to)) {
+    try { await updateBooking(id, { status: to }); } catch (e) { console.error("hire status failed", e); }
+  }
+  revalidatePath("/keezer-hire");
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+export async function logPints(form: FormData): Promise<void> {
+  const owner = await getOwner();
+  if (!owner) redirect("/owners");
+  const id = String(form.get("id") || "");
+  const pints = Number(String(form.get("pints") || ""));
+  if (id && Number.isInteger(pints) && pints >= 0 && pints < 5000) {
+    try { await updateBooking(id, { pints }); } catch (e) { console.error("hire pints failed", e); }
+  }
+  revalidatePath("/owners");
+  redirect("/owners");
+}

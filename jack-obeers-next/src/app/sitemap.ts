@@ -22,6 +22,10 @@ const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekl
   { path: "/events", priority: 0.7, changeFrequency: "weekly" },
   { path: "/draught-club", priority: 0.6, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/legal", priority: 0.2, changeFrequency: "monthly" },
+  { path: "/sponsors", priority: 0.4, changeFrequency: "monthly" },
+  { path: "/art-and-merch", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/keezer-hire", priority: 0.6, changeFrequency: "monthly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

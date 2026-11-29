@@ -5,7 +5,7 @@
  * A product type that matches nothing is "other": no shelf, page, basket or search shows it. That is by design (there is no page for
  * it), but it means a product with an unrecognised or blank type is silently invisible, so hiddenReason() below exists to say so.
  */
-export type Category = "beer" | "cider" | "wine" | "events" | "subscriptions" | "deli" | "hampers" | "other";
+export type Category = "beer" | "cider" | "wine" | "events" | "subscriptions" | "deli" | "hampers" | "art" | "merch" | "other";
 
 export function categoryOf(productType: string): Category {
   const t = productType.trim().toLowerCase();
@@ -13,6 +13,10 @@ export function categoryOf(productType: string): Category {
   if (t.includes("event") || t.includes("ticket")) return "events";
   if (t.includes("subscription") || t.includes("membership")) return "subscriptions";
   if (t.includes("hamper")) return "hampers";
+  // Artwork and merchandise. Michael sets the Shopify product type to "Artwork" or "Merchandise" (these words are the safe ones). Strong words
+  // only, whole words, so a beer style or a wine "Bag in Box" is never taken for merchandise.
+  if (/\b(art|artwork|artworks|art prints?|prints?|posters?|paintings?|illustrations?)\b/.test(t)) return "art";
+  if (/\b(merch|merchandise|clothing|apparel|t-?shirts?|hoodies?|tote bags?|mugs?|coasters?|stickers?|badges?)\b/.test(t)) return "merch";
   if (t.includes("deli") || t.includes("food") || t.includes("snack") || t.includes("cheese") || t.includes("pie") || t.includes("chutney") || t.includes("preserve")) return "deli";
   if (t.includes("cider")) return "cider";
   if (t.includes("wine") || t.includes("prosecco") || t.includes("sparkling")) return "wine";
@@ -49,4 +53,32 @@ export function hiddenReason(p: { category: Category; tags: string[]; productTyp
     if (d < today) return `event date ${d} has passed`;
   }
   return null;
+}
+
+/**
+ * Members-only products. A Shopify product tagged members:regular or members:legend is for Draught Club members only, at that tier or
+ * above. Such a product is taken OUT of the public catalogue (no shelf, page, search, sitemap or basket shows it) and is only ever offered to
+ * a signed-in member whose tier is high enough, checked on the server. Pure, so the website and scripts use the same rule.
+ *
+ * Honest limit: this keeps the product off THIS website. A person who has the product's Shopify address could still buy it from Shopify
+ * directly. A real stop there needs a Shopify rule (see MEMBERSHIP-INTEGRATION.md), which is an approval item and is not set up.
+ */
+export type Tier = "regular" | "legend";
+export const TIER_RANK: Record<Tier, number> = { regular: 1, legend: 2 };
+
+/** The lowest tier a product is for, from its tags, or null when it is a normal public product. */
+export function memberTierOf(tags: string[]): Tier | null {
+  let best: Tier | null = null;
+  for (const t of tags) {
+    const m = /^members?:(regular|legend)$/i.exec(t.trim());
+    if (!m) continue;
+    const tier = m[1].toLowerCase() as Tier;
+    if (!best || TIER_RANK[tier] < TIER_RANK[best]) best = tier;
+  }
+  return best;
+}
+
+/** True when a member of `have` may buy a product meant for `min` and above. A missing member never may. */
+export function tierAllows(have: Tier | null | undefined, min: Tier): boolean {
+  return !!have && TIER_RANK[have] >= TIER_RANK[min];
 }

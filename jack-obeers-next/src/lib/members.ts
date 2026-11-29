@@ -9,7 +9,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * you preview the pages as a Regular or a Legend member. Never set it on the live site.
  */
 
-export type Tier = "regular" | "legend";
+import type { Tier } from "@/lib/categories";
+export type { Tier };
 export type Member = { name: string; tier: Tier; demo: boolean };
 
 const COOKIE = "jo_member";

@@ -60,7 +60,7 @@ test.describe("what the website hides, and why", () => {
     for (const t of ["Pilsner", "pilsner", "Czech Pilsner", "Pilsener", "Pils", "Blonde", "Blonde Beer", "Golden Blonde", "Bitter", "Best Bitter", "Yorkshire Bitter", "  BITTER  "]) expect(categoryOf(t), t).toBe("beer");
   });
   test("look-alikes and everything else keep their old category: Cocktail Bitters and other products stay excluded", () => {
-    for (const t of ["Cocktail Bitters", "Bitters", "Aromatic Bitters", "Pilsners Glass", "Blondes", "Merchandise", "Gift Card", "Artwork", "Spirits", "Soft Drink", "Coffee", ""]) expect(categoryOf(t), JSON.stringify(t)).toBe("other");
+    for (const t of ["Cocktail Bitters", "Bitters", "Aromatic Bitters", "Pilsners Glass", "Blondes", "Gift Card", "Spirits", "Soft Drink", "Coffee", ""]) expect(categoryOf(t), JSON.stringify(t)).toBe("other");
     // the older rules still win where they applied before
     expect(categoryOf("Bitter Cider")).toBe("cider");
     expect(categoryOf("Blonde Wine")).toBe("wine");

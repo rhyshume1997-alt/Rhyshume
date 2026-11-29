@@ -10,6 +10,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { DIRECTIONS_URL, EMAIL, ADDRESS_LINE } from "@/lib/site";
 import { SHOP } from "@/lib/brand";
+import { Sponsors } from "@/components/Sponsors";
 
 export const metadata = pageMeta({
   title: "About us, Michael and Tanya",
@@ -39,6 +40,7 @@ export default async function Page() {
                 </li>
               ))}
             </ul>
+            <div style={{ marginTop: "2rem" }}><Sponsors /></div>
             <h2 className="h3" style={{ marginTop: "2rem" }}>Come and say hello</h2>
             <p>{ADDRESS_LINE}.</p>
             <Hours />
