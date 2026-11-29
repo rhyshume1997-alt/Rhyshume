@@ -16,7 +16,9 @@ const money = (n: number | null, suffix = "") => (n === null ? "agreed when we r
 
 export default async function Page() {
   const today = londonDate();
-  const full = fullDays(await publicBookings());
+  let taken: Awaited<ReturnType<typeof publicBookings>> = [];
+  try { taken = await publicBookings(); } catch (e) { console.error("keezer-hire: could not read bookings", e); }
+  const full = fullDays(taken);
   const price = (await getSettings()).hire;
   return (
     <>
