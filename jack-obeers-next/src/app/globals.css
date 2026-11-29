@@ -2079,12 +2079,13 @@ html[data-xmas="on"] .xkicker::before { content: ""; width: .5rem; height: .5rem
 .hire-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
 .hire-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; }
 .hire-dow { font-size: .75rem; text-align: center; opacity: .65; }
-.hire-day { min-height: 2.75rem; border: 1px solid rgba(0, 0, 0, .15); background: #fff; border-radius: .4rem; font: inherit; cursor: pointer; }
+.hire-day { width: 100%; min-height: 2.75rem; border: 1px solid rgba(0, 0, 0, .15); background: #fff; border-radius: .4rem; font: inherit; cursor: pointer; }
 .hire-day:disabled { opacity: .35; cursor: not-allowed; }
 .hire-day.full:disabled { text-decoration: line-through; background: rgba(0, 0, 0, .08); }
 .hire-day.in { background: rgba(200, 140, 40, .25); }
 .hire-day.on { background: var(--ink, #1d0f0a); color: #fff; }
 .hire-pick { font-weight: 600; }
 .hire-mode { border: 0; padding: 0; display: grid; gap: .5rem; }
-.hire-mode label { display: flex; gap: .6rem; align-items: flex-start; }
+.hire-mode label { display: flex; gap: .7rem; align-items: center; justify-content: flex-start; font-weight: 400; margin-top: 0; }
+.hire-mode input[type="radio"] { flex: none; width: 1.3rem; min-height: 0; height: 1.3rem; padding: 0; margin: 0; border-radius: 50%; accent-color: var(--brass); }
 .hire-done { max-width: 36rem; margin-top: 2rem; }
