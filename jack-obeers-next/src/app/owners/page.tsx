@@ -9,7 +9,8 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, PasswordForm, PriceRowForm, ProductForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm } from "./forms";
+import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
 import { customerReport, type Bucket, type CustomerReport } from "@/lib/customer-report";
 
@@ -42,6 +43,12 @@ export default async function Page() {
   let reportError = false;
   if (owner && priceEditorReady()) {
     try { report = await customerReport(); } catch (e) { console.error("customer report failed", e); reportError = true; }
+  }
+  let members: MemberRow[] = [];
+  let membersError = false;
+  let offers: LiveOffer[] = [];
+  if (owner && !owner.demo && !mustChange && membersLive()) {
+    try { [members, offers] = await Promise.all([listMembers(), getOffers()]); } catch (e) { console.error("members load failed", e); membersError = true; }
   }
   let priceRows: Awaited<ReturnType<typeof listPriceRows>> = [];
   let priceError = false;
@@ -186,6 +193,30 @@ export default async function Page() {
                   <input id="sp-u" name="url" type="url" />
                   <button className="btn" type="submit">Add sponsor</button>
                 </form>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Draught Club members</h2>
+                {!membersLive() ? <p className="note-s">Members work once the shop is connected.</p> : membersError ? <p className="note-s">Could not load the members just now. Try again in a minute.</p> : (
+                  <>
+                    <p className="note-s">Add a member, then give them the sign-up code. They use it once at jackobeers.com/members to choose their own password. Lost a password? Press &ldquo;New sign-up code&rdquo; and give them the new one.</p>
+                    <MemberForm siteKey={turnstileSiteKey()} />
+                    {members.length === 0 ? <p className="note-s">No members yet.</p> : (
+                      <ul className="own-list">
+                        {members.map((m) => (
+                          <li key={m.id}>
+                            <div><b>{m.name}</b><small>{m.email} · {m.tier === "legend" ? "The Legend" : "The Regular"} · {m.claimed ? "signed up" : "waiting for their code"}</small></div>
+                            <MemberRowActions id={m.id} tier={m.tier} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <h2 className="h3" style={{ marginTop: "2.5rem" }}>Member offers</h2>
+                    <p className="note-s">What members see on their page. Switch one off to hide it without deleting it.</p>
+                    <ul className="own-list">
+                      {offers.map((o) => (<li key={o.id}><OfferForm offer={o} /></li>))}
+                    </ul>
+                    <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add an offer</h3>
+                    <OfferForm />
+                  </>
+                )}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Add a product</h2>
                 {priceEditorReady() ? <ProductForm siteKey={turnstileSiteKey()} types={PRODUCT_TYPES} /> : <p className="note-s">Adding products works once the shop is connected.</p>}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Product prices</h2>

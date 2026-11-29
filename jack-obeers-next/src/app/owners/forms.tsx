@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -139,6 +139,75 @@ export function ProductForm({ siteKey, types }: { siteKey: string | null; types:
       <input id="p-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
       <SpamGuard siteKey={siteKey} resetKey={state} />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Adding…" : "Add the product"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status">{state.message}</p>}
+    </form>
+  );
+}
+
+export function MemberForm({ siteKey }: { siteKey: string | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(addMember, undefined);
+  return (
+    <form action={action} className="own-form">
+      <div className="own-row">
+        <div><label htmlFor="mb-name">Name</label><input id="mb-name" name="name" type="text" maxLength={80} required /></div>
+        <div><label htmlFor="mb-email">Email</label><input id="mb-email" name="email" type="email" required /></div>
+        <div>
+          <label htmlFor="mb-tier">Membership</label>
+          <select id="mb-tier" name="tier" required defaultValue="regular"><option value="regular">The Regular</option><option value="legend">The Legend</option></select>
+        </div>
+      </div>
+      <SpamGuard siteKey={siteKey} resetKey={state} />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Adding…" : "Add the member"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function MemberRowActions({ id, tier }: { id: string; tier: "regular" | "legend" }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(changeMember, undefined);
+  const other = tier === "regular" ? "legend" : "regular";
+  return (
+    <form action={action} style={{ display: "grid", gap: ".4rem", justifyItems: "end" }}>
+      <input type="hidden" name="id" value={id} />
+      <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+        <button className="btn dk sm" name="intent" value="code" disabled={pending} type="submit">New sign-up code</button>
+        <button className="btn dk sm" name="intent" value={other} disabled={pending} type="submit">Make {other === "legend" ? "a Legend" : "a Regular"}</button>
+        <button className="btn dk sm" name="intent" value="remove" disabled={pending} type="submit">Remove</button>
+      </div>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function OfferForm({ offer }: { offer?: { id: string; title: string; text: string; how: string; min: "regular" | "legend"; on: boolean } }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveOffer, undefined);
+  const k = offer ? offer.id : "new";
+  return (
+    <form action={action} className="own-form" key={state?.ok && !offer ? state.message : k}>
+      <input type="hidden" name="id" value={offer?.id || ""} />
+      <label htmlFor={`of-t-${k}`}>Offer title</label>
+      <input id={`of-t-${k}`} name="title" type="text" maxLength={80} defaultValue={offer?.title || ""} required />
+      <label htmlFor={`of-x-${k}`}>What members get</label>
+      <input id={`of-x-${k}`} name="text" type="text" maxLength={240} defaultValue={offer?.text || ""} required />
+      <label htmlFor={`of-h-${k}`}>How they get it (optional)</label>
+      <input id={`of-h-${k}`} name="how" type="text" maxLength={160} defaultValue={offer?.how || ""} />
+      <div className="own-row">
+        <div>
+          <label htmlFor={`of-m-${k}`}>Who gets it</label>
+          <select id={`of-m-${k}`} name="min" defaultValue={offer?.min || "regular"}><option value="regular">Everyone (Regular and Legend)</option><option value="legend">The Legend only</option></select>
+        </div>
+        <div>
+          <label htmlFor={`of-o-${k}`}>Showing on the members page</label>
+          <input id={`of-o-${k}`} name="on" type="checkbox" defaultChecked={offer ? offer.on : true} />
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+        <button className="btn" name="intent" value="save" disabled={pending} type="submit">{offer ? "Save" : "Add the offer"}</button>
+        {offer && <button className="btn dk sm" name="intent" value="delete" disabled={pending} type="submit">Delete</button>}
+      </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status">{state.message}</p>}
     </form>

@@ -7,7 +7,8 @@ import { headers } from "next/headers";
 import { sendMail } from "@/lib/notify";
 import { checkImage, cleanPrice, createShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice } from "@/lib/product-prices";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
-import { multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
+import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
+import { createMember, getOffers, newClaimCode, removeMember, saveOffers, setMemberTier } from "@/lib/member-store";
 import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
 
 export type FormState = { ok?: boolean; error?: string; message?: string } | undefined;
@@ -279,4 +280,95 @@ export async function toggleProduct(form: FormData): Promise<void> {
   revalidatePath("/owners");
   revalidatePath("/", "layout");
   redirect("/owners");
+}
+
+/* ---------------- Draught Club members and offers ---------------- */
+
+async function memberOwner(): Promise<{ name: string } | { error: string }> {
+  const owner = await getOwner();
+  if (!owner) return { error: "Please sign in again." };
+  if (owner.demo) return { error: "The demo login cannot change members." };
+  if (!(await hasOwnPassword(owner.name))) return { error: "Choose your own password first." };
+  return { name: owner.name };
+}
+
+export async function addMember(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await memberOwner();
+  if ("error" in o) return o;
+  const guard = await guardForm(form, await visitorIp(), "member-add", { limit: 20, windowMs: 15 * 60_000 });
+  if (!guard.ok) return guard.kind === "bot" ? { ok: true, message: "Added." } : { error: guard.message };
+  const name = cleanName(form.get("name")).slice(0, 80);
+  const email = cleanEmail(form.get("email"));
+  const tier = String(form.get("tier"));
+  if (name.length < 2) return { error: "Type the member's name." };
+  if (!email) return { error: "Type a real email address for them." };
+  if (tier !== "regular" && tier !== "legend") return { error: "Pick The Regular or The Legend." };
+  try {
+    const { code } = await createMember({ name, email, tier });
+    console.log(`[owners] ${o.name} added a ${tier} member`);
+    revalidatePath("/owners");
+    return { ok: true, message: `Added ${name}. Their sign-up code is ${code}. Give it to them now, it is not shown again. It works for 14 days at jackobeers.com/members.` };
+  } catch (e) {
+    console.error("add member failed", e);
+    return { error: "Could not add them. Nothing was saved." };
+  }
+}
+
+export async function changeMember(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await memberOwner();
+  if ("error" in o) return o;
+  const id = String(form.get("id") || "");
+  const intent = String(form.get("intent") || "");
+  if (!id.startsWith("gid://shopify/Customer/")) return { error: "Could not find that member." };
+  try {
+    if (intent === "code") {
+      const code = await newClaimCode(id);
+      return { ok: true, message: `New sign-up code: ${code}. Give it to them now, it is not shown again. Their old password stops working.` };
+    }
+    if (intent === "remove") {
+      await removeMember(id);
+      revalidatePath("/owners");
+      return { ok: true, message: "Removed. They can no longer sign in." };
+    }
+    if (intent === "regular" || intent === "legend") {
+      await setMemberTier(id, intent);
+      revalidatePath("/owners");
+      return { ok: true, message: `Now ${intent === "legend" ? "The Legend" : "The Regular"}.` };
+    }
+    return { error: "Nothing to do." };
+  } catch (e) {
+    console.error("change member failed", e);
+    return { error: "Could not do that. Nothing was changed." };
+  }
+}
+
+export async function saveOffer(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await memberOwner();
+  if ("error" in o) return o;
+  const id = String(form.get("id") || "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
+  const intent = String(form.get("intent") || "save");
+  try {
+    const list = await getOffers();
+    if (intent === "delete") {
+      await saveOffers(list.filter((x) => x.id !== id));
+      revalidatePath("/owners"); revalidatePath("/members");
+      return { ok: true, message: "Offer removed." };
+    }
+    const title = stripLinks(oneLine(form.get("title"), 80));
+    const text = stripLinks(oneLine(form.get("text"), 240));
+    const how = stripLinks(oneLine(form.get("how"), 160));
+    const min: "regular" | "legend" = String(form.get("min")) === "legend" ? "legend" : "regular";
+    const on = form.get("on") === "on";
+    if (title.length < 3) return { error: "Give the offer a title." };
+    if (text.length < 3) return { error: "Say what the offer is." };
+    const next = id
+      ? list.map((x) => (x.id === id ? { ...x, title, text, how, min, on } : x))
+      : [...list, { id: `o${Date.now().toString(36)}`, title, text, how, min, on } as typeof list[number]];
+    await saveOffers(next);
+    revalidatePath("/owners"); revalidatePath("/members");
+    return { ok: true, message: id ? "Saved." : `Added "${title}".` };
+  } catch (e) {
+    console.error("save offer failed", e);
+    return { error: "Could not save that. Nothing was changed." };
+  }
 }

@@ -1,7 +1,8 @@
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue, memberProductsFor } from "@/lib/catalogue";
 import { MerchCard } from "@/components/MerchCard";
-import { OFFERS } from "@/lib/offers";
+import { getOffers, membersLive } from "@/lib/member-store";
+import { MemberClaimForm, MemberLoginForm } from "./forms";
 import { sizeLabel } from "@/lib/variants";
 import { memberTierOf, tierAllows } from "@/lib/categories";
 import { demoOn, getMember, type Tier } from "@/lib/members";
@@ -18,6 +19,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const check = (await searchParams).check === "failed";
   const catalogue = await getCatalogue();
   const member = await getMember();
+  const offers = (await getOffers()).filter((o) => o.on);
   const mine = member ? memberProductsFor(catalogue.members, member.tier) : [];
   const locked = member ? catalogue.members.filter((p) => { const t = memberTierOf(p.tags); return t && !tierAllows(member.tier, t); }).length : 0;
   return (
@@ -35,6 +37,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
               <>
                 <h2 className="h3">Sign in</h2>
                 <p className="lede">This is the members&rsquo; area for the Draught Club.</p>
+                {membersLive() && (
+                  <>
+                    <MemberLoginForm siteKey={turnstileSiteKey()} />
+                    <h2 className="h3" style={{ marginTop: "2rem" }}>First time here?</h2>
+                    <p>When you join, the shop gives you a sign-up code. Use it here once, choose a password, and you are in. Lost your password? Ask the shop for a new code.</p>
+                    <MemberClaimForm siteKey={turnstileSiteKey()} />
+                  </>
+                )}
                 <p>Not a member yet? <a href="/draught-club">See the two memberships</a>.</p>
                 {demoOn() && (
                   <form action={demoSignIn} className="own-warn">
@@ -54,7 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                 </div>
                 <h2 className="h3" style={{ marginTop: "1.6rem" }}>Your offers</h2>
                 <ul className="mem-grid">
-                  {OFFERS.map((o) => {
+                  {offers.map((o) => {
                     const open = rank[member.tier] >= rank[o.min];
                     return (
                       <li key={o.title} className={"hcard " + (open ? "" : "locked")}>
