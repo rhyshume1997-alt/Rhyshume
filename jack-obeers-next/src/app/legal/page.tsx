@@ -22,9 +22,9 @@ export default function Page() {
           <div className="wrap">
             <h2 className="h3">The name and the bull</h2>
             <p>{TRADEMARK_LINE}</p>
-            <p>You will see a small {TM} next to the name. It means we use <b>Jack O’Beers</b> and Jack the bull as our brand and we treat them as ours. Please do not use them in a way that suggests your business is ours, or is linked to us.</p>
-            <h2 className="h3">What {TM} does and does not mean</h2>
-            <p>{TM} is a plain claim of ownership. It does not need to be registered. It is <b>not</b> the same as the registered mark (a letter R in a circle), and we do not use that mark, because {LEGAL.registered ? `the name is registered${LEGAL.registrationNumber ? ` (${LEGAL.registrationNumber})` : ""}` : "the name is not registered as a trade mark"}. Registering it later would give stronger legal protection, and if that happens this page will say so.</p>
+            <p>You will see a small {TM} next to the name. It means <b>Jack O’Beers</b> is a registered trade mark, and Jack the bull is part of our brand. Please do not use them in a way that suggests your business is ours, or is linked to us.</p>
+            <h2 className="h3">What {TM} means</h2>
+            <p>The circled R means the name is registered as a trade mark, which gives it legal protection. Only the registered owner can use it, so please do not use it for another business.</p>
             <h2 className="h3">Copyright</h2>
             <p>{copyrightLine()} That covers the design of this site and the words and pictures we made for it.</p>
             <p>Product descriptions, pictures and logos supplied by breweries, cider makers and wine producers belong to them. We show the names and labels of the drinks we sell only so you can tell what you are buying.</p>
