@@ -1,6 +1,6 @@
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
-import { authStatus, getOwner } from "@/lib/auth";
+import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
 import { addSponsor, deleteEvent, logout, logPints, removeSponsor, savePrices, setHireStatus } from "./actions";
 import { getSettings } from "@/lib/settings-store";
@@ -9,7 +9,7 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm } from "./forms";
+import { EventForm, LoginForm, PasswordForm } from "./forms";
 
 export const metadata = { title: "Owners", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -25,9 +25,10 @@ export default async function Page() {
   const owner = await getOwner();
   const status = authStatus();
   const backend = eventsBackend();
-  const events = owner ? await listOwnerEvents() : [];
+  const mustChange = !!owner && !owner.demo && !(await hasOwnPassword(owner.name));
+  const events = owner && !mustChange ? await listOwnerEvents() : [];
   const settings = owner ? await getSettings() : null;
-  const hires = owner ? (await listBookings()).filter((b) => HOLDING.includes(b.status) || b.status === "completed").reverse() : [];
+  const hires = owner && !mustChange ? (await listBookings()).filter((b) => HOLDING.includes(b.status) || b.status === "completed").reverse() : [];
   return (
     <>
       <main id="main">
@@ -55,6 +56,14 @@ export default async function Page() {
                   {owner.demo && <span className="tbc">demo login</span>}
                   <form action={logout} style={{ display: "inline" }}><button className="btn ghost on-cream sm" style={{ color: "var(--ink)" }} type="submit">Sign out</button></form>
                 </div>
+                {mustChange ? (
+                  <>
+                    <h2 className="h3">Choose your own password</h2>
+                    <p>You signed in with a starter password. Pick one only you know, then everything else on this page opens up.</p>
+                    <PasswordForm />
+                  </>
+                ) : (
+                <>
                 {backend === "mock" && (
                   <p className="own-warn"><b>Practice mode.</b> Events added here are not in Shopify and disappear when the site restarts. They do show on the Events page so you can see how it looks.</p>
                 )}
@@ -159,6 +168,10 @@ export default async function Page() {
                   <input id="sp-u" name="url" type="url" />
                   <button className="btn" type="submit">Add sponsor</button>
                 </form>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Change my password</h2>
+                <PasswordForm />
+                </>
+                )}
               </>
             )}
           </div>

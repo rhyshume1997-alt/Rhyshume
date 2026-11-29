@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { storedHashes, saveHash } from "@/lib/owner-store";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 /**
@@ -41,10 +42,19 @@ export function hashPassword(password: string, salt = randomBytes(16).toString("
   return { salt, hash: scryptSync(password, Buffer.from(salt, "hex"), 64).toString("hex") };
 }
 
-export function checkLogin(nameRaw: string, password: string): Owner | null {
+/** True once this person has chosen their own password (the starter one in OWNER_USERS is only for the first sign-in). */
+export async function hasOwnPassword(name: string): Promise<boolean> {
+  return !!(await storedHashes())[name.toLowerCase()];
+}
+
+export async function setOwnPassword(name: string, password: string): Promise<void> {
+  await saveHash(name, hashPassword(password));
+}
+
+export async function checkLogin(nameRaw: string, password: string): Promise<Owner | null> {
   const name = nameRaw.trim().toLowerCase();
   if (!name || !password || password.length > 200) return null;
-  const u = users()[name];
+  const u = (await storedHashes())[name] || users()[name];
   // always do one hash so a wrong name and a wrong password take about the same time
   const probe = hashPassword(password, u ? u.salt : "00".repeat(16)).hash;
   if (u && probe.length === u.hash.length && timingSafeEqual(Buffer.from(probe), Buffer.from(u.hash))) return { name, demo: false };

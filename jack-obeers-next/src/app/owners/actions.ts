@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { checkLogin, endSession, getOwner, startSession } from "@/lib/auth";
+import { checkLogin, endSession, getOwner, setOwnPassword, startSession } from "@/lib/auth";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
 import { multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
 import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
@@ -24,7 +24,7 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
   // Also slow down one account being attacked from many addresses.
   const byName = rateLimit(`login:name:${name.toLowerCase()}`, 6, 15 * 60_000);
   if (!byName.ok) return { error: `Too many attempts. Please wait ${minutes(byName.retryAfterMs)} minutes and try again.` };
-  const owner = checkLogin(name, String(form.get("password") || ""));
+  const owner = await checkLogin(name, String(form.get("password") || ""));
   if (!owner) {
     await wait(700); // slows down guessing
     return { error: "That name or password is not right." };
@@ -164,4 +164,22 @@ export async function removeSponsor(form: FormData): Promise<void> {
   revalidatePath("/about");
   revalidatePath("/owners");
   redirect("/owners");
+}
+
+export async function changePassword(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await getOwner();
+  if (!owner) return { error: "Please sign in again." };
+  if (owner.demo) return { error: "The demo login cannot change its password." };
+  if (!rateLimit(`pw:${owner.name}`, 6, 15 * 60_000).ok) return { error: "Too many tries. Please wait a few minutes." };
+  const now = String(form.get("current") || "");
+  const next = String(form.get("next") || "");
+  const again = String(form.get("again") || "");
+  if (!(await checkLogin(owner.name, now))) { await wait(700); return { error: "Your current password is not right." }; }
+  if (next.length < 10) return { error: "Choose a password of at least 10 characters." };
+  if (next.length > 200) return { error: "That password is too long." };
+  if (next !== again) return { error: "The two new passwords do not match." };
+  if (next === now) return { error: "Choose a different password from the one you have now." };
+  try { await setOwnPassword(owner.name, next); } catch (e) { console.error("password save failed", e); return { error: "Could not save it. Nothing has changed." }; }
+  revalidatePath("/owners");
+  return { ok: true, message: "Password changed. Use it next time you sign in." };
 }

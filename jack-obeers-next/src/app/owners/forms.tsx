@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { createEvent, login, type FormState } from "./actions";
+import { changePassword, createEvent, login, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -43,6 +43,22 @@ export function EventForm({ siteKey }: { siteKey: string | null }) {
       <textarea id="e-desc" name="description" rows={4} maxLength={1000} />
       <SpamGuard siteKey={siteKey} resetKey={state} />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Adding…" : "Add the event"}</button>
+      <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+export function PasswordForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(changePassword, undefined);
+  return (
+    <form action={action} className="own-form" key={state?.ok ? "done" : "f"}>
+      <label htmlFor="pw-c">Your current password</label>
+      <input id="pw-c" name="current" type="password" autoComplete="current-password" required />
+      <label htmlFor="pw-n">New password (at least 10 characters)</label>
+      <input id="pw-n" name="next" type="password" autoComplete="new-password" minLength={10} required />
+      <label htmlFor="pw-a">New password again</label>
+      <input id="pw-a" name="again" type="password" autoComplete="new-password" minLength={10} required />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Change my password"}</button>
       <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
     </form>
   );

@@ -37,3 +37,10 @@ test("saved settings are cleaned: bad prices become unset, only https links kept
   expect(s.hire).toMatchObject({ pricePerDay: null, deposit: null, pricePerPint: 3.46, deliveryFee: 15 });
   expect(s.sponsors.map((x) => [x.name, x.url])).toEqual([["Club", undefined], ["Ok", "https://ok.co"]]);
 });
+
+import { hashPassword } from "../src/lib/auth";
+test("password hashes are salted and repeatable for the same salt", () => {
+  const a = hashPassword("a long password");
+  expect(hashPassword("a long password", a.salt).hash).toBe(a.hash);
+  expect(hashPassword("another long one", a.salt).hash).not.toBe(a.hash);
+});
