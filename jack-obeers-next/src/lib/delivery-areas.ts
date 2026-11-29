@@ -1,8 +1,7 @@
 /**
  * Postcode eligibility for local delivery. CONFIGURATION ONLY, NOT ENFORCEMENT.
  *
- * The accepted list comes from Michael and has NOT been supplied, so DELIVERY_POSTCODES is empty and the check answers
- * "unconfigured" for everything. Nothing on the site calls it yet: it is ready to be wired in once a list is approved.
+ * The list is a PROPOSAL awaiting Michael's confirmation (see DELIVERY_POSTCODES). Nothing on the site calls it yet: it is ready to be wired in once a list is approved.
  * Nothing here invents coverage: no postcode is accepted unless it is in the supplied list.
  *
  * IMPORTANT: this runs on the website. It can only tell a visitor what the list says. It cannot stop anyone reaching Shopify's
@@ -13,7 +12,10 @@
  *   a whole postcode ("G62 8PG"), a postcode sector (written WITH a space: "G62 8", every postcode starting that way), or an outward
  *   code ("G62", every postcode in that district). Use the most specific form Michael can give.
  */
-export const DELIVERY_POSTCODES: string[] = [];
+// PROPOSED by Rhys (29 Nov 2026) from public postcode listings and a second opinion, NOT yet confirmed by Michael.
+// Sector level, so slightly wider than the three places: G61 4 also covers other parts of Bearsden, and G63 9 also covers
+// Blanefield and Killearn. Michael should confirm or narrow this (whole postcodes are possible).
+export const DELIVERY_POSTCODES: string[] = ["G62 6", "G62 7", "G62 8", "G61 4", "G63 9"];
 
 export type PostcodeResult =
   | { status: "invalid" } // not shaped like a UK postcode

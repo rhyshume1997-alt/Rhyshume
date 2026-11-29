@@ -102,7 +102,7 @@ test("size variants: only 500ml and 1 litre are sold online, 250ml is never offe
 });
 
 test("postcode check: unconfigured until a list is supplied, never invents coverage, says nothing is enforced", () => {
-  expect(checkPostcode("G62 8PG")).toEqual({ status: "unconfigured" });
+  expect(checkPostcode("G62 8PG", [])).toEqual({ status: "unconfigured" });
   expect(checkPostcode("not a postcode")).toEqual({ status: "invalid" });
   expect(normalisePostcode("g628pg")).toBe("G62 8PG");
   const list = ["G62 8PG", "G61 4", "G63"];
@@ -114,7 +114,9 @@ test("postcode check: unconfigured until a list is supplied, never invents cover
   expect(checkPostcode("G6 3AB", list).status).toBe("not-listed"); // G6 is not G63
   expect(checkPostcode("G61 4XY", ["G6 1"]).status).toBe("not-listed"); // "G6 1" is sector 1 of G6, not the G61 district
   expect(checkPostcode("G6 1AB", ["G6 1"]).status).toBe("listed");
-  expect(DELIVERY_POSTCODES).toEqual([]); // the shipped list is empty until Michael supplies one
+  expect(DELIVERY_POSTCODES).toEqual(["G62 6", "G62 7", "G62 8", "G61 4", "G63 9"]); // proposed list, awaiting Michael's confirmation
+  expect(checkPostcode("G62 8PG").status).toBe("listed");
+  expect(checkPostcode("G1 1AA").status).toBe("not-listed");
 });
 
 /** Size variants in the browser. The test shop (FAKE_SIZES) has a draught lager with 250ml, 500ml and 1 litre. */

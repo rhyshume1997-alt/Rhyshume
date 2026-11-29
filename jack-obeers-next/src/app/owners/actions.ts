@@ -2,9 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
+import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
 import { sendMail } from "@/lib/notify";
+import { cleanPrice, setVariantPrice } from "@/lib/product-prices";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
 import { multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
 import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
@@ -216,4 +217,23 @@ export async function resetPassword(_prev: FormState, form: FormData): Promise<F
   if (next !== again) return { error: "The two passwords do not match." };
   try { await setOwnPassword(name, next); } catch (e) { console.error("reset save failed", e); return { error: "Could not save it. Nothing has changed." }; }
   return { ok: true, message: "Password changed. You can sign in with it now." };
+}
+
+export async function saveProductPrice(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await getOwner();
+  if (!owner) return { error: "Please sign in again." };
+  if (owner.demo) return { error: "The demo login cannot change prices." };
+  if (!(await hasOwnPassword(owner.name))) return { error: "Choose your own password first." };
+  if (!rateLimit(`price:${owner.name}`, 40, 15 * 60_000).ok) return { error: "Too many changes at once. Please wait a few minutes." };
+  const price = cleanPrice(form.get("price"));
+  if (!price) return { error: "Type a price in pounds, like 4.50." };
+  try {
+    await setVariantPrice(String(form.get("productId") || ""), String(form.get("variantId") || ""), price);
+  } catch (e) {
+    console.error("price save failed", e);
+    return { error: "Could not save it. Nothing has changed." };
+  }
+  console.log(`[owners] ${owner.name} set ${String(form.get("variantId")).split("/").pop()} to ${price}`);
+  revalidatePath("/", "layout");
+  return { ok: true, message: `Saved £${price}. It shows on the site within about 5 minutes.` };
 }

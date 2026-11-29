@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -91,6 +91,21 @@ export function ResetForm({ token }: { token: string }) {
       <input id="r-again" name="again" type="password" autoComplete="new-password" minLength={10} required />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save new password"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
+    </form>
+  );
+}
+
+export function PriceRowForm({ productId, variantId, price }: { productId: string; variantId: string; price: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveProductPrice, undefined);
+  return (
+    <form action={action} style={{ display: "flex", gap: ".5rem", alignItems: "center", flexWrap: "wrap" }}>
+      <input type="hidden" name="productId" value={productId} />
+      <input type="hidden" name="variantId" value={variantId} />
+      <span aria-hidden="true">£</span>
+      <input name="price" defaultValue={price} inputMode="decimal" aria-label="Price in pounds" style={{ width: "6rem", minHeight: "2.5rem" }} />
+      <button className="btn dk sm" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+      {state?.error && <small role="alert" className="own-err">{state.error}</small>}
+      {state?.message && <small role="status">{state.message}</small>}
     </form>
   );
 }

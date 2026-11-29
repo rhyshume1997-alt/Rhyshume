@@ -9,7 +9,8 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, PasswordForm } from "./forms";
+import { EventForm, LoginForm, PasswordForm, PriceRowForm } from "./forms";
+import { listPriceRows, priceEditorReady } from "@/lib/product-prices";
 
 export const metadata = { title: "Owners", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -28,6 +29,9 @@ export default async function Page() {
   const mustChange = !!owner && !owner.demo && !(await hasOwnPassword(owner.name));
   const events = owner && !mustChange ? await listOwnerEvents() : [];
   const settings = owner ? await getSettings() : null;
+  let priceRows: Awaited<ReturnType<typeof listPriceRows>> = [];
+  let priceError = false;
+  if (owner && !owner.demo && !mustChange && priceEditorReady()) { try { priceRows = await listPriceRows(); } catch (e) { console.error("price list failed", e); priceError = true; } }
   const hires = owner && !mustChange ? (await listBookings()).filter((b) => HOLDING.includes(b.status) || b.status === "completed").reverse() : [];
   return (
     <>
@@ -168,6 +172,18 @@ export default async function Page() {
                   <input id="sp-u" name="url" type="url" />
                   <button className="btn" type="submit">Add sponsor</button>
                 </form>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Product prices</h2>
+                {priceError ? <p className="note-s">Could not load the products just now. Try again in a minute, or use Shopify.</p> : !priceRows.length ? <p className="note-s">Product prices appear here once the shop is connected.</p> : (
+                  <ul className="own-list">
+                    {priceRows.map((r) => (
+                      <li key={r.variantId}>
+                        <div><b>{r.title}</b>{r.variant ? ` (${r.variant})` : ""}<small>{r.type || "No type"}{r.status !== "ACTIVE" ? ` · ${r.status.toLowerCase()}` : ""}</small></div>
+                        <PriceRowForm productId={r.productId} variantId={r.variantId} price={r.price} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="note-s">This changes the real price in Shopify. Photos, descriptions, stock and new products are done in Shopify itself.</p>
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Where to change things</h2>
                 <ul className="own-help">
                   <li><b>On this page:</b> events, keezer hire requests and prices, sponsors, your password.</li>
