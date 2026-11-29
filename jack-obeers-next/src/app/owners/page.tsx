@@ -2,7 +2,9 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
-import { deleteEvent, logout, logPints, setHireStatus } from "./actions";
+import { addSponsor, deleteEvent, logout, logPints, removeSponsor, savePrices, setHireStatus } from "./actions";
+import { getSettings } from "@/lib/settings-store";
+import { notifyReady } from "@/lib/notify";
 import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
@@ -24,6 +26,7 @@ export default async function Page() {
   const status = authStatus();
   const backend = eventsBackend();
   const events = owner ? await listOwnerEvents() : [];
+  const settings = owner ? await getSettings() : null;
   const hires = owner ? (await listBookings()).filter((b) => HOLDING.includes(b.status) || b.status === "completed").reverse() : [];
   return (
     <>
@@ -83,12 +86,25 @@ export default async function Page() {
                 )}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Keezer hire</h2>
                 {hireBackend() === "mock" && <p className="own-warn"><b>Practice mode.</b> Hire requests are kept in memory only and disappear when the site restarts. Nobody is told about a new request, so check here.</p>}
-                {HIRE.commissionNote && <p className="note-s">Commission: {HIRE.commissionNote}</p>}
+                {!notifyReady() && <p className="own-warn"><b>Email alerts are off.</b> Nobody is emailed when a request comes in, so check this page.</p>}
+                <form action={savePrices} className="own-form" style={{ marginBottom: "1.5rem" }}>
+                  <h3 className="h3">Prices, in pounds</h3>
+                  <div className="own-row">
+                    <div><label htmlFor="pr-day">Per day</label><input id="pr-day" name="pricePerDay" inputMode="decimal" defaultValue={settings!.hire.pricePerDay ?? ""} /></div>
+                    <div><label htmlFor="pr-dep">Deposit</label><input id="pr-dep" name="deposit" inputMode="decimal" defaultValue={settings!.hire.deposit ?? ""} /></div>
+                    <div><label htmlFor="pr-pint">Per pint poured</label><input id="pr-pint" name="pricePerPint" inputMode="decimal" defaultValue={settings!.hire.pricePerPint ?? ""} /></div>
+                    <div><label htmlFor="pr-del">Delivery and collection</label><input id="pr-del" name="deliveryFee" inputMode="decimal" defaultValue={settings!.hire.deliveryFee ?? ""} /></div>
+                  </div>
+                  <label htmlFor="pr-com">Commission note (only for you, never shown to customers)</label>
+                  <input id="pr-com" name="commissionNote" defaultValue={settings!.hire.commissionNote ?? ""} />
+                  <button className="btn" type="submit">Save prices</button>
+                  <p className="note-s">Leave a box empty if the price is not decided. The website then says it is agreed when we reply.</p>
+                </form>
                 {hires.length === 0 ? <p>No hire requests yet.</p> : (
                   <ul className="own-list">
                     {hires.map((b) => {
                       const next: Record<string, [HireStatus, string][]> = { requested: [["confirmed", "Confirm"], ["declined", "Decline"]], confirmed: [["collected", "Mark as out with customer"], ["cancelled", "Cancel"]], collected: [["completed", "Mark as returned and done"]] };
-                      const bill = b.pints != null ? settle(b, b.pints) : null;
+                      const bill = b.pints != null ? settle(b, b.pints, { ...HIRE, ...settings!.hire }) : null;
                       return (
                         <li key={b.id}>
                           <div>
@@ -125,6 +141,24 @@ export default async function Page() {
                     })}
                   </ul>
                 )}
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Sponsors</h2>
+                <ul className="own-list">
+                  {settings!.sponsors.map((sp) => (
+                    <li key={sp.name}>
+                      <div><b>{sp.name}</b>{sp.note ? <><br /><small>{sp.note}</small></> : null}</div>
+                      <form action={removeSponsor}><input type="hidden" name="name" value={sp.name} /><button className="btn dk sm" type="submit">Remove</button></form>
+                    </li>
+                  ))}
+                </ul>
+                <form action={addSponsor} className="own-form">
+                  <label htmlFor="sp-n">Add a sponsor</label>
+                  <input id="sp-n" name="name" maxLength={80} required />
+                  <label htmlFor="sp-note">One line about them (optional)</label>
+                  <input id="sp-note" name="note" maxLength={140} />
+                  <label htmlFor="sp-u">Their website, starting https:// (optional)</label>
+                  <input id="sp-u" name="url" type="url" />
+                  <button className="btn" type="submit">Add sponsor</button>
+                </form>
               </>
             )}
           </div>

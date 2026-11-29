@@ -26,7 +26,7 @@ const g = globalThis as unknown as { __joHire?: HireBooking[] };
 const mock = (): HireBooking[] => (g.__joHire ||= []);
 
 /* ---------- shopify ---------- */
-async function admin<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+export async function admin<T>(query: string, variables: Record<string, unknown>): Promise<T> {
   const res = await fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/admin/api/${ADMIN_VERSION}/graphql.json`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": process.env.SHOPIFY_ADMIN_TOKEN as string },

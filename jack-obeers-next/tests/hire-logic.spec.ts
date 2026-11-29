@@ -30,3 +30,10 @@ test("art, merch and member tags", () => {
   expect(memberTierOf(["members:legend", "members:regular"])).toBe("regular");
   expect(tierAllows("regular", "legend")).toBe(false);
 });
+
+import { clean } from "../src/lib/settings-store";
+test("saved settings are cleaned: bad prices become unset, only https links kept", () => {
+  const s = clean({ hire: { pricePerDay: -5, deposit: "50", pricePerPint: 3.456, deliveryFee: 15 }, sponsors: [{ name: " Club ", url: "http://x.co" }, { name: "" }, { name: "Ok", url: "https://ok.co" }] });
+  expect(s.hire).toMatchObject({ pricePerDay: null, deposit: null, pricePerPint: 3.46, deliveryFee: 15 });
+  expect(s.sponsors.map((x) => [x.name, x.url])).toEqual([["Club", undefined], ["Ok", "https://ok.co"]]);
+});

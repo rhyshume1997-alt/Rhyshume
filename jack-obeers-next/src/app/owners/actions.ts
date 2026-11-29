@@ -115,3 +115,53 @@ export async function logPints(form: FormData): Promise<void> {
   revalidatePath("/owners");
   redirect("/owners");
 }
+
+import { getSettings, saveSettings } from "@/lib/settings-store";
+
+const money = (v: FormDataEntryValue | null): number | null => {
+  const t = String(v ?? "").replace(/[£,\s]/g, "");
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 && n <= 10000 ? n : null;
+};
+
+export async function savePrices(form: FormData): Promise<void> {
+  const owner = await getOwner();
+  if (!owner) redirect("/owners");
+  const cur = await getSettings();
+  const note = oneLine(form.get("commissionNote"), 300);
+  try {
+    await saveSettings({ ...cur, hire: { pricePerDay: money(form.get("pricePerDay")), deposit: money(form.get("deposit")), pricePerPint: money(form.get("pricePerPint")), deliveryFee: money(form.get("deliveryFee")), commissionNote: note || null } });
+  } catch (e) { console.error("save prices failed", e); }
+  revalidatePath("/keezer-hire");
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+export async function addSponsor(form: FormData): Promise<void> {
+  const owner = await getOwner();
+  if (!owner) redirect("/owners");
+  const name = stripLinks(oneLine(form.get("name"), 80));
+  const note = stripLinks(oneLine(form.get("note"), 140));
+  const url = String(form.get("url") || "").trim();
+  if (name) {
+    const cur = await getSettings();
+    try { await saveSettings({ ...cur, sponsors: [...cur.sponsors.filter((s) => s.name !== name), { name, note: note || undefined, url: /^https:\/\//.test(url) ? url : undefined }] }); } catch (e) { console.error("add sponsor failed", e); }
+  }
+  revalidatePath("/sponsors");
+  revalidatePath("/about");
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+export async function removeSponsor(form: FormData): Promise<void> {
+  const owner = await getOwner();
+  if (!owner) redirect("/owners");
+  const name = String(form.get("name") || "");
+  const cur = await getSettings();
+  try { await saveSettings({ ...cur, sponsors: cur.sponsors.filter((s) => s.name !== name) }); } catch (e) { console.error("remove sponsor failed", e); }
+  revalidatePath("/sponsors");
+  revalidatePath("/about");
+  revalidatePath("/owners");
+  redirect("/owners");
+}

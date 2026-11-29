@@ -4,6 +4,7 @@ import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { HireBooking } from "@/components/HireBooking";
 import { HIRE, fullDays } from "@/lib/hire";
+import { getSettings } from "@/lib/settings-store";
 import { publicBookings } from "@/lib/hire-store";
 import { addDays, londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
@@ -16,6 +17,7 @@ const money = (n: number | null, suffix = "") => (n === null ? "agreed when we r
 export default async function Page() {
   const today = londonDate();
   const full = fullDays(await publicBookings());
+  const price = (await getSettings()).hire;
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Keezer hire", path: "/keezer-hire" }])} />
@@ -31,10 +33,10 @@ export default async function Page() {
           <div className="wrap own">
             <h2 className="h3">What it costs</h2>
             <ul className="hire-prices">
-              <li><span>Hire, per day</span><b>{money(HIRE.pricePerDay)}</b></li>
-              <li><span>Deposit</span><b>{money(HIRE.deposit)}</b></li>
-              <li><span>Beer you pour, per pint</span><b>{money(HIRE.pricePerPint)}</b></li>
-              <li><span>Delivery and collection</span><b>{money(HIRE.deliveryFee)}</b></li>
+              <li><span>Hire, per day</span><b>{money(price.pricePerDay)}</b></li>
+              <li><span>Deposit</span><b>{money(price.deposit)}</b></li>
+              <li><span>Beer you pour, per pint</span><b>{money(price.pricePerPint)}</b></li>
+              <li><span>Delivery and collection</span><b>{money(price.deliveryFee)}</b></li>
             </ul>
             <p className="note-s">Prices are confirmed with you before anything is charged. We count the pints poured when we collect the keezer, and your final bill is that, plus the hire, less your deposit.</p>
             <HireBooking

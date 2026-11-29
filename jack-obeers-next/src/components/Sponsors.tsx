@@ -1,7 +1,9 @@
-import { SPONSORS, SPONSOR_HEADING, SPONSOR_LEDE } from "@/lib/sponsors";
+import { SPONSOR_HEADING, SPONSOR_LEDE } from "@/lib/sponsors";
+import { getSettings } from "@/lib/settings-store";
 
 /** The sponsors list. Names only until a sponsor's logo or link is added in src/lib/sponsors.ts. Renders nothing for an empty list. */
-export function Sponsors({ heading = true }: { heading?: boolean }) {
+export async function Sponsors({ heading = true }: { heading?: boolean }) {
+  const SPONSORS = (await getSettings()).sponsors;
   if (!SPONSORS.length) return null;
   return (
     <section className="sponsors" aria-labelledby={heading ? "sp-h" : undefined}>
