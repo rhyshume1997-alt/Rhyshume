@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Frame } from "@/components/Frame";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { JsonLd } from "@/components/JsonLd";
-import { canBuyNow, checkoutOn, getCatalogue, safePairings } from "@/lib/catalogue";
+import { canBuyNow, checkoutOn, getCatalogue, safePairings, similarInStock } from "@/lib/catalogue";
 import { lowStock, stockOf } from "@/lib/cards";
 import { AddToBasket } from "@/components/AddToBasket";
 import { pickVariant, sizeManaged, sizesOf } from "@/lib/variants";
@@ -41,6 +41,7 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
   const buyNow = canBuyNow(p);
   const low = sizeManaged(p.variants) ? null : lowStock(pickVariant(p.variants));
   const pairs = safePairings(p.profile);
+  const alts = available ? [] : similarInStock(p, catalogue.products);
   return (
     <>
       <JsonLd data={[productSchema(p, path), breadcrumbSchema([{ name: "Home", path: "/" }, { name: range[0], path: range[1] }, { name: p.name, path }])]} />
@@ -82,6 +83,25 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
             </div>
           </div>
         </section>
+        {alts.length > 0 && (
+          <section className="cream" style={{ background: "var(--cream)", paddingBottom: "3rem" }}>
+            <div className="wrap">
+              <h2 className="h3">Sold out? Try one of these instead</h2>
+              <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))" }}>
+                {alts.map((a) => (
+                  <li key={a.handle}>
+                    <a href={`/product/${a.handle}`} style={{ display: "grid", gap: ".4rem", textDecoration: "none", color: "inherit" }}>
+                      {a.image && <Image src={a.image} alt="" width={240} height={240} sizes="14rem" style={{ width: "100%", height: "auto" }} />}
+                      <b>{a.name}</b>
+                      <span>{[a.brewery, a.style, a.abvNum !== null ? `${a.abvNum}%` : ""].filter(Boolean).join(" · ")}</span>
+                      <span>£{productPrice(a).price.toFixed(2)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
       </main>
       <BasketBehaviour solid={true} />
     </>

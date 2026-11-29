@@ -529,3 +529,24 @@ export function memberProductsFor(members: Product[], tier: Tier | null | undefi
     return !!min && tierAllows(tier, min);
   });
 }
+
+/** In-stock products like this one (same range, then same style, brewery, strength and price), best match first. Used when something is sold out. */
+export function similarInStock(p: Product, all: Product[], max = 3): Product[] {
+  const here = p.variants.length ? Math.min(...p.variants.map((v) => v.price)) : 0;
+  const score = (q: Product): number => {
+    let s = 0;
+    if (p.style && q.style === p.style) s += 4;
+    s += q.styles.filter((x) => p.styles.includes(x)).length;
+    if (p.brewery && q.brewery === p.brewery) s += 2;
+    if (p.abvNum !== null && q.abvNum !== null) s += Math.max(0, 2 - Math.abs(p.abvNum - q.abvNum) / 1.5);
+    const price = q.variants.length ? Math.min(...q.variants.map((v) => v.price)) : 0;
+    if (here > 0 && Math.abs(price - here) / here < 0.3) s += 1;
+    return s;
+  };
+  return all
+    .filter((q) => q.handle !== p.handle && q.category === p.category && q.variants.some((v) => v.available))
+    .map((q) => ({ q, s: score(q) }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, max)
+    .map((x) => x.q);
+}
