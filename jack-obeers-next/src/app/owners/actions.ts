@@ -253,7 +253,7 @@ export async function addProduct(_prev: FormState, form: FormData): Promise<Form
   const image = file instanceof File ? file : null;
   const stockRaw = String(form.get("stock") || "").trim();
   const stock = /^\d{1,5}$/.test(stockRaw) ? Number(stockRaw) : null;
-  if (stockRaw && stock === null) return { error: "Stock must be a whole number, like 12." };
+  if (stockRaw && stock === null) return { error: "Stock must be a number with no decimals, like 12." };
   if (title.length < 3) return { error: "Give the product a name (3 characters or more)." };
   if (!(PRODUCT_TYPES as readonly string[]).includes(type)) return { error: "Pick what kind of product it is." };
   if (!price) return { error: "Type a price in pounds, like 4.50." };

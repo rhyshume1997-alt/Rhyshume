@@ -16,7 +16,7 @@ type Range = { cards: Card[]; chips: string[] };
 type Key = "beer" | "cider" | "wine";
 
 const DRINKS: { key: Key; title: string; unit: string; blurb: string; href: string }[] = [
-  { key: "beer", title: "Beer", unit: "beers", blurb: "The whole range on one screen", href: "/beers" },
+  { key: "beer", title: "Beer", unit: "beers", blurb: "Every beer on one screen", href: "/beers" },
   { key: "cider", title: "Hard Cider", unit: "ciders", blurb: "Dry through to fruity", href: "/ciders" },
   { key: "wine", title: "Wine", unit: "wines", blurb: "Red, white and fizz", href: "/wines" },
 ];
