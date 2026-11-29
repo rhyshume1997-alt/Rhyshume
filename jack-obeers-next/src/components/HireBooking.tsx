@@ -93,8 +93,8 @@ export function HireBooking({ siteKey, today, earliest, latest, maxDays, full }:
 
       <h2 className="h3">2. Delivery or collection</h2>
       <fieldset className="hire-mode">
-        <label><input type="radio" name="mode" value="deliver" checked={mode === "deliver"} onChange={() => setMode("deliver")} /> Deliver it to me before my date, and collect it after</label>
-        <label><input type="radio" name="mode" value="collect" checked={mode === "collect"} onChange={() => setMode("collect")} /> I will collect it from the shop</label>
+        <label><input type="radio" name="mode" value="deliver" checked={mode === "deliver"} onChange={() => setMode("deliver")} /> We bring it to you before your date, and collect it after</label>
+        <label><input type="radio" name="mode" value="collect" checked={mode === "collect"} onChange={() => setMode("collect")} /> I will collect it from the shop myself</label>
       </fieldset>
       {mode === "deliver" && (
         <>
