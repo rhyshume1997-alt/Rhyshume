@@ -16,6 +16,7 @@
  * A failure is logged and never stops the customer's request from being saved.
  */
 import nodemailer from "nodemailer";
+import { getContact } from "@/lib/settings-store";
 
 function smtpReady(): boolean {
   return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && process.env.NOTIFY_FROM);
@@ -61,7 +62,8 @@ export function notifyReady(): boolean {
 
 export async function notifyOwners(subject: string, body: string, replyTo?: string): Promise<boolean> {
   if (!notifyReady()) return false;
-  return deliver(process.env.OWNER_NOTIFY_EMAIL as string, subject, body, replyTo);
+  const to = (await getContact().catch(() => null))?.alertEmail || (process.env.OWNER_NOTIFY_EMAIL as string);
+  return deliver(to, subject, body, replyTo);
 }
 
 /** Sends one email to one person (password reset). Same switches as notifyOwners, but the address is passed in. */

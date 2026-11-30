@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -227,6 +227,27 @@ export function NewsletterSendForm({ siteKey }: { siteKey: string | null }) {
         <button className="btn dk" name="intent" value="test" type="submit" disabled={pending}>Send a test to me</button>
         <button className="btn" name="intent" value="send" type="submit" disabled={pending}>{pending ? "Sending…" : "Send to everyone"}</button>
       </div>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function ContactForm({ values }: { values: { email: string; phone: string; instagram: string; facebook: string; alertEmail: string } }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveContact, undefined);
+  return (
+    <form action={action} className="own-form">
+      <label htmlFor="ct-email">Email shown on the website</label>
+      <input id="ct-email" name="email" type="email" defaultValue={values.email} />
+      <label htmlFor="ct-alert">Email that gets the alerts (keezer hire requests)</label>
+      <input id="ct-alert" name="alertEmail" type="email" defaultValue={values.alertEmail} />
+      <label htmlFor="ct-phone">Phone number</label>
+      <input id="ct-phone" name="phone" type="tel" defaultValue={values.phone} />
+      <label htmlFor="ct-ig">Instagram link, starting https://</label>
+      <input id="ct-ig" name="instagram" type="url" defaultValue={values.instagram} />
+      <label htmlFor="ct-fb">Facebook link, starting https://</label>
+      <input id="ct-fb" name="facebook" type="url" defaultValue={values.facebook} />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>

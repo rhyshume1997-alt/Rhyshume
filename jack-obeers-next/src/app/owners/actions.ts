@@ -121,7 +121,7 @@ export async function logPints(form: FormData): Promise<void> {
   redirect("/owners");
 }
 
-import { getSettings, saveSettings } from "@/lib/settings-store";
+import { clean, getSettings, saveSettings } from "@/lib/settings-store";
 
 const money = (v: FormDataEntryValue | null): number | null => {
   const t = String(v ?? "").replace(/[£,\s]/g, "");
@@ -401,4 +401,19 @@ export async function sendNewsletter(_prev: FormState, form: FormData): Promise<
     console.error("newsletter send failed", e);
     return { error: "Could not send. Nothing may have gone out, check before trying again." };
   }
+}
+
+export async function saveContact(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await getOwner();
+  if (!o) redirect("/owners");
+  if (o.demo) return { error: "The demo login cannot change these." };
+  const cur = await getSettings();
+  const g = (k: string) => String(form.get(k) || "").trim();
+  const next = { email: g("email") || null, phone: g("phone") || null, instagram: g("instagram") || null, facebook: g("facebook") || null, alertEmail: g("alertEmail") || null };
+  const bad = (Object.keys(next) as (keyof typeof next)[]).find((k) => next[k] && !clean({ contact: { [k]: next[k] } }).contact[k]);
+  if (bad) return { error: bad === "instagram" || bad === "facebook" ? "Links must start with https://" : bad === "phone" ? "Phone numbers can only have digits and spaces." : "That email address does not look right." };
+  try { await saveSettings({ ...cur, contact: next }); } catch (e) { console.error("save contact failed", e); return { error: "Could not save. Nothing changed." }; }
+  revalidatePath("/", "layout");
+  revalidatePath("/owners");
+  return { ok: true, message: "Saved. The website now shows these." };
 }

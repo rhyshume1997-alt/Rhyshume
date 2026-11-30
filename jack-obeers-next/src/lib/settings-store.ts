@@ -10,12 +10,13 @@ import { SPONSORS, type Sponsor } from "@/lib/sponsors";
  *          SHOPIFY_ADMIN_TOKEN as the hire bookings, with write access to metafields. Free. NOT yet run against a real store.
  */
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
-export type Settings = { hire: HirePrices; sponsors: Sponsor[] };
+export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null };
+export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact };
 
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })) });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null } });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
@@ -26,7 +27,10 @@ const text = (v: unknown, max: number): string | undefined => (typeof v === "str
 export function clean(raw: unknown): Settings {
   const d = defaults();
   if (!raw || typeof raw !== "object") return d;
-  const r = raw as { hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown };
+  const r = raw as { hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
+  const c = r.contact || {};
+  const mail = (v: unknown) => { const t = text(v, 120); return t && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(t) ? t : null; };
+  const link = (v: unknown) => { const t = text(v, 200); return t && /^https:\/\//.test(t) ? t : null; };
   const h = r.hire || {};
   const sponsors = Array.isArray(r.sponsors)
     ? (r.sponsors as Record<string, unknown>[]).flatMap((s) => {
@@ -36,7 +40,7 @@ export function clean(raw: unknown): Settings {
         return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) } };
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -65,4 +69,11 @@ export async function saveSettings(next: Settings): Promise<void> {
     return;
   }
   g.__joSettings = s;
+}
+
+/** The contact details and links shown on the site, with the built-in ones used until the owners change them. */
+export async function getContact(): Promise<{ email: string; phone: string; instagram: string; facebook: string; alertEmail: string | null }> {
+  const { SHOP, LINKS } = await import("@/lib/brand");
+  const c = (await getSettings()).contact;
+  return { email: c.email || SHOP.email, phone: c.phone || SHOP.phone, instagram: c.instagram || LINKS.instagram, facebook: c.facebook || LINKS.facebook, alertEmail: c.alertEmail };
 }
