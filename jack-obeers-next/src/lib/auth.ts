@@ -7,6 +7,7 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
  *
  * - Passwords are never stored. OWNER_USERS holds scrypt hashes, written as name:salt:hash and separated by ;
  *   Make one with: node scripts/hash-password.mjs michael   (it asks for the password on your own screen)
+ *   OWNER_USERS_EXTRA takes the same format, for adding a person (such as the developer) without touching the owners' entries.
  * - A session is a signed cookie (HMAC with SESSION_SECRET, at least 32 characters) that lasts 8 hours.
  * - OWNER_DEMO=true allows a demo user (demo / demo-preview) so the pages can be tried before real logins exist.
  *   Never set it on the live site.
@@ -25,7 +26,7 @@ function secret(): string | null {
 
 function users(): Record<string, { salt: string; hash: string }> {
   const out: Record<string, { salt: string; hash: string }> = {};
-  for (const part of (process.env.OWNER_USERS || "").split(";")) {
+  for (const part of `${process.env.OWNER_USERS || ""};${process.env.OWNER_USERS_EXTRA || ""}`.split(";")) {
     const [name, salt, hash] = part.trim().split(":");
     if (name && salt && hash) out[name.toLowerCase()] = { salt, hash };
   }
