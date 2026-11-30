@@ -1,13 +1,45 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, resetSection, saveBanner, askRhys, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, resetSection, saveBanner, askRhys, type FormState } from "./actions";
+
+/**
+ * Sends a form to its server action without React wiping the boxes afterwards. (React clears every box after a form action finishes, even
+ * when the answer was "that is not filled in right", which would make the owner type it all again.) Forms that should empty after
+ * a successful add do that themselves with a key.
+ */
+function keep(action: (fd: FormData) => void) {
+  return (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const sub = (e.nativeEvent as SubmitEvent).submitter;
+    const fd = new FormData(e.currentTarget, sub instanceof HTMLButtonElement || sub instanceof HTMLInputElement ? sub : null);
+    startTransition(() => action(fd));
+  };
+}
+
+/** Empties an "add" style form after it worked, so pressing the button twice cannot add the same thing twice. */
+function useResetOnOk(state: FormState, when = true) {
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (state?.ok && when) ref.current?.reset(); }, [state, when]);
+  return ref;
+}
+
+/** After a good save, forget any picture that was picked and the one-off ticks, so the next Save does not repeat them. */
+function useClearOnSave(state: FormState) {
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!state?.ok || !ref.current) return;
+    ref.current.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((i) => { i.value = ""; });
+    ref.current.querySelectorAll<HTMLInputElement>('input[name="permission"], input[name="fromSite"], input[name="removeLogo"]').forEach((i) => { i.checked = false; });
+  }, [state]);
+  return ref;
+}
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
   return (
-    <form action={action} className="own-form" autoComplete="on">
+    <form onSubmit={keep(action)} className="own-form" autoComplete="on">
       <label htmlFor="o-name">Name</label>
       <input id="o-name" name="name" type="text" autoComplete="username" required />
       <label htmlFor="o-pass">Password</label>
@@ -23,7 +55,7 @@ export function LoginForm({ siteKey }: { siteKey: string | null }) {
 export function EventForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(createEvent, undefined);
   return (
-    <form action={action} className="own-form" key={state?.ok ? state.message : "f"}>
+    <form onSubmit={keep(action)} className="own-form" key={state?.ok ? state.message : "f"}>
       <label htmlFor="e-title">Event name</label>
       <input id="e-title" name="title" type="text" maxLength={100} required />
       <div className="own-row">
@@ -52,7 +84,7 @@ export function EventForm({ siteKey }: { siteKey: string | null }) {
 export function PasswordForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(changePassword, undefined);
   return (
-    <form action={action} className="own-form" key={state?.ok ? "done" : "f"}>
+    <form onSubmit={keep(action)} className="own-form" key={state?.ok ? "done" : "f"}>
       <label htmlFor="pw-c">Your current password</label>
       <input id="pw-c" name="current" type="password" autoComplete="current-password" required />
       <label htmlFor="pw-n">New password (at least 10 characters)</label>
@@ -68,7 +100,7 @@ export function PasswordForm() {
 export function ForgotForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(requestReset, undefined);
   return (
-    <form action={action} className="own-form">
+    <form onSubmit={keep(action)} className="own-form">
       <label htmlFor="f-name">Your name (michael or tanya)</label>
       <input id="f-name" name="name" type="text" autoComplete="username" required />
       <SpamGuard siteKey={siteKey} resetKey={state} />
@@ -83,7 +115,7 @@ export function ResetForm({ token }: { token: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(resetPassword, undefined);
   if (state?.ok) return <p role="status">{state.message} <a href="/owners">Sign in</a></p>;
   return (
-    <form action={action} className="own-form" autoComplete="off">
+    <form onSubmit={keep(action)} className="own-form" autoComplete="off">
       <input type="hidden" name="t" value={token} />
       <label htmlFor="r-next">New password (10 characters or more)</label>
       <input id="r-next" name="next" type="password" autoComplete="new-password" minLength={10} required />
@@ -98,7 +130,7 @@ export function ResetForm({ token }: { token: string }) {
 export function PriceRowForm({ productId, variantId, price }: { productId: string; variantId: string; price: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProductPrice, undefined);
   return (
-    <form action={action} style={{ display: "flex", gap: ".5rem", alignItems: "center", flexWrap: "wrap" }}>
+    <form onSubmit={keep(action)} style={{ display: "flex", gap: ".5rem", alignItems: "center", flexWrap: "wrap" }}>
       <input type="hidden" name="productId" value={productId} />
       <input type="hidden" name="variantId" value={variantId} />
       <span aria-hidden="true">£</span>
@@ -113,7 +145,7 @@ export function PriceRowForm({ productId, variantId, price }: { productId: strin
 export function ProductForm({ siteKey, types }: { siteKey: string | null; types: readonly string[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(addProduct, undefined);
   return (
-    <form action={action} className="own-form" key={state?.ok ? state.message : "p"}>
+    <form onSubmit={keep(action)} className="own-form" key={state?.ok ? state.message : "p"}>
       <label htmlFor="p-title">Product name (include the brewery and ABV for drinks)</label>
       <input id="p-title" name="title" type="text" maxLength={140} required />
       <div className="own-row">
@@ -147,8 +179,9 @@ export function ProductForm({ siteKey, types }: { siteKey: string | null; types:
 
 export function MemberForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(addMember, undefined);
+  const ref = useResetOnOk(state, true);
   return (
-    <form action={action} className="own-form">
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
       <div className="own-row">
         <div><label htmlFor="mb-name">Name</label><input id="mb-name" name="name" type="text" maxLength={80} required /></div>
         <div><label htmlFor="mb-email">Email</label><input id="mb-email" name="email" type="email" required /></div>
@@ -169,7 +202,7 @@ export function MemberRowActions({ id, tier }: { id: string; tier: "regular" | "
   const [state, action, pending] = useActionState<FormState, FormData>(changeMember, undefined);
   const other = tier === "regular" ? "legend" : "regular";
   return (
-    <form action={action} style={{ display: "grid", gap: ".4rem", justifyItems: "end" }}>
+    <form onSubmit={keep(action)} style={{ display: "grid", gap: ".4rem", justifyItems: "end" }}>
       <input type="hidden" name="id" value={id} />
       <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
         <button className="btn dk sm" name="intent" value="code" disabled={pending} type="submit">New sign-up code</button>
@@ -182,11 +215,13 @@ export function MemberRowActions({ id, tier }: { id: string; tier: "regular" | "
   );
 }
 
-export function OfferForm({ offer }: { offer?: { id: string; title: string; text: string; how: string; min: "regular" | "legend"; on: boolean } }) {
+type OfferShape = { id: string; title: string; text: string; how: string; for: ("site" | "regular" | "legend")[]; on: boolean };
+export function OfferForm({ offer }: { offer?: OfferShape }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveOffer, undefined);
   const k = offer ? offer.id : "new";
+  const has = (a: "site" | "regular" | "legend") => (offer ? offer.for.includes(a) : a !== "site");
   return (
-    <form action={action} className="own-form" key={state?.ok && !offer ? state.message : k}>
+    <form onSubmit={keep(action)} className="own-form" key={state?.ok && !offer ? state.message : k}>
       <input type="hidden" name="id" value={offer?.id || ""} />
       <label htmlFor={`of-t-${k}`}>Offer title</label>
       <input id={`of-t-${k}`} name="title" type="text" maxLength={80} defaultValue={offer?.title || ""} required />
@@ -194,30 +229,28 @@ export function OfferForm({ offer }: { offer?: { id: string; title: string; text
       <input id={`of-x-${k}`} name="text" type="text" maxLength={240} defaultValue={offer?.text || ""} required />
       <label htmlFor={`of-h-${k}`}>How they get it (optional)</label>
       <input id={`of-h-${k}`} name="how" type="text" maxLength={160} defaultValue={offer?.how || ""} />
-      <div className="own-row">
-        <div>
-          <label htmlFor={`of-m-${k}`}>Who gets it</label>
-          <select id={`of-m-${k}`} name="min" defaultValue={offer?.min || "regular"}><option value="regular">Everyone (Regular and Legend)</option><option value="legend">The Legend only</option></select>
-        </div>
-        <div>
-          <label htmlFor={`of-o-${k}`}>Showing on the members page</label>
-          <input id={`of-o-${k}`} name="on" type="checkbox" defaultChecked={offer ? offer.on : true} />
-        </div>
-      </div>
-      <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+      <fieldset className="own-ticks">
+        <legend>Who sees it? Tick every one that applies</legend>
+        <label className="own-check"><input type="checkbox" name="for" value="regular" defaultChecked={has("regular")} /> The Regular members, on their members page</label>
+        <label className="own-check"><input type="checkbox" name="for" value="legend" defaultChecked={has("legend")} /> The Legend members, on their members page</label>
+        <label className="own-check"><input type="checkbox" name="for" value="site" defaultChecked={has("site")} /> Everyone, on the public Draught Club page</label>
+      </fieldset>
+      <label className="own-check"><input name="on" type="checkbox" defaultChecked={offer ? offer.on : true} /> Switched on (untick to hide it without deleting it)</label>
+      <div className="own-actions">
         <button className="btn" name="intent" value="save" disabled={pending} type="submit">{offer ? "Save" : "Add the offer"}</button>
-        {offer && <button className="btn dk sm" name="intent" value="delete" disabled={pending} type="submit">Delete</button>}
+        {offer && <button className="btn dk sm" name="intent" value="delete" disabled={pending} type="submit" onClick={(e) => { if (!window.confirm("Delete this offer for good? To hide it for now, untick Switched on and Save instead.")) e.preventDefault(); }}>Delete</button>}
       </div>
       <p role="alert" className="own-err">{state?.error}</p>
-      {state?.message && <p role="status">{state.message}</p>}
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>
   );
 }
 
 export function NewsletterSendForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(sendNewsletter, undefined);
+  const ref = useResetOnOk(state, !!state?.message?.startsWith("Sent to"));
   return (
-    <form action={action} className="own-form">
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
       <label htmlFor="nl-sub">Subject</label>
       <input id="nl-sub" name="subject" type="text" maxLength={120} required />
       <label htmlFor="nl-body">Your message</label>
@@ -233,10 +266,12 @@ export function NewsletterSendForm({ siteKey }: { siteKey: string | null }) {
   );
 }
 
-export function ContactForm({ values }: { values: { email: string; phone: string; instagram: string; facebook: string; alertEmail: string } }) {
+export function ContactForm({ values }: { values: { email: string; phone: string; instagram: string; facebook: string; alertEmail: string; socials: { label: string; url: string }[] } }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveContact, undefined);
+  const rows = Array.from({ length: 8 }, (_, i) => values.socials[i] || { label: "", url: "" });
+  const shown = Math.min(8, Math.max(2, values.socials.length + 1));
   return (
-    <form action={action} className="own-form">
+    <form onSubmit={keep(action)} className="own-form" key={JSON.stringify(values)}>
       <label htmlFor="ct-email">Email shown on the website</label>
       <input id="ct-email" name="email" type="email" defaultValue={values.email} />
       <label htmlFor="ct-alert">Email that gets the alerts (keezer hire requests)</label>
@@ -247,6 +282,17 @@ export function ContactForm({ values }: { values: { email: string; phone: string
       <input id="ct-ig" name="instagram" type="url" defaultValue={values.instagram} />
       <label htmlFor="ct-fb">Facebook link, starting https://</label>
       <input id="ct-fb" name="facebook" type="url" defaultValue={values.facebook} />
+      <fieldset className="own-ticks">
+        <legend>More links (TikTok, YouTube, X, Untappd, anything). They show next to Instagram and Facebook in the footer.</legend>
+        <datalist id="ct-names"><option value="TikTok" /><option value="YouTube" /><option value="X" /><option value="Untappd" /><option value="WhatsApp" /><option value="LinkedIn" /><option value="TripAdvisor" /><option value="Threads" /></datalist>
+        {rows.map((r, i) => (
+          <div className="own-row" key={i} style={i >= shown ? { display: "none" } : undefined}>
+            <div><label htmlFor={`ct-sl-${i}`}>Name</label><input id={`ct-sl-${i}`} name={`socialLabel${i + 1}`} list="ct-names" maxLength={30} defaultValue={r.label} placeholder="TikTok" /></div>
+            <div style={{ gridColumn: "span 2" }}><label htmlFor={`ct-su-${i}`}>Link, starting https://</label><input id={`ct-su-${i}`} name={`socialUrl${i + 1}`} type="url" defaultValue={r.url} placeholder="https://www.tiktok.com/@jackobeers" /></div>
+          </div>
+        ))}
+        <small>Empty a link and Save to remove it. After saving, a new empty row appears (up to 8).</small>
+      </fieldset>
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
@@ -258,8 +304,9 @@ type TapRow = { brewery: string; name: string; style: string; abv: number; p250:
 export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveTap, undefined);
   const id = `tp-${index ?? "new"}`;
+  const ref = useResetOnOk(state, index === undefined);
   return (
-    <form action={action} className="own-form">
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
       {index !== undefined && <input type="hidden" name="index" value={index} />}
       <div className="own-row">
         <div><label htmlFor={`${id}-n`}>Name</label><input id={`${id}-n`} name="name" defaultValue={tap?.name} maxLength={80} required /></div>
@@ -287,13 +334,13 @@ export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
 export function HoursForm({ hours }: { hours: { day: string; from: string | null; to: string | null }[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveHours, undefined);
   return (
-    <form action={action} className="own-form">
+    <form onSubmit={keep(action)} className="own-form">
       {hours.map((h) => (
         <div className="own-row" key={h.day} style={{ alignItems: "end" }}>
           <div><b>{h.day}</b></div>
           <div><label htmlFor={`h-${h.day}-f`}>Opens</label><input id={`h-${h.day}-f`} name={`${h.day}-from`} type="time" defaultValue={h.from || "11:00"} /></div>
           <div><label htmlFor={`h-${h.day}-t`}>Closes</label><input id={`h-${h.day}-t`} name={`${h.day}-to`} type="time" defaultValue={h.to || "19:00"} /></div>
-          <div><label><input type="checkbox" name={`${h.day}-closed`} defaultChecked={!h.from} /> Closed</label></div>
+          <div><label className="own-check"><input type="checkbox" name={`${h.day}-closed`} defaultChecked={!h.from} /> Closed</label></div>
         </div>
       ))}
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save hours"}</button>
@@ -306,7 +353,7 @@ export function HoursForm({ hours }: { hours: { day: string; from: string | null
 export function DeliveryForm({ postcodes }: { postcodes: string[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveDelivery, undefined);
   return (
-    <form action={action} className="own-form">
+    <form onSubmit={keep(action)} className="own-form">
       <label htmlFor="dl-pc">Postcode areas you deliver to, one per line</label>
       <textarea id="dl-pc" name="postcodes" rows={6} defaultValue={postcodes.join("\n")} />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save delivery areas"}</button>
@@ -331,10 +378,11 @@ export function ResetButton({ section }: { section: "taps" | "hours" | "delivery
 export function BannerForm({ banner }: { banner: { text: string; on: boolean } | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveBanner, undefined);
   return (
-    <form action={action} className="own-form">
-      <label htmlFor="bn-t">Message across the top of every page</label>
+    <form onSubmit={keep(action)} className="own-form">
+      <label htmlFor="bn-t">What it says</label>
       <input id="bn-t" name="text" maxLength={160} defaultValue={banner?.text || ""} placeholder="For example: Closed Boxing Day, back 27 December" />
-      <label><input type="checkbox" name="on" defaultChecked={banner?.on ?? false} /> Show it on the website</label>
+      <label className="own-check"><input type="checkbox" name="on" defaultChecked={banner?.on ?? false} /> Show the message on the website now</label>
+      <small>The message is always saved. This tick decides whether visitors can see it, so you can untick it to hide the banner without losing your wording.</small>
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save banner"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
@@ -344,12 +392,91 @@ export function BannerForm({ banner }: { banner: { text: string; on: boolean } |
 
 export function AskRhysForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(askRhys, undefined);
+  const ref = useResetOnOk(state, true);
   return (
-    <form action={action} className="own-form">
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
       <label htmlFor="ar-m">What would you like changed or fixed?</label>
       <textarea id="ar-m" name="message" rows={5} maxLength={2000} required />
       <SpamGuard siteKey={siteKey} resetKey={state} />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Sending…" : "Send to Rhys"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+type SponsorShape = { name: string; note?: string; url?: string; logo?: string };
+export function SponsorForm({ sponsor }: { sponsor?: SponsorShape }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveSponsor, undefined);
+  const k = sponsor ? sponsor.name.replace(/\W+/g, "-").toLowerCase() : "new";
+  const ref = useClearOnSave(state);
+  return (
+    <form ref={ref} onSubmit={keep(action)} className="own-form" key={state?.ok && !sponsor ? state.message : k}>
+      <input type="hidden" name="oldName" value={sponsor?.name || ""} />
+      <div className="own-row">
+        <div><label htmlFor={`sp-n-${k}`}>Name</label><input id={`sp-n-${k}`} name="name" maxLength={80} defaultValue={sponsor?.name || ""} required /></div>
+        <div><label htmlFor={`sp-u-${k}`}>Their website, starting https:// (optional)</label><input id={`sp-u-${k}`} name="url" type="url" defaultValue={sponsor?.url || ""} /></div>
+      </div>
+      <label htmlFor={`sp-note-${k}`}>One line about them (optional)</label>
+      <input id={`sp-note-${k}`} name="note" maxLength={140} defaultValue={sponsor?.note || ""} />
+      <fieldset className="own-ticks">
+        <legend>Logo (optional)</legend>
+        {sponsor?.logo && (
+          <p className="own-logo"><img src={sponsor.logo} alt={`${sponsor.name} logo`} width={160} height={80} style={{ objectFit: "contain" }} /> <label className="own-check"><input type="checkbox" name="removeLogo" /> Take the logo off</label></p>
+        )}
+        <label htmlFor={`sp-f-${k}`}>{sponsor?.logo ? "Replace it with a picture" : "Upload a picture"} (JPG, PNG or WebP, under 4 MB)</label>
+        <input id={`sp-f-${k}`} name="logo" type="file" accept="image/jpeg,image/png,image/webp" />
+        <label className="own-check"><input type="checkbox" name="fromSite" /> Or look for the logo on their website (uses the address above)</label>
+        <label className="own-check"><input type="checkbox" name="permission" /> They have said we can show their logo (needed when you add or change one)</label>
+      </fieldset>
+      <div className="own-actions">
+        <button className="btn" name="intent" value="save" type="submit" disabled={pending}>{pending ? "Saving…" : sponsor ? "Save" : "Add sponsor"}</button>
+        {sponsor && <button className="btn dk sm" name="intent" value="remove" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm(`Remove ${sponsor.name} from the sponsors? This cannot be undone.`)) e.preventDefault(); }}>Remove</button>}
+      </div>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+type ProductShape = { id: string; title: string; type: string; status: string; description: string; stock: number | null; image: string | null; variants: { id: string; title: string; price: string }[] };
+export function ProductEditForm({ product, types }: { product: ProductShape; types: readonly string[] }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveProduct, undefined);
+  const single = product.variants.length === 1 ? product.variants[0] : null;
+  const known = types.includes(product.type);
+  const k = product.id.split("/").pop();
+  const active = product.status === "ACTIVE";
+  const ref = useClearOnSave(state);
+  return (
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
+      <input type="hidden" name="id" value={product.id} />
+      <input type="hidden" name="descWas" value={product.description} />
+      {single && <input type="hidden" name="variantId" value={single.id} />}
+      <label htmlFor={`pe-t-${k}`}>Product name</label>
+      <input id={`pe-t-${k}`} name="title" maxLength={140} defaultValue={product.title} required />
+      <div className="own-row">
+        <div>
+          <label htmlFor={`pe-y-${k}`}>What is it?</label>
+          <select id={`pe-y-${k}`} name="type" defaultValue={known ? product.type : "__keep"}>
+            {!known && <option value="__keep">{product.type ? `${product.type} (as it is now)` : "Not set (as it is now)"}</option>}
+            {types.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </div>
+        {single && <div><label htmlFor={`pe-p-${k}`}>Price, in pounds</label><input id={`pe-p-${k}`} name="price" inputMode="decimal" defaultValue={single.price} /></div>}
+        {single && <div><label htmlFor={`pe-s-${k}`}>How many in stock</label><input id={`pe-s-${k}`} name="stock" inputMode="numeric" defaultValue={product.stock ?? ""} placeholder={product.stock === null ? "Not counted" : ""} /></div>}
+      </div>
+      {!single && <p className="note-s">This one has {product.variants.length} sizes or options, so each has its own price. Change them in the price boxes below this form.</p>}
+      <label htmlFor={`pe-d-${k}`}>Description</label>
+      <textarea id={`pe-d-${k}`} name="description" rows={4} maxLength={1500} defaultValue={product.description} />
+      <small>Saving a changed description makes it plain text. Leave it alone to keep Shopify&rsquo;s own formatting.</small>
+      <label htmlFor={`pe-f-${k}`}>{product.image ? "Replace the photo" : "Add a photo"} (JPG, PNG or WebP, under 4 MB)</label>
+      {product.image && <img src={product.image} alt="" width={80} height={80} style={{ objectFit: "cover", borderRadius: ".6rem" }} />}
+      <input id={`pe-f-${k}`} name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+      <div className="own-actions">
+        <button className="btn" name="intent" value="save" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+        <button className="btn dk sm" name="intent" value={active ? "hide" : "show"} type="submit" disabled={pending}>{active ? "Hide from the shop" : "Show on the shop"}</button>
+        <button className="btn dk sm" name="intent" value="delete" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm(`Delete "${product.title}" for good? It cannot be brought back. To take it off the shop for now, use Hide instead.`)) e.preventDefault(); }}>Delete</button>
+      </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>

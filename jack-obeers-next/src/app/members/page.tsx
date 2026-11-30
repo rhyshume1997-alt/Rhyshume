@@ -2,10 +2,11 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue, memberProductsFor } from "@/lib/catalogue";
 import { MerchCard } from "@/components/MerchCard";
 import { getOffers, membersLive } from "@/lib/member-store";
+import { audienceOf } from "@/lib/offers";
 import { MemberClaimForm, MemberLoginForm } from "./forms";
 import { sizeLabel } from "@/lib/variants";
 import { memberTierOf, tierAllows } from "@/lib/categories";
-import { demoOn, getMember, type Tier } from "@/lib/members";
+import { demoOn, getMember } from "@/lib/members";
 import { SpamGuard } from "@/components/SpamGuard";
 import { MESSAGES, turnstileSiteKey } from "@/lib/turnstile";
 import { demoSignIn, memberSignOut } from "./actions";
@@ -13,7 +14,6 @@ import { demoSignIn, memberSignOut } from "./actions";
 export const metadata = { title: "Members", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const rank: Record<Tier, number> = { regular: 1, legend: 2 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ check?: string }> }) {
   const check = (await searchParams).check === "failed";
@@ -64,8 +64,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
                 </div>
                 <h2 className="h3" style={{ marginTop: "1.6rem" }}>Your offers</h2>
                 <ul className="mem-grid">
-                  {offers.map((o) => {
-                    const open = rank[member.tier] >= rank[o.min];
+                  {offers.filter((o) => { const a = audienceOf(o); return a.includes(member.tier) || a.includes("legend"); }).map((o) => {
+                    const open = audienceOf(o).includes(member.tier);
                     return (
                       <li key={o.title} className={"hcard " + (open ? "" : "locked")}>
                         <h3 className="h3">{o.title}</h3>

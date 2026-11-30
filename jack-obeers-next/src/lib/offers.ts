@@ -7,7 +7,16 @@ import type { Tier } from "@/lib/categories";
  *
  * To add an offer, add a line. min is the lowest tier that gets it.
  */
-export type Offer = { title: string; text: string; how: string; min: Tier };
+export type Audience = "site" | "regular" | "legend";
+export const AUDIENCES: Audience[] = ["regular", "legend", "site"];
+/** site = also listed on the public Draught Club page. regular and legend = shown to those members on their members page. */
+export type Offer = { title: string; text: string; how: string; min: Tier; for?: Audience[] };
+
+/** Who an offer is for. Offers saved before the tick boxes existed fall back to the old "lowest tier" rule. */
+export function audienceOf(o: { min?: Tier; for?: unknown }): Audience[] {
+  if (Array.isArray(o.for)) return AUDIENCES.filter((a) => (o.for as unknown[]).includes(a));
+  return o.min === "legend" ? ["legend"] : ["regular", "legend"];
+}
 
 export const OFFERS: Offer[] = [
   { title: "10% off all fills", text: "Ten per cent off every fill from the taps.", how: "In the shop: show your membership at the counter.", min: "regular" },

@@ -2,19 +2,20 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
-import { toggleProduct, addSponsor, deleteEvent, logout, logPints, removeSponsor, savePrices, setHireStatus } from "./actions";
+import { deleteEvent, logout, logPints, savePrices, setHireStatus } from "./actions";
 import { getSettings } from "@/lib/settings-store";
 import { notifyReady } from "@/lib/notify";
 import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, DeliveryForm, ResetButton, BannerForm, AskRhysForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, DeliveryForm, ResetButton, BannerForm, AskRhysForm } from "./forms";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
 import { mailRoute } from "@/lib/notify";
 import { getContact, getDeliveryPostcodes, getHours, getTaps } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
-import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
+import { listProducts, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
+import { audienceOf } from "@/lib/offers";
 import { customerReport, type Bucket, type CustomerReport } from "@/lib/customer-report";
 
 export const metadata = { title: "Owners", robots: { index: false, follow: false } };
@@ -68,9 +69,9 @@ export default async function Page() {
     try { subs = await listSubscribers(); } catch (e) { console.error("subscribers load failed", e); }
     try { [members, offers] = await Promise.all([listMembers(), getOffers()]); } catch (e) { console.error("members load failed", e); membersError = true; }
   }
-  let priceRows: Awaited<ReturnType<typeof listPriceRows>> = [];
+  let productRows: Awaited<ReturnType<typeof listProducts>> = [];
   let priceError = false;
-  if (owner && !owner.demo && !mustChange && priceEditorReady()) { try { priceRows = await listPriceRows(); } catch (e) { console.error("price list failed", e); priceError = true; } }
+  if (owner && !owner.demo && !mustChange && priceEditorReady()) { try { productRows = await listProducts(); } catch (e) { console.error("price list failed", e); priceError = true; } }
   const hires = owner && !mustChange ? (await listBookings()).filter((b) => HOLDING.includes(b.status) || b.status === "completed").reverse() : [];
   return (
     <>
@@ -78,7 +79,7 @@ export default async function Page() {
         <section className="page-top">
           <div className="wrap">
             <p className="mono">For Michael and Tanya</p>
-            <h1 className="h2">Owners. <em>Add and remove events.</em></h1>
+            <h1 className="h2">Owners. <em>Change anything on the website.</em></h1>
           </div>
         </section>
         <section className="cream" style={{ background: "var(--cream)", paddingTop: "4rem" }}>
@@ -110,9 +111,18 @@ export default async function Page() {
                 {backend === "mock" && (
                   <p className="own-warn"><b>Practice mode.</b> Events added here are not in Shopify and disappear when the site restarts. They do show on the Events page so you can see how it looks.</p>
                 )}
-                <h2 className="h3">Add an event</h2>
+                <nav className="own-jump" aria-label="Jump to a section">
+                  <p><b>Jump to</b></p>
+                  <ul>
+                    <li><a href="#add-an-event">Events</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
+                    <li><a href="#message-across-the-top-of-the-site">Top banner</a></li><li><a href="#contact-details-and-links">Contact and links</a></li><li><a href="#opening-hours">Opening hours</a></li><li><a href="#delivery-areas">Delivery</a></li><li><a href="#what-is-on-tap">On tap</a></li>
+                    <li><a href="#newsletter">Newsletter</a></li><li><a href="#draught-club-members">Members</a></li><li><a href="#member-offers">Offers</a></li><li><a href="#where-your-customers-live">Customers</a></li>
+                    <li><a href="#ask-rhys-for-a-change">Ask Rhys</a></li><li><a href="#what-has-been-changed">Changes made</a></li><li><a href="#change-my-password">Password</a></li>
+                  </ul>
+                </nav>
+                <h2 className="h3 own-first" id="add-an-event">Add an event</h2>
                 <EventForm siteKey={turnstileSiteKey()} />
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Events now</h2>
+                <h2 className="h3" id="events-now">Events now</h2>
                 {events.length === 0 ? (
                   <p>No events yet.</p>
                 ) : (
@@ -136,7 +146,7 @@ export default async function Page() {
                     ))}
                   </ul>
                 )}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Keezer hire</h2>
+                <h2 className="h3" id="keezer-hire">Keezer hire</h2>
                 {hireBackend() === "mock" && <p className="own-warn"><b>Practice mode.</b> Hire requests are kept in memory only and disappear when the site restarts. Nobody is told about a new request, so check here.</p>}
                 {!notifyReady() && <p className="own-warn"><b>Email alerts are off.</b> Nobody is emailed when a request comes in, so check this page.</p>}
                 <form action={savePrices} className="own-form" style={{ marginBottom: "1.5rem" }}>
@@ -193,45 +203,41 @@ export default async function Page() {
                     })}
                   </ul>
                 )}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Sponsors</h2>
-                <ul className="own-list">
+                <h2 className="h3" id="sponsors">Sponsors</h2>
+                <p className="note-s">These show on the Sponsors page and the About page. Open one to change its wording, website or logo. Only add a logo once the sponsor has said yes.</p>
+                <ul className="own-list own-cards">
                   {settings!.sponsors.map((sp) => (
                     <li key={sp.name}>
-                      <div><b>{sp.name}</b>{sp.note ? <><br /><small>{sp.note}</small></> : null}</div>
-                      <form action={removeSponsor}><input type="hidden" name="name" value={sp.name} /><button className="btn dk sm" type="submit">Remove</button></form>
+                      <details>
+                        <summary>{sp.logo && <img src={sp.logo} alt="" width={48} height={24} style={{ objectFit: "contain" }} />} {sp.name}{sp.note ? <small> {sp.note}</small> : null}</summary>
+                        <SponsorForm sponsor={sp} />
+                      </details>
                     </li>
                   ))}
                 </ul>
-                <form action={addSponsor} className="own-form">
-                  <label htmlFor="sp-n">Add a sponsor</label>
-                  <input id="sp-n" name="name" maxLength={80} required />
-                  <label htmlFor="sp-note">One line about them (optional)</label>
-                  <input id="sp-note" name="note" maxLength={140} />
-                  <label htmlFor="sp-u">Their website, starting https:// (optional)</label>
-                  <input id="sp-u" name="url" type="url" />
-                  <button className="btn" type="submit">Add sponsor</button>
-                </form>
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Is everything working?</h2>
+                <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add a sponsor</h3>
+                <SponsorForm />
+                <h2 className="h3" id="is-everything-working">Is everything working?</h2>
                 <ul className="own-list">
                   {lights.map((l) => (<li key={l.name}><div><b>{l.ok ? "OK" : "Needs attention"}: {l.name}</b><small>{l.note}</small></div></li>))}
                 </ul>
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Message across the top of the site</h2>
+                <h2 className="h3" id="message-across-the-top-of-the-site">Message across the top of the site</h2>
                 <BannerForm banner={banner} />
                 {contact && (<>
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Contact details and links</h2>
+                <h2 className="h3" id="contact-details-and-links">Contact details and links</h2>
                 <p className="note-s">Change the email, phone and social links shown on the website, and where the alerts go. Leave a box empty to use the original.</p>
-                <ContactForm values={{ email: contact.email, phone: contact.phone, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "" }} />
+                <ContactForm values={{ email: contact.email, phone: contact.phone, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "", socials: contact.socials }} />
                 <ResetButton section="contact" />
                 </>)}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Opening hours</h2>
+                <h2 className="h3" id="opening-hours">Opening hours</h2>
                 <p className="note-s">These show on the website and decide the &ldquo;Open now&rdquo; badge. Tick Closed for a day the shop is shut. Change them for Christmas or bank holidays, then change them back.</p>
                 <HoursForm hours={hoursList} />
                 <ResetButton section="hours" />
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Delivery areas</h2>
+                <h2 className="h3" id="delivery-areas">Delivery areas</h2>
                 <p className="note-s">Customers can type their postcode in the basket to see if you deliver. Write G62 for a whole area, G62 8 for part of it, or a full postcode. This is a guide: Shopify&rsquo;s own delivery settings decide what checkout accepts, so keep them matching.</p>
                 <DeliveryForm postcodes={deliveryList} />
                 <ResetButton section="delivery" />
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>What is on tap</h2>
+                <h2 className="h3" id="what-is-on-tap">What is on tap</h2>
                 <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Use Remove for a keg that has finished.</p>
                 <ul className="own-list">
                   {tapList.map((t, i) => (<li key={`${i}-${t.name}`}><TapForm tap={t} index={i} /></li>))}
@@ -239,7 +245,7 @@ export default async function Page() {
                 <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add a tap</h3>
                 <TapForm />
                 <ResetButton section="taps" />
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Newsletter</h2>
+                <h2 className="h3" id="newsletter">Newsletter</h2>
                 {!newsletterLive() ? <p className="note-s">The newsletter works once the shop is connected.</p> : (
                   <>
                     <p className="note-s">{subs.length} {subs.length === 1 ? "person is" : "people are"} signed up. Type your message, press &ldquo;Send a test to me&rdquo; first, then &ldquo;Send to everyone&rdquo;. Every email gets an unsubscribe link automatically.</p>
@@ -247,7 +253,7 @@ export default async function Page() {
                     {subs.length > 0 && (<details><summary>Who is signed up</summary><ul className="own-list">{subs.map((s) => (<li key={s.id}><div><small>{s.email}</small></div></li>))}</ul></details>)}
                   </>
                 )}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Draught Club members</h2>
+                <h2 className="h3" id="draught-club-members">Draught Club members</h2>
                 {!membersLive() ? <p className="note-s">Members work once the shop is connected.</p> : membersError ? <p className="note-s">Could not load the members just now. Try again in a minute.</p> : (
                   <>
                     <p className="note-s">Add a member, then give them the sign-up code. They use it once at jackobeers.com/members to choose their own password. Lost a password? Press &ldquo;New sign-up code&rdquo; and give them the new one.</p>
@@ -262,33 +268,43 @@ export default async function Page() {
                         ))}
                       </ul>
                     )}
-                    <h2 className="h3" style={{ marginTop: "2.5rem" }}>Member offers</h2>
+                    <h2 className="h3" id="member-offers">Member offers</h2>
                     <p className="note-s">What members see on their page. Switch one off to hide it without deleting it.</p>
                     <ul className="own-list">
-                      {offers.map((o) => (<li key={o.id}><OfferForm offer={o} /></li>))}
+                      {offers.map((o) => (<li key={o.id}><OfferForm offer={{ ...o, for: audienceOf(o) }} /></li>))}
                     </ul>
                     <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add an offer</h3>
                     <OfferForm />
                   </>
                 )}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Add a product</h2>
+                <h2 className="h3" id="add-a-product">Add a product</h2>
                 {priceEditorReady() ? <ProductForm siteKey={turnstileSiteKey()} types={PRODUCT_TYPES} /> : <p className="note-s">Adding products works once the shop is connected.</p>}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Product prices</h2>
-                {priceError ? <p className="note-s">Could not load the products just now. Try again in a minute, or use Shopify.</p> : !priceRows.length ? <p className="note-s">Product prices appear here once the shop is connected.</p> : (
-                  <ul className="own-list">
-                    {priceRows.map((r) => (
-                      <li key={r.variantId}>
-                        <div><b>{r.title}</b>{r.variant ? ` (${r.variant})` : ""}<small>{r.type || "No type"}{r.status !== "ACTIVE" ? ` · ${r.status.toLowerCase()}` : ""}</small></div>
-                        <div style={{ display: "grid", gap: ".4rem", justifyItems: "end" }}>
-                          <PriceRowForm productId={r.productId} variantId={r.variantId} price={r.price} />
-                          <form action={toggleProduct}><input type="hidden" name="productId" value={r.productId} /><input type="hidden" name="active" value={r.status === "ACTIVE" ? "0" : "1"} /><button className="btn dk sm" type="submit">{r.status === "ACTIVE" ? "Hide from the shop" : "Show on the shop"}</button></form>
-                        </div>
+                <h2 className="h3" id="your-products">Your products</h2>
+                <p className="note-s">Open a product to change its name, kind, price, stock, description or photo, hide it from the shop, or delete it. Hide is the safe choice: it comes back with one press. Delete is for good.</p>
+                {priceError ? <p className="note-s">Could not load the products just now. Try again in a minute, or use Shopify.</p> : !productRows.length ? <p className="note-s">Your products appear here once the shop is connected.</p> : (
+                  <ul className="own-list own-cards">
+                    {productRows.map((r) => (
+                      <li key={r.id}>
+                        <details>
+                          <summary>
+                            {r.image && <img src={r.image} alt="" width={40} height={40} style={{ objectFit: "cover", borderRadius: ".4rem" }} />}
+                            {" "}{r.title}
+                            <small> {r.variants.length === 1 ? `£${r.variants[0].price}` : `${r.variants.length} sizes`} · {r.type || "No type"}{r.status !== "ACTIVE" ? ` · ${r.status.toLowerCase() === "archived" ? "hidden" : r.status.toLowerCase()}` : ""}</small>
+                          </summary>
+                          <ProductEditForm product={r} types={PRODUCT_TYPES} />
+                          {r.variants.length > 1 && (
+                            <div className="own-sizes">
+                              <b>Prices for each size</b>
+                              {r.variants.map((v) => (<div key={v.id} className="own-size"><span>{v.title || "Standard"}</span><PriceRowForm productId={r.id} variantId={v.id} price={v.price} /></div>))}
+                            </div>
+                          )}
+                        </details>
                       </li>
                     ))}
                   </ul>
                 )}
-                <p className="note-s">This changes the real price in Shopify. Descriptions, photos of existing products and stock levels are done in Shopify itself.</p>
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Where your customers live</h2>
+                <p className="note-s">Prices, names, descriptions, photos and stock are saved straight to Shopify. Orders and delivery settings are done in Shopify itself.</p>
+                <h2 className="h3" id="where-your-customers-live">Where your customers live</h2>
                 {reportError ? <p className="note-s">Could not load the customer report just now. Try again in a few minutes.</p> : report ? (
                   <>
                     <p>{report.total} customers in Shopify. {report.withAddress} have an address, {report.inDeliveryArea} of those are in your delivery area, and {report.subscribed} have joined the newsletter.{report.truncated ? " (Showing the first 5,000 only.)" : ""}</p>
@@ -302,22 +318,22 @@ export default async function Page() {
                     <p className="note-s">Counts only. No names, emails or street addresses are shown here.</p>
                   </>
                 ) : <p className="note-s">The customer report appears once the shop is connected.</p>}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Ask Rhys for a change</h2>
+                <h2 className="h3" id="ask-rhys-for-a-change">Ask Rhys for a change</h2>
                 <p className="note-s">Want something changed that you cannot do here, like new wording, a new page or a fix? Write it here and it goes to Rhys by email.</p>
                 <AskRhysForm siteKey={turnstileSiteKey()} />
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>What has been changed</h2>
+                <h2 className="h3" id="what-has-been-changed">What has been changed</h2>
                 {changeLog.length === 0 ? <p className="note-s">Nothing yet. Changes you make on this page will be listed here.</p> : (
                   <ul className="own-list">
                     {changeLog.slice(0, 30).map((c, i) => (<li key={i}><div><b>{c.what}</b><small>{c.who} · {new Date(c.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })}</small></div></li>))}
                   </ul>
                 )}
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Where to change things</h2>
+                <h2 className="h3" id="where-to-change-things">Where to change things</h2>
                 <ul className="own-help">
-                  <li><b>On this page:</b> new products, product prices, hiding products, events, keezer hire requests and prices, sponsors, your password.</li>
-                  <li><b>In your Shopify admin:</b> descriptions, photos of existing products, stock levels, orders and delivery settings. <a href="https://admin.shopify.com/store/jack-o-beers/products" target="_blank" rel="noopener noreferrer">Open Shopify products<span className="vh"> (opens in a new tab)</span></a></li>
+                  <li><b>On this page:</b> products (add, edit, hide, delete), events, keezer hire, sponsors and their logos, member offers, members, the newsletter, opening hours, delivery areas, what is on tap, the banner, contact details and social links, your password.</li>
+                  <li><b>In your Shopify admin:</b> orders, refunds, delivery settings, discounts, and fancy product formatting. <a href="https://admin.shopify.com/store/jack-o-beers/products" target="_blank" rel="noopener noreferrer">Open Shopify products<span className="vh"> (opens in a new tab)</span></a></li>
                   <li><b>Changes to wording, layout or new pages:</b> ask Rhys.</li>
                 </ul>
-                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Change my password</h2>
+                <h2 className="h3" id="change-my-password">Change my password</h2>
                 <PasswordForm />
                 </>
                 )}

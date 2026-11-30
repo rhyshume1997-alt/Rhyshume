@@ -2,7 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { admin } from "@/lib/hire-store";
 import { hireBackend } from "@/lib/hire-store";
 import type { Tier } from "@/lib/categories";
-import { OFFERS, type Offer } from "@/lib/offers";
+import { OFFERS, audienceOf, type Offer } from "@/lib/offers";
 
 /**
  * Draught Club members, kept in Shopify so Michael and Tanya never need a second system.
@@ -160,7 +160,7 @@ export async function currentTier(id: string): Promise<Tier | null> {
 /* ---------------- offers ---------------- */
 
 export type LiveOffer = Offer & { id: string; on: boolean };
-const defaults = (): LiveOffer[] => OFFERS.map((o, i) => ({ ...o, id: `d${i + 1}`, on: true }));
+const defaults = (): LiveOffer[] => OFFERS.map((o, i) => ({ ...o, id: `d${i + 1}`, on: true, for: audienceOf(o) }));
 
 export async function getOffers(): Promise<LiveOffer[]> {
   if (!membersLive()) return defaults();
@@ -168,7 +168,7 @@ export async function getOffers(): Promise<LiveOffer[]> {
     const d = await admin<{ shop: { metafield: { value: string } | null } }>(`{ shop { metafield(namespace: "${NS}", key: "offers") { value } } }`, {});
     if (!d.shop.metafield) return defaults();
     const list = JSON.parse(d.shop.metafield.value) as LiveOffer[];
-    return Array.isArray(list) ? list : defaults();
+    return Array.isArray(list) ? list.filter((o) => o && typeof o.title === "string" && typeof o.text === "string").map((o) => ({ ...o, how: typeof o.how === "string" ? o.how : "", on: o.on !== false, for: audienceOf(o) })) : defaults();
   } catch { return defaults(); }
 }
 

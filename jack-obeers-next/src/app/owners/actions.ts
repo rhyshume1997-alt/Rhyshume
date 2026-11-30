@@ -5,10 +5,12 @@ import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
 import { mailReady, sendMail } from "@/lib/notify";
-import { checkImage, cleanPrice, createShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice } from "@/lib/product-prices";
+import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice, updateShopProduct } from "@/lib/product-prices";
+import { deleteLogo, logoFromWebsite, makeLogo, OwnerError, saveLogo } from "@/lib/logo-store";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
 import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
 import { createMember, getOffers, newClaimCode, removeMember, saveOffers, setMemberTier } from "@/lib/member-store";
+import { AUDIENCES, type Audience } from "@/lib/offers";
 import { listSubscribers, unsubscribeLink } from "@/lib/newsletter-store";
 import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
 
@@ -73,8 +75,7 @@ export async function createEvent(_prev: FormState, form: FormData): Promise<For
 }
 
 export async function deleteEvent(form: FormData): Promise<void> {
-  const owner = await getOwner();
-  if (!owner) redirect("/owners");
+  const owner = await ownerOrLeave();
   if (!rateLimit(`event:${owner.name}`, 20, 60_000).ok) redirect("/owners");
   const id = String(form.get("id") || "");
   if (id) {
@@ -96,8 +97,7 @@ const NEXT: Record<string, HireStatus[]> = {
 };
 
 export async function setHireStatus(form: FormData): Promise<void> {
-  const owner = await getOwner();
-  if (!owner) redirect("/owners");
+  const owner = await ownerOrLeave();
   if (!rateLimit(`hire:${owner.name}`, 30, 60_000).ok) redirect("/owners");
   const id = String(form.get("id") || "");
   const from = String(form.get("from") || "");
@@ -111,8 +111,7 @@ export async function setHireStatus(form: FormData): Promise<void> {
 }
 
 export async function logPints(form: FormData): Promise<void> {
-  const owner = await getOwner();
-  if (!owner) redirect("/owners");
+  const owner = await ownerOrLeave();
   const id = String(form.get("id") || "");
   const pints = Number(String(form.get("pints") || ""));
   if (id && Number.isInteger(pints) && pints >= 0 && pints < 5000) {
@@ -134,8 +133,7 @@ const money = (v: FormDataEntryValue | null): number | null => {
 };
 
 export async function savePrices(form: FormData): Promise<void> {
-  const owner = await getOwner();
-  if (!owner) redirect("/owners");
+  const owner = await ownerOrLeave();
   const cur = await getSettings();
   const note = oneLine(form.get("commissionNote"), 300);
   try {
@@ -147,32 +145,59 @@ export async function savePrices(form: FormData): Promise<void> {
   redirect("/owners");
 }
 
-export async function addSponsor(form: FormData): Promise<void> {
-  const owner = await getOwner();
-  if (!owner) redirect("/owners");
+export async function saveSponsor(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  if (!rateLimit(`sponsor:${o.name}`, 20, 15 * 60_000).ok) return { error: "Too many changes at once. Please wait a few minutes." };
+  const intent = String(form.get("intent") || "save");
+  const oldName = oneLine(form.get("oldName"), 80);
+  const cur = await getSettings();
+  const existing = cur.sponsors.find((x) => x.name === oldName);
+  const fresh = () => { revalidatePath("/sponsors"); revalidatePath("/about"); revalidatePath("/owners"); };
+  if (intent === "remove") {
+    if (!existing) return { error: "Could not find that sponsor." };
+    try { await saveSettings({ ...cur, sponsors: cur.sponsors.filter((x) => x.name !== oldName) }); } catch (e) { console.error("remove sponsor failed", e); return { error: "Could not remove it. Nothing changed." }; }
+    await deleteLogo(existing.logo);
+    await logChange(o.name, `Removed sponsor ${oldName}`);
+    fresh();
+    return { ok: true, message: "Removed." };
+  }
   const name = stripLinks(oneLine(form.get("name"), 80));
   const note = stripLinks(oneLine(form.get("note"), 140));
-  const url = String(form.get("url") || "").trim();
-  if (name) {
-    const cur = await getSettings();
-    try { await saveSettings({ ...cur, sponsors: [...cur.sponsors.filter((s) => s.name !== name), { name, note: note || undefined, url: /^https:\/\//.test(url) ? url : undefined }] }); await logChange(owner.name, `Added sponsor ${name}`); } catch (e) { console.error("add sponsor failed", e); }
+  const urlRaw = String(form.get("url") || "").trim();
+  if (name.length < 2) return { error: "Type the sponsor's name." };
+  if (name !== oldName && cur.sponsors.some((x) => x.name === name)) return { error: "There is already a sponsor with that name." };
+  let url: string | undefined;
+  if (urlRaw) {
+    try { const u = new URL(urlRaw); if (u.protocol !== "https:") throw new Error("x"); url = u.toString(); } catch { return { error: "Their website must start with https://" }; }
   }
-  revalidatePath("/sponsors");
-  revalidatePath("/about");
-  revalidatePath("/owners");
-  redirect("/owners");
-}
-
-export async function removeSponsor(form: FormData): Promise<void> {
-  const owner = await getOwner();
-  if (!owner) redirect("/owners");
-  const name = String(form.get("name") || "");
-  const cur = await getSettings();
-  try { await saveSettings({ ...cur, sponsors: cur.sponsors.filter((s) => s.name !== name) }); await logChange(owner.name, `Removed sponsor ${name}`); } catch (e) { console.error("remove sponsor failed", e); }
-  revalidatePath("/sponsors");
-  revalidatePath("/about");
-  revalidatePath("/owners");
-  redirect("/owners");
+  const file = form.get("logo");
+  const upload = file instanceof File && file.size > 0 ? file : null;
+  const fromSite = form.get("fromSite") === "on";
+  const dropLogo = form.get("removeLogo") === "on";
+  let logo = existing?.logo;
+  let newLogo: string | undefined;
+  if (upload || fromSite) {
+    if (form.get("permission") !== "on") return { error: "Tick the box to say the sponsor is happy for their logo to be shown." };
+    try {
+      let webp: Buffer;
+      if (upload) webp = await makeLogo(Buffer.from(await upload.arrayBuffer()));
+      else { if (!url) return { error: "Type their website first, then we can look for the logo there." }; webp = await logoFromWebsite(url); }
+      newLogo = await saveLogo(webp);
+    } catch (e) {
+      if (!(e instanceof OwnerError)) console.error("sponsor logo failed", e);
+      return { error: e instanceof OwnerError ? e.message : "Could not save the logo. Nothing changed." };
+    }
+  }
+  const dropped = newLogo ? existing?.logo : dropLogo ? existing?.logo : undefined;
+  logo = newLogo ?? (dropLogo ? undefined : logo);
+  const entry = { name, note: note || undefined, url, logo, logoAlt: undefined };
+  const sponsors = existing ? cur.sponsors.map((x) => (x.name === oldName ? entry : x)) : [...cur.sponsors, entry];
+  try { await saveSettings({ ...cur, sponsors }); } catch (e) { console.error("save sponsor failed", e); await deleteLogo(newLogo); return { error: "Could not save. Nothing changed." }; }
+  await deleteLogo(dropped);
+  await logChange(o.name, `${existing ? "Changed" : "Added"} sponsor ${name}`);
+  fresh();
+  return { ok: true, message: existing ? "Saved." : `Added ${name}.` };
 }
 
 export async function changePassword(_prev: FormState, form: FormData): Promise<FormState> {
@@ -279,14 +304,52 @@ export async function addProduct(_prev: FormState, form: FormData): Promise<Form
   return { ok: true, message: `Added "${title}". It shows on the site within about 5 minutes.` };
 }
 
-export async function toggleProduct(form: FormData): Promise<void> {
-  const owner = await getOwner();
-  if (!owner || owner.demo || !(await hasOwnPassword(owner.name))) redirect("/owners");
-  const on = String(form.get("active")) === "1";
-  try { await setProductActive(String(form.get("productId") || ""), on); console.log(`[owners] ${owner.name} ${on ? "restored" : "hid"} a product`); } catch (e) { console.error("toggle product failed", e); }
-  revalidatePath("/owners");
-  revalidatePath("/", "layout");
-  redirect("/owners");
+export async function saveProduct(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  if (!rateLimit(`prodedit:${o.name}`, 40, 15 * 60_000).ok) return { error: "Too many changes at once. Please wait a few minutes." };
+  const id = String(form.get("id") || "");
+  if (!id.startsWith("gid://shopify/Product/")) return { error: "Could not find that product." };
+  const intent = String(form.get("intent") || "save");
+  const label = oneLine(form.get("title"), 140) || "a product";
+  try {
+    if (intent === "delete") {
+      await deleteShopProduct(id);
+      await logChange(o.name, `Deleted product ${label}`);
+      revalidatePath("/owners"); revalidatePath("/", "layout");
+      return { ok: true, message: "Deleted." };
+    }
+    if (intent === "hide" || intent === "show") {
+      await setProductActive(id, intent === "show");
+      await logChange(o.name, `${intent === "show" ? "Showed" : "Hid"} product ${label}`);
+      revalidatePath("/owners"); revalidatePath("/", "layout");
+      return { ok: true, message: intent === "show" ? "Back on the shop." : "Hidden from the shop." };
+    }
+    const title = stripLinks(oneLine(form.get("title"), 140)).slice(0, 140);
+    const type = String(form.get("type") || "");
+    const variantId = String(form.get("variantId") || "");
+    const priceRaw = String(form.get("price") || "");
+    const price = variantId && priceRaw ? cleanPrice(priceRaw) : null;
+    const descNow = stripLinks(multiLine(form.get("description"), 1500)).slice(0, 1500);
+    const descWas = multiLine(form.get("descWas"), 1500);
+    const stockRaw = String(form.get("stock") || "").trim();
+    const stock = variantId && /^\d{1,5}$/.test(stockRaw) ? Number(stockRaw) : null;
+    const file = form.get("photo");
+    const image = file instanceof File ? file : null;
+    if (title.length < 3) return { error: "Give the product a name (3 characters or more)." };
+    if (type !== "__keep" && !(PRODUCT_TYPES as readonly string[]).includes(type)) return { error: "Pick what kind of product it is." };
+    if (variantId && priceRaw && !price) return { error: "Type a price in pounds, like 4.50." };
+    if (stockRaw && variantId && stock === null) return { error: "Stock must be a number with no decimals, like 12." };
+    const bad = checkImage(image);
+    if (bad) return { error: bad };
+    await updateShopProduct({ id, title, type, description: descNow === stripLinks(descWas).trim() ? null : descNow, variantId: variantId || null, price, stock, image });
+    await logChange(o.name, `Edited product ${title}`);
+    revalidatePath("/owners"); revalidatePath("/", "layout");
+    return { ok: true, message: "Saved. It shows on the site within about 5 minutes." };
+  } catch (e) {
+    console.error("save product failed", e);
+    return { error: "Shopify did not accept that. Check it in the list and try again." };
+  }
 }
 
 /* ---------------- Draught Club members and offers ---------------- */
@@ -358,21 +421,26 @@ export async function saveOffer(_prev: FormState, form: FormData): Promise<FormS
     const list = await getOffers();
     if (intent === "delete") {
       await saveOffers(list.filter((x) => x.id !== id));
-      revalidatePath("/owners"); revalidatePath("/members");
+      await logChange(o.name, "Deleted a member offer");
+      revalidatePath("/owners"); revalidatePath("/members"); revalidatePath("/draught-club");
       return { ok: true, message: "Offer removed." };
     }
     const title = stripLinks(oneLine(form.get("title"), 80));
     const text = stripLinks(oneLine(form.get("text"), 240));
     const how = stripLinks(oneLine(form.get("how"), 160));
-    const min: "regular" | "legend" = String(form.get("min")) === "legend" ? "legend" : "regular";
+    const who = form.getAll("for").map(String).filter((a): a is Audience => (AUDIENCES as string[]).includes(a));
+    const audience = AUDIENCES.filter((a) => who.includes(a));
+    const min: "regular" | "legend" = audience.includes("regular") ? "regular" : "legend";
     const on = form.get("on") === "on";
     if (title.length < 3) return { error: "Give the offer a title." };
     if (text.length < 3) return { error: "Say what the offer is." };
+    if (!audience.length) return { error: "Tick at least one place or group that gets this offer." };
     const next = id
-      ? list.map((x) => (x.id === id ? { ...x, title, text, how, min, on } : x))
-      : [...list, { id: `o${Date.now().toString(36)}`, title, text, how, min, on } as typeof list[number]];
+      ? list.map((x) => (x.id === id ? { ...x, title, text, how, min, on, for: audience } : x))
+      : [...list, { id: `o${Date.now().toString(36)}`, title, text, how, min, on, for: audience } as typeof list[number]];
     await saveOffers(next);
-    revalidatePath("/owners"); revalidatePath("/members");
+    await logChange(o.name, id ? `Changed offer ${title}` : `Added offer ${title}`);
+    revalidatePath("/owners"); revalidatePath("/members"); revalidatePath("/draught-club");
     return { ok: true, message: id ? "Saved." : `Added "${title}".` };
   } catch (e) {
     console.error("save offer failed", e);
@@ -415,10 +483,19 @@ export async function saveContact(_prev: FormState, form: FormData): Promise<For
   if ("error" in o) return o;
   const cur = await getSettings();
   const g = (k: string) => String(form.get(k) || "").trim();
-  const next = { email: g("email") || null, phone: g("phone") || null, instagram: g("instagram") || null, facebook: g("facebook") || null, alertEmail: g("alertEmail") || null };
-  const bad = (Object.keys(next) as (keyof typeof next)[]).find((k) => next[k] && !clean({ contact: { [k]: next[k] } }).contact[k]);
+  const simple = { email: g("email") || null, phone: g("phone") || null, instagram: g("instagram") || null, facebook: g("facebook") || null, alertEmail: g("alertEmail") || null };
+  const bad = (Object.keys(simple) as (keyof typeof simple)[]).find((k) => simple[k] && !clean({ contact: { [k]: simple[k] } }).contact[k]);
   if (bad) return { error: bad === "instagram" || bad === "facebook" ? "Links must start with https://" : bad === "phone" ? "Phone numbers can only have digits and spaces." : "That email address does not look right." };
-  try { await saveSettings({ ...cur, contact: next }); } catch (e) { console.error("save contact failed", e); return { error: "Could not save. Nothing changed." }; }
+  const socials: { label: string; url: string }[] = [];
+  for (let i = 1; i <= 8; i++) {
+    const url = g(`socialUrl${i}`);
+    if (!url) continue;
+    let host = "";
+    try { const u = new URL(url); if (u.protocol !== "https:") throw new Error("x"); host = u.hostname.replace(/^www\./, ""); } catch { return { error: `Link ${i} in "More links" must start with https://` }; }
+    const label = stripLinks(oneLine(form.get(`socialLabel${i}`), 30)) || host.slice(0, 30);
+    socials.push({ label, url });
+  }
+  try { await saveSettings({ ...cur, contact: { ...simple, socials } }); } catch (e) { console.error("save contact failed", e); return { error: "Could not save. Nothing changed." }; }
   await logChange(o.name, "Changed contact details and links");
   revalidatePath("/", "layout");
   revalidatePath("/owners");
@@ -479,6 +556,14 @@ export async function saveDelivery(_prev: FormState, form: FormData): Promise<Fo
   return { ok: true, message: good.length ? `Saved ${good.length} areas.` : "Saved. With an empty list the website will not say anything about delivery areas." };
 }
 
+
+/** For the older buttons that redirect instead of showing a message: a real login past the first password change, or back to the sign-in page. */
+async function ownerOrLeave(): Promise<{ name: string }> {
+  const o = await liveOwner();
+  if ("error" in o) redirect("/owners");
+  return o;
+}
+
 /** Signed in with a real login, not the demo, and past the first-time password change. Used by every setting that changes the live site. */
 async function liveOwner(): Promise<{ name: string } | { error: string }> {
   const owner = await getOwner();
@@ -497,7 +582,7 @@ export async function resetSection(_prev: FormState, form: FormData): Promise<Fo
   if (!(section in SECTIONS)) return { error: "Unknown section." };
   try {
     const cur = await getSettings();
-    const blank = { email: null, phone: null, instagram: null, facebook: null, alertEmail: null };
+    const blank = { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] };
     await saveSettings({ ...cur, ...(section === "contact" ? { contact: blank } : { [section]: null }) });
     await logChange(o.name, `Put ${SECTIONS[section]} back to the original`);
   } catch (e) { console.error("reset failed", e); return { error: "Could not reset. Nothing changed." }; }

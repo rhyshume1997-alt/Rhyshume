@@ -4,6 +4,8 @@ import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { PHONE_HREF } from "@/lib/site";
 import { getCatalogue } from "@/lib/catalogue";
+import { getOffers } from "@/lib/member-store";
+import { audienceOf } from "@/lib/offers";
 
 export const metadata = pageMeta({ title: "Draught Club beer membership, Milngavie", description: "The Draught Club at Jack O’Beers and Deli, Milngavie: The Regular at £24.99 a month and The Legend at £39.99 a month, with 10% off all fills and members-only beers.", path: "/draught-club" });
 
@@ -47,6 +49,7 @@ const TIERS: { name: string; price: string; icon: string; perks: Perk[] }[] = [
 ];
 
 export default async function Page() {
+  const extra = (await getOffers()).filter((o) => o.on && audienceOf(o).includes("site"));
   const catalogue = await getCatalogue();
   return (
     <>
@@ -80,6 +83,14 @@ export default async function Page() {
                 </article>
               ))}
             </div>
+            {extra.length > 0 && (
+              <>
+                <h2 className="h3">More from the club</h2>
+                <ul className="tier-list">
+                  {extra.map((o) => (<li key={o.id} className="inc"><b>{o.title}</b> {o.text}{o.how ? <small> {o.how}</small> : null}</li>))}
+                </ul>
+              </>
+            )}
             <p className="tier-foot"><b>A fresh bottle with every fill.</b> Filled straight from the keg, so no oxygen and no foam.</p>
             <h2 className="h3">What the Draught Club is</h2>
             <p>The Draught Club is the monthly membership at Jack O’Beers and Deli, 13 Station Road, Milngavie. Members get 10% off all fills from our 23 taps, access to the Beer Club Tap, members-only beers and priority access to events. The Regular is £24.99 a month and The Legend is £39.99 a month.</p>

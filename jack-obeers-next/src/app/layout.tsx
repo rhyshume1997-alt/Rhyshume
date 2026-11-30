@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {!isIndexable() && <script dangerouslySetInnerHTML={{ __html: "try{var m=location.search.match(/[?&]look=(behind|original|classic|backbar|cinematic)/),l=m?m[1]:(sessionStorage.getItem('jo_look')||'behind');if(m)sessionStorage.setItem('jo_look',l);document.documentElement.dataset.look=l;sessionStorage.removeItem('jo_type');var t=location.search.match(/[?&]type=([a-c])/);if(t)document.documentElement.dataset.type=t[1]}catch(e){document.documentElement.dataset.look='behind'}" }} />}
       </head>
       <body>
-        <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email }), websiteSchema()]} />
+        <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email, instagram: contactNow.instagram, facebook: contactNow.facebook, socials: contactNow.socials }), websiteSchema()]} />
         <a className="skip" href="#main">Skip to the content</a>
         {banner?.on && banner.text && <div role="status" style={{ background: "#1c1a17", color: "#f5ecd7", textAlign: "center", padding: ".55rem 1rem", fontSize: ".95rem", position: "relative", zIndex: 60 }}>{banner.text}</div>}
         <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} />

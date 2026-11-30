@@ -13,7 +13,8 @@ import tapsJson from "@/data/taps.json";
  *          SHOPIFY_ADMIN_TOKEN as the hire bookings, with write access to metafields. Free. NOT yet run against a real store.
  */
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
-export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null };
+export type Social = { label: string; url: string };
+export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null; socials: Social[] };
 export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
 export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: { text: string; on: boolean } | null; log: LogEntry[] };
 export type LogEntry = { at: string; who: string; what: string };
@@ -21,7 +22,7 @@ export type LogEntry = { at: string; who: string; what: string };
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null }, taps: null, hours: null, delivery: null, banner: null, log: [] });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] }, taps: null, hours: null, delivery: null, banner: null, log: [] });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
@@ -37,6 +38,15 @@ export function cleanTaps(raw: unknown): Tap[] | null {
     const abv = typeof t.abv === "number" && Number.isFinite(t.abv) && t.abv >= 0 && t.abv <= 100 ? Math.round(t.abv * 10) / 10 : 0;
     return [{ brewery: text(t.brewery, 80) ?? "", name, style: text(t.style, 80) ?? "", abv, p250: price(t.p250), p500: price(t.p500), p1000: price(t.p1000), desc: text(t.desc, 300) ?? "" }];
   }).slice(0, 60);
+}
+
+export function cleanSocials(raw: unknown): Social[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as Record<string, unknown>[]).flatMap((x) => {
+    const url = text(x?.url, 200);
+    const label = text(x?.label, 30);
+    return url && label && /^https:\/\/[^\s<>"']+$/.test(url) ? [{ label, url }] : [];
+  }).slice(0, 8);
 }
 
 export function cleanDelivery(raw: unknown): string[] | null {
@@ -92,10 +102,11 @@ export function clean(raw: unknown): Settings {
         const name = text(s?.name, 80);
         if (!name) return [];
         const url = text(s.url, 200);
-        return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined }];
+        const logo = text(s.logo, 80);
+        return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined, logo: logo && /^\/api\/sponsor-logo\/[a-f0-9]{16}$/.test(logo) ? logo : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), log: cleanLog(r.log) };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail), socials: cleanSocials(c.socials) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), log: cleanLog(r.log) };
 }
 
 const TTL = 60_000;
@@ -141,8 +152,8 @@ export async function saveSettings(next: Settings): Promise<void> {
 }
 
 /** The contact details and links shown on the site, with the built-in ones used until the owners change them. */
-export async function getContact(): Promise<{ email: string; phone: string; instagram: string; facebook: string; alertEmail: string | null }> {
+export async function getContact(): Promise<{ email: string; phone: string; instagram: string; facebook: string; alertEmail: string | null; socials: Social[] }> {
   const { SHOP, LINKS } = await import("@/lib/brand");
   const c = (await getSettings()).contact;
-  return { email: c.email || SHOP.email, phone: c.phone || SHOP.phone, instagram: c.instagram || LINKS.instagram, facebook: c.facebook || LINKS.facebook, alertEmail: c.alertEmail };
+  return { email: c.email || SHOP.email, phone: c.phone || SHOP.phone, instagram: c.instagram || LINKS.instagram, facebook: c.facebook || LINKS.facebook, alertEmail: c.alertEmail, socials: c.socials };
 }

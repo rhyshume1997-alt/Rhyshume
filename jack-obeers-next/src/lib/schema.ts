@@ -6,7 +6,7 @@ import { isAvailable, pickVariant } from "@/lib/variants";
 
 /** Structured data, built on the server and written into the page as JSON-LD. Only facts the shop has confirmed. */
 
-export function storeSchema(hours?: DayHours[], contact?: { phone: string; email: string }) {
+export function storeSchema(hours?: DayHours[], contact?: { phone: string; email: string; instagram?: string; facebook?: string; socials?: { url: string }[] }) {
   return {
     "@context": "https://schema.org",
     "@type": ["LiquorStore", "Store"],
@@ -29,7 +29,7 @@ export function storeSchema(hours?: DayHours[], contact?: { phone: string; email
       ? hours.filter((h) => h.from && h.to).map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.day, opens: h.from, closes: h.to }))
       : [{ "@type": "OpeningHoursSpecification", dayOfWeek: OPENING.days, opens: OPENING.opens, closes: OPENING.closes }],
     hasMap: LINKS.google,
-    sameAs: SAME_AS,
+    sameAs: contact ? [...new Set([contact.instagram, contact.facebook, ...SAME_AS, ...(contact.socials || []).map((x) => x.url)].filter((x): x is string => !!x))] : SAME_AS,
     ...(GEO ? { geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng } } : {}),
   };
 }
