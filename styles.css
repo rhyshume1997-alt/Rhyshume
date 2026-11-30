@@ -1100,3 +1100,8 @@ h1 { line-height: 1.05; letter-spacing: -0.025em; }
    Inputs: none. Outputs: paper coloured button with ink text, as .btn-on-ink was meant to be. */
 .btn-on-ink, .btn-on-ink:active { background: var(--paper); color: var(--ink); }
 .btn-on-ink:hover { background: #fff; color: var(--ink); }
+
+/* Skills pages: inline code and the copyable install command. */
+code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+pre.install { background: var(--paper-2); border: 1px solid var(--rule); padding: 1rem 1.25rem; overflow-x: auto; max-width: 100%; }
+pre.install code { font-size: 0.875rem; overflow-wrap: normal; white-space: pre; }
