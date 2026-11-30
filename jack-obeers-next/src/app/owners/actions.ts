@@ -66,6 +66,7 @@ export async function createEvent(_prev: FormState, form: FormData): Promise<For
     console.error("create event failed", e);
     return { error: "Shopify did not accept that. Nothing was added." };
   }
+  await logChange(owner.name, `Added event ${title}`);
   revalidatePath("/events");
   revalidatePath("/owners");
   return { ok: true, message: `Added “${title}”.` };
@@ -121,7 +122,7 @@ export async function logPints(form: FormData): Promise<void> {
   redirect("/owners");
 }
 
-import { cleanDelivery } from "@/lib/settings-store";
+import { cleanDelivery, logChange } from "@/lib/settings-store";
 import { cleanHours } from "@/lib/hours";
 import { clean, cleanTaps, getSettings, getTaps, saveSettings, type Tap } from "@/lib/settings-store";
 
@@ -139,6 +140,7 @@ export async function savePrices(form: FormData): Promise<void> {
   const note = oneLine(form.get("commissionNote"), 300);
   try {
     await saveSettings({ ...cur, hire: { pricePerDay: money(form.get("pricePerDay")), deposit: money(form.get("deposit")), pricePerPint: money(form.get("pricePerPint")), deliveryFee: money(form.get("deliveryFee")), commissionNote: note || null } });
+    await logChange(owner.name, "Changed keezer hire prices");
   } catch (e) { console.error("save prices failed", e); }
   revalidatePath("/keezer-hire");
   revalidatePath("/owners");
@@ -153,7 +155,7 @@ export async function addSponsor(form: FormData): Promise<void> {
   const url = String(form.get("url") || "").trim();
   if (name) {
     const cur = await getSettings();
-    try { await saveSettings({ ...cur, sponsors: [...cur.sponsors.filter((s) => s.name !== name), { name, note: note || undefined, url: /^https:\/\//.test(url) ? url : undefined }] }); } catch (e) { console.error("add sponsor failed", e); }
+    try { await saveSettings({ ...cur, sponsors: [...cur.sponsors.filter((s) => s.name !== name), { name, note: note || undefined, url: /^https:\/\//.test(url) ? url : undefined }] }); await logChange(owner.name, `Added sponsor ${name}`); } catch (e) { console.error("add sponsor failed", e); }
   }
   revalidatePath("/sponsors");
   revalidatePath("/about");
@@ -166,7 +168,7 @@ export async function removeSponsor(form: FormData): Promise<void> {
   if (!owner) redirect("/owners");
   const name = String(form.get("name") || "");
   const cur = await getSettings();
-  try { await saveSettings({ ...cur, sponsors: cur.sponsors.filter((s) => s.name !== name) }); } catch (e) { console.error("remove sponsor failed", e); }
+  try { await saveSettings({ ...cur, sponsors: cur.sponsors.filter((s) => s.name !== name) }); await logChange(owner.name, `Removed sponsor ${name}`); } catch (e) { console.error("remove sponsor failed", e); }
   revalidatePath("/sponsors");
   revalidatePath("/about");
   revalidatePath("/owners");
@@ -238,6 +240,7 @@ export async function saveProductPrice(_prev: FormState, form: FormData): Promis
     return { error: "Could not save it. Nothing has changed." };
   }
   console.log(`[owners] ${owner.name} set ${String(form.get("variantId")).split("/").pop()} to ${price}`);
+  await logChange(owner.name, `Changed a product price to £${price}`);
   revalidatePath("/", "layout");
   return { ok: true, message: `Saved £${price}. It shows on the site within about 5 minutes.` };
 }
@@ -270,6 +273,7 @@ export async function addProduct(_prev: FormState, form: FormData): Promise<Form
     return { error: "Could not add it. Nothing was saved." };
   }
   console.log(`[owners] ${owner.name} added product "${title}" (${type}) at ${price}`);
+  await logChange(owner.name, `Added product ${title}`);
   revalidatePath("/owners");
   revalidatePath("/", "layout");
   return { ok: true, message: `Added "${title}". It shows on the site within about 5 minutes.` };
@@ -398,6 +402,7 @@ export async function sendNewsletter(_prev: FormState, form: FormData): Promise<
       await wait(300);
     }
     console.log(`[owners] ${o.name} sent a ${test ? "test" : "newsletter"} to ${sent}`);
+    await logChange(o.name, `Sent a ${test ? "test newsletter" : "newsletter"} to ${sent} of ${to.length}`);
     return { ok: true, message: test ? `Test sent to your own email.` : `Sent to ${sent} of ${to.length} people.` };
   } catch (e) {
     console.error("newsletter send failed", e);
@@ -415,6 +420,7 @@ export async function saveContact(_prev: FormState, form: FormData): Promise<For
   const bad = (Object.keys(next) as (keyof typeof next)[]).find((k) => next[k] && !clean({ contact: { [k]: next[k] } }).contact[k]);
   if (bad) return { error: bad === "instagram" || bad === "facebook" ? "Links must start with https://" : bad === "phone" ? "Phone numbers can only have digits and spaces." : "That email address does not look right." };
   try { await saveSettings({ ...cur, contact: next }); } catch (e) { console.error("save contact failed", e); return { error: "Could not save. Nothing changed." }; }
+  await logChange(o.name, "Changed contact details and links");
   revalidatePath("/", "layout");
   revalidatePath("/owners");
   return { ok: true, message: "Saved. The website now shows these." };
@@ -444,6 +450,7 @@ export async function saveTap(_prev: FormState, form: FormData): Promise<FormSta
     const cur = await getSettings();
     await saveSettings({ ...cur, taps: cleanTaps(list) ?? [] });
   } catch (e) { console.error("save tap failed", e); return { error: "Could not save. Nothing changed." }; }
+  await logChange(o.name, intent === "remove" ? "Removed a tap" : intent === "add" ? "Added a tap" : "Changed a tap");
   revalidatePath("/on-tap");
   revalidatePath("/owners");
   return { ok: true, message: intent === "remove" ? "Removed." : intent === "add" ? "Added." : "Saved." };
@@ -458,6 +465,7 @@ export async function saveHours(_prev: FormState, form: FormData): Promise<FormS
   const bad = days.find((d, i) => !form.get(`${d}-closed`) && !cleanHours(hours)?.[i].from);
   if (bad) return { error: `Check ${bad}: opening time must be before closing time. Tick Closed if the shop is shut.` };
   try { await saveSettings({ ...(await getSettings()), hours: cleanHours(hours) }); } catch (e) { console.error("save hours failed", e); return { error: "Could not save. Nothing changed." }; }
+  await logChange(o.name, "Changed opening hours");
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved. The website now shows these hours." };
 }
@@ -470,6 +478,55 @@ export async function saveDelivery(_prev: FormState, form: FormData): Promise<Fo
   const good = cleanDelivery(lines) ?? [];
   if (good.length !== lines.length) return { error: "One of those does not look like a postcode area. Use things like G62, G62 8 or G62 8PG, one per line." };
   try { await saveSettings({ ...(await getSettings()), delivery: good }); } catch (e) { console.error("save delivery failed", e); return { error: "Could not save. Nothing changed." }; }
+  await logChange(o.name, "Changed delivery areas");
   revalidatePath("/owners");
   return { ok: true, message: good.length ? `Saved ${good.length} areas.` : "Saved. With an empty list the website will not say anything about delivery areas." };
+}
+
+const SECTIONS = { taps: "the tap list", hours: "opening hours", delivery: "delivery areas", contact: "contact details and links" } as const;
+
+export async function resetSection(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await getOwner();
+  if (!o) redirect("/owners");
+  if (o.demo) return { error: "The demo login cannot reset things." };
+  const section = String(form.get("section")) as keyof typeof SECTIONS;
+  if (!(section in SECTIONS)) return { error: "Unknown section." };
+  try {
+    const cur = await getSettings();
+    const blank = { email: null, phone: null, instagram: null, facebook: null, alertEmail: null };
+    await saveSettings({ ...cur, ...(section === "contact" ? { contact: blank } : { [section]: null }) });
+    await logChange(o.name, `Put ${SECTIONS[section]} back to the original`);
+  } catch (e) { console.error("reset failed", e); return { error: "Could not reset. Nothing changed." }; }
+  revalidatePath("/", "layout");
+  return { ok: true, message: `Put back to the original. Reload the page to see it.` };
+}
+
+export async function saveBanner(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await getOwner();
+  if (!o) redirect("/owners");
+  if (o.demo) return { error: "The demo login cannot change the banner." };
+  const text = oneLine(form.get("text"), 160);
+  const on = !!form.get("on") && !!text;
+  try {
+    await saveSettings({ ...(await getSettings()), banner: text ? { text, on } : null });
+    await logChange(o.name, on ? "Switched the banner on" : "Switched the banner off");
+  } catch (e) { console.error("save banner failed", e); return { error: "Could not save. Nothing changed." }; }
+  revalidatePath("/", "layout");
+  return { ok: true, message: on ? "The banner is showing on the whole site." : "The banner is off." };
+}
+
+export async function askRhys(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await getOwner();
+  if (!o) redirect("/owners");
+  if (o.demo) return { error: "The demo login cannot send requests." };
+  if (!mailReady()) return { error: "Email is not switched on yet. Please ring or text Rhys." };
+  const guard = await guardForm(form, await visitorIp(), "ask-rhys", { limit: 6, windowMs: 60 * 60_000 });
+  if (!guard.ok) return guard.kind === "bot" ? { ok: true, message: "Sent." } : { error: guard.message };
+  const msg = multiLine(form.get("message"), 2000);
+  if (msg.length < 10) return { error: "Tell Rhys what you would like changed." };
+  const to = process.env.DEVELOPER_EMAIL || "rhyshume1997@gmail.com";
+  const ok = await sendMail(to, `Jack O'Beers website change request from ${o.name}`, `${o.name} wrote this on the owners page at ${new Date().toLocaleString("en-GB", { timeZone: "Europe/London" })}:\n\n${msg}`, ownerEmail(o.name) || undefined);
+  if (!ok) return { error: "Could not send. Please ring or text Rhys." };
+  await logChange(o.name, "Sent Rhys a change request");
+  return { ok: true, message: "Sent to Rhys. He will reply to you by email." };
 }

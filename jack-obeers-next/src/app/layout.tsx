@@ -6,7 +6,7 @@ import { StickyBar } from "@/components/StickyBar";
 import { PageTransition } from "@/components/PageTransition";
 import { getCatalogue } from "@/lib/catalogue";
 import { JsonLd } from "@/components/JsonLd";
-import { getContact, getHours } from "@/lib/settings-store";
+import { getBanner, getContact, getHours } from "@/lib/settings-store";
 import { storeSchema, websiteSchema } from "@/lib/schema";
 import { NAME, SITE_URL, isIndexable } from "@/lib/site";
 import { LookEffects } from "@/components/LookPicker";
@@ -38,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const shop = await getCatalogue();
   const hoursNow = await getHours().catch(() => undefined);
   const contactNow = await getContact();
+  const banner = await getBanner().catch(() => null);
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <head>
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email }), websiteSchema()]} />
         <a className="skip" href="#main">Skip to the content</a>
+        {banner?.on && banner.text && <div role="status" style={{ background: "#1c1a17", color: "#f5ecd7", textAlign: "center", padding: ".55rem 1rem", fontSize: ".95rem", position: "relative", zIndex: 60 }}>{banner.text}</div>}
         <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} />
         {children}
         <SiteFooter />

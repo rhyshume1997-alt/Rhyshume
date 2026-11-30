@@ -71,7 +71,12 @@ export function mailReady(): boolean {
   return smtpReady() || resendReady();
 }
 
-export async function sendMail(to: string, subject: string, body: string): Promise<boolean> {
+export async function sendMail(to: string, subject: string, body: string, replyTo?: string): Promise<boolean> {
   if (!mailReady()) return false;
-  return deliver(to, subject, body);
+  return deliver(to, subject, body, replyTo);
+}
+
+/** How the site sends email, for the owners page status panel. */
+export function mailRoute(): "mailbox" | "resend" | "off" {
+  return smtpReady() ? "mailbox" : resendReady() ? "resend" : "off";
 }

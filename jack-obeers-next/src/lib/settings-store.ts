@@ -15,12 +15,13 @@ import tapsJson from "@/data/taps.json";
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
 export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null };
 export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
-export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null };
+export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: { text: string; on: boolean } | null; log: LogEntry[] };
+export type LogEntry = { at: string; who: string; what: string };
 
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null }, taps: null, hours: null, delivery: null });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null }, taps: null, hours: null, delivery: null, banner: null, log: [] });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
@@ -42,6 +43,28 @@ export function cleanDelivery(raw: unknown): string[] | null {
   if (!Array.isArray(raw)) return null;
   return (raw as unknown[]).flatMap((v) => { const t = typeof v === "string" ? v.trim().toUpperCase().replace(/\s+/g, " ").slice(0, 10) : ""; return /^[A-Z]{1,2}\d[A-Z\d]?( \d([A-Z]{2})?)?$|^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(t) ? [t] : []; }).slice(0, 80);
 }
+export function cleanBanner(raw: unknown): { text: string; on: boolean } | null {
+  if (!raw || typeof raw !== "object") return null;
+  const b = raw as { text?: unknown; on?: unknown };
+  const t = text(b.text, 160);
+  return t ? { text: t, on: b.on === true } : null;
+}
+export function cleanLog(raw: unknown): LogEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as Record<string, unknown>[]).flatMap((e) => (typeof e?.at === "string" && typeof e?.who === "string" && typeof e?.what === "string" ? [{ at: e.at.slice(0, 30), who: e.who.slice(0, 40), what: e.what.slice(0, 160) }] : [])).slice(0, 100);
+}
+export async function getBanner(): Promise<{ text: string; on: boolean } | null> {
+  return (await getSettings()).banner;
+}
+/** Adds one line to the change log (newest first, last 100 kept). Never throws: a log problem must not stop a change. */
+export async function logChange(who: string, what: string): Promise<void> {
+  try {
+    const cur = await getSettings();
+    await saveSettings({ ...cur, log: [{ at: new Date().toISOString(), who, what }, ...cur.log].slice(0, 100) });
+  } catch (e) {
+    console.error("log failed", e);
+  }
+}
 export async function getHours(): Promise<DayHours[]> {
   return (await getSettings()).hours ?? DEFAULT_HOURS;
 }
@@ -59,7 +82,7 @@ export async function getTaps(): Promise<Tap[]> {
 export function clean(raw: unknown): Settings {
   const d = defaults();
   if (!raw || typeof raw !== "object") return d;
-  const r = raw as { hours?: unknown; delivery?: unknown; taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
+  const r = raw as { banner?: unknown; log?: unknown; hours?: unknown; delivery?: unknown; taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
   const c = r.contact || {};
   const mail = (v: unknown) => { const t = text(v, 120); return t && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(t) ? t : null; };
   const link = (v: unknown) => { const t = text(v, 200); return t && /^https:\/\//.test(t) ? t : null; };
@@ -72,7 +95,7 @@ export function clean(raw: unknown): Settings {
         return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery) };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), log: cleanLog(r.log) };
 }
 
 export async function getSettings(): Promise<Settings> {

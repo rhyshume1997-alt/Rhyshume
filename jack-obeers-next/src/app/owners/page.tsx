@@ -9,8 +9,9 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, DeliveryForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, DeliveryForm, ResetButton, BannerForm, AskRhysForm } from "./forms";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
+import { mailRoute } from "@/lib/notify";
 import { getContact, getDeliveryPostcodes, getHours, getTaps } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
@@ -49,6 +50,15 @@ export default async function Page() {
   const contact = await getContact().catch(() => null);
   const hoursList = await getHours().catch(() => []);
   const deliveryList = await getDeliveryPostcodes().catch(() => []);
+  const banner = settings?.banner ?? null;
+  const changeLog = settings?.log ?? [];
+  const route = mailRoute();
+  const lights: { name: string; ok: boolean; note: string }[] = [
+    { name: "Shopify", ok: hireBackend() === "shopify", note: hireBackend() === "shopify" ? "Connected" : "Not connected, changes are not saved for real" },
+    { name: "Email", ok: route !== "off", note: route === "mailbox" ? "Sending from the shop mailbox" : route === "resend" ? "Sending through Resend" : "Not switched on, emails will not send" },
+    { name: "Alert emails", ok: !!(contact?.alertEmail || process.env.OWNER_NOTIFY_EMAIL), note: contact?.alertEmail || process.env.OWNER_NOTIFY_EMAIL ? "Booking alerts have somewhere to go" : "No alert address set" },
+    { name: "Online checkout", ok: process.env.CHECKOUT_ENABLED === "true", note: process.env.CHECKOUT_ENABLED === "true" ? "On, customers can pay online" : "Off, customers pop in or call" },
+  ];
   const tapList = await getTaps().catch(() => []);
   let subs: Subscriber[] = [];
   let members: MemberRow[] = [];
@@ -201,17 +211,26 @@ export default async function Page() {
                   <input id="sp-u" name="url" type="url" />
                   <button className="btn" type="submit">Add sponsor</button>
                 </form>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Is everything working?</h2>
+                <ul className="own-list">
+                  {lights.map((l) => (<li key={l.name}><div><b>{l.ok ? "OK" : "Needs attention"}: {l.name}</b><small>{l.note}</small></div></li>))}
+                </ul>
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Message across the top of the site</h2>
+                <BannerForm banner={banner} />
                 {contact && (<>
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Contact details and links</h2>
                 <p className="note-s">Change the email, phone and social links shown on the website, and where the alerts go. Leave a box empty to use the original.</p>
                 <ContactForm values={{ email: contact.email, phone: contact.phone, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "" }} />
+                <ResetButton section="contact" />
                 </>)}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Opening hours</h2>
                 <p className="note-s">These show on the website and decide the &ldquo;Open now&rdquo; badge. Tick Closed for a day the shop is shut. Change them for Christmas or bank holidays, then change them back.</p>
                 <HoursForm hours={hoursList} />
+                <ResetButton section="hours" />
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Delivery areas</h2>
                 <p className="note-s">Customers can type their postcode in the basket to see if you deliver. Write G62 for a whole area, G62 8 for part of it, or a full postcode. This is a guide: Shopify&rsquo;s own delivery settings decide what checkout accepts, so keep them matching.</p>
                 <DeliveryForm postcodes={deliveryList} />
+                <ResetButton section="delivery" />
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>What is on tap</h2>
                 <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Use Remove for a keg that has finished.</p>
                 <ul className="own-list">
@@ -219,6 +238,7 @@ export default async function Page() {
                 </ul>
                 <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add a tap</h3>
                 <TapForm />
+                <ResetButton section="taps" />
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Newsletter</h2>
                 {!newsletterLive() ? <p className="note-s">The newsletter works once the shop is connected.</p> : (
                   <>
@@ -282,6 +302,15 @@ export default async function Page() {
                     <p className="note-s">Counts only. No names, emails or street addresses are shown here.</p>
                   </>
                 ) : <p className="note-s">The customer report appears once the shop is connected.</p>}
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Ask Rhys for a change</h2>
+                <p className="note-s">Want something changed that you cannot do here, like new wording, a new page or a fix? Write it here and it goes to Rhys by email.</p>
+                <AskRhysForm siteKey={turnstileSiteKey()} />
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>What has been changed</h2>
+                {changeLog.length === 0 ? <p className="note-s">Nothing yet. Changes you make on this page will be listed here.</p> : (
+                  <ul className="own-list">
+                    {changeLog.slice(0, 30).map((c, i) => (<li key={i}><div><b>{c.what}</b><small>{c.who} · {new Date(c.at).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })}</small></div></li>))}
+                  </ul>
+                )}
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Where to change things</h2>
                 <ul className="own-help">
                   <li><b>On this page:</b> new products, product prices, hiding products, events, keezer hire requests and prices, sponsors, your password.</li>

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, resetSection, saveBanner, askRhys, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -310,6 +310,46 @@ export function DeliveryForm({ postcodes }: { postcodes: string[] }) {
       <label htmlFor="dl-pc">Postcode areas you deliver to, one per line</label>
       <textarea id="dl-pc" name="postcodes" rows={6} defaultValue={postcodes.join("\n")} />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save delivery areas"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function ResetButton({ section }: { section: "taps" | "hours" | "delivery" | "contact" }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(resetSection, undefined);
+  return (
+    <form action={action} onSubmit={(e) => { if (!window.confirm("Put this back to how it was originally? Your changes to it will be lost.")) e.preventDefault(); }} style={{ marginTop: ".5rem" }}>
+      <input type="hidden" name="section" value={section} />
+      <button className="btn dk sm" type="submit" disabled={pending}>Put back to the original</button>
+      {state?.error && <p role="alert" className="own-err">{state.error}</p>}
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function BannerForm({ banner }: { banner: { text: string; on: boolean } | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveBanner, undefined);
+  return (
+    <form action={action} className="own-form">
+      <label htmlFor="bn-t">Message across the top of every page</label>
+      <input id="bn-t" name="text" maxLength={160} defaultValue={banner?.text || ""} placeholder="For example: Closed Boxing Day, back 27 December" />
+      <label><input type="checkbox" name="on" defaultChecked={banner?.on ?? false} /> Show it on the website</label>
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save banner"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function AskRhysForm({ siteKey }: { siteKey: string | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(askRhys, undefined);
+  return (
+    <form action={action} className="own-form">
+      <label htmlFor="ar-m">What would you like changed or fixed?</label>
+      <textarea id="ar-m" name="message" rows={5} maxLength={2000} required />
+      <SpamGuard siteKey={siteKey} resetKey={state} />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Sending…" : "Send to Rhys"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>
