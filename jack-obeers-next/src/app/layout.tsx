@@ -11,6 +11,7 @@ import { NAME, SITE_URL, isIndexable } from "@/lib/site";
 import { LookEffects } from "@/components/LookPicker";
 import { CommentsPanel } from "@/components/CommentsPanel";
 import { SeasonWatcher } from "@/components/SeasonWatcher";
+import { Haptics } from "@/components/Haptics";
 import { seasonScript } from "@/lib/season";
 import "./globals.css";
 
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <StickyBar />
         <PageTransition />
         <SeasonWatcher />
+        <Haptics />
         {!isIndexable() && <><LookEffects /><CommentsPanel /></>}
       </body>
     </html>
