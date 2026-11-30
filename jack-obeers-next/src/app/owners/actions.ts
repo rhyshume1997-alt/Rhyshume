@@ -411,9 +411,8 @@ export async function sendNewsletter(_prev: FormState, form: FormData): Promise<
 }
 
 export async function saveContact(_prev: FormState, form: FormData): Promise<FormState> {
-  const o = await getOwner();
-  if (!o) redirect("/owners");
-  if (o.demo) return { error: "The demo login cannot change these." };
+  const o = await liveOwner();
+  if ("error" in o) return o;
   const cur = await getSettings();
   const g = (k: string) => String(form.get(k) || "").trim();
   const next = { email: g("email") || null, phone: g("phone") || null, instagram: g("instagram") || null, facebook: g("facebook") || null, alertEmail: g("alertEmail") || null };
@@ -429,9 +428,8 @@ export async function saveContact(_prev: FormState, form: FormData): Promise<For
 const priceOrNull = (v: FormDataEntryValue | null): number | null => { const n = Number(String(v || "").replace(/[£\s]/g, "")); return Number.isFinite(n) && n > 0 ? n : null; };
 
 export async function saveTap(_prev: FormState, form: FormData): Promise<FormState> {
-  const o = await getOwner();
-  if (!o) redirect("/owners");
-  if (o.demo) return { error: "The demo login cannot change the taps." };
+  const o = await liveOwner();
+  if ("error" in o) return o;
   const intent = String(form.get("intent") || "save");
   const idx = Number(form.get("index"));
   try {
@@ -457,9 +455,8 @@ export async function saveTap(_prev: FormState, form: FormData): Promise<FormSta
 }
 
 export async function saveHours(_prev: FormState, form: FormData): Promise<FormState> {
-  const o = await getOwner();
-  if (!o) redirect("/owners");
-  if (o.demo) return { error: "The demo login cannot change the hours." };
+  const o = await liveOwner();
+  if ("error" in o) return o;
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const hours = days.map((day) => ({ day, from: form.get(`${day}-closed`) ? null : String(form.get(`${day}-from`) || ""), to: form.get(`${day}-closed`) ? null : String(form.get(`${day}-to`) || "") }));
   const bad = days.find((d, i) => !form.get(`${d}-closed`) && !cleanHours(hours)?.[i].from);
@@ -471,9 +468,8 @@ export async function saveHours(_prev: FormState, form: FormData): Promise<FormS
 }
 
 export async function saveDelivery(_prev: FormState, form: FormData): Promise<FormState> {
-  const o = await getOwner();
-  if (!o) redirect("/owners");
-  if (o.demo) return { error: "The demo login cannot change delivery areas." };
+  const o = await liveOwner();
+  if ("error" in o) return o;
   const lines = String(form.get("postcodes") || "").split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
   const good = cleanDelivery(lines) ?? [];
   if (good.length !== lines.length) return { error: "One of those does not look like a postcode area. Use things like G62, G62 8 or G62 8PG, one per line." };
@@ -483,12 +479,20 @@ export async function saveDelivery(_prev: FormState, form: FormData): Promise<Fo
   return { ok: true, message: good.length ? `Saved ${good.length} areas.` : "Saved. With an empty list the website will not say anything about delivery areas." };
 }
 
+/** Signed in with a real login, not the demo, and past the first-time password change. Used by every setting that changes the live site. */
+async function liveOwner(): Promise<{ name: string } | { error: string }> {
+  const owner = await getOwner();
+  if (!owner) return { error: "Please sign in again." };
+  if (owner.demo) return { error: "The demo login cannot change this." };
+  if (!(await hasOwnPassword(owner.name))) return { error: "Choose your own password first." };
+  return { name: owner.name };
+}
+
 const SECTIONS = { taps: "the tap list", hours: "opening hours", delivery: "delivery areas", contact: "contact details and links" } as const;
 
 export async function resetSection(_prev: FormState, form: FormData): Promise<FormState> {
-  const o = await getOwner();
-  if (!o) redirect("/owners");
-  if (o.demo) return { error: "The demo login cannot reset things." };
+  const o = await liveOwner();
+  if ("error" in o) return o;
   const section = String(form.get("section")) as keyof typeof SECTIONS;
   if (!(section in SECTIONS)) return { error: "Unknown section." };
   try {
@@ -502,9 +506,8 @@ export async function resetSection(_prev: FormState, form: FormData): Promise<Fo
 }
 
 export async function saveBanner(_prev: FormState, form: FormData): Promise<FormState> {
-  const o = await getOwner();
-  if (!o) redirect("/owners");
-  if (o.demo) return { error: "The demo login cannot change the banner." };
+  const o = await liveOwner();
+  if ("error" in o) return o;
   const text = oneLine(form.get("text"), 160);
   const on = !!form.get("on") && !!text;
   try {
@@ -516,9 +519,8 @@ export async function saveBanner(_prev: FormState, form: FormData): Promise<Form
 }
 
 export async function askRhys(_prev: FormState, form: FormData): Promise<FormState> {
-  const o = await getOwner();
-  if (!o) redirect("/owners");
-  if (o.demo) return { error: "The demo login cannot send requests." };
+  const o = await liveOwner();
+  if ("error" in o) return o;
   if (!mailReady()) return { error: "Email is not switched on yet. Please ring or text Rhys." };
   const guard = await guardForm(form, await visitorIp(), "ask-rhys", { limit: 6, windowMs: 60 * 60_000 });
   if (!guard.ok) return guard.kind === "bot" ? { ok: true, message: "Sent." } : { error: guard.message };

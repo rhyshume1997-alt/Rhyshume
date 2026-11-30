@@ -98,7 +98,19 @@ export function clean(raw: unknown): Settings {
   return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), log: cleanLog(r.log) };
 }
 
+const TTL = 60_000;
+const cache = globalThis as unknown as { __joSettingsCache?: { at: number; value: Settings } };
+
+/** Read once a minute at most, so busy pages and the public hours and delivery lookups do not each call Shopify. */
 export async function getSettings(): Promise<Settings> {
+  const hit = cache.__joSettingsCache;
+  if (hit && Date.now() - hit.at < TTL) return hit.value;
+  const value = await readSettings();
+  if (hireBackend() === "shopify") cache.__joSettingsCache = { at: Date.now(), value };
+  return value;
+}
+
+async function readSettings(): Promise<Settings> {
   if (hireBackend() === "shopify") {
     try {
       const d = await admin<{ shop: { metafield: { value: string } | null } }>(`query($ns: String!, $k: String!) { shop { metafield(namespace: $ns, key: $k) { value } } }`, { ns: NS, k: KEY });
@@ -114,6 +126,7 @@ export async function getSettings(): Promise<Settings> {
 
 export async function saveSettings(next: Settings): Promise<void> {
   const s = clean(next);
+  cache.__joSettingsCache = undefined;
   if (hireBackend() === "shopify") {
     const shop = await admin<{ shop: { id: string } }>(`{ shop { id } }`, {});
     const r = await admin<{ metafieldsSet: { userErrors: { message: string }[] } }>(
@@ -121,6 +134,7 @@ export async function saveSettings(next: Settings): Promise<void> {
       { m: [{ ownerId: shop.shop.id, namespace: NS, key: KEY, type: "json", value: JSON.stringify(s) }] },
     );
     if (r.metafieldsSet.userErrors.length) throw new Error("Shopify would not save the settings");
+    cache.__joSettingsCache = undefined;
     return;
   }
   g.__joSettings = s;

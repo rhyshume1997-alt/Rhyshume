@@ -51,7 +51,7 @@ export default async function Page() {
   const hoursList = await getHours().catch(() => []);
   const deliveryList = await getDeliveryPostcodes().catch(() => []);
   const banner = settings?.banner ?? null;
-  const changeLog = settings?.log ?? [];
+  const changeLog = owner && !owner.demo ? settings?.log ?? [] : [];
   const route = mailRoute();
   const lights: { name: string; ok: boolean; note: string }[] = [
     { name: "Shopify", ok: hireBackend() === "shopify", note: hireBackend() === "shopify" ? "Connected" : "Not connected, changes are not saved for real" },
