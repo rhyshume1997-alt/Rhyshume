@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
 import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, resetSection, saveBanner, askRhys, type FormState } from "./actions";
 
@@ -268,8 +268,9 @@ export function NewsletterSendForm({ siteKey }: { siteKey: string | null }) {
 
 export function ContactForm({ values }: { values: { email: string; phone: string; instagram: string; facebook: string; alertEmail: string; socials: { label: string; url: string }[] } }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveContact, undefined);
-  const rows = Array.from({ length: 8 }, (_, i) => values.socials[i] || { label: "", url: "" });
-  const shown = Math.min(8, Math.max(2, values.socials.length + 1));
+  const [links, setLinks] = useState<{ k: number; label: string; url: string }[]>(() => values.socials.map((r, i) => ({ k: i, ...r })));
+  const [nextKey, setNextKey] = useState(values.socials.length);
+  const setLink = (k: number, f: "label" | "url", v: string) => setLinks((l) => l.map((r) => (r.k === k ? { ...r, [f]: v } : r)));
   return (
     <form onSubmit={keep(action)} className="own-form" key={JSON.stringify(values)}>
       <label htmlFor="ct-email">Email shown on the website</label>
@@ -283,15 +284,18 @@ export function ContactForm({ values }: { values: { email: string; phone: string
       <label htmlFor="ct-fb">Facebook link, starting https://</label>
       <input id="ct-fb" name="facebook" type="url" defaultValue={values.facebook} />
       <fieldset className="own-ticks">
-        <legend>More links (TikTok, YouTube, X, Untappd, anything). They show next to Instagram and Facebook in the footer.</legend>
+        <legend>More links (TikTok, YouTube, X, Untappd, anything)</legend>
         <datalist id="ct-names"><option value="TikTok" /><option value="YouTube" /><option value="X" /><option value="Untappd" /><option value="WhatsApp" /><option value="LinkedIn" /><option value="TripAdvisor" /><option value="Threads" /></datalist>
-        {rows.map((r, i) => (
-          <div className="own-row" key={i} style={i >= shown ? { display: "none" } : undefined}>
-            <div><label htmlFor={`ct-sl-${i}`}>Name</label><input id={`ct-sl-${i}`} name={`socialLabel${i + 1}`} list="ct-names" maxLength={30} defaultValue={r.label} placeholder="TikTok" /></div>
-            <div style={{ gridColumn: "span 2" }}><label htmlFor={`ct-su-${i}`}>Link, starting https://</label><input id={`ct-su-${i}`} name={`socialUrl${i + 1}`} type="url" defaultValue={r.url} placeholder="https://www.tiktok.com/@jackobeers" /></div>
+        {links.length === 0 && <p className="note-s" style={{ margin: 0 }}>No extra links yet. Press the plus to add one. They show next to Instagram and Facebook in the footer.</p>}
+        {links.map((r, i) => (
+          <div className="own-link" key={r.k}>
+            <div><label htmlFor={`ct-sl-${r.k}`}>Name</label><input id={`ct-sl-${r.k}`} name={`socialLabel${i + 1}`} list="ct-names" maxLength={30} value={r.label} onChange={(e) => setLink(r.k, "label", e.target.value)} placeholder="TikTok" /></div>
+            <div><label htmlFor={`ct-su-${r.k}`}>Link, starting https://</label><input id={`ct-su-${r.k}`} name={`socialUrl${i + 1}`} type="url" value={r.url} onChange={(e) => setLink(r.k, "url", e.target.value)} placeholder="https://www.tiktok.com/@jackobeers" /></div>
+            <button type="button" className="own-x" aria-label={`Delete link ${i + 1}`} title="Delete this link" onClick={() => setLinks((l) => l.filter((x) => x.k !== r.k))}>✕</button>
           </div>
         ))}
-        <small>Empty a link and Save to remove it. After saving, a new empty row appears (up to 8).</small>
+        {links.length < 8 && <button type="button" className="own-plus" onClick={() => { setLinks((l) => [...l, { k: nextKey, label: "", url: "" }]); setNextKey((n) => n + 1); }}>+ Add a link</button>}
+        <small>Press Save to put your changes on the website.</small>
       </fieldset>
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
@@ -323,7 +327,7 @@ export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
       <input id={`${id}-d`} name="desc" defaultValue={tap?.desc} maxLength={300} />
       <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap" }}>
         <button className="btn dk sm" name="intent" value={index === undefined ? "add" : "save"} type="submit" disabled={pending}>{index === undefined ? "Add tap" : "Save"}</button>
-        {index !== undefined && <button className="btn dk sm" name="intent" value="remove" type="submit" disabled={pending}>Remove</button>}
+        {index !== undefined && <button className="btn del sm" name="intent" value="remove" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm(`Delete ${tap?.name || "this tap"} from the list?`)) e.preventDefault(); }}>Delete</button>}
       </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}

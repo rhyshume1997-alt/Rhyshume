@@ -238,12 +238,21 @@ export default async function Page() {
                 <DeliveryForm postcodes={deliveryList} />
                 <ResetButton section="delivery" />
                 <h2 className="h3" id="what-is-on-tap">What is on tap</h2>
-                <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Use Remove for a keg that has finished.</p>
-                <ul className="own-list">
-                  {tapList.map((t, i) => (<li key={`${i}-${t.name}`}><TapForm tap={t} index={i} /></li>))}
+                <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Open a tap to change it. Use Delete for a keg that has finished.</p>
+                <ul className="own-list own-cards">
+                  {tapList.map((t, i) => (
+                    <li key={`${i}-${t.name}`}>
+                      <details>
+                        <summary>{t.name}<small>{[t.brewery, t.style, t.abv ? `${t.abv}%` : ""].filter(Boolean).join(" · ")}</small></summary>
+                        <TapForm tap={t} index={i} />
+                      </details>
+                    </li>
+                  ))}
                 </ul>
-                <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add a tap</h3>
-                <TapForm />
+                <details className="own-add">
+                  <summary>+ Add a tap</summary>
+                  <TapForm />
+                </details>
                 <ResetButton section="taps" />
                 <h2 className="h3" id="newsletter">Newsletter</h2>
                 {!newsletterLive() ? <p className="note-s">The newsletter works once the shop is connected.</p> : (
