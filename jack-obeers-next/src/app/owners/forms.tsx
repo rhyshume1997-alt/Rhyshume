@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -278,6 +278,38 @@ export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
         <button className="btn dk sm" name="intent" value={index === undefined ? "add" : "save"} type="submit" disabled={pending}>{index === undefined ? "Add tap" : "Save"}</button>
         {index !== undefined && <button className="btn dk sm" name="intent" value="remove" type="submit" disabled={pending}>Remove</button>}
       </div>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function HoursForm({ hours }: { hours: { day: string; from: string | null; to: string | null }[] }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveHours, undefined);
+  return (
+    <form action={action} className="own-form">
+      {hours.map((h) => (
+        <div className="own-row" key={h.day} style={{ alignItems: "end" }}>
+          <div><b>{h.day}</b></div>
+          <div><label htmlFor={`h-${h.day}-f`}>Opens</label><input id={`h-${h.day}-f`} name={`${h.day}-from`} type="time" defaultValue={h.from || "11:00"} /></div>
+          <div><label htmlFor={`h-${h.day}-t`}>Closes</label><input id={`h-${h.day}-t`} name={`${h.day}-to`} type="time" defaultValue={h.to || "19:00"} /></div>
+          <div><label><input type="checkbox" name={`${h.day}-closed`} defaultChecked={!h.from} /> Closed</label></div>
+        </div>
+      ))}
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save hours"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function DeliveryForm({ postcodes }: { postcodes: string[] }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveDelivery, undefined);
+  return (
+    <form action={action} className="own-form">
+      <label htmlFor="dl-pc">Postcode areas you deliver to, one per line</label>
+      <textarea id="dl-pc" name="postcodes" rows={6} defaultValue={postcodes.join("\n")} />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save delivery areas"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>

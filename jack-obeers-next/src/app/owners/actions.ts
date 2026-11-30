@@ -121,6 +121,8 @@ export async function logPints(form: FormData): Promise<void> {
   redirect("/owners");
 }
 
+import { cleanDelivery } from "@/lib/settings-store";
+import { cleanHours } from "@/lib/hours";
 import { clean, cleanTaps, getSettings, getTaps, saveSettings, type Tap } from "@/lib/settings-store";
 
 const money = (v: FormDataEntryValue | null): number | null => {
@@ -445,4 +447,29 @@ export async function saveTap(_prev: FormState, form: FormData): Promise<FormSta
   revalidatePath("/on-tap");
   revalidatePath("/owners");
   return { ok: true, message: intent === "remove" ? "Removed." : intent === "add" ? "Added." : "Saved." };
+}
+
+export async function saveHours(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await getOwner();
+  if (!o) redirect("/owners");
+  if (o.demo) return { error: "The demo login cannot change the hours." };
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const hours = days.map((day) => ({ day, from: form.get(`${day}-closed`) ? null : String(form.get(`${day}-from`) || ""), to: form.get(`${day}-closed`) ? null : String(form.get(`${day}-to`) || "") }));
+  const bad = days.find((d, i) => !form.get(`${d}-closed`) && !cleanHours(hours)?.[i].from);
+  if (bad) return { error: `Check ${bad}: opening time must be before closing time. Tick Closed if the shop is shut.` };
+  try { await saveSettings({ ...(await getSettings()), hours: cleanHours(hours) }); } catch (e) { console.error("save hours failed", e); return { error: "Could not save. Nothing changed." }; }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Saved. The website now shows these hours." };
+}
+
+export async function saveDelivery(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await getOwner();
+  if (!o) redirect("/owners");
+  if (o.demo) return { error: "The demo login cannot change delivery areas." };
+  const lines = String(form.get("postcodes") || "").split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+  const good = cleanDelivery(lines) ?? [];
+  if (good.length !== lines.length) return { error: "One of those does not look like a postcode area. Use things like G62, G62 8 or G62 8PG, one per line." };
+  try { await saveSettings({ ...(await getSettings()), delivery: good }); } catch (e) { console.error("save delivery failed", e); return { error: "Could not save. Nothing changed." }; }
+  revalidatePath("/owners");
+  return { ok: true, message: good.length ? `Saved ${good.length} areas.` : "Saved. With an empty list the website will not say anything about delivery areas." };
 }

@@ -6,6 +6,7 @@ import { StickyBar } from "@/components/StickyBar";
 import { PageTransition } from "@/components/PageTransition";
 import { getCatalogue } from "@/lib/catalogue";
 import { JsonLd } from "@/components/JsonLd";
+import { getContact, getHours } from "@/lib/settings-store";
 import { storeSchema, websiteSchema } from "@/lib/schema";
 import { NAME, SITE_URL, isIndexable } from "@/lib/site";
 import { LookEffects } from "@/components/LookPicker";
@@ -35,6 +36,8 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const shop = await getCatalogue();
+  const hoursNow = await getHours().catch(() => undefined);
+  const contactNow = await getContact();
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <head>
@@ -52,7 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {!isIndexable() && <script dangerouslySetInnerHTML={{ __html: "try{var m=location.search.match(/[?&]look=(behind|original|classic|backbar|cinematic)/),l=m?m[1]:(sessionStorage.getItem('jo_look')||'behind');if(m)sessionStorage.setItem('jo_look',l);document.documentElement.dataset.look=l;sessionStorage.removeItem('jo_type');var t=location.search.match(/[?&]type=([a-c])/);if(t)document.documentElement.dataset.type=t[1]}catch(e){document.documentElement.dataset.look='behind'}" }} />}
       </head>
       <body>
-        <JsonLd data={[storeSchema(), websiteSchema()]} />
+        <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email }), websiteSchema()]} />
         <a className="skip" href="#main">Skip to the content</a>
         <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} />
         {children}

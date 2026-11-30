@@ -1,17 +1,20 @@
-import { HOURS, LINKS } from "@/lib/brand";
+import { LINKS } from "@/lib/brand";
+import { getHours } from "@/lib/settings-store";
+import { label } from "@/lib/hours";
 
 /**
  * The opening hours as a list, Tuesday shown as closed. The hours are the shop's own details; the link goes to the
  * shop's Google listing, which is where today's hours (and any bank holiday changes) should be checked.
  */
-export function Hours({ className = "" }: { className?: string }) {
+export async function Hours({ className = "" }: { className?: string }) {
+  const HOURS = await getHours();
   return (
     <div className={`hours ${className}`.trim()}>
       <ul className="hours-list" aria-label="Opening hours">
         {HOURS.map((h) => (
-          <li key={h.day} className={h.open ? "" : "is-closed"}>
+          <li key={h.day} className={label(h) ? "" : "is-closed"}>
             <span>{h.day}</span>
-            <b>{h.open ?? "Closed"}</b>
+            <b>{label(h) ?? "Closed"}</b>
           </li>
         ))}
       </ul>

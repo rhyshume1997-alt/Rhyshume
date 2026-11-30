@@ -9,9 +9,9 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm, ContactForm, TapForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, DeliveryForm } from "./forms";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
-import { getContact, getTaps } from "@/lib/settings-store";
+import { getContact, getDeliveryPostcodes, getHours, getTaps } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
 import { customerReport, type Bucket, type CustomerReport } from "@/lib/customer-report";
@@ -47,6 +47,8 @@ export default async function Page() {
     try { report = await customerReport(); } catch (e) { console.error("customer report failed", e); reportError = true; }
   }
   const contact = await getContact().catch(() => null);
+  const hoursList = await getHours().catch(() => []);
+  const deliveryList = await getDeliveryPostcodes().catch(() => []);
   const tapList = await getTaps().catch(() => []);
   let subs: Subscriber[] = [];
   let members: MemberRow[] = [];
@@ -204,6 +206,12 @@ export default async function Page() {
                 <p className="note-s">Change the email, phone and social links shown on the website, and where the alerts go. Leave a box empty to use the original.</p>
                 <ContactForm values={{ email: contact.email, phone: contact.phone, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "" }} />
                 </>)}
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Opening hours</h2>
+                <p className="note-s">These show on the website and decide the &ldquo;Open now&rdquo; badge. Tick Closed for a day the shop is shut. Change them for Christmas or bank holidays, then change them back.</p>
+                <HoursForm hours={hoursList} />
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>Delivery areas</h2>
+                <p className="note-s">Customers can type their postcode in the basket to see if you deliver. Write G62 for a whole area, G62 8 for part of it, or a full postcode. This is a guide: Shopify&rsquo;s own delivery settings decide what checkout accepts, so keep them matching.</p>
+                <DeliveryForm postcodes={deliveryList} />
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>What is on tap</h2>
                 <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Use Remove for a keg that has finished.</p>
                 <ul className="own-list">

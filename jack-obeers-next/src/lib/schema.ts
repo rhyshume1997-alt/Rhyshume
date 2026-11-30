@@ -1,11 +1,12 @@
 import { ADDRESS, EMAIL, GEO, NAME, OPENING, PHONE, SAME_AS, SITE_URL, STORE_ID, abs } from "@/lib/site";
 import { LINKS } from "@/lib/brand";
+import { clock12, label as hoursLabel, type DayHours } from "@/lib/hours";
 import type { Product } from "@/lib/catalogue";
 import { isAvailable, pickVariant } from "@/lib/variants";
 
 /** Structured data, built on the server and written into the page as JSON-LD. Only facts the shop has confirmed. */
 
-export function storeSchema() {
+export function storeSchema(hours?: DayHours[], contact?: { phone: string; email: string }) {
   return {
     "@context": "https://schema.org",
     "@type": ["LiquorStore", "Store"],
@@ -15,8 +16,8 @@ export function storeSchema() {
     description: "Independent craft beer, cider and wine shop and deli in Milngavie, near the start of the West Highland Way. Fresh draught beer to take away in 500ml or 1 litre bottles.",
     image: abs("/media/photos/shopfront-street-1200.webp"),
     logo: abs("/media/jack-logo.png"),
-    telephone: PHONE,
-    email: EMAIL,
+    telephone: contact?.phone ?? PHONE,
+    email: contact?.email ?? EMAIL,
     address: {
       "@type": "PostalAddress",
       streetAddress: ADDRESS.street,
@@ -24,9 +25,9 @@ export function storeSchema() {
       postalCode: ADDRESS.postcode,
       addressCountry: ADDRESS.country,
     },
-    openingHoursSpecification: [
-      { "@type": "OpeningHoursSpecification", dayOfWeek: OPENING.days, opens: OPENING.opens, closes: OPENING.closes },
-    ],
+    openingHoursSpecification: hours
+      ? hours.filter((h) => h.from && h.to).map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.day, opens: h.from, closes: h.to }))
+      : [{ "@type": "OpeningHoursSpecification", dayOfWeek: OPENING.days, opens: OPENING.opens, closes: OPENING.closes }],
     hasMap: LINKS.google,
     sameAs: SAME_AS,
     ...(GEO ? { geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng } } : {}),

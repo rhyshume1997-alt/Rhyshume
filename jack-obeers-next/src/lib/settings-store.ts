@@ -1,5 +1,7 @@
 import { admin, hireBackend } from "@/lib/hire-store";
 import { SPONSORS, type Sponsor } from "@/lib/sponsors";
+import { cleanHours, DEFAULT_HOURS, type DayHours } from "@/lib/hours";
+import { DELIVERY_POSTCODES } from "@/lib/delivery-areas";
 import tapsJson from "@/data/taps.json";
 
 /**
@@ -13,12 +15,12 @@ import tapsJson from "@/data/taps.json";
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
 export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null };
 export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
-export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null };
+export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null };
 
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null }, taps: null });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null }, taps: null, hours: null, delivery: null });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
@@ -36,6 +38,17 @@ export function cleanTaps(raw: unknown): Tap[] | null {
   }).slice(0, 60);
 }
 
+export function cleanDelivery(raw: unknown): string[] | null {
+  if (!Array.isArray(raw)) return null;
+  return (raw as unknown[]).flatMap((v) => { const t = typeof v === "string" ? v.trim().toUpperCase().replace(/\s+/g, " ").slice(0, 10) : ""; return /^[A-Z]{1,2}\d[A-Z\d]?( \d([A-Z]{2})?)?$|^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(t) ? [t] : []; }).slice(0, 80);
+}
+export async function getHours(): Promise<DayHours[]> {
+  return (await getSettings()).hours ?? DEFAULT_HOURS;
+}
+export async function getDeliveryPostcodes(): Promise<string[]> {
+  return (await getSettings()).delivery ?? DELIVERY_POSTCODES;
+}
+
 /** The tap list: the owners' own list once they have saved one, otherwise the supplied tap guide. */
 export async function getTaps(): Promise<Tap[]> {
   const t = (await getSettings()).taps;
@@ -46,7 +59,7 @@ export async function getTaps(): Promise<Tap[]> {
 export function clean(raw: unknown): Settings {
   const d = defaults();
   if (!raw || typeof raw !== "object") return d;
-  const r = raw as { taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
+  const r = raw as { hours?: unknown; delivery?: unknown; taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
   const c = r.contact || {};
   const mail = (v: unknown) => { const t = text(v, 120); return t && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(t) ? t : null; };
   const link = (v: unknown) => { const t = text(v, 200); return t && /^https:\/\//.test(t) ? t : null; };
@@ -59,7 +72,7 @@ export function clean(raw: unknown): Settings {
         return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) }, taps: cleanTaps(r.taps) };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery) };
 }
 
 export async function getSettings(): Promise<Settings> {
