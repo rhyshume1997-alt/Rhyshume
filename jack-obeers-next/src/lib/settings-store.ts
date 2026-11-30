@@ -1,5 +1,6 @@
 import { admin, hireBackend } from "@/lib/hire-store";
 import { SPONSORS, type Sponsor } from "@/lib/sponsors";
+import tapsJson from "@/data/taps.json";
 
 /**
  * Things the owners change on the owners screen instead of asking a developer: keezer prices and the sponsors list.
@@ -11,23 +12,41 @@ import { SPONSORS, type Sponsor } from "@/lib/sponsors";
  */
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
 export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null };
-export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact };
+export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
+export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null };
 
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null } });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null }, taps: null });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 10000 ? Math.round(v * 100) / 100 : null);
 const text = (v: unknown, max: number): string | undefined => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
+const price = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 500 ? Math.round(v * 100) / 100 : null);
+export function cleanTaps(raw: unknown): Tap[] | null {
+  if (!Array.isArray(raw)) return null;
+  return (raw as Record<string, unknown>[]).flatMap((t) => {
+    const name = text(t?.name, 80);
+    if (!name) return [];
+    const abv = typeof t.abv === "number" && Number.isFinite(t.abv) && t.abv >= 0 && t.abv <= 100 ? Math.round(t.abv * 10) / 10 : 0;
+    return [{ brewery: text(t.brewery, 80) ?? "", name, style: text(t.style, 80) ?? "", abv, p250: price(t.p250), p500: price(t.p500), p1000: price(t.p1000), desc: text(t.desc, 300) ?? "" }];
+  }).slice(0, 60);
+}
+
+/** The tap list: the owners' own list once they have saved one, otherwise the supplied tap guide. */
+export async function getTaps(): Promise<Tap[]> {
+  const t = (await getSettings()).taps;
+  return t ?? (tapsJson as { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; desc: string }[]).map((x) => ({ ...x, p1000: null }));
+}
+
 /** Accepts anything that came out of storage and returns only well-formed settings. */
 export function clean(raw: unknown): Settings {
   const d = defaults();
   if (!raw || typeof raw !== "object") return d;
-  const r = raw as { hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
+  const r = raw as { taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
   const c = r.contact || {};
   const mail = (v: unknown) => { const t = text(v, 120); return t && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(t) ? t : null; };
   const link = (v: unknown) => { const t = text(v, 200); return t && /^https:\/\//.test(t) ? t : null; };
@@ -40,7 +59,7 @@ export function clean(raw: unknown): Settings {
         return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) } };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail) }, taps: cleanTaps(r.taps) };
 }
 
 export async function getSettings(): Promise<Settings> {

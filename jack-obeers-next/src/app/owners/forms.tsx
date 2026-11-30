@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, type FormState } from "./actions";
 
 export function LoginForm({ siteKey }: { siteKey: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, undefined);
@@ -248,6 +248,36 @@ export function ContactForm({ values }: { values: { email: string; phone: string
       <label htmlFor="ct-fb">Facebook link, starting https://</label>
       <input id="ct-fb" name="facebook" type="url" defaultValue={values.facebook} />
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+type TapRow = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
+export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveTap, undefined);
+  const id = `tp-${index ?? "new"}`;
+  return (
+    <form action={action} className="own-form">
+      {index !== undefined && <input type="hidden" name="index" value={index} />}
+      <div className="own-row">
+        <div><label htmlFor={`${id}-n`}>Name</label><input id={`${id}-n`} name="name" defaultValue={tap?.name} maxLength={80} required /></div>
+        <div><label htmlFor={`${id}-b`}>Brewery</label><input id={`${id}-b`} name="brewery" defaultValue={tap?.brewery} maxLength={80} /></div>
+        <div><label htmlFor={`${id}-s`}>Style</label><input id={`${id}-s`} name="style" defaultValue={tap?.style} maxLength={80} /></div>
+        <div><label htmlFor={`${id}-a`}>ABV %</label><input id={`${id}-a`} name="abv" inputMode="decimal" defaultValue={tap?.abv ?? ""} /></div>
+      </div>
+      <div className="own-row">
+        <div><label htmlFor={`${id}-p1`}>250ml £</label><input id={`${id}-p1`} name="p250" inputMode="decimal" defaultValue={tap?.p250 ?? ""} /></div>
+        <div><label htmlFor={`${id}-p2`}>500ml £</label><input id={`${id}-p2`} name="p500" inputMode="decimal" defaultValue={tap?.p500 ?? ""} /></div>
+        <div><label htmlFor={`${id}-p3`}>1 litre fill £</label><input id={`${id}-p3`} name="p1000" inputMode="decimal" defaultValue={tap?.p1000 ?? ""} /></div>
+      </div>
+      <label htmlFor={`${id}-d`}>Description</label>
+      <input id={`${id}-d`} name="desc" defaultValue={tap?.desc} maxLength={300} />
+      <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap" }}>
+        <button className="btn dk sm" name="intent" value={index === undefined ? "add" : "save"} type="submit" disabled={pending}>{index === undefined ? "Add tap" : "Save"}</button>
+        {index !== undefined && <button className="btn dk sm" name="intent" value="remove" type="submit" disabled={pending}>Remove</button>}
+      </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>

@@ -9,9 +9,9 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm, ContactForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, NewsletterSendForm, ContactForm, TapForm } from "./forms";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
-import { getContact } from "@/lib/settings-store";
+import { getContact, getTaps } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listPriceRows, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
 import { customerReport, type Bucket, type CustomerReport } from "@/lib/customer-report";
@@ -47,6 +47,7 @@ export default async function Page() {
     try { report = await customerReport(); } catch (e) { console.error("customer report failed", e); reportError = true; }
   }
   const contact = await getContact().catch(() => null);
+  const tapList = await getTaps().catch(() => []);
   let subs: Subscriber[] = [];
   let members: MemberRow[] = [];
   let membersError = false;
@@ -203,6 +204,13 @@ export default async function Page() {
                 <p className="note-s">Change the email, phone and social links shown on the website, and where the alerts go. Leave a box empty to use the original.</p>
                 <ContactForm values={{ email: contact.email, phone: contact.phone, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "" }} />
                 </>)}
+                <h2 className="h3" style={{ marginTop: "2.5rem" }}>What is on tap</h2>
+                <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Use Remove for a keg that has finished.</p>
+                <ul className="own-list">
+                  {tapList.map((t, i) => (<li key={`${i}-${t.name}`}><TapForm tap={t} index={i} /></li>))}
+                </ul>
+                <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add a tap</h3>
+                <TapForm />
                 <h2 className="h3" style={{ marginTop: "2.5rem" }}>Newsletter</h2>
                 {!newsletterLive() ? <p className="note-s">The newsletter works once the shop is connected.</p> : (
                   <>

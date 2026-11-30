@@ -121,7 +121,7 @@ export async function logPints(form: FormData): Promise<void> {
   redirect("/owners");
 }
 
-import { clean, getSettings, saveSettings } from "@/lib/settings-store";
+import { clean, cleanTaps, getSettings, getTaps, saveSettings, type Tap } from "@/lib/settings-store";
 
 const money = (v: FormDataEntryValue | null): number | null => {
   const t = String(v ?? "").replace(/[£,\s]/g, "");
@@ -416,4 +416,33 @@ export async function saveContact(_prev: FormState, form: FormData): Promise<For
   revalidatePath("/", "layout");
   revalidatePath("/owners");
   return { ok: true, message: "Saved. The website now shows these." };
+}
+
+const priceOrNull = (v: FormDataEntryValue | null): number | null => { const n = Number(String(v || "").replace(/[£\s]/g, "")); return Number.isFinite(n) && n > 0 ? n : null; };
+
+export async function saveTap(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await getOwner();
+  if (!o) redirect("/owners");
+  if (o.demo) return { error: "The demo login cannot change the taps." };
+  const intent = String(form.get("intent") || "save");
+  const idx = Number(form.get("index"));
+  try {
+    const list: Tap[] = await getTaps();
+    if (intent === "remove") {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) return { error: "Could not find that tap." };
+      list.splice(idx, 1);
+    } else {
+      const name = oneLine(form.get("name"), 80);
+      if (name.length < 2) return { error: "Type the name." };
+      const abv = Number(String(form.get("abv") || "0").replace("%", ""));
+      const tap: Tap = { name, brewery: oneLine(form.get("brewery"), 80), style: oneLine(form.get("style"), 80), abv: Number.isFinite(abv) ? abv : 0, p250: priceOrNull(form.get("p250")), p500: priceOrNull(form.get("p500")), p1000: priceOrNull(form.get("p1000")), desc: oneLine(form.get("desc"), 300) };
+      if (intent === "add") list.push(tap);
+      else { if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) return { error: "Could not find that tap." }; list[idx] = tap; }
+    }
+    const cur = await getSettings();
+    await saveSettings({ ...cur, taps: cleanTaps(list) ?? [] });
+  } catch (e) { console.error("save tap failed", e); return { error: "Could not save. Nothing changed." }; }
+  revalidatePath("/on-tap");
+  revalidatePath("/owners");
+  return { ok: true, message: intent === "remove" ? "Removed." : intent === "add" ? "Added." : "Saved." };
 }
