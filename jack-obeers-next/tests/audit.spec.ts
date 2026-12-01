@@ -112,3 +112,32 @@ test("J-09: /favicon.ico is the brand mascot icon and the pages link an icon", a
   await page.goto("/");
   expect(await page.locator("link[rel~=icon]").count()).toBeGreaterThan(0);
 });
+
+/** J-03 round 2: the primary heading is real HTML. It does not depend on scripted ARIA for the default look, with JavaScript off or on. */
+const levels = (page: Page) => page.evaluate(() => [...document.querySelectorAll("h1, h2, h3, h4, [role=heading]")].filter((e) => (e as HTMLElement).offsetParent !== null || getComputedStyle(e).position === "fixed").map((e) => Number(e.getAttribute("aria-level")) || Number(e.tagName.slice(1))));
+const orderly = (ls: number[]) => ls[0] === 1 && ls.every((l, i) => i === 0 || l <= ls[i - 1] + 1);
+
+test("J-03: homepage heading in the initial HTML, JavaScript off: one h1 that is the visible hero title, in a sensible order", async ({ browser, request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toMatch(/<h1 class="bh-h1"[^>]*>[\s\S]*Welcome,[\s\S]*come on in/);
+  expect((html.match(/<h1[\s>]/g) || []).length).toBe(1);
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Welcome,\s+come on in/);
+  await expect(page.locator("h1")).toBeVisible();
+  const ls = await levels(page);
+  expect(orderly(ls), JSON.stringify(ls)).toBe(true);
+  await ctx.close();
+});
+
+test("J-03: homepage heading, JavaScript on: the same single h1 and the same order, with no scripted role needed for it", async ({ page }) => {
+  await seen(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveCount(1);
+  expect(await page.locator("h1").getAttribute("role")).toBeNull();
+  const ls = await levels(page);
+  expect(orderly(ls), JSON.stringify(ls)).toBe(true);
+});

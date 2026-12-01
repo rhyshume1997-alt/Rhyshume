@@ -40,8 +40,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const hoursNow = await getHours().catch(() => undefined);
   const contactNow = await getContact();
   const banner = await getBanner().catch(() => null);
+  // On previews the default look is in the HTML itself, so the Behind the Counter hero and its real h1 are what a visitor (or a crawler, or someone with
+  // JavaScript off) gets. The head script only changes the look when another one was chosen (?look=).
   return (
-    <html lang="en-GB" suppressHydrationWarning>
+    <html lang="en-GB" data-look={isIndexable() ? undefined : "behind"} suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
