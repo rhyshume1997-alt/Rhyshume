@@ -32,7 +32,7 @@ button { cursor: pointer; }
 .wrap { width: min(100% - 2 * var(--gut), 82rem); margin-inline: auto; }
 .mono { font: 400 .76rem/1.3 var(--ui); letter-spacing: .01em; text-transform: none; color: var(--amber-d); }
 .dk .mono, .stage .mono { color: var(--amber-hi); }
-h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; text-wrap: balance; }
+h1, h2, h3, p.big, .bb-h1, .cin-h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; text-wrap: balance; }
 .big { font-size: clamp(3.2rem, 10.5vw, 10.5rem); line-height: .9; letter-spacing: -.035em; }
 .h2 { font-size: clamp(2.6rem, 7.4vw, 7rem); line-height: .94; letter-spacing: -.03em; }
 em, .it { font-style: italic; color: var(--amber); }
@@ -94,9 +94,9 @@ em, .it { font-style: italic; color: var(--amber); }
 .arch::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 50%, transparent 55%, rgba(29, 15, 10, .5)); pointer-events: none; }
 .arch-ring { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hero-copy { position: absolute; z-index: 3; inset-inline-start: var(--gut); top: calc(var(--hdr) + 3vh); width: min(60vw, 58rem); display: grid; gap: 1.1rem; }
-.hero-copy h1 .ch { display: inline-block; opacity: .16; transform: translateY(.12em); transition: opacity .3s var(--ease), transform .3s var(--ease); white-space: pre; }
-.hero-copy h1 .ch.lit { opacity: 1; transform: none; }
-.hero-copy h1 .acc .ch.lit { color: var(--amber-hi); }
+.hero-copy :is(h1, p.big) .ch { display: inline-block; opacity: .16; transform: translateY(.12em); transition: opacity .3s var(--ease), transform .3s var(--ease); white-space: pre; }
+.hero-copy :is(h1, p.big) .ch.lit { opacity: 1; transform: none; }
+.hero-copy :is(h1, p.big) .acc .ch.lit { color: var(--amber-hi); }
 .hero-copy .lede { color: #eadfc4; max-width: 28rem; }
 .hero-copy .btns { display: flex; flex-wrap: wrap; gap: .8rem; }
 .hero-copy .btn.ghost { color: var(--paper); }
@@ -256,21 +256,21 @@ dialog::backdrop { background: rgba(15, 7, 4, .75); backdrop-filter: blur(3px); 
 .toast.on { transform: none; visibility: visible; transition-delay: 0s; }
 .js .rv { opacity: 0; transform: translateY(18px); }
 .js .rv.in { opacity: 1; transform: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
-@media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; } .medal { transition: none; } .glass .liq, .glass .foam { transition: none; } .hero-copy h1 .ch { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .js .rv { opacity: 1; transform: none; } .medal { transition: none; } .glass .liq, .glass .foam { transition: none; } .hero-copy :is(h1, p.big) .ch { transition: none; } }
 .page-top { background: var(--mahogany); color: var(--paper); padding: calc(var(--hdr) + 3rem) 0 3rem; position: relative; }
 .page-top::after { content: ""; position: absolute; inset-inline: 0; bottom: -1.4rem; height: 1.4rem; background: linear-gradient(180deg, #5b2f1a, #24110a); border-top: 3px solid #9b6538; z-index: 2; }
 .pdp { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; padding-block: 5rem; }
 .pdp .glass { width: clamp(10rem, 28vw, 16rem); margin-inline: auto; }
 @media (max-width: 52rem) { .pdp { grid-template-columns: 1fr; } }
-.mono + h1, .mono + h2, .mono + p.h2 { margin-top: .8rem; }
+.mono + h1, .mono + h2, .mono + p.h2, .mono + p.big { margin-top: .8rem; }
 .deli .mono, .find .mono, .stage .mono { color: var(--amber-hi); }
 .hampers .mono, .services .mono, .shelf .mono { color: var(--amber-d); }
 .w { display: inline-block; white-space: nowrap; }
 .acc { font-style: italic; }
-.hero-copy h1 .w { margin-inline-end: .22em; }
-.hero-copy h1.big { font-size: clamp(3rem, 7.6vw, 8.2rem); line-height: .92; }
+.hero-copy :is(h1, p.big) .w { margin-inline-end: .22em; }
+.hero-copy :is(h1, p).big { font-size: clamp(3rem, 7.6vw, 8.2rem); line-height: .92; }
 .hero-copy { width: min(58vw, 62rem); top: calc(var(--hdr) + 2vh); gap: .9rem; }
-@media (max-width: 52rem) { .hero-copy h1.big { font-size: clamp(2.7rem, 13.5vw, 4.4rem); } .arch { --t: 45%; } }
+@media (max-width: 52rem) { .hero-copy :is(h1, p).big { font-size: clamp(2.7rem, 13.5vw, 4.4rem); } .arch { --t: 45%; } }
 .medal { inset-inline-start: clamp(14rem, 38vw, 40rem); }
 @media (max-width: 52rem) { .medal { inset-inline-start: auto; inset-inline-end: 1.2rem; } .sleep-note { display: none; } }
 
@@ -278,7 +278,7 @@ dialog::backdrop { background: rgba(15, 7, 4, .75); backdrop-filter: blur(3px); 
 @media (max-width: 66rem) { .cartbtn .lbl { display: inline-block !important; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
 @media (max-width: 52rem) {
-  .hero-copy h1.big { font-size: clamp(2.4rem, 10.6vw, 4rem); }
+  .hero-copy :is(h1, p).big { font-size: clamp(2.4rem, 10.6vw, 4rem); }
   .hero-copy { gap: .6rem; }
   .arch { --t: 46%; --b: 20%; }
   .hours-pill { font-size: .66rem; }
@@ -1154,7 +1154,7 @@ html.opening .open-skip { display: inline-flex; align-items: center; }
 @media (max-width: 40rem) { .look-picker { bottom: 4.6rem; } }
 
 html:is([data-look="backbar"], [data-look="cinematic"]) { --serif: "Cormorant Garamond", Georgia, serif; --ui: "Lora", Georgia, serif; --brass: #d2a24c; --amber: #d2a24c; --amber-hi: #e6bd72; }
-html:is([data-look="backbar"], [data-look="cinematic"]) h1, html:is([data-look="backbar"], [data-look="cinematic"]) h2, html:is([data-look="backbar"], [data-look="cinematic"]) h3, html:is([data-look="backbar"], [data-look="cinematic"]) .brand { font-weight: 600; letter-spacing: -.01em; }
+html:is([data-look="backbar"], [data-look="cinematic"]) :is(h1, .bb-h1, .cin-h1), html:is([data-look="backbar"], [data-look="cinematic"]) h2, html:is([data-look="backbar"], [data-look="cinematic"]) h3, html:is([data-look="backbar"], [data-look="cinematic"]) .brand { font-weight: 600; letter-spacing: -.01em; }
 html:is([data-look="backbar"], [data-look="cinematic"]) em, html:is([data-look="backbar"], [data-look="cinematic"]) .it { font-style: italic; }
 html:is([data-look="backbar"], [data-look="cinematic"]) .btn, html:is([data-look="backbar"], [data-look="cinematic"]) .pg-btn { border-radius: 2px; text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; font-weight: 600; }
 html:is([data-look="backbar"], [data-look="cinematic"]) .tab, html:is([data-look="backbar"], [data-look="cinematic"]) .cartbtn, html:is([data-look="backbar"], [data-look="cinematic"]) .menubtn { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
@@ -1218,10 +1218,10 @@ html[data-look="cinematic"] body::after { content: ""; position: fixed; inset: 0
 @font-face { font-family: "Bodoni Moda"; font-weight: 500; font-style: italic; font-display: swap; src: url("/fonts/bodoni-moda-latin-500-italic.woff2") format("woff2"); }
 @font-face { font-family: "Bodoni Moda"; font-weight: 600; font-style: italic; font-display: swap; src: url("/fonts/bodoni-moda-latin-600-italic.woff2") format("woff2"); }
 html[data-look="classic"] { --serif: "Bodoni Moda", "Didot", Georgia, serif; --ui: "Lora", Georgia, serif; }
-html[data-look="classic"] h1, html[data-look="classic"] h2, html[data-look="classic"] h3, html[data-look="classic"] .brand { font-weight: 500; letter-spacing: -.005em; font-kerning: normal; font-optical-sizing: auto; }
+html[data-look="classic"] :is(h1, p.big), html[data-look="classic"] h2, html[data-look="classic"] h3, html[data-look="classic"] .brand { font-weight: 500; letter-spacing: -.005em; font-kerning: normal; font-optical-sizing: auto; }
 html[data-look="classic"] .big { letter-spacing: -.015em; line-height: .96; }
 html[data-look="classic"] .h2 { letter-spacing: -.01em; line-height: 1; }
-html[data-look="classic"] .hero-copy h1 .w { margin-inline-end: .2em; }
+html[data-look="classic"] .hero-copy :is(h1, p.big) .w { margin-inline-end: .2em; }
 html[data-look="classic"] .btn, html[data-look="classic"] .pg-btn { letter-spacing: .08em; font-weight: 600; }
 html[data-look="classic"] .pg-name { font-weight: 600; letter-spacing: 0; }
 html[data-look="classic"] .pg-price, html[data-look="classic"] .pg-meta { font-variant-numeric: lining-nums; }
@@ -2134,3 +2134,17 @@ html[data-xmas="on"] .xkicker::before { content: ""; width: .5rem; height: .5rem
 .hire-done { max-width: 36rem; margin-top: 2rem; }
 .own h2.h3 + p, .own h3.h3 + p { margin-top: .7rem; }
 .own-form input[type="file"]::file-selector-button { font: inherit; font-weight: 700; color: var(--ink); border: 2px solid var(--brass); background: #fbe9bd; border-radius: 99px; padding: .5rem 1.1rem; margin-right: .9rem; cursor: pointer; }
+
+/* ===== Touch targets (audit J-04, J-05, J-06). The look of every control is unchanged: these only widen the area that responds to a press. ===== */
+/* Quantity steppers and filter chips: an invisible layer around the control brings the pressable area to about 44px without moving anything.
+   The layers stay inside the gaps between neighbours, so two controls never share a press. */
+.atb-step, .seg-btn { position: relative; }
+.atb-step::after { content: ""; position: absolute; inset: -.2rem; }
+.seg-btn::after { content: ""; position: absolute; inset: -.13rem 0; }
+html[data-look="behind"] .seg-btn::after { inset: -.13rem -.15rem; }
+/* Standalone contact and footer links (phone, email, directions, the hours link, social links and the footer link row) and the keezer hire choices:
+   44px tall rows on phones, tablets and touch screens. Desktop with a mouse keeps the compact rows it has always had. */
+@media (max-width: 52rem), (pointer: coarse) {
+  .tap, .find .fine p a, .find li a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-block: 0; }
+  .hire-mode label { min-height: 2.75rem; }
+}

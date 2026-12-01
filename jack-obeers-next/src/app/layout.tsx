@@ -13,6 +13,7 @@ import { LookEffects } from "@/components/LookPicker";
 import { CommentsPanel } from "@/components/CommentsPanel";
 import { SeasonWatcher } from "@/components/SeasonWatcher";
 import { seasonScript } from "@/lib/season";
+import { LOOK_SCRIPT } from "@/lib/look-script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -53,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         )}
         <script dangerouslySetInnerHTML={{ __html: seasonScript(!isIndexable()) }} />
         <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('jo_tr')==='1')document.documentElement.dataset.tr='1'}catch(e){}addEventListener('load',function(){document.documentElement.classList.add('loaded')})" }} />
-        {!isIndexable() && <script dangerouslySetInnerHTML={{ __html: "try{var m=location.search.match(/[?&]look=(behind|original|classic|backbar|cinematic)/),l=m?m[1]:(sessionStorage.getItem('jo_look')||'behind');if(m)sessionStorage.setItem('jo_look',l);document.documentElement.dataset.look=l;sessionStorage.removeItem('jo_type');var t=location.search.match(/[?&]type=([a-c])/);if(t)document.documentElement.dataset.type=t[1]}catch(e){document.documentElement.dataset.look='behind'}" }} />}
+        {!isIndexable() && <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />}
       </head>
       <body>
         <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email, instagram: contactNow.instagram, facebook: contactNow.facebook, socials: contactNow.socials }), websiteSchema()]} />

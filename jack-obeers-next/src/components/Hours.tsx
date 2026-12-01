@@ -19,7 +19,7 @@ export async function Hours({ className = "" }: { className?: string }) {
         ))}
       </ul>
       <p className="hours-note">
-        <a href={LINKS.google} target="_blank" rel="noopener noreferrer">Check today&rsquo;s hours on Google<span className="vh"> (opens Google)</span></a>
+        <a className="tap" href={LINKS.google} target="_blank" rel="noopener noreferrer">Check today&rsquo;s hours on Google<span className="vh"> (opens Google)</span></a>
       </p>
     </div>
   );

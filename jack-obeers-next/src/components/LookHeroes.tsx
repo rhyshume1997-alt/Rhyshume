@@ -12,7 +12,7 @@ export function BackBarHero() {
       <img className="bb-photo" src="/media/photos/tap-wall-wide-1200.webp" alt="" width={1200} height={800} loading="lazy" decoding="async" />
       <div className="bb-copy">
         <p className="bb-kick">Craft beer &middot; cider &middot; wine &middot; deli</p>
-        <h1 className="bb-h1"><span className="bb-l"><span>Welcome,</span></span>{" "}<span className="bb-l gold"><span>come on in.</span></span></h1>
+        <p className="bb-h1"><span className="bb-l"><span>Welcome,</span></span>{" "}<span className="bb-l gold"><span>come on in.</span></span></p>
         <p className="bb-lede">Independent British drink shop in Milngavie. Come in, have a look along the shelf, and take something good home to enjoy.</p>
         <div className="bb-cta"><a className="bb-btn p" href="#shelf">Come in</a><a className="bb-btn" href="/beers">Shop beers</a></div>
       </div>
@@ -32,7 +32,7 @@ export function CinematicScenes() {
   return (
     <div className="look-cin">
       <section className="cin-scene" id="cin-1" aria-label="Welcome"><BgVideo loop={SCENES[0].loop} priority /><div className="cin-slate">{SCENES[0].slate}</div>
-        <div className="cin-cap"><h1 className="cin-h1"><span className="bb-l"><span>Welcome,</span></span>{" "}<span className="bb-l gold"><span>come on in.</span></span></h1><p className="cin-sub">Independent British drink shop in Milngavie. Come in, have a look along the shelf, and take something good home to enjoy.</p><div className="bb-cta"><a className="bb-btn p" href="#shelf">Come in</a><a className="bb-btn" href="/beers">Shop beers</a></div></div><div className="cin-bar" /></section>
+        <div className="cin-cap"><p className="cin-h1"><span className="bb-l"><span>Welcome,</span></span>{" "}<span className="bb-l gold"><span>come on in.</span></span></p><p className="cin-sub">Independent British drink shop in Milngavie. Come in, have a look along the shelf, and take something good home to enjoy.</p><div className="bb-cta"><a className="bb-btn p" href="#shelf">Come in</a><a className="bb-btn" href="/beers">Shop beers</a></div></div><div className="cin-bar" /></section>
       <section className="cin-scene" aria-label="The wall of taps"><BgVideo loop={SCENES[1].loop} /><div className="cin-slate">{SCENES[1].slate}</div>
         <div className="cin-cap"><h2 className="cin-h2"><span className="bb-l"><span>Twenty-three taps,</span></span>{" "}<span className="bb-l gold"><span>keg fresh.</span></span></h2><p className="cin-sub">A custom transfer system keeps beer, cider and wine fresh from the keg. Bring a bottle or take one of ours: refills come in 500ml or 1 litre.</p><div className="bb-cta"><a className="bb-btn p" href="/beers">Shop beers</a></div></div><div className="cin-bar" /></section>
       <section className="cin-scene" aria-label="The deli"><BgVideo loop={SCENES[2].loop} /><div className="cin-slate">{SCENES[2].slate}</div>

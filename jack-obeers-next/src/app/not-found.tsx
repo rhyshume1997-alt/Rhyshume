@@ -1,5 +1,7 @@
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { forBasket, getCatalogue } from "@/lib/catalogue";
+import { isIndexable } from "@/lib/site";
+import { LookGuard } from "@/components/LookGuard";
 
 export const metadata = { title: "Page not found", robots: { index: false, follow: true } };
 
@@ -7,6 +9,8 @@ export default async function NotFound() {
   const catalogue = await getCatalogue();
   return (
     <>
+      {/* A 404 reached from inside a page (a missing product) is drawn without the layout's head scripts: set the look here (see LookGuard). */}
+      {!isIndexable() && <LookGuard />}
       <main id="main">
         <section className="page-top compact">
           <div className="wrap">
