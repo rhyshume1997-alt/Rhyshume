@@ -1037,10 +1037,10 @@ html.loaded .jack-cheer { background-image: url(/media/jack-cheer.webp); }
 .newin h2 { display: flex; align-items: center; gap: .55rem; margin-bottom: .6rem; }
 .newin-dot { width: .6rem; height: .6rem; border-radius: 50%; background: #d9992b; }
 .newin ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(13.5rem, 15rem); gap: .8rem; overflow-x: auto; padding-bottom: .4rem; scroll-snap-type: x proximity; }
-.newin li { display: grid; gap: .25rem; align-content: start; padding: .9rem 1rem; border-radius: 1.1rem; background: #fffaf0; border: 2px solid #d9ccb0; scroll-snap-align: start; }
+.newin li { display: grid; grid-template-rows: 1fr auto auto; gap: .25rem; align-content: stretch; padding: .9rem 1rem; border-radius: 1.1rem; background: #fffaf0; border: 2px solid #d9ccb0; scroll-snap-align: start; }
 .newin li a { color: inherit; text-decoration: none; font: 600 1.02rem/1.2 var(--serif); }
 .newin li small { color: #5f4f3d; }
-.newin-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .3rem; }
+.newin-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .3rem; align-self: end; }
 
 
 /* ---- the opening: visible Skip while it plays; skipped entirely with reduced motion ---- */
@@ -2052,3 +2052,12 @@ html[data-xmas="on"] .xkicker::before { content: ""; width: .5rem; height: .5rem
 .ot-price small { font-weight: 400; opacity: .75; }
 .ot-meta { margin: .3rem 0 .5rem; display: flex; flex-wrap: wrap; gap: .2rem .9rem; font: 600 .82rem var(--ui); letter-spacing: .04em; color: #8a4b12; }
 .ot-desc { margin: 0; }
+
+/* Uniform cards: the name block has a fixed minimum height, so the price and Add controls sit on the same line across a row of cards
+   whatever the length of the name (names are already limited to two lines). */
+.pg-top { min-height: 5.7rem; align-items: start; }
+.pg-brew { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-meta { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 40rem) { .pg-top { min-height: 7.2rem; } }
+/* the services list: the text under each heading starts exactly where the heading text does */
+.svc .body { padding-left: calc(clamp(3.2rem, 8vw, 7rem) + clamp(.6rem, 2vw, 2rem)); }
