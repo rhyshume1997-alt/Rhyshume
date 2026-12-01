@@ -2185,3 +2185,12 @@ html[data-look="behind"] .ilkley { max-width: none; }
   html[data-look="behind"] .pg-card { grid-template-columns: minmax(0, 1fr); }
   html[data-look="behind"] .pg-buy { grid-column: 1; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
 }
+
+/* J-07 (part 2): every other button type answers a press too. 1px compression, no scale, no new colours.
+   .btn:active used to lose to .btn:hover (same specificity, later), so a mouse press lifted the button instead of pressing it. */
+.btn:active, .btn:active:hover { transform: translateY(1px); }
+:is(button.tab, a.cartbtn, .hire-day:not([disabled])):active { transform: translateY(1px); }
+:is(button.tab, a.cartbtn, .hire-day):not(:active) { transition: transform .15s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .btn:active:hover, :is(button.tab, a.cartbtn, .hire-day:not([disabled])):active { transform: none; }
+}

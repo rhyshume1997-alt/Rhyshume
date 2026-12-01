@@ -130,3 +130,34 @@ test("no sound and no vibration from the button", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { __v: number }).__v)).toBe(0);
   expect(await page.locator("audio").count()).toBe(0);
 });
+
+/** J-07 part 2: other button types visibly press (mouse down moves them down by 1px or more) and go back on release. */
+const PRESS: [string, string, string][] = [
+  ["hero brass CTA", "/", ".bh-cta .btn:not(.ghost)"],
+  ["events dark button", "/", "#events-home .btn.dk"],
+  ["footer join button", "/", "footer .btn.sm"],
+  ["basket button", "/beers", "a.cartbtn"],
+  ["booking day", "/keezer-hire", ".hire-day:not([disabled])"],
+  ["booking month arrow", "/keezer-hire", "button.btn.ghost.on-cream.sm"],
+];
+for (const [name, url, sel] of PRESS) {
+  test(`pressing the ${name} moves it down and releasing returns it`, async ({ page, isMobile }) => {
+    test.skip(!!isMobile, "mouse press only; touch :active is emulated and recorded as unverified on a real phone");
+    await seen(page);
+    await page.addInitScript(() => document.addEventListener("click", (e) => { if ((e.target as Element).closest?.("a[href]")) e.preventDefault(); }, true));
+    await page.goto(url);
+    const el = page.locator(sel).first();
+    await el.scrollIntoViewIfNeeded();
+    const y = async () => el.evaluate((n) => { const m = new DOMMatrix(getComputedStyle(n).transform); return { ty: m.m42, s: m.a }; });
+    const bb = (await el.boundingBox())!;
+    await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    await page.waitForTimeout(350);
+    await page.mouse.down(); await page.waitForTimeout(300);
+    const down = await y();
+    expect(down.ty).toBeGreaterThanOrEqual(1);
+    expect(down.s).toBeCloseTo(1, 2);
+    await page.mouse.up(); await page.waitForTimeout(400);
+    const up = await y();
+    expect(up.ty).toBeLessThan(down.ty);
+  });
+}
