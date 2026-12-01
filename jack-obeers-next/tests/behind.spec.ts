@@ -18,8 +18,9 @@ test("opens on the Behind the Counter look with one headline and Shop drinks in 
   expect(box!.y + box!.height).toBeLessThan(vh);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   // the original client logo is on the page
-  // the supplied logo files: transparent lying PNG on desktop, vector SVG on a phone
-  const logo = page.locator(".bh-lying img[src=\"/media/jack-logo-lying.png\"], .bh-sign img[src=\"/media/jack-logo.svg\"]");
+  // the supplied logo files: transparent lying PNG on desktop, vector SVG on a phone. In December (the Christmas look) the finished Christmas
+  // version of the same logo is shown instead, so either counts, and exactly one is on screen.
+  const logo = page.locator(".bh-lying img[src=\"/media/jack-logo-lying.png\"], .bh-sign img[src=\"/media/jack-logo.svg\"], .bh-lying img[src=\"/media/jack-christmas-lying.png\"], .bh-sign img[src=\"/media/jack-christmas-standing.png\"]");
   expect(await logo.evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent !== null).length)).toBe(1);
 });
 
