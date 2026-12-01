@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { AboutSection } from "@/components/AboutSection";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
-import { Frame } from "@/components/Frame";
+import { Mount } from "@/components/Photo";
 import { Hours } from "@/components/Hours";
 import { JsonLd } from "@/components/JsonLd";
 import { forBasket, getCatalogue } from "@/lib/catalogue";
@@ -34,9 +34,9 @@ export default async function Page() {
         <section className="cream about-more" style={{ background: "var(--cream)" }}>
           <div className="wrap">
             <ul className="photo-strip" aria-label="Michael in the shop">
-              {[MICHAEL_OUTSIDE, MICHAEL_AT_THE_FRIDGES].map((p) => (
+              {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop" }, { ...MICHAEL_AT_THE_FRIDGES, caption: "Michael by the fridges" }].map((p) => (
                 <li key={p.file}>
-                  <Frame><Image src={p.file} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 40rem) 100vw, 50vw" /></Frame>
+                  <Mount variant="a" caption={p.caption}><Image src={p.file} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 40rem) 100vw, 50vw" /></Mount>
                 </li>
               ))}
             </ul>

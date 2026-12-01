@@ -1,0 +1,114 @@
+import { test, expect, type Page } from "@playwright/test";
+
+/** Rhys's design feedback: photo mounts, sponsors list, Ilkley card, and Jack the bull on the beer cards. Preview build. */
+const seen = (page: Page) => page.addInitScript(() => sessionStorage.setItem("jo_opened", "1"));
+const mat = (page: Page, sel: string) => page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); const a = getComputedStyle(e, "::after"); return { bg: c.backgroundColor, pad: parseFloat(c.paddingLeft), shadow: c.boxShadow !== "none", line: a.borderTopWidth, radius: c.borderTopLeftRadius }; });
+
+test("every real photo has the same cream mount: the two shop photos on About and the Ilkley picture match the other framed pictures", async ({ page }) => {
+  await seen(page);
+  await page.goto("/about");
+  const ref = await mat(page, ".about-more .photo-strip li:first-child .mount-pic");
+  expect(ref.bg).toBe("rgb(251, 246, 234)");
+  expect(ref.pad).toBeGreaterThan(8);
+  for (const sel of [".about-more .photo-strip li:nth-child(2) .mount-pic"]) expect(await mat(page, sel)).toEqual(ref);
+  await expect(page.locator(".about-more .photo-strip figcaption")).toHaveText(["Michael outside the shop", "Michael by the fridges"]);
+  await page.goto("/");
+  const home = await mat(page, ".photo-strip li:nth-child(2) .mount-pic"); // the home strip's variant "a" mount, the one the About photos use
+  expect(home.bg).toBe(ref.bg);
+  await page.goto("/events");
+  const il = await mat(page, ".ilkley-frame");
+  expect(il.bg).toBe(ref.bg);
+  expect(il.pad).toBeGreaterThan(8);
+  expect(il.shadow).toBe(true);
+  expect(il.line).toBe(ref.line);
+  expect(il.radius).toBe(ref.radius);
+});
+
+for (const url of ["/sponsors", "/about"]) {
+  test(`sponsors list on ${url}: one under the other, left aligned`, async ({ page }) => {
+    await seen(page);
+    await page.goto(url);
+    const items = await page.locator(".sp-list li").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); const t = (e.querySelector("b, a, img, span") || e).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), h: Math.round(r.height), tx: Math.round(t.x) }; }));
+    expect(items.length).toBeGreaterThan(1);
+    expect(new Set(items.map((i) => i.x)).size).toBe(1);
+    expect(new Set(items.map((i) => i.tx)).size).toBe(1);
+    for (let i = 1; i < items.length; i++) expect(items[i].y).toBeGreaterThanOrEqual(items[i - 1].y + items[i - 1].h - 1);
+  });
+}
+
+test("Ilkley card sits in the page column like the other blocks, not centred in the middle", async ({ page }) => {
+  await seen(page);
+  await page.goto("/events");
+  const rects = await page.evaluate(() => { const r = (s: string) => { const b = document.querySelector(s)!.getBoundingClientRect(); return { x: Math.round(b.x), right: Math.round(b.right) }; }; return { ilkley: r(".ilkley"), enquiry: r(".enquiry"), wrap: r("main .cream .wrap") }; });
+  expect(rects.ilkley.x).toBe(rects.wrap.x);
+  expect(rects.ilkley.right).toBe(rects.wrap.right);
+  expect(rects.enquiry.x).toBe(rects.wrap.x);
+});
+
+/** Jack: never over a word, always on the left of the glass facing right. */
+const CARD_CHECK = () => {
+  const out: string[] = [];
+  const cards = [...document.querySelectorAll<HTMLElement>(".pg-grid .pg-card")].slice(0, 10);
+  for (const c of cards) {
+    const push = c.querySelector<HTMLElement>(".pg-push")!;
+    const pr = push.getBoundingClientRect();
+    if (!pr.width) { out.push("bull not drawn"); continue; }
+    const gl = c.querySelector(".pg-glass")!.getBoundingClientRect();
+    if (!(pr.left + pr.width / 2 < gl.left + gl.width / 2)) out.push("bull is not on the left of the glass");
+    if (getComputedStyle(push).transform !== "matrix(-1, 0, 0, 1, 0, 0)") out.push("bull does not face right: " + getComputedStyle(push).transform);
+    const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const t = n as Text; if (!t.textContent?.trim()) continue;
+      const el = t.parentElement!; if (el.closest(".vh, .pg-push, [hidden]") || getComputedStyle(el).visibility === "hidden") continue;
+      const range = document.createRange(); range.selectNodeContents(t);
+      for (const r of range.getClientRects()) {
+        if (!r.width || !r.height) continue;
+        const hit = !(r.right <= pr.left + 0.5 || r.left >= pr.right - 0.5 || r.bottom <= pr.top + 0.5 || r.top >= pr.bottom - 0.5);
+        if (hit) out.push(`bull covers "${t.textContent!.trim().slice(0, 30)}"`);
+      }
+    }
+  }
+  return out;
+};
+
+for (const width of [1440, 1024, 768, 390, 360]) {
+  test(`Jack never covers a word and always comes from the left, static (reduced motion) at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    await seen(page);
+    await page.goto("/beers");
+    expect(await page.evaluate(CARD_CHECK)).toEqual([]);
+  });
+}
+
+for (const width of [1440, 1024, 768]) {
+  for (const side of ["left half", "right half"]) {
+    test(`Jack never covers a word and comes from the left when the pointer is on the ${side} of the card, animated at ${width}px`, async ({ page, isMobile }) => {
+      test.skip(isMobile, "hover needs a mouse");
+      await page.setViewportSize({ width, height: 900 });
+      await seen(page);
+      await page.goto("/beers");
+      const n = Math.min(await page.locator(".pg-grid .pg-card").count(), 6);
+      for (let i = 0; i < n; i++) {
+        const card = page.locator(".pg-grid .pg-card").nth(i);
+        await card.scrollIntoViewIfNeeded();
+        const b = (await card.boundingBox())!;
+        await page.mouse.move(b.x + b.width * (side === "left half" ? 0.2 : 0.8), b.y + Math.min(b.height / 2, 30), { steps: 4 });
+        await page.waitForTimeout(450); // mid-animation
+        const res = await page.evaluate(() => {
+          const c = document.querySelector<HTMLElement>(".pg-grid .pg-card:hover");
+          if (!c) return ["no hovered card"];
+          const push = c.querySelector<HTMLElement>(".pg-push")!; const pr = push.getBoundingClientRect(); const gl = c.querySelector(".pg-glass")!.getBoundingClientRect();
+          const bad: string[] = [];
+          if (!pr.width) bad.push("bull not drawn");
+          if (!(pr.left + pr.width / 2 < gl.left + gl.width / 2)) bad.push("not on the left");
+          if (getComputedStyle(push).transform !== "matrix(-1, 0, 0, 1, 0, 0)") bad.push("not facing right");
+          const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+          for (let t = w.nextNode(); t; t = w.nextNode()) { const x = t as Text; if (!x.textContent?.trim() || x.parentElement!.closest(".vh, .pg-push")) continue; const rg = document.createRange(); rg.selectNodeContents(x); for (const r of rg.getClientRects()) if (r.width && !(r.right <= pr.left + 0.5 || r.left >= pr.right - 0.5 || r.bottom <= pr.top + 0.5 || r.top >= pr.bottom - 0.5)) bad.push(`covers "${x.textContent!.trim().slice(0, 24)}"`); }
+          return bad;
+        });
+        expect(res, `card ${i}`).toEqual([]);
+      }
+    });
+  }
+}
