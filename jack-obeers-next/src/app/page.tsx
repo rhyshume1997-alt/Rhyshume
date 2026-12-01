@@ -3,6 +3,8 @@ import { getCatalogue } from "@/lib/catalogue";
 import { BRAND } from "@/lib/brand";
 import { BullFrames } from "@/components/BullFrames";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Page() {
   const catalogue = await getCatalogue();
   return (
