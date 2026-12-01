@@ -1966,6 +1966,7 @@ html[data-look="behind"] .atb-add {
   background: linear-gradient(180deg, #3a1d11, var(--bz-wood) 60%, var(--bz-wood-2));
   box-shadow: inset 0 1px 0 rgba(255,225,160,.18), inset 0 0 0 3px rgba(185,138,62,.1), 0 3px 0 #0e0604;
 }
+html[data-look="behind"] .atb-add { transition: transform .14s ease-out, box-shadow .14s ease-out, border-color .12s ease-out; }
 html[data-look="behind"] .atb-add:active:not([data-state="busy"]), html[data-look="behind"] .atb-add[data-state="busy"], html[data-look="behind"] .atb-add[data-state="added"] {
   transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,225,160,.1), inset 0 0 0 3px rgba(185,138,62,.08), 0 1px 0 #0e0604;
 }
@@ -1974,7 +1975,12 @@ html[data-look="behind"] .atb-led { width: .55rem; height: .55rem; border-radius
 html[data-look="behind"] .atb-add[data-state="busy"] .atb-led { background: #a8761f; }
 html[data-look="behind"] .atb-add[data-state="added"] .atb-led { background: var(--bz-lit); box-shadow: 0 0 0 1px rgba(255,225,160,.8), 0 0 7px 1px rgba(240,182,83,.75); }
 html[data-look="behind"] .atb-add[data-state="error"] .atb-led { background: #b4442f; box-shadow: 0 0 0 1px rgba(255,200,180,.5); }
-html[data-look="behind"] .atb-t, html[data-look="behind"] .atb-d { transition: opacity .15s ease-out; white-space: nowrap; }
+html[data-look="behind"] .atb-t, html[data-look="behind"] .atb-d { transition: opacity .09s ease-out; white-space: nowrap; }
+/* The label that is leaving waits 30ms and then goes quickly, while the one arriving fades in over 90ms, so at no frame are both half faded
+   (a plain crossfade dips to about 4.4:1 at the middle). Each state sets how it is entered. */
+html[data-look="behind"] .atb-d { transition: opacity .04s linear .03s; }
+html[data-look="behind"] .atb-add[data-state="added"] .atb-t { transition: opacity .04s linear .03s; }
+html[data-look="behind"] .atb-add[data-state="added"] .atb-d { transition: opacity .09s ease-out; }
 html[data-look="behind"] .atb-d { opacity: 0; }
 html[data-look="behind"] .atb-add[data-state="added"] .atb-t { opacity: 0; }
 html[data-look="behind"] .atb-add[data-state="added"] .atb-d { opacity: 1; }
@@ -1985,7 +1991,9 @@ html[data-look="behind"] .atb-add[data-state="busy"] .atb-t { opacity: .7; }
   html[data-look="behind"] .bh-cta .btn.ghost:hover { border-color: var(--bz-brass-1); background: linear-gradient(180deg, #46241a, #2f180f); }
   html[data-look="behind"] .gr-actions .pg-btn.soft:hover { background: #fbf3dd; }
   html[data-look="behind"] .gr-actions .pg-btn.solid:hover { background: linear-gradient(180deg, #e0bd78, #c9a050); }
-  html[data-look="behind"] .atb-add:hover:not([data-state="busy"]):not([data-state="added"]) { border-color: var(--bz-brass-1); background: linear-gradient(180deg, #46241a, #321a10 60%, #24120b); }
+  html[data-look="behind"] .atb-add:hover:not([data-state="busy"]):not([data-state="added"]) { border-color: var(--bz-brass-1); background: linear-gradient(180deg, #46241a, #321a10 60%, #24120b); box-shadow: inset 0 1px 0 rgba(255,225,160,.36), inset 0 0 0 3px rgba(185,138,62,.14), 0 3px 0 #0e0604; }
+  /* While the pointer stays over the button after a press, the working and success faces keep the dark resting face. The older soft-button hover (a pale face) was winning here and put cream text on pale gold. */
+  html[data-look="behind"] .atb-add:is([data-state="busy"], [data-state="added"]):hover { background: linear-gradient(180deg, #3a1d11, var(--bz-wood) 60%, var(--bz-wood-2)); }
   html[data-look="behind"] .atb-step:hover:not([aria-disabled="true"]) { border-color: var(--bz-brass-1); color: #f0d596; }
 }
 @media (prefers-reduced-motion: reduce) {
