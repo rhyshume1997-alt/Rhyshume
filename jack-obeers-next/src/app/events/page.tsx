@@ -23,6 +23,11 @@ function when(date: string | null, time: string | null): string {
   return time ? `${day}, ${time}` : day;
 }
 
+const FEATURED = [
+  { id: "santa", title: "Christmas lunch with Santa", date: "2026-12-20", when: "Sunday 13 and Sunday 20 December, 12pm to 1:15pm and 1:45pm to 3pm", text: "Meet Santa, with a kids' lunch and an optional parents' lunch deal. Santa visit only £5.95 (under 3s), kids' lunch £12.95 (ages 3+), parents' deal £10.95. Booking is essential and full payment is needed to secure your places.", href: "/santa", cta: "Book Santa lunch" },
+  { id: "wine-tasting", title: "Scottish wine tasting", date: "2026-12-11", when: "Friday 11 December", text: "Time and price to be confirmed.", href: "", cta: "" },
+];
+
 export default async function Page() {
   const [catalogue, ev] = await Promise.all([getCatalogue(), getPublicEvents()]);
   const today = new Date().toISOString().slice(0, 10);
@@ -42,6 +47,17 @@ export default async function Page() {
         </section>
         <section className="cream page-pad" style={{ background: "var(--cream)", paddingTop: "3rem" }}>
           <div className="wrap">
+            <ul className="events">
+              {FEATURED.filter((f) => f.date >= today).map((f) => (
+                <li key={f.id} id={f.id} className="hcard event">
+                  <p className="mono">Event</p>
+                  <h2 className="h3">{f.title}</h2>
+                  <p className="when">{f.when}</p>
+                  <p>{f.text}</p>
+                  {f.href ? <p className="hamper-btns"><a className="btn dk" href={f.href}>{f.cta}</a></p> : null}
+                </li>
+              ))}
+            </ul>
             {upcoming.length === 0 ? (
               <div className="events-empty">
                 <h2 className="h3">Events coming soon</h2>

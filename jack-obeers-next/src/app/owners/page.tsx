@@ -2,13 +2,15 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
-import { deleteEvent, deleteHire, deleteMealBooking, logout, logPints, removeBlocked, removeSpecial, savePrices, setHireStatus } from "./actions";
+import { deleteEvent, deleteHire, deleteMealBooking, deleteSantaBooking, logout, logPints, removeBlocked, removeSpecial, savePrices, setHireStatus } from "./actions";
 import { getSettings } from "@/lib/settings-store";
 import { notifyReady } from "@/lib/notify";
 import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { londonDate, prettyDate } from "@/lib/london";
 import { listMeals } from "@/lib/meal-store";
+import { listSanta } from "@/lib/santa-store";
+import { SANTA, santaSlotLabel, santaTotal } from "@/lib/santa";
 import { slotLabel } from "@/lib/meal";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
@@ -56,6 +58,7 @@ export default async function Page() {
   const specialList = owner && !mustChange ? await getSpecial().catch(() => []) : [];
   const deliveryList = await getDeliveryPostcodes().catch(() => []);
   const zoneList = await getZones().catch(() => []);
+  const santa = (await listSanta().catch(() => [])).filter((m) => m.date >= londonDate());
   const meals = (await listMeals().catch(() => [])).filter((m) => m.date >= londonDate());
   const banner = settings?.banner ?? null;
   const changeLog = owner && !owner.demo ? settings?.log ?? [] : [];
@@ -120,7 +123,7 @@ export default async function Page() {
                 <nav className="own-jump" aria-label="Jump to a section">
                   <p><b>Jump to</b></p>
                   <ul>
-                    <li><a href="#add-an-event">Events</a></li><li><a href="#meal-deal">Meal deal</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
+                    <li><a href="#add-an-event">Events</a></li><li><a href="#meal-deal">Meal deal</a></li><li><a href="#santa-lunch">Santa lunch</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
                     <li><a href="#message-across-the-top-of-the-site">Top banner</a></li><li><a href="#contact-details-and-links">Contact and links</a></li><li><a href="#opening-hours">Opening hours</a></li><li><a href="#delivery-areas">Delivery</a></li><li><a href="#what-is-on-tap">On tap</a></li>
                     <li><a href="#newsletter">Newsletter</a></li><li><a href="#draught-club-members">Members</a></li><li><a href="#member-offers">Offers</a></li><li><a href="#where-your-customers-live">Customers</a></li>
                     <li><a href="#ask-rhys-for-a-change">Ask Rhys</a></li><li><a href="#what-has-been-changed">Changes made</a></li><li><a href="#change-my-password">Password</a></li>
@@ -166,6 +169,26 @@ export default async function Page() {
                         <details style={{ marginTop: ".4rem" }}>
                           <summary>Cancel this table</summary>
                           <form action={deleteMealBooking}>
+                            <input type="hidden" name="id" value={m.id} />
+                            <p>Cancel it for good? The customer is not told, so ring or email them.</p>
+                            <button className="btn dk sm" type="submit">Yes, cancel it</button>
+                          </form>
+                        </details>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <h2 className="h3" id="santa-lunch">Santa lunch bookings</h2>
+                {santa.length === 0 ? <p className="note-s">No Santa lunch requests yet.</p> : (
+                  <ul className="own-list">
+                    {santa.map((m) => (
+                      <li key={m.id}>
+                        <b>{prettyDate(m.date)}, {santaSlotLabel(m.slot)}</b>, £{santaTotal(m.qty).toFixed(2)} NOT YET PAID<br />
+                        {SANTA.tickets.filter((t) => m.qty[t.key] > 0).map((t) => `${m.qty[t.key]} x ${t.name}`).join(", ")}<br />
+                        {m.name}, {m.email}, {m.phone}{m.notes ? <><br />Notes: {m.notes}</> : null}
+                        <details style={{ marginTop: ".4rem" }}>
+                          <summary>Cancel this booking</summary>
+                          <form action={deleteSantaBooking}>
                             <input type="hidden" name="id" value={m.id} />
                             <p>Cancel it for good? The customer is not told, so ring or email them.</p>
                             <button className="btn dk sm" type="submit">Yes, cancel it</button>

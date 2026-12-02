@@ -1,5 +1,6 @@
 "use server";
 
+import { deleteSanta, listSanta } from "@/lib/santa-store";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
@@ -851,6 +852,21 @@ export async function deleteMealBooking(form: FormData): Promise<void> {
       await deleteMeal(id);
       await logChange(owner.name, `Cancelled a meal deal table${b ? ` (${b.date} ${b.slot}, ${b.people} people, ${b.name})` : ""}`);
     } catch (e) { console.error("delete meal failed", e); }
+  }
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+export async function deleteSantaBooking(form: FormData): Promise<void> {
+  const owner = await ownerOrLeave();
+  if (!rateLimit(`santa:${owner.name}`, 30, 60_000).ok) redirect("/owners");
+  const id = String(form.get("id") || "");
+  if (id) {
+    try {
+      const b = (await listSanta()).find((x) => x.id === id);
+      await deleteSanta(id);
+      await logChange(owner.name, `Cancelled a Santa lunch booking${b ? ` (${b.date} ${b.slot}, ${b.name})` : ""}`);
+    } catch (e) { console.error("delete santa failed", e); }
   }
   revalidatePath("/owners");
   redirect("/owners");

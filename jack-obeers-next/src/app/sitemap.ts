@@ -27,6 +27,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekl
   { path: "/art-and-merch", priority: 0.6, changeFrequency: "weekly" },
   { path: "/keezer-hire", priority: 0.6, changeFrequency: "monthly" },
   { path: "/meal-deal", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/santa", priority: 0.6, changeFrequency: "weekly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
