@@ -43,11 +43,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // On previews the default look is in the HTML itself, so the Behind the Counter hero and its real h1 are what a visitor (or a crawler, or someone with
   // JavaScript off) gets. The head script only changes the look when another one was chosen (?look=).
   return (
-    <html lang="en-GB" data-look={isIndexable() ? undefined : "behind"} suppressHydrationWarning>
+    <html lang="en-GB" data-look="behind" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        {!isIndexable() && (
+        {(
           <>
             <link rel="preload" href="/fonts/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
             <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

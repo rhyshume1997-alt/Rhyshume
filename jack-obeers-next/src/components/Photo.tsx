@@ -1,5 +1,4 @@
 import { Frame } from "@/components/Frame";
-import { isIndexable } from "@/lib/site";
 
 /**
  * Rev 7 photo system: three treatments only, used for different jobs.
@@ -11,7 +10,6 @@ import { isIndexable } from "@/lib/site";
 
 /** A real beer mat: card with a printed ring and the supplied round Jack badge. Used twice on the page, tucked behind a picture. Preview only. */
 export function BeerMat({ className = "" }: { className?: string }) {
-  if (isIndexable()) return null;
   return (
     <span className={`beermat ${className}`.trim()} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}

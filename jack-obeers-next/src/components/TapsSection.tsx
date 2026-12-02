@@ -4,7 +4,6 @@ import { Seal } from "@/components/Seal";
 import { Frame } from "@/components/Frame";
 import { KegBlurb } from "@/components/KegBlurb";
 import { MEDIA } from "@/lib/media";
-import { isIndexable } from "@/lib/site";
 import { TAP_WALL_FULL } from "@/lib/photos";
 
 const CLIPS = [
@@ -18,8 +17,8 @@ const CLIPS = [
  */
 export function TapsSection() {
   return (
-    <section className="taps" id="taps" {...(isIndexable() ? { "aria-labelledby": "tp-h" } : { "aria-label": "From keg to bottle: the tap wall" })}>
-      {!isIndexable() && (
+    <section className="taps" id="taps" aria-label="From keg to bottle: the tap wall">
+      {(
         <div className="taps-cine" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/media/photos/taps-numbered-close-2400.webp" alt="" width={2400} height={1800} loading="lazy" decoding="async" />
@@ -29,7 +28,7 @@ export function TapsSection() {
       <div className="taps-bg" aria-hidden="true">
         <BgVideo loop={MEDIA.bgTaps} className="taps-video" />
       </div>
-      {!isIndexable() && <KegToBottle />}
+      <KegToBottle />
       <div className="wrap taps-old">
         <div className="taps-grid">
           <div className="taps-copy">

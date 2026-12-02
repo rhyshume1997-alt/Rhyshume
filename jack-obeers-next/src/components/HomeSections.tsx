@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { Mount } from "@/components/Photo";
-import { isIndexable } from "@/lib/site";
 import { BgVideo } from "@/components/BgVideo";
 import { MEDIA } from "@/lib/media";
 import { DELI_CABINET, DELI_COUNTER } from "@/lib/photos";
@@ -35,7 +34,7 @@ export function DeliSection({ products }: { products: Product[] }) {
     <section className="deli" id="deli" aria-labelledby="deli-h">
       <div className="sec-bg" aria-hidden="true"><BgVideo loop={MEDIA.bgDeli} className="sec-video" /></div>
       <div className="wrap">
-        {!isIndexable() && (
+        {(
           <div className="deli-lead">
             <Mount variant="a" mat caption="Pies, cheese and charcuterie, over the counter"><Image src={DELI_COUNTER.file} alt={DELI_COUNTER.alt} width={DELI_COUNTER.width} height={DELI_COUNTER.height} sizes="(max-width: 53rem) 100vw, 36vw" /></Mount>
           </div>

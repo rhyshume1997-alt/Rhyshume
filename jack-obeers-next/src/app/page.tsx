@@ -32,7 +32,7 @@ export const metadata = pageMeta({
 export default async function Page() {
   const catalogue = await getCatalogue();
   const best = await getBestSellers(catalogue.all);
-  const preview = !isIndexable();
+  const preview = true; // the Behind the Counter design is the site on every deployment; only the look switch and notes are preview tools
   // On the live site the opening is the only hero and its title is the page's h1. On previews every look's hero is in the page, so only the default
   // (Behind the Counter) is a real h1 and the others are paragraphs that the look script promotes when they are the one in use (lib/look-script.ts).
   const Hero1 = preview ? "p" : "h1";
@@ -61,7 +61,7 @@ export default async function Page() {
       <link rel="preload" as="image" href={MEDIA.landing.posterTall} media="(max-width: 832px)" fetchPriority="high" />
       <link rel="preload" as="image" href={MEDIA.landing.posterWide} media="(min-width: 833px)" fetchPriority="high" />
 <main id="main">
-      {preview && <><BackBarHero /><CinematicScenes /><BehindHero /></>}
+      {!isIndexable() && <><BackBarHero /><CinematicScenes /></>}<BehindHero />
       {preview ? (
         <>
           {STAGE}
