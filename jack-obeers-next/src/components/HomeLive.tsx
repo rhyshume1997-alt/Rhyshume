@@ -53,7 +53,7 @@ export function ThisWeek({ updates, events, serverToday }: { updates: WeeklyUpda
             ))}
           </ul>
         ) : (
-          <p className="week-empty">Nothing new to report this week. Pop in for a look along the shelf, or see what is coming up under Events.</p>
+          <p className="week-empty">Nothing new this week. Pop in for a look round, or see what's coming up under Events.</p>
         )}
         {onThisWeek.length > 0 ? (
           <p className="week-events"><span className="week-tag">On this week</span> {onThisWeek.map((e, i) => (
@@ -92,7 +92,7 @@ export function EventsSection({ events, serverToday }: { events: HomeEvent[]; se
             ))}
           </ul>
         ) : (
-          <p className="week-empty">No events are booked in just now. Join the newsletter on the Events page and we will tell you when the next one is on.</p>
+          <p className="week-empty">No events booked just now. Join the newsletter on the Events page and we'll tell you when the next one is.</p>
         )}
         <p className="evsec-all"><a className="btn ghost" href="/events">View All Events</a></p>
       </div>

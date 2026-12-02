@@ -27,8 +27,8 @@ export default async function Page() {
         <section className="page-top">
           <div className="wrap">
             <p className="mono">Christmas</p>
-            <h1 className="h2">Christmas functions, <em>£35 per person.</em></h1>
-            <p className="lede">Each person has a charcuterie board, a Christmas pie and three drinks, for £35. Book a table below, or call <a href={PHONE_HREF}>{PHONE}</a> for a bigger group.</p>
+            <h1 className="h2">Christmas functions, £35 a head</h1>
+            <p className="lede">It's £35 a head, and you get a charcuterie board, a Christmas pie and three drinks. Book a table below, or give us a call on <a href={PHONE_HREF}>{PHONE}</a> if there's a big group of you.</p>
           </div>
         </section>
         <section className="cream" style={{ background: "var(--cream)", paddingTop: "3rem" }}>

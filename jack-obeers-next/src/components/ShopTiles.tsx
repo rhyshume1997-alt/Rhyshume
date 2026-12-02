@@ -56,8 +56,8 @@ export function ShopTiles({ ranges, events, subs, checkoutOn, fancy = false }: {
       <div className="wrap">
         {fancy && <i className="bh-line" aria-hidden="true" />}
         <p className="mono">Shop</p>
-        <h2 className="h2" id="tl-h">Pick a <em>shelf.</em></h2>
-        <p className="shelf-hint">Click your selection.</p>
+        <h2 className="h2" id="tl-h">What are you after?</h2>
+        <p className="shelf-hint">Tap beer, cider or wine and have a look at what we have.</p>
         <div className="bar" ref={bar}><ul className="shelf-row">
           {DRINKS.map((d) => {
             const n = ranges[d.key].cards.length;

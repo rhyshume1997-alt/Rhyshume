@@ -36,7 +36,7 @@ export default async function Page() {
         <section className="page-top">
           <div className="wrap">
             <p className="mono">Art and merch</p>
-            <h1 className="h2">Artwork and merchandise. <em>Take a bit of the shop home.</em></h1>
+            <h1 className="h2">Art and merch</h1>
           </div>
         </section>
         <section className="cream page-pad" style={{ background: "var(--cream)", paddingTop: "3rem" }}>

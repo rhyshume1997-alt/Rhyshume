@@ -16,8 +16,8 @@ export default function Page() {
         <section className="page-top">
           <div className="wrap">
             <p className="mono">Eat and drink</p>
-            <h1 className="h2">Food and drinks menu, <em>sit in or take away.</em></h1>
-            <p className="lede">There is a small sit-in area alongside the shop, so you can pop in for lunch and a drink. Everything on the food menu is available to sit in or to take away. To order food to take away, come in or call <a href={PHONE_HREF}>{PHONE}</a>.</p>
+            <h1 className="h2">Our menu, sit in or take away</h1>
+            <p className="lede">There's a small sit-in area next to the shop, so you can come in for your lunch and a drink. Everything on the food menu is for sitting in or taking away. To order food to take away, come in or give us a call on <a href={PHONE_HREF}>{PHONE}</a>.</p>
           </div>
         </section>
         <section className="cream menu-sec" style={{ background: "var(--cream)" }}>
@@ -43,13 +43,13 @@ export default function Page() {
               ))}
               <div className="menu-block" id="taps">
                 <h2 className="h3">23 taps on the wall</h2>
-                <p>Self-service. Craft beer, cider and frizzante. Pour, discover, enjoy.</p>
+                <p>It's self-service. Craft beer, cider and frizzante, so pour a glass and see what you like.</p>
               </div>
               <div className="menu-block" id="gin">
                 <h2 className="h3">Gin</h2>
-                <p>Gin from Isle of Cumbrae Distillery, available in the shop.</p>
+                <p>We stock gin from Isle of Cumbrae Distillery, in the shop.</p>
               </div>
-              <p className="menu-note">Please let us know about any allergies or dietary requirements before ordering.</p>
+              <p className="menu-note">Please tell us about any allergies or dietary needs before you order.</p>
             </div>
             <figure className="menu-img">
               <Image src="/media/menu.webp" alt="The Jack O’Beers and Deli food and drinks menu, as printed in the shop" width={1400} height={2091} sizes="(max-width: 52rem) 100vw, 40vw" />

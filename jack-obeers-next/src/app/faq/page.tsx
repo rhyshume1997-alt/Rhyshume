@@ -20,7 +20,7 @@ export default async function Page() {
         <section className="page-top compact">
           <div className="wrap">
             <p className="mono">Good to know</p>
-            <h1 className="h2">Questions and <em>answers.</em></h1>
+            <h1 className="h2">Your questions</h1>
           </div>
         </section>
         <section className="cream faq" style={{ background: "var(--cream)" }}>

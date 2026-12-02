@@ -41,15 +41,15 @@ export function DeliSection({ products }: { products: Product[] }) {
           </div>
         )}
         <p className="mono">The deli counter</p>
-        <h2 className="h2" id="deli-h">Good things to eat, <em>next to the beer.</em></h2>
+        <h2 className="h2" id="deli-h">Pies, cheese and charcuterie.</h2>
         <div className="deli-extra">
-          <p className="lede">There is a small sit-in area alongside the shop, so you can have lunch and a drink here or take your food away. The food menu is for both.</p>
+          <p className="lede">There's a small sit-in area next to the shop, so you can have your lunch and a drink here or take it away. The menu's the same either way.</p>
           <ul className="deli-offers">
-            <li><b>{LUNCH_DEAL.price} lunch deal:</b> {LUNCH_DEAL.what}.</li>
-            <li><b>Jarvis Pickle pie:</b> hot £6.95, cold £5.95.</li>
-            <li><b>Gin</b> from Isle of Cumbrae Distillery, available in the shop.</li>
+            <li>{LUNCH_DEAL.price} lunch deal: {LUNCH_DEAL.what}.</li>
+            <li>Our Jarvis Pickle pies are £6.95 hot and £5.95 cold.</li>
+            <li>We stock gin from Isle of Cumbrae Distillery, in the shop.</li>
           </ul>
-          <p><a className="btn" href="/menu">View menu</a> <a className="btn ghost on-cream" href="/christmas-functions">Christmas functions, £35 per person</a></p>
+          <p><a className="btn" href="/menu">View menu</a> <a className="btn ghost on-cream" href="/christmas-functions">Christmas functions, £35 a head</a></p>
         </div>
         <ul className="deli-list">
           {items.map((it) => (

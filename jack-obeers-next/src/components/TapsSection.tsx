@@ -71,7 +71,7 @@ function KegToBottle() {
     <div className="wrap taps-new">
       <header className="kb-head">
         <h2 className="kb-h" id="kb-h">From keg to bottle.</h2>
-        <p className="kb-intro">Good beer starts at the tap. Explore our 23 taps and we’ll fill your bottle fresh at the counter, ready to take home.</p>
+        <p className="kb-intro">We've got 23 taps on the wall. Pick what you fancy and we'll fill a bottle for you at the counter, fresh from the keg, to take home.</p>
       </header>
       <div className="kb-feature">
         <span className="kb-rail" aria-hidden="true"><i className="kb-collar" /><i className="kb-run" /><i className="kb-ferrule" /><i className="kb-drop" /></span>
@@ -83,10 +83,10 @@ function KegToBottle() {
         <figure className="kb-fig kb-b">
           <p className="kb-no"><b>02</b> The perfect pour</p>
           <div className="kb-frame"><BgVideo loop={MEDIA.pour} className="kb-video" /></div>
-          <figcaption>A good beer deserves a good pour.</figcaption>
+          <figcaption>Fresh from the keg.</figcaption>
         </figure>
       </div>
-      <p className="kb-quote">Find something you fancy on the tap wall. We’ll take care of the bottle, so you can enjoy a fresh pour at home.</p>
+      <p className="kb-quote">Find something you fancy on the wall and we'll sort the bottle, so you can have a fresh pour at home.</p>
     </div>
   );
 }
