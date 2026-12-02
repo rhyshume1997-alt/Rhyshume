@@ -2,7 +2,7 @@
 export type MenuLine = { name: string; note?: string; prices: { label?: string; price: string }[] };
 export type MenuSection = { id: string; title: string; intro?: string; lines: MenuLine[]; after?: string };
 
-export const LUNCH_DEAL = { price: "£10", what: "a hot pie and soup" } as const;
+export const LUNCH_DEAL = { price: "£10", what: "a hot pie and a beef broth soup with a pork and beef dumpling" } as const;
 
 export const MENU: MenuSection[] = [
   {
@@ -38,7 +38,7 @@ export const MENU: MenuSection[] = [
     title: "Winter warmers",
     lines: [
       { name: "Mulled wine", note: "Warming spiced wine, served hot.", prices: [{ price: "£6.00" }] },
-      { name: "Jack's traditional Tooddie", note: "Our traditional house recipe, served warm.", prices: [{ price: "£9.50" }] },
+      { name: "Jack's traditional Toodie", note: "Our traditional house recipe, served warm.", prices: [{ price: "£9.50" }] },
     ],
   },
 ];
