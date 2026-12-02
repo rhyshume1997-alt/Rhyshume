@@ -4,11 +4,25 @@ import { revalidatePath } from "next/cache";
 import { guardForm, visitorIp } from "@/lib/antispam";
 import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks } from "@/lib/sanitize";
 import { addDays, londonDate, prettyDate } from "@/lib/london";
-import { MEAL, checkMeal, slotLabel } from "@/lib/meal";
+import { MEAL, availability, checkMeal, slotLabel } from "@/lib/meal";
 import { createMeal, listMeals, mealRef } from "@/lib/meal-store";
 import { getSpecial, getWeeklyHours } from "@/lib/settings-store";
 import { notifyOwners, sendMail } from "@/lib/notify";
 import { SHOP } from "@/lib/brand";
+
+export type DaySlots = { closed: boolean; slots: { slot: string; label: string; left: number }[] };
+
+/** Times and seats left for one day, read fresh each time so the form never shows a seat that has gone. */
+export async function mealDay(date: string): Promise<DaySlots> {
+  const today = londonDate();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today || date > addDays(today, MEAL.horizonDays)) return { closed: true, slots: [] };
+  try {
+    const slots = availability(date, await getWeeklyHours(), await getSpecial().catch(() => []), await listMeals());
+    return { closed: !slots.length, slots };
+  } catch {
+    return { closed: false, slots: [] };
+  }
+}
 
 export type MealState = { ok?: boolean; error?: string; ref?: string } | undefined;
 

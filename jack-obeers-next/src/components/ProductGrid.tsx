@@ -16,7 +16,11 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
   const [open, setOpen] = useState<string | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
   const shown = useMemo(
-    () => (active === "All" ? cards : cards.filter((c) => c.styles.some((s) => s.toLowerCase() === active.toLowerCase()))),
+    () => {
+      const list = active === "All" ? cards : cards.filter((c) => c.styles.some((s) => s.toLowerCase() === active.toLowerCase()));
+      // sold out drinks sit after the ones you can buy (the sort keeps everything else in its order)
+      return [...list.filter((c) => c.available), ...list.filter((c) => !c.available)];
+    },
     [cards, active],
   );
   const all = ["All", ...chips];
@@ -51,7 +55,7 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
           return (
             <li
               key={c.handle}
-              data-cat={c.category} data-side="r" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.dataset.side = e.clientX < r.left + r.width / 2 ? "l" : "r"; }} className={"pg-card" + (isOpen ? " open" : "") + (tapped === c.handle ? " is-filled" : "")}
+              data-cat={c.category} data-side="r" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.dataset.side = e.clientX < r.left + r.width / 2 ? "l" : "r"; }} className={"pg-card" + (c.available ? "" : " pg-out") + (isOpen ? " open" : "") + (tapped === c.handle ? " is-filled" : "")}
               onPointerUp={(e) => {
                 // touch and pen: a tap fills this glass and empties the last one. Mouse uses hover instead.
                 if (e.pointerType !== "mouse" && !(e.target as HTMLElement).closest("a,button")) setTapped(tapped === c.handle ? null : c.handle);
@@ -72,7 +76,7 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
                 </div>
               </div>
               <div className="pg-buy">
-                <span className="pg-price">£{c.price.toFixed(2)}{c.low !== null && <span className="pg-low">Only {c.low} left</span>}</span>
+                <span className="pg-price">£{c.price.toFixed(2)}{!c.available && <span className="pg-soldout">Sold out</span>}{c.low !== null && <span className="pg-low">Only {c.low} left</span>}</span>
                 {!c.available ? (
                   <button type="button" className="pg-btn solid" disabled>Sold out</button>
                 ) : (

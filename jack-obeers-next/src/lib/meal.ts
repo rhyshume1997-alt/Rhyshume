@@ -46,3 +46,8 @@ export function checkMeal(i: { date: string; slot: string; people: number }, tod
   if (left < i.people) return left <= 0 ? "That time is full. Please pick another time or day." : `Only ${left} ${left === 1 ? "seat is" : "seats are"} left at that time. Please pick another time or fewer people.`;
   return null;
 }
+
+/** Every time offered on a day with the seats still free, so the form can show "3 seats left" or "Full" before anyone books. */
+export function availability(date: string, weekly: DayHours[], special: Special[], existing: MealBooking[]): { slot: string; label: string; left: number }[] {
+  return slotsFor(date, weekly, special).map((slot) => ({ slot, label: slotLabel(slot), left: Math.max(0, MEAL.capacity - seatsTaken(existing, date, slot)) }));
+}

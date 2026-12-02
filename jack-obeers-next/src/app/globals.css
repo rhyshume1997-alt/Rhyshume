@@ -2194,3 +2194,8 @@ html[data-look="behind"] .ilkley { max-width: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn:active, .btn:active:hover, :is(button.tab, a.cartbtn, .hire-day:not([disabled])):active { transform: none; }
 }
+
+/* Sold out drinks: dimmed so nobody taps them hoping, with a plain badge and the button disabled (ProductGrid) */
+.pg-card.pg-out { opacity: .6; background: #f0e9d8; }
+.pg-card.pg-out .pg-glass { filter: grayscale(1); }
+.pg-soldout { display: inline-block; margin-left: .5rem; padding: .1rem .5rem; border-radius: 999px; background: #3b2f1e; color: #fffaf0; font-size: .75rem; font-weight: 600; letter-spacing: .02em; }
