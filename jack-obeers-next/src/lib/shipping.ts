@@ -10,6 +10,8 @@
  * Checkout itself is unchanged: Shopify works out the real shipping at checkout.
  */
 export const DELIVERY_AREAS = ["Milngavie", "Baljaffray", "Strathblane"] as const;
+/** From Michael's notes. Shown as wording; the real slot rules are set in Shopify. */
+export const DELIVERY_WINDOW = "3pm to 9pm";
 export const DELIVERY_AREAS_TEXT = "Milngavie, Baljaffray and Strathblane";
 
 export const SHIPPING = {

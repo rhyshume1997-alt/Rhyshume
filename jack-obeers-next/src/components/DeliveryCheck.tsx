@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { DELIVERY_WINDOW } from "@/lib/shipping";
 
 const TEXT: Record<string, string> = {
-  listed: "Good news, that postcode is on our delivery list. You choose delivery or click and collect at checkout, and checkout has the final say.",
+  listed: "Good news, that postcode is on our delivery list. Deliveries run 3pm to 9pm. You choose delivery or click and collect at checkout, and checkout has the final say.",
   "not-listed": "That postcode is not on our delivery list, so please choose click and collect, or call the shop.",
   invalid: "That does not look like a UK postcode. Please check it.",
   unconfigured: "",
@@ -23,7 +24,7 @@ export function DeliveryCheck() {
       const gbp = (n: number) => `£${n.toFixed(2)}`;
       if (j.status === "listed" && typeof j.price === "number") {
         const cost = j.price === 0 ? "Delivery to you is free." : `Delivery to you is ${gbp(j.price)}${typeof j.freeOver === "number" && j.freeOver > 0 ? `, free on orders over ${gbp(j.freeOver)}` : ""}.`;
-        setMsg(`Good news, we deliver to that postcode. ${cost} Checkout shows the final price.`);
+        setMsg(`Good news, we deliver to that postcode. ${cost} Deliveries run ${DELIVERY_WINDOW}. Checkout shows the final price.`);
       } else setMsg(TEXT[j.status] ?? "");
     } catch { setMsg("Could not check just now. Choose delivery or click and collect at checkout."); }
     setBusy(false);
