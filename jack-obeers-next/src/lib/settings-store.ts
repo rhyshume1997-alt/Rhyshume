@@ -134,6 +134,8 @@ export function clean(raw: unknown): Settings {
 }
 
 const TTL = 60_000;
+/** True when the last read from Shopify failed. A save right after would write defaults over the owners' real settings, so it is refused. */
+const readState = globalThis as unknown as { __joSettingsReadFailed?: boolean };
 const cache = globalThis as unknown as { __joSettingsCache?: { at: number; value: Settings } };
 
 /** Read once a minute at most, so busy pages and the public hours and delivery lookups do not each call Shopify. */
@@ -141,7 +143,7 @@ export async function getSettings(): Promise<Settings> {
   const hit = cache.__joSettingsCache;
   if (hit && Date.now() - hit.at < TTL) return hit.value;
   const value = await readSettings();
-  if (hireBackend() === "shopify") cache.__joSettingsCache = { at: Date.now(), value };
+  if (hireBackend() === "shopify" && !readState.__joSettingsReadFailed) cache.__joSettingsCache = { at: Date.now(), value };
   return value;
 }
 
@@ -150,9 +152,11 @@ async function readSettings(): Promise<Settings> {
     try {
       const d = await admin<{ shop: { metafield: { value: string } | null } }>(`query($ns: String!, $k: String!) { shop { metafield(namespace: $ns, key: $k) { value } } }`, { ns: NS, k: KEY });
       const v = d.shop.metafield?.value;
+      readState.__joSettingsReadFailed = false;
       return v ? clean(JSON.parse(v)) : defaults();
     } catch (e) {
       console.error("settings read failed", e);
+      readState.__joSettingsReadFailed = true;
       return defaults();
     }
   }
@@ -160,6 +164,7 @@ async function readSettings(): Promise<Settings> {
 }
 
 export async function saveSettings(next: Settings): Promise<void> {
+  if (hireBackend() === "shopify" && readState.__joSettingsReadFailed) throw new Error("Could not read the current settings, so nothing was saved");
   const s = clean(next);
   cache.__joSettingsCache = undefined;
   if (hireBackend() === "shopify") {
