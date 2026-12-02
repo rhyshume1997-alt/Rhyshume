@@ -57,10 +57,10 @@ export function ThisWeek({ updates, events, serverToday }: { updates: WeeklyUpda
         )}
         {onThisWeek.length > 0 ? (
           <p className="week-events"><span className="week-tag">On this week</span> {onThisWeek.map((e, i) => (
-            <span key={e.handle}>{i > 0 && ", "}<a href={e.href || `/events#${e.handle}`}>{e.title}</a> ({prettyDate(e.date).split(" ").slice(0, 2).join(" ")}{e.time ? `, ${e.time}` : ""})</span>
+            <span key={e.handle}>{i > 0 && ", "}<a href={e.href || `/events#${e.handle}`}>{e.title}</a> ({prettyDate(e.date).replace(/,/g, "").split(" ").slice(0, 3).join(" ")}{e.time ? `, ${e.time}` : ""})</span>
           ))}</p>
         ) : next ? (
-          <p className="week-events"><span className="week-tag">Coming up</span> <a href={next.href || `/events#${next.handle}`}>{next.title}</a> ({prettyDate(next.date).split(" ").slice(0, 2).join(" ")}{next.time ? `, ${next.time}` : ""})</p>
+          <p className="week-events"><span className="week-tag">Coming up</span> <a href={next.href || `/events#${next.handle}`}>{next.title}</a> ({prettyDate(next.date).replace(/,/g, "").split(" ").slice(0, 3).join(" ")}{next.time ? `, ${next.time}` : ""})</p>
         ) : null}
       </div>
     </section>
