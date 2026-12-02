@@ -13,7 +13,7 @@ export function BackBarHero() {
       <div className="bb-copy">
         <p className="bb-kick">Craft beer &middot; cider &middot; wine &middot; deli</p>
         <p className="bb-h1"><span className="bb-l"><span>Welcome,</span></span>{" "}<span className="bb-l gold"><span>come on in.</span></span></p>
-        <p className="bb-lede">We're a specialist beer shop and deli in Milngavie, with a small sit-in area. Come in for your lunch and a drink, or order food to take away.</p>
+        <p className="bb-lede">Specialist British beer shop and deli in Milngavie, with a small sit-in area. Come in for your lunch and a drink, or order food to take away.</p>
         <div className="bb-cta"><a className="bb-btn p" href="#shelf">Come in</a><a className="bb-btn" href="/beers">Shop beers</a></div>
       </div>
       <dl className="bb-info"><div><dt>Find us</dt><dd><a href={DIRECTIONS_URL}>{ADDRESS_LINE}</a></dd></div><div><dt>Open</dt><dd>Wednesday to Monday, 11am to 7pm</dd></div><div><dt>Closed</dt><dd>Tuesday</dd></div></dl>
@@ -32,7 +32,7 @@ export function CinematicScenes() {
   return (
     <div className="look-cin">
       <section className="cin-scene" id="cin-1" aria-label="Welcome"><BgVideo loop={SCENES[0].loop} priority /><div className="cin-slate">{SCENES[0].slate}</div>
-        <div className="cin-cap"><p className="cin-h1"><span className="bb-l"><span>Welcome,</span></span>{" "}<span className="bb-l gold"><span>come on in.</span></span></p><p className="cin-sub">We're a specialist beer shop and deli in Milngavie, with a small sit-in area. Come in for your lunch and a drink, or order food to take away.</p><div className="bb-cta"><a className="bb-btn p" href="#shelf">Come in</a><a className="bb-btn" href="/beers">Shop beers</a></div></div><div className="cin-bar" /></section>
+        <div className="cin-cap"><p className="cin-h1"><span className="bb-l"><span>Welcome,</span></span>{" "}<span className="bb-l gold"><span>come on in.</span></span></p><p className="cin-sub">Specialist British beer shop and deli in Milngavie, with a small sit-in area. Come in for your lunch and a drink, or order food to take away.</p><div className="bb-cta"><a className="bb-btn p" href="#shelf">Come in</a><a className="bb-btn" href="/beers">Shop beers</a></div></div><div className="cin-bar" /></section>
       <section className="cin-scene" aria-label="The wall of taps"><BgVideo loop={SCENES[1].loop} /><div className="cin-slate">{SCENES[1].slate}</div>
         <div className="cin-cap"><h2 className="cin-h2"><span className="bb-l"><span>Twenty-three taps,</span></span>{" "}<span className="bb-l gold"><span>keg fresh.</span></span></h2><p className="cin-sub">A custom transfer system keeps beer, cider and wine fresh from the keg. Bring a bottle or take one of ours: refills come in 500ml.</p><div className="bb-cta"><a className="bb-btn p" href="/beers">Shop beers</a></div></div><div className="cin-bar" /></section>
       <section className="cin-scene" aria-label="The deli"><BgVideo loop={SCENES[2].loop} /><div className="cin-slate">{SCENES[2].slate}</div>
