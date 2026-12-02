@@ -334,7 +334,7 @@ async function fetchAll(domain: string, token: string): Promise<ShopifyProduct[]
 }
 
 function fromNode(n: ShopifyProduct, stock: Map<string, number> = new Map()): Product | null {
-  const variants = n.variants.nodes.map((v) => ({ id: v.id, title: v.title, price: Number(v.price.amount), available: v.availableForSale, stock: stock.has(v.id) ? (stock.get(v.id) as number) : null }));
+  const variants = n.variants.nodes.map((v) => ({ id: v.id, title: v.title, price: Number(v.price.amount), available: v.availableForSale, stock: v.availableForSale && stock.has(v.id) && (stock.get(v.id) as number) >= 1 ? (stock.get(v.id) as number) : null }));
   if (!variants.length) return null;
   return enrich({ handle: n.handle, title: n.title, description: n.description, productType: n.productType, vendor: n.vendor, tags: n.tags, image: n.featuredImage ? n.featuredImage.url : null, variants, createdAt: n.createdAt || null });
 }
