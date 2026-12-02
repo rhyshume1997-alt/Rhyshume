@@ -14,7 +14,7 @@ export function SitIn() {
           </div>
           <div>
             <h3>{LUNCH_DEAL.price} lunch deal</h3>
-            <p>{LUNCH_DEAL.what[0].toUpperCase() + LUNCH_DEAL.what.slice(1)} for {LUNCH_DEAL.price}. Have it here or take it away.</p>
+            <p>{LUNCH_DEAL.what[0].toUpperCase() + LUNCH_DEAL.what.slice(1)} for {LUNCH_DEAL.price}. Every day. Have it here or take it away.</p>
             <p><a className="btn ghost on-cream" href="/menu#lunch-deal">See the lunch deal</a></p>
           </div>
           <div>

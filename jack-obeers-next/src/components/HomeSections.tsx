@@ -45,7 +45,7 @@ export function DeliSection({ products }: { products: Product[] }) {
         <div className="deli-extra">
           <p className="lede">There's a small sit-in area next to the shop, so you can have your lunch and a drink here or take it away. The menu's the same either way.</p>
           <ul className="deli-offers">
-            <li>{LUNCH_DEAL.price} lunch deal: {LUNCH_DEAL.what}.</li>
+            <li>{LUNCH_DEAL.price} lunch deal, every day: {LUNCH_DEAL.what}.</li>
             <li>Our Jarvis Pickle pies are £6.95 hot and £5.95 cold.</li>
             <li>We stock gin from Isle of Cumbrae Distillery, in the shop.</li>
           </ul>

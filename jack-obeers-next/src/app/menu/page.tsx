@@ -25,7 +25,7 @@ export default function Page() {
             <div className="menu-text">
               <div className="menu-block" id="lunch-deal">
                 <h2 className="h3">{LUNCH_DEAL.price} lunch deal</h2>
-                <p>{LUNCH_DEAL.what[0].toUpperCase() + LUNCH_DEAL.what.slice(1)}, {LUNCH_DEAL.price}. Sit in or take away.</p>
+                <p>{LUNCH_DEAL.what[0].toUpperCase() + LUNCH_DEAL.what.slice(1)}, {LUNCH_DEAL.price}. Every day. Sit in or take away.</p>
               </div>
               {MENU.map((s) => (
                 <div className="menu-block" id={s.id} key={s.id}>
