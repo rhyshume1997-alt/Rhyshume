@@ -12,6 +12,9 @@ export const metadata = pageMeta({
   path: "/beer-gift-boxes",
 });
 
+/** Switch to true once Michael has said which fridge beers go in the hampers. Kept off so it is not on the live site yet. */
+const FRIDGE_PICK_LIVE = false;
+
 const money = (n: number) => `£${n.toFixed(2)}`;
 
 /** Hampers come from Shopify products typed as hampers. Nothing about what is in a box is written here: it comes from the product. */
@@ -41,6 +44,7 @@ export default async function Page() {
             })}
           </ul>
         ) : <p>There are no hampers listed online right now. Call <a href={PHONE_HREF}>{PHONE}</a> or come into the shop to ask about gifts.</p> },
+        ...(FRIDGE_PICK_LIVE ? [{ h: "Pick your beers from the fridges", body: <p>Choose your hamper beers from the fridges in the shop, then tell us which ones when you order. Ask in the shop or call <a href={PHONE_HREF}>{PHONE}</a>.</p> }] : []),
         { h: "Add something from the deli", body: <p>The deli counter sells pork pies, salami beer sticks, cheeses, oatcakes, chutneys, chilli jams and popcorn at £3.50.</p> },
       ]}
     />
