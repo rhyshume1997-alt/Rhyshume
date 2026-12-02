@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DELIVERY_WINDOW, DELIVERY_LAST_ORDER } from "@/lib/shipping";
 
 const TEXT: Record<string, string> = {
   listed: "Good news, that postcode is on our delivery list. Deliveries run 2pm to 9pm, last orders 7pm. You choose delivery or click and collect at checkout, and checkout has the final say.",
-  "not-listed": "That postcode is not on our delivery list, so please choose click and collect, or call the shop.",
+  "not-listed": "Sorry, we don't deliver to that postcode. You can still click and collect from the shop, or call us.",
   invalid: "That does not look like a UK postcode. Please check it.",
   unconfigured: "",
 };
@@ -15,12 +15,24 @@ export function DeliveryCheck() {
   const [pc, setPc] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const latest = useRef("");
+  // A full postcode is checked as soon as it is typed or pasted, so the answer is there before anyone reaches checkout.
+  useEffect(() => {
+    const v = pc.trim();
+    if (!/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s?\d[A-Za-z]{2}$/.test(v)) { if (!v) setMsg(""); return; }
+    const t = setTimeout(() => { void go(); }, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pc]);
   async function go() {
     if (!pc.trim()) return;
+    const asked = pc.trim();
+    latest.current = asked;
     setBusy(true);
     try {
-      const r = await fetch(`/api/delivery?pc=${encodeURIComponent(pc.trim())}`);
+      const r = await fetch(`/api/delivery?pc=${encodeURIComponent(asked)}`);
       const j = await r.json();
+      if (latest.current !== asked) { setBusy(false); return; }
       const gbp = (n: number) => `£${n.toFixed(2)}`;
       if (j.status === "listed" && typeof j.price === "number") {
         const cost = j.price === 0 ? "Delivery to you is free." : `Delivery to you is ${gbp(j.price)}${typeof j.freeOver === "number" && j.freeOver > 0 ? `, free on orders over ${gbp(j.freeOver)}` : ""}.`;
