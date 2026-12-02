@@ -17,3 +17,4 @@ export const FRIDGES_WIDE: Photo = { file: "/media/photos/fridges-wide-1200.webp
 export const FRIDGE_CANS_CLOSE: Photo = { file: "/media/photos/fridge-cans-close-1200.webp", alt: "Close up of a fridge shelved with craft beer cans and bottles, each with a price label", width: 1200, height: 1200 };
 export const WINE_CORNER: Photo = { file: "/media/photos/wine-corner-1200.webp", alt: "A shelf by the brick wall with bottles of red wine, coffee bags and glasses", width: 1200, height: 1200 };
 export const TAPS_NUMBERED_CLOSE: Photo = { file: "/media/photos/taps-numbered-close-1200.webp", alt: "Rows of numbered beer taps on a wooden wall, numbered up to 23", width: 1200, height: 900 };
+export const SANTA_IN_SHOP: Photo = { file: "/media/photos/santa-shop-1200.webp", alt: "Santa behind the deli counter at Jack O'Beers holding a tray of mince pies", width: 1200, height: 1148 };
