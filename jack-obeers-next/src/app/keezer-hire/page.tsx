@@ -29,7 +29,7 @@ export default async function Page() {
           <div className="wrap">
             <p className="mono">Parties and events</p>
             <h1 className="h2">Keezer hire, <em>draught beer at your do.</em></h1>
-            <p className="lede">A keezer is a freezer turned into a beer tap. We bring it to you before your date, you pour what you like, and we collect it afterwards. You pay for the beer you actually pour.</p>
+            <p className="lede">A keezer is a freezer turned into a beer tap. It has two taps, and you can pick any beer from our wall. We bring it to you before your date, you pour what you like, and we collect it afterwards. You only pay for the beer you actually pour.</p>
           </div>
         </section>
         <section className="cream" style={{ background: "var(--cream)", paddingTop: "3rem" }}>
