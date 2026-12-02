@@ -87,7 +87,8 @@ export async function deleteEvent(form: FormData): Promise<void> {
 }
 
 /* ---------- keezer hire ---------- */
-import { updateBooking } from "@/lib/hire-store";
+import { listBookings, updateBooking } from "@/lib/hire-store";
+import { clubWelcome, hireConfirmed } from "@/lib/emails";
 import type { HireStatus } from "@/lib/hire";
 
 const NEXT: Record<string, HireStatus[]> = {
@@ -103,7 +104,13 @@ export async function setHireStatus(form: FormData): Promise<void> {
   const from = String(form.get("from") || "");
   const to = String(form.get("to") || "") as HireStatus;
   if (id && (NEXT[from] || []).includes(to)) {
-    try { await updateBooking(id, { status: to }); } catch (e) { console.error("hire status failed", e); }
+    try {
+      await updateBooking(id, { status: to });
+      if (to === "confirmed") {
+        const b = (await listBookings()).find((x) => x.id === id);
+        if (b && b.email) await hireConfirmed(b);
+      }
+    } catch (e) { console.error("hire status failed", e); }
   }
   revalidatePath("/keezer-hire");
   revalidatePath("/owners");
@@ -377,7 +384,10 @@ export async function addMember(_prev: FormState, form: FormData): Promise<FormS
     const { code } = await createMember({ name, email, tier });
     console.log(`[owners] ${o.name} added a ${tier} member`);
     revalidatePath("/owners");
-    return { ok: true, message: `Added ${name}. Their sign-up code is ${code}. Give it to them now, it is not shown again. It works for 14 days at jackobeers.com/members.` };
+    const emailed = mailReady() && (await clubWelcome(name, email, tier as "regular" | "legend", code));
+    return { ok: true, message: emailed
+      ? `Added ${name}. We have emailed them a welcome with their sign-up code. The code is ${code} in case you want to tell them too, it is not shown again. It works for 14 days.`
+      : `Added ${name}. Their sign-up code is ${code}. Give it to them now, it is not shown again. It works for 14 days at jackobeers.com/members.` };
   } catch (e) {
     console.error("add member failed", e);
     return { error: "Could not add them. Nothing was saved." };

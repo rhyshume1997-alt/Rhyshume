@@ -80,6 +80,7 @@ const attrs = (b: Omit<HireBooking, "id" | "createdAt">): Attr[] => [
   { key: "hire_notes", value: b.notes },
   { key: "hire_pints", value: b.pints == null ? "" : String(b.pints) },
   { key: "hire_settled", value: b.settled == null ? "" : String(b.settled) },
+  { key: "hire_reminded", value: b.reminded ? "yes" : "" },
 ];
 
 function fromNode(n: DraftNode): HireBooking {
@@ -100,6 +101,7 @@ function fromNode(n: DraftNode): HireBooking {
     createdAt: n.createdAt,
     pints: pints === "" ? null : Number(pints),
     settled: settled === "" ? null : Number(settled),
+    reminded: a("hire_reminded") === "yes",
   };
 }
 
@@ -158,7 +160,7 @@ export async function createBooking(b: Omit<HireBooking, "id" | "createdAt" | "s
   return id;
 }
 
-export async function updateBooking(id: string, patch: Partial<Pick<HireBooking, "status" | "pints" | "settled">>): Promise<void> {
+export async function updateBooking(id: string, patch: Partial<Pick<HireBooking, "status" | "pints" | "settled" | "reminded">>): Promise<void> {
   const current = (await listBookings()).find((x) => x.id === id);
   if (!current) throw new Error("No such booking");
   const next = { ...current, ...patch };

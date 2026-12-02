@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { clientIp, guardForm, sameOrigin } from "@/lib/antispam";
 import { cleanEmail } from "@/lib/sanitize";
 import { admin, hireBackend } from "@/lib/hire-store";
+import { newsletterWelcome } from "@/lib/emails";
 
 /**
  * Newsletter sign-up. Protected in this order, before anything is stored or sent:
@@ -65,5 +66,6 @@ export async function POST(req: Request) {
     console.error("newsletter failed", e);
     return NextResponse.json({ ok: false, message: "Sorry, that did not work. Please try again in a bit." }, { status: 502 });
   }
+  if (live()) await newsletterWelcome(email);
   return NextResponse.json({ ok: true, message: live() ? OK : DEMO });
 }

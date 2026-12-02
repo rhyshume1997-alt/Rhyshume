@@ -7,6 +7,7 @@ import { londonDate } from "@/lib/london";
 import { checkRequest } from "@/lib/hire";
 import { createBooking, listBookings, refOf } from "@/lib/hire-store";
 import { notifyOwners } from "@/lib/notify";
+import { hireReceived } from "@/lib/emails";
 
 export type HireState = { ok?: boolean; error?: string; ref?: string } | undefined;
 
@@ -34,6 +35,7 @@ export async function requestHire(_prev: HireState, form: FormData): Promise<Hir
       mode: input.mode as "deliver" | "collect", address: input.mode === "deliver" ? input.address : "", notes, pints: null, settled: null,
     });
     await notifyOwners(`Keezer hire request ${refOf(id)}: ${input.start} to ${input.end}`, [`${input.name}`, `${input.email}  ${input.phone}`, `${input.start} to ${input.end}`, input.mode === "deliver" ? `Deliver to: ${input.address}` : "Collects from the shop", notes ? `Notes: ${notes}` : "", "", "Confirm or decline it on the owners page: /owners"].filter(Boolean).join("\n"), input.email as string);
+    await hireReceived({ id, name: input.name, email: input.email as string, phone: input.phone, start: input.start, end: input.end, mode: input.mode as "deliver" | "collect", address: input.mode === "deliver" ? input.address : "", notes, status: "requested", createdAt: new Date().toISOString() }, id);
     revalidatePath("/keezer-hire");
     revalidatePath("/owners");
     return { ok: true, ref: refOf(id) };

@@ -57,6 +57,8 @@ export type HireBooking = {
   pints?: number | null;
   /** The final amount worked out when it was settled, in pounds. */
   settled?: number | null;
+  /** Set once the day-before reminder has gone, so it is never sent twice. */
+  reminded?: boolean;
 };
 
 /** Statuses that keep a keezer for those dates. A request holds the dates until the shop answers, so two people cannot ask for the same days. */
