@@ -8,7 +8,7 @@ export function NewsletterForm({ siteKey, id = "nl" }: { siteKey: string | null;
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState(0);
-  const input = { minHeight: "3rem", padding: ".5rem 1rem", borderRadius: "99px", border: "2px solid var(--brass)", background: "#fffdf6", color: "var(--ink)" } as const;
+  const input = { width: "100%", minWidth: 0, boxSizing: "border-box", minHeight: "3rem", padding: ".5rem 1rem", borderRadius: "99px", border: "2px solid var(--brass)", background: "#fffdf6", color: "var(--ink)" } as const;
   return (
     <form
       id={id}

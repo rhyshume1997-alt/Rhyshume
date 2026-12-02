@@ -2205,3 +2205,8 @@ html[data-look="behind"] .ilkley { max-width: none; }
 .own-form input, .own-form select, .own-form textarea { box-sizing: border-box; max-width: 100%; }
 .own-form input[type="date"], .own-form input[type="time"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; }
 .own-form input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+
+/* Site wide: no field, anywhere, is allowed to be wider than the box it sits in (the same fault as the meal deal date box on iPhone). */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { box-sizing: border-box; max-width: 100%; }
+input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"] { -webkit-appearance: none; appearance: none; min-width: 0; }
+form > *, fieldset { min-width: 0; }

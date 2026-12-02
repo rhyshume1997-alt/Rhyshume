@@ -33,7 +33,7 @@ export function DeliveryCheck() {
     <div style={{ display: "grid", gap: ".4rem", marginTop: ".8rem" }}>
       <label htmlFor="dc-pc" style={{ fontWeight: 600 }}>Do we deliver to you?</label>
       <div style={{ display: "flex", gap: ".4rem" }}>
-        <input id="dc-pc" value={pc} onChange={(e) => setPc(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder="Your postcode" autoComplete="postal-code" maxLength={12} style={{ minHeight: "2.75rem", padding: "0 .6rem", flex: 1 }} />
+        <input id="dc-pc" value={pc} onChange={(e) => setPc(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }} placeholder="Your postcode" autoComplete="postal-code" maxLength={12} style={{ minHeight: "2.75rem", padding: "0 .6rem", flex: 1, minWidth: 0, boxSizing: "border-box" }} />
         <button className="btn dk sm" type="button" onClick={go} disabled={busy}>Check</button>
       </div>
       <p className="note-s" role="status">{msg}</p>
