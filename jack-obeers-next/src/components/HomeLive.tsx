@@ -31,6 +31,7 @@ export function ThisWeek({ updates, events, serverToday }: { updates: WeeklyUpda
   const wk = londonWeek(today);
   const shown = updates.filter((u) => inWeek(u, today));
   const onThisWeek = events.filter((e) => e.date >= wk.start && e.date <= wk.end && e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const next = events.filter((e) => (e.end || e.date) >= today).sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""))[0];
   return (
     <section className="week" id="this-week" aria-labelledby="week-h">
       <XmasSectionDecor kind="corner" />
@@ -54,11 +55,13 @@ export function ThisWeek({ updates, events, serverToday }: { updates: WeeklyUpda
         ) : (
           <p className="week-empty">Nothing new to report this week. Pop in for a look along the shelf, or see what is coming up under Events.</p>
         )}
-        {onThisWeek.length > 0 && (
+        {onThisWeek.length > 0 ? (
           <p className="week-events"><span className="week-tag">On this week</span> {onThisWeek.map((e, i) => (
-            <span key={e.handle}>{i > 0 && ", "}<a href={`/events#${e.handle}`}>{e.title}</a> ({prettyDate(e.date).split(" ").slice(0, 2).join(" ")}{e.time ? `, ${e.time}` : ""})</span>
+            <span key={e.handle}>{i > 0 && ", "}<a href={e.href || `/events#${e.handle}`}>{e.title}</a> ({prettyDate(e.date).split(" ").slice(0, 2).join(" ")}{e.time ? `, ${e.time}` : ""})</span>
           ))}</p>
-        )}
+        ) : next ? (
+          <p className="week-events"><span className="week-tag">Coming up</span> <a href={next.href || `/events#${next.handle}`}>{next.title}</a> ({prettyDate(next.date).split(" ").slice(0, 2).join(" ")}{next.time ? `, ${next.time}` : ""})</p>
+        ) : null}
       </div>
     </section>
   );
