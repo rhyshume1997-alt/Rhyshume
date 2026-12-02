@@ -16,11 +16,13 @@ export const revalidate = 300;
 
 async function find(handle: string) {
   const catalogue = await getCatalogue();
-  const p = catalogue.products.find((x) => x.handle === handle);
+  const p = catalogue.all.find((x) => x.handle === handle && PAGE_CATEGORIES.includes(x.category));
   return { catalogue, p };
 }
 
-const RANGE = { beer: ["Beer", "/beers"], cider: ["Cider", "/ciders"], wine: ["Wine", "/wines"] } as const;
+const RANGE = { beer: ["Beer", "/beers"], cider: ["Cider", "/ciders"], wine: ["Wine", "/wines"], hampers: ["Hampers", "/beer-gift-boxes"], deli: ["Deli", "/#deli"], art: ["Art and merch", "/art-and-merch"], merch: ["Art and merch", "/art-and-merch"] } as const;
+/** Drinks, hampers, deli, art and merch each get a product page. Events and memberships have their own pages. */
+const PAGE_CATEGORIES = ["beer", "cider", "wine", "hampers", "deli", "art", "merch"];
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const { p, catalogue } = await find((await params).handle);

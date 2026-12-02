@@ -13,6 +13,7 @@ import { ShopTiles } from "@/components/ShopTiles";
 import { rangeOf } from "@/lib/cards";
 import { BestSellers } from "@/components/BestSellers";
 import { checkoutOn, getBestSellers } from "@/lib/catalogue";
+import { FEATURED } from "@/lib/featured-events";
 import { BackBarHero, CinematicScenes } from "@/components/LookHeroes";
 import { isIndexable } from "@/lib/site";
 import { BehindHero } from "@/components/BehindHero";
@@ -42,6 +43,7 @@ export default async function Page() {
   const homeEvents: HomeEvent[] = ev.events
     .filter((e): e is typeof e & { date: string } => !e.sample && !!e.date && e.date >= addDays(serverToday, -1))
     .map((e) => ({ handle: e.handle, title: e.title, description: e.description, image: e.image, price: e.price, date: e.date, time: e.time }));
+  for (const f of FEATURED) homeEvents.push({ handle: f.id, title: f.title, description: f.text, image: null, price: 0, date: f.start, end: f.end, when: f.when, href: f.href || "/events#" + f.id, time: null });
   const WEEK = <ThisWeek updates={weekly} events={homeEvents} serverToday={serverToday} />;
   const EVENTS = <EventsSection events={homeEvents} serverToday={serverToday} />;
   const STAGE = (

@@ -2210,3 +2210,7 @@ html[data-look="behind"] .ilkley { max-width: none; }
 input:not([type="checkbox"]):not([type="radio"]), select, textarea { box-sizing: border-box; max-width: 100%; }
 input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"] { -webkit-appearance: none; appearance: none; min-width: 0; }
 form > *, fieldset { min-width: 0; }
+
+/* best sellers and new in: every card is the same height and the price and button sit on one line across the row, whatever the name length */
+.newin li { display: flex; flex-direction: column; gap: .25rem; }
+.newin li .newin-row { margin-top: auto; padding-top: .5rem; }

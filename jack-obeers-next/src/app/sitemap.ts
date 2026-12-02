@@ -32,6 +32,6 @@ const PAGES: { path: string; priority: number; changeFrequency: "daily" | "weekl
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalogue = await getCatalogue();
-  const products = catalogue.live ? catalogue.products.map((p) => ({ url: abs(`/product/${p.handle}`), changeFrequency: "weekly" as const, priority: 0.5 })) : [];
+  const products = catalogue.live ? catalogue.all.filter((p) => ["beer", "cider", "wine", "hampers", "deli", "art", "merch"].includes(p.category)).map((p) => ({ url: abs(`/product/${p.handle}`), changeFrequency: "weekly" as const, priority: 0.5 })) : [];
   return [...PAGES.map((p) => ({ url: abs(p.path), changeFrequency: p.changeFrequency, priority: p.priority })), ...products];
 }

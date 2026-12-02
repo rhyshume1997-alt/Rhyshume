@@ -12,6 +12,7 @@ import { turnstileSiteKey } from "@/lib/turnstile";
 import { SHOP } from "@/lib/brand";
 import { AddToBasket } from "@/components/AddToBasket";
 import { stockOf } from "@/lib/cards";
+import { FEATURED } from "@/lib/featured-events";
 
 export const metadata = pageMeta({ title: "Events at the shop, Milngavie", description: "Events at Jack O’Beers and Deli, Milngavie, and how to get a ticket. We supplied the bar for 1,500 people at an England match screening at Ilkley Brewery.", path: "/events" });
 export const dynamic = "force-dynamic";
@@ -23,10 +24,6 @@ function when(date: string | null, time: string | null): string {
   return time ? `${day}, ${time}` : day;
 }
 
-const FEATURED = [
-  { id: "santa", title: "Christmas lunch with Santa", date: "2026-12-20", when: "Sunday 13 and Sunday 20 December, 12pm to 1:15pm and 1:45pm to 3pm", text: "Meet Santa, with a kids' lunch and an optional parents' lunch deal. Santa visit only £5.95 (under 3s), kids' lunch £12.95 (ages 3+), parents' deal £10.95. Booking is essential and full payment is needed to secure your places.", href: "/santa", cta: "Book Santa lunch" },
-  { id: "wine-tasting", title: "Scottish wine tasting", date: "2026-12-11", when: "Friday 11 December", text: "Time and price to be confirmed.", href: "", cta: "" },
-];
 
 export default async function Page() {
   const [catalogue, ev] = await Promise.all([getCatalogue(), getPublicEvents()]);
@@ -48,7 +45,7 @@ export default async function Page() {
         <section className="cream page-pad" style={{ background: "var(--cream)", paddingTop: "3rem" }}>
           <div className="wrap">
             <ul className="events">
-              {FEATURED.filter((f) => f.date >= today).map((f) => (
+              {FEATURED.filter((f) => f.end >= today).map((f) => (
                 <li key={f.id} id={f.id} className="hcard event">
                   <p className="mono">Event</p>
                   <h2 className="h3">{f.title}</h2>

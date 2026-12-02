@@ -22,7 +22,7 @@ function useToday(serverToday: string): string {
   return today;
 }
 
-export type HomeEvent = { handle: string; title: string; description: string; image: string | null; price: number; date: string; time: string | null };
+export type HomeEvent = { handle: string; title: string; description: string; image: string | null; price: number; date: string; time: string | null; /** Last day, for a run of dates */ end?: string; /** Wording that replaces the date line */ when?: string; /** Where the card links to */ href?: string };
 
 const whenOf = (date: string, time: string | null) => (time ? `${prettyDate(date)}, ${time}` : prettyDate(date));
 
@@ -66,7 +66,7 @@ export function ThisWeek({ updates, events, serverToday }: { updates: WeeklyUpda
 
 export function EventsSection({ events, serverToday }: { events: HomeEvent[]; serverToday: string }) {
   const today = useToday(serverToday);
-  const upcoming = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || "")).slice(0, 3);
+  const upcoming = events.filter((e) => (e.end || e.date) >= today).sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || "")).slice(0, 3);
   return (
     <section className="evsec" id="events-home" aria-labelledby="evsec-h">
       <XmasSectionDecor kind="sprig" />
@@ -79,11 +79,11 @@ export function EventsSection({ events, serverToday }: { events: HomeEvent[]; se
               <li key={e.handle} className="evsec-card">
                 {e.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.image} alt="" width={320} height={200} loading="lazy" decoding="async" />}
                 <div className="evsec-body">
-                  <p className="evsec-when">{whenOf(e.date, e.time)}</p>
+                  <p className="evsec-when">{e.when || whenOf(e.date, e.time)}</p>
                   <h3>{e.title}</h3>
                   {e.description && <p className="evsec-desc">{e.description}</p>}
                   {e.price > 0 && <p className="evsec-price">{`£${e.price.toFixed(2)} a ticket`}</p>}
-                  <a className="btn dk" href={`/events#${e.handle}`}>View details<span className="sr-only"> for {e.title}</span></a>
+                  <a className="btn dk" href={e.href || `/events#${e.handle}`}>View details<span className="sr-only"> for {e.title}</span></a>
                 </div>
               </li>
             ))}
