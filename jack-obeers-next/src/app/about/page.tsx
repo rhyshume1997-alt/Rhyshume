@@ -18,6 +18,9 @@ export const metadata = pageMeta({
   path: "/about",
 });
 
+/** Michael asked (2 Dec 2026) for the photos of him alone to stay off the site until he sends a new one. Set to false when it arrives. */
+const HOLD_MICHAEL_PHOTOS = true;
+
 export default async function Page() {
   const catalogue = await getCatalogue();
   return (
@@ -33,13 +36,13 @@ export default async function Page() {
         <AboutSection standalone />
         <section className="cream about-more" style={{ background: "var(--cream)" }}>
           <div className="wrap">
-            <ul className="photo-strip" aria-label="Michael in the shop">
+            {!HOLD_MICHAEL_PHOTOS && <ul className="photo-strip" aria-label="Michael in the shop">
               {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop" }, { ...MICHAEL_AT_THE_FRIDGES, caption: "Michael by the fridges" }].map((p) => (
                 <li key={p.file}>
                   <Mount variant="a" caption={p.caption}><Image src={p.file} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 40rem) 100vw, 50vw" /></Mount>
                 </li>
               ))}
-            </ul>
+            </ul>}
             <div style={{ marginTop: "2rem" }}><Sponsors /></div>
             <h2 className="h3" style={{ marginTop: "2rem" }}>Come and say hello</h2>
             <p>{ADDRESS_LINE}.</p>

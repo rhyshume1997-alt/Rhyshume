@@ -2222,3 +2222,30 @@ form > *, fieldset { min-width: 0; }
 .pg-grid .pg-card .pg-glassbox { width: 5.8rem; margin: 0; display: flex; justify-content: center; align-items: center; align-self: center; }
 .pg-grid .pg-card .pg-glassbox .pg-glass { margin-left: 0; }
 .pg-grid .pg-card[data-side] .pg-push { left: 0; width: var(--bull); }
+
+/* ---- what the place is: a beer shop and deli with a small sit-in area (Michael, 2 Dec 2026) ---- */
+.sitin { background: var(--cream); padding-block: clamp(2.4rem, 5vw, 4rem); border-bottom: 1px solid rgba(33, 20, 14, .25); }
+.sitin .h2 { max-width: 22ch; margin-bottom: 1.4rem; }
+.sitin-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.sitin-cols > div { padding: .2rem 1.6rem 0 1.6rem; border-left: 1px solid rgba(33, 20, 14, .35); display: flex; flex-direction: column; }
+.sitin-cols > div:first-child { padding-left: 0; border-left: 0; }
+.sitin-cols h3 { font: 400 1.35rem/1.2 var(--serif); margin: 0 0 .5rem; }
+.sitin-cols p { margin: 0 0 .7rem; }
+.sitin-cols p:last-child { margin: auto 0 0; padding-top: .4rem; }
+@media (max-width: 52rem) { .sitin-cols { grid-template-columns: 1fr; gap: 1.6rem; } .sitin-cols > div, .sitin-cols > div:first-child { padding: 0 0 0 0; border-left: 0; } .sitin-cols > div + div { border-top: 1px solid rgba(33, 20, 14, .3); padding-top: 1.2rem; } }
+.deli-extra { max-width: 44rem; margin: .4rem 0 1.6rem; }
+.deli-offers { list-style: none; margin: .8rem 0 1rem; padding: 0; display: grid; gap: .35rem; }
+.deli-offers li { padding-left: 1rem; border-left: 3px solid #d9a24c; }
+
+/* the menu page: the words are the menu, the picture is the printed copy */
+.menu-wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.4rem); align-items: start; }
+.menu-block { margin: 0 0 2rem; scroll-margin-top: 5.5rem; }
+.menu-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .9rem; }
+.menu-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px dotted rgba(60, 35, 15, .45); padding-bottom: .25rem; }
+.menu-row h3 { font: 600 1.1rem/1.25 var(--serif); margin: 0; }
+.menu-price { margin: 0; white-space: nowrap; font-variant-numeric: lining-nums; font-weight: 600; }
+.menu-note { margin: .25rem 0 0; font-size: .96rem; color: #4d3d2c; }
+.menu-img { margin: 0; position: sticky; top: 5.5rem; }
+.menu-img img { width: 100%; height: auto; display: block; border: 1px solid rgba(33, 20, 14, .3); }
+.menu-img figcaption { margin-top: .5rem; font-size: .92rem; }
+@media (max-width: 52rem) { .menu-wrap { grid-template-columns: 1fr; } .menu-img { position: static; } }

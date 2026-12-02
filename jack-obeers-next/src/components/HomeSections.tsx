@@ -1,3 +1,4 @@
+import { LUNCH_DEAL } from "@/lib/menu";
 import Image from "next/image";
 import { Mount } from "@/components/Photo";
 import { BgVideo } from "@/components/BgVideo";
@@ -41,6 +42,15 @@ export function DeliSection({ products }: { products: Product[] }) {
         )}
         <p className="mono">The deli counter</p>
         <h2 className="h2" id="deli-h">Good things to eat, <em>next to the beer.</em></h2>
+        <div className="deli-extra">
+          <p className="lede">There is a small sit-in area alongside the shop, so you can have lunch and a drink here or take your food away. The food menu is for both.</p>
+          <ul className="deli-offers">
+            <li><b>{LUNCH_DEAL.price} lunch deal:</b> {LUNCH_DEAL.what}.</li>
+            <li><b>Jarvis Pickle pie:</b> hot £6.95, cold £5.95.</li>
+            <li><b>Gin</b> from Isle of Cumbrae Distillery, available in the shop.</li>
+          </ul>
+          <p><a className="btn" href="/menu">View menu</a> <a className="btn ghost on-cream" href="/christmas-functions">Christmas functions, £35 per person</a></p>
+        </div>
         <ul className="deli-list">
           {items.map((it) => (
             <li key={it.key} className="deli-item">

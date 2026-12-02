@@ -4,9 +4,9 @@ import { useActionState, useEffect, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
 import { bookMeal, mealDay, type DaySlots, type MealState } from "@/app/meal-deal/actions";
 
-type Props = { siteKey: string | null; earliest: string; latest: string; capacity: number; price: number; slotsByDay: Record<string, { slot: string; label: string }[]> };
+type Props = { siteKey: string | null; earliest: string; latest: string; capacity: number; price: number; slotsByDay: Record<string, { slot: string; label: string }[]>; /** Christmas functions use the same booking, marked so the shop can tell them apart */ occasion?: "christmas" };
 
-export function MealBooking({ siteKey, earliest, latest, capacity, price, slotsByDay }: Props) {
+export function MealBooking({ siteKey, earliest, latest, capacity, price, occasion }: Props) {
   const [state, action, pending] = useActionState<MealState, FormData>(bookMeal, undefined);
   const [date, setDate] = useState("");
   const [day, setDay] = useState<DaySlots | null>(null);
@@ -34,6 +34,7 @@ export function MealBooking({ siteKey, earliest, latest, capacity, price, slotsB
   }
   return (
     <form action={action} className="own-form hire-form">
+      {occasion ? <input type="hidden" name="occasion" value={occasion} /> : null}
       <label htmlFor="m-date">Date</label>
       <input id="m-date" name="date" type="date" min={earliest} max={latest} value={date} onChange={(e) => setDate(e.target.value)} required />
       <label htmlFor="m-slot">Time</label>
@@ -55,8 +56,8 @@ export function MealBooking({ siteKey, earliest, latest, capacity, price, slotsB
       <label htmlFor="m-notes">Anything we should know? (optional)</label>
       <textarea id="m-notes" name="notes" rows={2} maxLength={300} placeholder="Allergies, a birthday, a high chair" />
       <SpamGuard siteKey={siteKey} resetKey={state} />
-      <p className="note-s">The meal deal is a pie, charcuterie and any 3 drinks from the wall or fridge, £{price} each. This books your seats. Nothing is charged on the website.</p>
-      <button className="btn" type="submit" disabled={pending || !slot}>{pending ? "Booking…" : "Book my table"}</button>
+      <p className="note-s">{occasion === "christmas" ? "A Christmas function is a charcuterie board, a Christmas pie and any 3 drinks" : "The meal deal is a pie, charcuterie and any 3 drinks from the wall or fridge"}, £{price} each. This books your seats. Nothing is charged on the website.</p>
+      <button className="btn" type="submit" disabled={pending || !slot}>{pending ? "Booking…" : occasion === "christmas" ? "Book my Christmas function" : "Book my table"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
     </form>
   );
