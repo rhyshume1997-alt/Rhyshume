@@ -52,7 +52,7 @@ export function HireBooking({ siteKey, today, earliest, latest, maxDays, full }:
     return (
       <div className="hire-done" role="status">
         <h2 className="h3">Thanks, we have your request</h2>
-        <p>Your reference is <b>{state.ref}</b>. This is a request, not a booking yet, and nothing has been charged. We will reply by phone or email to confirm the dates, the price and the deposit.</p>
+        <p>{state.ref ? <>Your reference is <b>{state.ref}</b>. </> : null}This is a request, not a booking yet, and nothing has been charged. We will reply by phone or email to confirm the dates, the price and the deposit.</p>
         <p>Need us sooner? Call the shop on <a href="tel:07405480950">07405 480950</a>.</p>
       </div>
     );
