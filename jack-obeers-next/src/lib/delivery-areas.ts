@@ -15,11 +15,11 @@
 // PROPOSED by Rhys (29 Nov 2026) and narrowed 2 Dec 2026 after Michael said to remove Blanefield and Killearn. NOT yet confirmed by Michael.
 // Milngavie and Baljaffray are at sector level (G61 4 also covers other parts of Bearsden).
 // Strathblane is now listed as whole postcodes, because the G63 9 sector also holds Blanefield and Killearn. These are the unit postcodes
-// whose Royal Mail village label was seen as Strathblane (public postcode listings, 2 Dec 2026). THIS IS A PARTIAL LIST: about 45
+// whose village label was seen as Strathblane (public postcode listings, plus Google Maps street checks on 2 Dec 2026: 9AA, 9AH, 9BD, 9BY, 9BZ, 9JQ, 9EU). THIS IS A PARTIAL LIST: about 45
 // unit postcodes are labelled Strathblane and not all could be read. Michael should confirm it or send his own list.
 export const DELIVERY_POSTCODES: string[] = [
   "G62 6", "G62 7", "G62 8", "G61 4",
-  "G63 9DE", "G63 9DF", "G63 9DG", "G63 9DH", "G63 9DJ", "G63 9DQ", "G63 9DW", "G63 9ED", "G63 9EH", "G63 9EJ", "G63 9EL", "G63 9EN", "G63 9WN", "G63 9YZ", "G63 9BE",
+  "G63 9DE", "G63 9DF", "G63 9DG", "G63 9DH", "G63 9DJ", "G63 9DQ", "G63 9DW", "G63 9ED", "G63 9EH", "G63 9EJ", "G63 9EL", "G63 9EN", "G63 9WN", "G63 9YZ", "G63 9BE", "G63 9AA", "G63 9AH", "G63 9BD", "G63 9BY", "G63 9BZ", "G63 9JQ", "G63 9EU",
 ];
 
 export type PostcodeResult =
