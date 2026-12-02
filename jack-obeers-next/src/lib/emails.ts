@@ -5,6 +5,7 @@
  *
  *   hire request received   sent when someone asks for the keezer
  *   hire confirmed          sent when Michael or Tanya press Confirm on the owners page
+ *   hire declined or cancelled, and dates changed   sent when the shop changes a booking
  *   hire reminder           sent the day before the hire starts, by the daily job at /api/cron/hire-reminders
  *   Draught Club welcome    sent when an owner adds a member, with their sign-up code
  *   newsletter welcome      sent once when someone joins the newsletter, with an unsubscribe link
@@ -62,6 +63,37 @@ export function hireConfirmed(b: HireBooking): Promise<boolean> {
     "We will send you a reminder the day before. You pay for the beer you actually pour, counted when the keezer comes back.",
     "",
     `Need to change anything? Reply to this email or call us on ${SHOP.phone}.`,
+    "",
+    SIGN_OFF,
+  ].join("\n"));
+}
+
+export function hireCancelled(b: HireBooking, why: "declined" | "cancelled"): Promise<boolean> {
+  return send(b.email, why === "declined" ? `About your keezer hire request: ${when(b)}` : `Your keezer hire is cancelled: ${when(b)}`, [
+    `Hi ${first(b.name)},`,
+    "",
+    why === "declined" ? "Thanks for asking about hiring our keezer. Sorry, we are not able to do it for the dates you asked for." : "This is to let you know your keezer hire has been cancelled.",
+    "",
+    `Dates: ${when(b)}`,
+    `Your reference: ${refOf(b.id)}`,
+    "",
+    "Nothing has been charged. If you would like to try different dates, you can ask again on our website, or reply to this email or call us and we will see what we can do.",
+    "",
+    SIGN_OFF,
+  ].join("\n"));
+}
+
+export function hireDatesChanged(b: HireBooking): Promise<boolean> {
+  return send(b.email, `Your keezer hire dates have changed: ${when(b)}`, [
+    `Hi ${first(b.name)},`,
+    "",
+    "The dates for your keezer hire have been changed. These are your dates now:",
+    "",
+    `Dates: ${when(b)}`,
+    how(b),
+    `Your reference: ${refOf(b.id)}`,
+    "",
+    `If that is not right, reply to this email or call us on ${SHOP.phone}.`,
     "",
     SIGN_OFF,
   ].join("\n"));

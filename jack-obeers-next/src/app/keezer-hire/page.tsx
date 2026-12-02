@@ -3,8 +3,8 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { HireBooking } from "@/components/HireBooking";
-import { HIRE, fullDays } from "@/lib/hire";
-import { getSettings } from "@/lib/settings-store";
+import { HIRE, blockedDays, fullDays } from "@/lib/hire";
+import { getBlocked, getSettings } from "@/lib/settings-store";
 import { publicBookings } from "@/lib/hire-store";
 import { addDays, londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
@@ -18,7 +18,8 @@ export default async function Page() {
   const today = londonDate();
   let taken: Awaited<ReturnType<typeof publicBookings>> = [];
   try { taken = await publicBookings(); } catch (e) { console.error("keezer-hire: could not read bookings", e); }
-  const full = fullDays(taken);
+  const blocked = await getBlocked().catch(() => []);
+  const full = [...new Set([...fullDays(taken), ...blockedDays(blocked)])].sort();
   const price = (await getSettings()).hire;
   return (
     <>

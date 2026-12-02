@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, resetSection, saveBanner, askRhys, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, type FormState } from "./actions";
 
 /**
  * Sends a form to its server action without React wiping the boxes afterwards. (React clears every box after a form action finishes, even
@@ -483,6 +483,110 @@ export function ProductEditForm({ product, types }: { product: ProductShape; typ
       </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+
+export function EventEditForm({ ev }: { ev: { id: string; title: string; description: string; date: string; time: string; price: number } }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(updateEvent, undefined);
+  return (
+    <form onSubmit={keep(action)} className="own-form">
+      <input type="hidden" name="id" value={ev.id} />
+      <label htmlFor={`ee-t-${ev.id}`}>Event name</label>
+      <input id={`ee-t-${ev.id}`} name="title" type="text" maxLength={100} required defaultValue={ev.title} />
+      <div className="own-row">
+        <div><label htmlFor={`ee-d-${ev.id}`}>Date</label><input id={`ee-d-${ev.id}`} name="date" type="date" required defaultValue={ev.date} /></div>
+        <div><label htmlFor={`ee-h-${ev.id}`}>Time (optional)</label><input id={`ee-h-${ev.id}`} name="time" type="time" defaultValue={ev.time} /></div>
+        <div><label htmlFor={`ee-p-${ev.id}`}>Ticket price, in pounds</label><input id={`ee-p-${ev.id}`} name="price" type="number" inputMode="decimal" min="0" max="500" step="0.01" defaultValue={ev.price} required /></div>
+      </div>
+      <label htmlFor={`ee-x-${ev.id}`}>What is it? (optional)</label>
+      <textarea id={`ee-x-${ev.id}`} name="description" rows={4} maxLength={1000} defaultValue={ev.description} />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</button>
+      <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+export function BlockedForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(addBlocked, undefined);
+  const ref = useResetOnOk(state);
+  return (
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
+      <div className="own-row">
+        <div><label htmlFor="bl-from">First day</label><input id="bl-from" name="from" type="date" required /></div>
+        <div><label htmlFor="bl-to">Last day (leave empty for one day)</label><input id="bl-to" name="to" type="date" /></div>
+      </div>
+      <label htmlFor="bl-note">Reason, only you see this (optional)</label>
+      <input id="bl-note" name="note" type="text" maxLength={80} placeholder="Away, Christmas, shop event" />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Block these days"}</button>
+      <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+export function SpecialForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(addSpecial, undefined);
+  const ref = useResetOnOk(state);
+  return (
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
+      <div className="own-row" style={{ alignItems: "end" }}>
+        <div><label htmlFor="sp-date">Date</label><input id="sp-date" name="date" type="date" required /></div>
+        <div><label htmlFor="sp-from">Opens</label><input id="sp-from" name="from" type="time" defaultValue="11:00" /></div>
+        <div><label htmlFor="sp-to">Closes</label><input id="sp-to" name="to" type="time" defaultValue="16:00" /></div>
+        <div><label className="own-check"><input type="checkbox" name="closed" /> Closed all day</label></div>
+      </div>
+      <label htmlFor="sp-note">Reason, only you see this (optional)</label>
+      <input id="sp-note" name="note" type="text" maxLength={60} placeholder="Christmas Eve" />
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Add this day"}</button>
+      <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+export function ChangeDatesForm({ id, start, end, hasEmail }: { id: string; start: string; end: string; hasEmail: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(changeHireDates, undefined);
+  return (
+    <form onSubmit={keep(action)} className="own-form">
+      <input type="hidden" name="id" value={id} />
+      <div className="own-row">
+        <div><label htmlFor={`cd-s-${id}`}>First day</label><input id={`cd-s-${id}`} name="start" type="date" required defaultValue={start} /></div>
+        <div><label htmlFor={`cd-e-${id}`}>Last day</label><input id={`cd-e-${id}`} name="end" type="date" required defaultValue={end} /></div>
+      </div>
+      {hasEmail && <label className="own-check"><input type="checkbox" name="tell" defaultChecked /> Email the customer the new dates</label>}
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Change the dates"}</button>
+      <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+export function PhoneBookingForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(addPhoneBooking, undefined);
+  const ref = useResetOnOk(state);
+  const [mode, setMode] = useState("collect");
+  return (
+    <form ref={ref} onSubmit={keep(action)} className="own-form">
+      <div className="own-row">
+        <div><label htmlFor="pb-name">Customer name</label><input id="pb-name" name="name" type="text" maxLength={80} required /></div>
+        <div><label htmlFor="pb-phone">Phone</label><input id="pb-phone" name="phone" type="tel" maxLength={30} /></div>
+      </div>
+      <label htmlFor="pb-email">Email (optional, so we can send the confirmation)</label>
+      <input id="pb-email" name="email" type="email" maxLength={120} />
+      <div className="own-row">
+        <div><label htmlFor="pb-start">First day</label><input id="pb-start" name="start" type="date" required /></div>
+        <div><label htmlFor="pb-end">Last day (empty for one day)</label><input id="pb-end" name="end" type="date" /></div>
+      </div>
+      <label htmlFor="pb-mode">Delivery or collection</label>
+      <select id="pb-mode" name="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
+        <option value="collect">They collect from the shop</option>
+        <option value="deliver">We deliver</option>
+      </select>
+      {mode === "deliver" && (<><label htmlFor="pb-addr">Address to deliver to</label><textarea id="pb-addr" name="address" rows={2} maxLength={200} /></>)}
+      <label htmlFor="pb-notes">Notes (optional)</label>
+      <textarea id="pb-notes" name="notes" rows={2} maxLength={500} />
+      <label className="own-check"><input type="checkbox" name="tell" defaultChecked /> Email them a confirmation (needs an email above)</label>
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Adding…" : "Add the booking"}</button>
+      <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
     </form>
   );
 }

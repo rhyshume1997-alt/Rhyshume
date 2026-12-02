@@ -108,6 +108,11 @@ export function fullDays(bookings: HireBooking[], keezers: number = HIRE.keezers
   return [...heldCount(bookings)].filter(([, n]) => n >= keezers).map(([d]) => d).sort();
 }
 
+/** Every day inside the blocked ranges (days the shop cannot hire the keezer out: holidays, away). */
+export function blockedDays(ranges: { from: string; to: string }[]): string[] {
+  return ranges.flatMap((r) => eachDay(r.from, r.to));
+}
+
 export type HireInput = { start: string; end: string; mode: string; name: string; email: string | null; phone: string; address: string };
 
 /** The first problem with a request, in plain words, or null when it can go ahead. `today` is the shop's date. */

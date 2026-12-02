@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
-import { mailReady, sendMail } from "@/lib/notify";
+import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
 import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice, updateShopProduct } from "@/lib/product-prices";
 import { deleteLogo, logoFromWebsite, makeLogo, OwnerError, saveLogo } from "@/lib/logo-store";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
@@ -12,7 +12,7 @@ import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks, LI
 import { createMember, getOffers, newClaimCode, removeMember, saveOffers, setMemberTier } from "@/lib/member-store";
 import { AUDIENCES, type Audience } from "@/lib/offers";
 import { listSubscribers, unsubscribeLink } from "@/lib/newsletter-store";
-import { createOwnerEvent, deleteOwnerEvent } from "@/lib/events-store";
+import { createOwnerEvent, deleteOwnerEvent, updateOwnerEvent } from "@/lib/events-store";
 
 export type FormState = { ok?: boolean; error?: string; message?: string } | undefined;
 
@@ -74,6 +74,35 @@ export async function createEvent(_prev: FormState, form: FormData): Promise<For
   return { ok: true, message: `Added “${title}”.` };
 }
 
+export async function updateEvent(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  if (!rateLimit(`event:${o.name}`, 30, 60_000).ok) return { error: "Too many changes at once. Wait a minute." };
+  const id = String(form.get("id") || "");
+  const title = stripLinks(oneLine(form.get("title"), LIMITS.title * 2)).slice(0, LIMITS.title);
+  const description = multiLine(form.get("description"), LIMITS.message + 1);
+  if (tooManyLinks(description)) return { error: "Please keep to two links or fewer in the description." };
+  const date = String(form.get("date") || "");
+  const time = String(form.get("time") || "");
+  const price = Number(String(form.get("price") || "").replace(",", "."));
+  if (!id) return { error: "Which event? Please reload the page." };
+  if (title.length < 3 || title.length > 100) return { error: "Give the event a name (3 to 100 characters)." };
+  if (!isDateKey(date)) return { error: "Choose a date." };
+  if (time && !/^\d{2}:\d{2}$/.test(time)) return { error: "The time should look like 19:00." };
+  if (description.length > 1000) return { error: "Keep the description under 1000 characters." };
+  if (!Number.isFinite(price) || price < 0 || price > 500) return { error: "The ticket price should be between 0 and 500 pounds." };
+  try {
+    await updateOwnerEvent(id, { title, description, date, time, price: Math.round(price * 100) / 100 });
+  } catch (e) {
+    console.error("update event failed", e);
+    return { error: "Shopify did not accept that. Nothing was changed." };
+  }
+  await logChange(o.name, `Changed event ${title}`);
+  revalidatePath("/events");
+  revalidatePath("/owners");
+  return { ok: true, message: "Saved." };
+}
+
 export async function deleteEvent(form: FormData): Promise<void> {
   const owner = await ownerOrLeave();
   if (!rateLimit(`event:${owner.name}`, 20, 60_000).ok) redirect("/owners");
@@ -87,9 +116,10 @@ export async function deleteEvent(form: FormData): Promise<void> {
 }
 
 /* ---------- keezer hire ---------- */
-import { listBookings, updateBooking } from "@/lib/hire-store";
-import { clubWelcome, hireConfirmed } from "@/lib/emails";
-import type { HireStatus } from "@/lib/hire";
+import { createBooking, deleteBooking, listBookings, updateBooking } from "@/lib/hire-store";
+import { clubWelcome, hireCancelled, hireConfirmed, hireDatesChanged } from "@/lib/emails";
+import { blockedDays, daysBetween, eachDay, HOLDING, isDateKey, type HireBooking, type HireStatus } from "@/lib/hire";
+import { addDays, londonDate } from "@/lib/london";
 
 const NEXT: Record<string, HireStatus[]> = {
   requested: ["confirmed", "declined", "cancelled"],
@@ -109,6 +139,10 @@ export async function setHireStatus(form: FormData): Promise<void> {
       if (to === "confirmed") {
         const b = (await listBookings()).find((x) => x.id === id);
         if (b && b.email) await hireConfirmed(b);
+      }
+      if (to === "declined" || to === "cancelled") {
+        const b = (await listBookings()).find((x) => x.id === id);
+        if (b && b.email) await hireCancelled(b, to);
       }
     } catch (e) { console.error("hire status failed", e); }
   }
@@ -472,13 +506,8 @@ export async function sendNewsletter(_prev: FormState, form: FormData): Promise<
   try {
     const to = test ? [{ id: "", email: ownerEmail(o.name) || "" }].filter((x) => x.email) : await listSubscribers();
     if (!to.length) return { error: test ? "No email set for your login." : "Nobody is signed up yet." };
-    if (to.length > 200) return { error: `${to.length} people is more than the mailbox can send in one go (200). Use Shopify Email for this one.` };
-    let sent = 0;
-    for (const s of to) {
-      const footer = test ? "" : `\n\n--\nJack O'Beers & Deli, 13 Station Road, Milngavie G62 8PG\nDon't want these? Unsubscribe: ${unsubscribeLink(s.email)}`;
-      if (await sendMail(s.email, subject, text + footer)) sent++;
-      await wait(300);
-    }
+    if (to.length > maxPerSend()) return { error: `${to.length} people is more than can go in one send (${maxPerSend()}). Use Shopify Email for this one.` };
+    const sent = await sendMany(to.map((s) => ({ to: s.email, subject, body: text + (test ? "" : `\n\n--\nJack O'Beers & Deli, 13 Station Road, Milngavie G62 8PG\nDon't want these? Unsubscribe: ${unsubscribeLink(s.email)}`) })));
     console.log(`[owners] ${o.name} sent a ${test ? "test" : "newsletter"} to ${sent}`);
     await logChange(o.name, `Sent a ${test ? "test newsletter" : "newsletter"} to ${sent} of ${to.length}`);
     return { ok: true, message: test ? `Test sent to your own email.` : `Sent to ${sent} of ${to.length} people.` };
@@ -626,4 +655,160 @@ export async function askRhys(_prev: FormState, form: FormData): Promise<FormSta
   if (!ok) return { error: "Could not send. Please ring or text Rhys." };
   await logChange(o.name, "Sent Rhys a change request");
   return { ok: true, message: "Sent to Rhys. He will reply to you by email." };
+}
+
+
+/* ---------- days we cannot hire the keezer ---------- */
+import type { Blocked } from "@/lib/settings-store";
+import { cleanSpecial, type Special } from "@/lib/hours";
+
+export async function addBlocked(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  const from = String(form.get("from") || "");
+  const to = String(form.get("to") || "") || from;
+  const note = oneLine(form.get("note"), 80);
+  if (!isDateKey(from) || !isDateKey(to)) return { error: "Choose the first day (and the last day if it is more than one)." };
+  if (to < from) return { error: "The last day cannot be before the first day." };
+  if (to < londonDate()) return { error: "That is already in the past." };
+  if (daysBetween(from, to) > 120) return { error: "That is more than 4 months. Add it in two parts." };
+  const cur = await getSettings();
+  const next: Blocked[] = [...cur.blocked, { from, to, note }];
+  try { await saveSettings({ ...cur, blocked: next }); } catch (e) { console.error("save blocked failed", e); return { error: "Could not save. Nothing changed." }; }
+  const held = (await listBookings().catch(() => [])).filter((b) => HOLDING.includes(b.status) && eachDay(b.start, b.end).some((d) => d >= from && d <= to));
+  await logChange(o.name, `Blocked keezer hire ${from}${to !== from ? ` to ${to}` : ""}${note ? ` (${note})` : ""}`);
+  revalidatePath("/keezer-hire");
+  revalidatePath("/owners");
+  return { ok: true, message: held.length ? `Blocked. Careful: ${held.length} existing ${held.length === 1 ? "booking is" : "bookings are"} inside those days. They are not changed, so sort them out in the list below.` : "Blocked. Those days are now crossed out on the booking calendar." };
+}
+
+export async function removeBlocked(form: FormData): Promise<void> {
+  const owner = await ownerOrLeave();
+  const from = String(form.get("from") || "");
+  const to = String(form.get("to") || "");
+  const cur = await getSettings();
+  const next = cur.blocked.filter((b) => !(b.from === from && b.to === to));
+  if (next.length !== cur.blocked.length) {
+    try { await saveSettings({ ...cur, blocked: next }); await logChange(owner.name, `Opened keezer hire again ${from}${to !== from ? ` to ${to}` : ""}`); } catch (e) { console.error("remove blocked failed", e); }
+  }
+  revalidatePath("/keezer-hire");
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+/* ---------- special opening days (Christmas, bank holidays) ---------- */
+export async function addSpecial(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  const date = String(form.get("date") || "");
+  const closed = !!form.get("closed");
+  const from = closed ? null : String(form.get("from") || "");
+  const to = closed ? null : String(form.get("to") || "");
+  const note = oneLine(form.get("note"), 60);
+  if (!isDateKey(date)) return { error: "Choose the date." };
+  if (date < londonDate()) return { error: "That date has already passed." };
+  if (date > addDays(londonDate(), 400)) return { error: "That is too far ahead." };
+  const one = cleanSpecial([{ date, from, to, note }]);
+  if (!closed && !one[0]?.from) return { error: "The opening time must be before the closing time. Tick Closed if the shop is shut that day." };
+  const cur = await getSettings();
+  const next: Special[] = cleanSpecial([...cur.special.filter((x) => x.date !== date), ...one]);
+  try { await saveSettings({ ...cur, special: next }); } catch (e) { console.error("save special failed", e); return { error: "Could not save. Nothing changed." }; }
+  await logChange(o.name, `Special hours for ${date}: ${closed ? "closed" : `${from} to ${to}`}${note ? ` (${note})` : ""}`);
+  revalidatePath("/", "layout");
+  revalidatePath("/owners");
+  return { ok: true, message: "Saved. It shows on the website in the 7 days before, and drops off by itself afterwards." };
+}
+
+export async function removeSpecial(form: FormData): Promise<void> {
+  const owner = await ownerOrLeave();
+  const date = String(form.get("date") || "");
+  const cur = await getSettings();
+  const next = cur.special.filter((x) => x.date !== date);
+  if (next.length !== cur.special.length) {
+    try { await saveSettings({ ...cur, special: next }); await logChange(owner.name, `Removed special hours for ${date}`); } catch (e) { console.error("remove special failed", e); }
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+/* ---------- keezer bookings: change dates, add by phone, delete ---------- */
+const clashWith = (bookings: HireBooking[], skip: string, start: string, end: string): boolean => {
+  const taken = new Set(bookings.filter((b) => b.id !== skip && HOLDING.includes(b.status)).flatMap((b) => eachDay(b.start, b.end)));
+  return eachDay(start, end).some((d) => taken.has(d));
+};
+
+export async function changeHireDates(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  const id = String(form.get("id") || "");
+  const start = String(form.get("start") || "");
+  const end = String(form.get("end") || "") || start;
+  if (!isDateKey(start) || !isDateKey(end)) return { error: "Choose the first and last day." };
+  if (end < start) return { error: "The last day cannot be before the first day." };
+  if (daysBetween(start, end) > 30) return { error: "That is more than 31 days. Please check the dates." };
+  const all = await listBookings();
+  const b = all.find((x) => x.id === id);
+  if (!b) return { error: "That booking is not there any more. Reload the page." };
+  if (!["requested", "confirmed"].includes(b.status)) return { error: "Only a booking that has not gone out yet can be moved." };
+  if (clashWith(all, id, start, end)) return { error: "The keezer is already booked on one of those days." };
+  const off = new Set(blockedDays(await getSettings().then((s) => s.blocked)));
+  if (eachDay(start, end).some((d) => off.has(d))) return { error: "One of those days is blocked. Remove the block first if you really want it." };
+  try { await updateBooking(id, { start, end }); } catch (e) { console.error("change dates failed", e); return { error: "Shopify did not accept that. Nothing was changed." }; }
+  await logChange(o.name, `Moved a keezer hire from ${b.start} to ${b.end}, to ${start} to ${end}`);
+  let sent = false;
+  if (b.email && form.get("tell")) sent = await hireDatesChanged({ ...b, start, end });
+  revalidatePath("/keezer-hire");
+  revalidatePath("/owners");
+  return { ok: true, message: sent ? "Dates changed. The customer has been emailed." : "Dates changed." };
+}
+
+export async function addPhoneBooking(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  if (!rateLimit(`phone-hire:${o.name}`, 20, 10 * 60_000).ok) return { error: "Too many at once. Wait a few minutes." };
+  const name = cleanName(form.get("name"));
+  const emailRaw = String(form.get("email") || "").trim();
+  const email = emailRaw ? cleanEmail(emailRaw) : "";
+  if (emailRaw && !email) return { error: "That email address does not look right. Leave it empty if you do not have one." };
+  const phone = oneLine(form.get("phone"), 30);
+  const start = String(form.get("start") || "");
+  const end = String(form.get("end") || "") || start;
+  const mode = String(form.get("mode") || "") === "deliver" ? "deliver" : "collect";
+  const address = stripLinks(multiLine(form.get("address"), 200));
+  const notes = stripLinks(multiLine(form.get("notes"), 500));
+  if (name.trim().length < 2) return { error: "Please add the customer's name." };
+  if (!isDateKey(start) || !isDateKey(end) || end < start) return { error: "Check the dates." };
+  if (daysBetween(start, end) > 30) return { error: "That is more than 31 days. Please check the dates." };
+  if (mode === "deliver" && address.trim().length < 8) return { error: "Add the address to deliver to." };
+  const all = await listBookings();
+  if (clashWith(all, "", start, end)) return { error: "The keezer is already booked on one of those days." };
+  try {
+    const id = await createBooking({ name, email: email || "", phone, start, end, mode, address: mode === "deliver" ? address : "", notes: notes ? `By phone. ${notes}` : "By phone.", pints: null, settled: null }, "confirmed");
+    await logChange(o.name, `Added a phone booking ${start}${end !== start ? ` to ${end}` : ""} for ${name}`);
+    let sent = false;
+    if (email && form.get("tell")) sent = await hireConfirmed({ id, name, email, phone, start, end, mode, address: mode === "deliver" ? address : "", notes, status: "confirmed", createdAt: new Date().toISOString() });
+    revalidatePath("/keezer-hire");
+    revalidatePath("/owners");
+    return { ok: true, message: sent ? "Added and confirmed. The customer has been emailed." : "Added and confirmed. The dates are now held." };
+  } catch (e) {
+    console.error("phone booking failed", e);
+    return { error: "Shopify did not accept that. Nothing was added." };
+  }
+}
+
+export async function deleteHire(form: FormData): Promise<void> {
+  const owner = await ownerOrLeave();
+  if (!rateLimit(`hire:${owner.name}`, 30, 60_000).ok) redirect("/owners");
+  const id = String(form.get("id") || "");
+  if (id) {
+    try {
+      const b = (await listBookings()).find((x) => x.id === id);
+      await deleteBooking(id);
+      await logChange(owner.name, `Deleted a keezer booking${b ? ` (${b.start}${b.end !== b.start ? ` to ${b.end}` : ""}, ${b.name})` : ""}`);
+    } catch (e) { console.error("delete hire failed", e); }
+  }
+  revalidatePath("/keezer-hire");
+  revalidatePath("/owners");
+  redirect("/owners");
 }
