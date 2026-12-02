@@ -9,10 +9,10 @@ import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { prettyDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, DeliveryForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
 import { mailRoute } from "@/lib/notify";
-import { getBlocked, getContact, getDeliveryPostcodes, getSpecial, getTaps, getWeeklyHours } from "@/lib/settings-store";
+import { getBlocked, getContact, getDeliveryPostcodes, getSpecial, getTaps, getWeeklyHours, getZones } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listProducts, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
 import { audienceOf } from "@/lib/offers";
@@ -53,6 +53,7 @@ export default async function Page() {
   const blockedList = owner && !mustChange ? await getBlocked().catch(() => []) : [];
   const specialList = owner && !mustChange ? await getSpecial().catch(() => []) : [];
   const deliveryList = await getDeliveryPostcodes().catch(() => []);
+  const zoneList = await getZones().catch(() => []);
   const banner = settings?.banner ?? null;
   const changeLog = owner && !owner.demo ? settings?.log ?? [] : [];
   const route = mailRoute();
@@ -291,7 +292,7 @@ export default async function Page() {
                 <SpecialForm />
                 <h2 className="h3" id="delivery-areas">Delivery areas</h2>
                 <p className="note-s">Customers can type their postcode in the basket to see if you deliver. Write G62 for a whole area, G62 8 for part of it, or a full postcode. This is a guide: Shopify&rsquo;s own delivery settings decide what checkout accepts, so keep them matching.</p>
-                <DeliveryForm postcodes={deliveryList} />
+                <ZonesForm zones={zoneList} fallback={deliveryList} />
                 <ResetButton section="delivery" />
                 <h2 className="h3" id="what-is-on-tap">What is on tap</h2>
                 <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Open a tap to change it. Use Delete for a keg that has finished.</p>

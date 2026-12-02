@@ -162,7 +162,7 @@ export async function logPints(form: FormData): Promise<void> {
   redirect("/owners");
 }
 
-import { cleanDelivery, logChange } from "@/lib/settings-store";
+import { cleanDelivery, cleanZones, logChange } from "@/lib/settings-store";
 import { cleanHours } from "@/lib/hours";
 import { clean, cleanTaps, getSettings, getTaps, saveSettings, type Tap } from "@/lib/settings-store";
 
@@ -583,6 +583,32 @@ export async function saveHours(_prev: FormState, form: FormData): Promise<FormS
   return { ok: true, message: "Saved. The website now shows these hours." };
 }
 
+export async function saveZones(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  const n = (v: FormDataEntryValue | null) => { const t = String(v ?? "").replace(/[£,\s]/g, ""); return t === "" ? null : Number(t); };
+  const raw: { name: string; postcodes: string[]; price: number | null; freeOver: number | null }[] = [];
+  for (let i = 1; i <= 4; i++) {
+    const name = String(form.get(`name${i}`) || "").trim();
+    const lines = String(form.get(`postcodes${i}`) || "").split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+    if (!name && !lines.length) continue;
+    if (!name) return { error: `Zone ${i} has postcodes but no name.` };
+    if (!lines.length) return { error: `Zone ${i} (${name}) has no postcodes.` };
+    const good = cleanDelivery(lines) ?? [];
+    if (good.length !== lines.length) return { error: `A postcode in zone ${i} (${name}) does not look right. Use things like G62, G62 8 or G62 8PG, one per line.` };
+    const price = n(form.get(`price${i}`));
+    const freeOver = n(form.get(`free${i}`));
+    if ((price !== null && !(price >= 0 && price <= 500)) || (freeOver !== null && !(freeOver >= 0 && freeOver <= 500))) return { error: `Check the prices in zone ${i} (${name}).` };
+    raw.push({ name, postcodes: good, price, freeOver });
+  }
+  const zones = cleanZones(raw);
+  try { await saveSettings({ ...(await getSettings()), zones }); } catch (e) { console.error("save zones failed", e); return { error: "Could not save. Nothing changed." }; }
+  await logChange(o.name, zones.length ? `Changed delivery zones and charges (${zones.map((z) => `${z.name} ${z.price === null ? "no price" : "£" + z.price.toFixed(2)}`).join(", ")})` : "Cleared delivery zones");
+  revalidatePath("/", "layout");
+  revalidatePath("/owners");
+  return { ok: true, message: zones.length ? `Saved ${zones.length} ${zones.length === 1 ? "zone" : "zones"}. The basket now tells customers the charge for their postcode.` : "Saved. No zones, so the website uses the plain postcode list." };
+}
+
 export async function saveDelivery(_prev: FormState, form: FormData): Promise<FormState> {
   const o = await liveOwner();
   if ("error" in o) return o;
@@ -622,7 +648,7 @@ export async function resetSection(_prev: FormState, form: FormData): Promise<Fo
   try {
     const cur = await getSettings();
     const blank = { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] };
-    await saveSettings({ ...cur, ...(section === "contact" ? { contact: blank } : { [section]: null }) });
+    await saveSettings({ ...cur, ...(section === "contact" ? { contact: blank } : section === "delivery" ? { delivery: null, zones: [] } : { [section]: null }) });
     await logChange(o.name, `Put ${SECTIONS[section]} back to the original`);
   } catch (e) { console.error("reset failed", e); return { error: "Could not reset. Nothing changed." }; }
   revalidatePath("/", "layout");

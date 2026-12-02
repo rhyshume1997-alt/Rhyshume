@@ -20,7 +20,11 @@ export function DeliveryCheck() {
     try {
       const r = await fetch(`/api/delivery?pc=${encodeURIComponent(pc.trim())}`);
       const j = await r.json();
-      setMsg(TEXT[j.status] ?? "");
+      const gbp = (n: number) => `£${n.toFixed(2)}`;
+      if (j.status === "listed" && typeof j.price === "number") {
+        const cost = j.price === 0 ? "Delivery to you is free." : `Delivery to you is ${gbp(j.price)}${typeof j.freeOver === "number" && j.freeOver > 0 ? `, free on orders over ${gbp(j.freeOver)}` : ""}.`;
+        setMsg(`Good news, we deliver to that postcode. ${cost} Checkout shows the final price.`);
+      } else setMsg(TEXT[j.status] ?? "");
     } catch { setMsg("Could not check just now. Choose delivery or click and collect at checkout."); }
     setBusy(false);
   }

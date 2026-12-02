@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, type FormState } from "./actions";
 
 /**
  * Sends a form to its server action without React wiping the boxes afterwards. (React clears every box after a form action finishes, even
@@ -586,6 +586,34 @@ export function PhoneBookingForm() {
       <textarea id="pb-notes" name="notes" rows={2} maxLength={500} />
       <label className="own-check"><input type="checkbox" name="tell" defaultChecked /> Email them a confirmation (needs an email above)</label>
       <button className="btn" type="submit" disabled={pending}>{pending ? "Adding…" : "Add the booking"}</button>
+      <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+
+export function ZonesForm({ zones, fallback }: { zones: { name: string; postcodes: string[]; price: number | null; freeOver: number | null }[]; fallback: string[] }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveZones, undefined);
+  const rows = zones.length ? zones : fallback.length ? [{ name: "Local delivery", postcodes: fallback, price: null, freeOver: null }] : [];
+  return (
+    <form onSubmit={keep(action)} className="own-form">
+      {[0, 1, 2, 3].map((i) => {
+        const z = rows[i];
+        return (
+          <fieldset key={i} style={{ border: "1px solid var(--line, #d8c9a8)", borderRadius: ".6rem", padding: ".8rem", display: "grid", gap: ".4rem" }}>
+            <legend><b>Zone {i + 1}</b>{i > 0 ? " (leave empty if not needed)" : ""}</legend>
+            <label htmlFor={`z-n-${i}`}>Name, for example Milngavie</label>
+            <input id={`z-n-${i}`} name={`name${i + 1}`} type="text" maxLength={40} defaultValue={z?.name ?? ""} />
+            <div className="own-row">
+              <div><label htmlFor={`z-p-${i}`}>Delivery charge, in pounds (0 is free)</label><input id={`z-p-${i}`} name={`price${i + 1}`} inputMode="decimal" defaultValue={z?.price ?? ""} /></div>
+              <div><label htmlFor={`z-f-${i}`}>Free over (optional)</label><input id={`z-f-${i}`} name={`free${i + 1}`} inputMode="decimal" defaultValue={z?.freeOver ?? ""} /></div>
+            </div>
+            <label htmlFor={`z-c-${i}`}>Postcodes, one per line</label>
+            <textarea id={`z-c-${i}`} name={`postcodes${i + 1}`} rows={4} defaultValue={(z?.postcodes ?? []).join("\n")} />
+          </fieldset>
+        );
+      })}
+      <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save delivery zones"}</button>
       <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
     </form>
   );
