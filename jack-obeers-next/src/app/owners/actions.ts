@@ -117,6 +117,7 @@ export async function deleteEvent(form: FormData): Promise<void> {
 
 /* ---------- keezer hire ---------- */
 import { createBooking, deleteBooking, listBookings, updateBooking } from "@/lib/hire-store";
+import { deleteMeal, listMeals } from "@/lib/meal-store";
 import { clubWelcome, hireCancelled, hireConfirmed, hireDatesChanged } from "@/lib/emails";
 import { blockedDays, daysBetween, eachDay, HOLDING, isDateKey, type HireBooking, type HireStatus } from "@/lib/hire";
 import { addDays, londonDate } from "@/lib/london";
@@ -835,6 +836,22 @@ export async function deleteHire(form: FormData): Promise<void> {
     } catch (e) { console.error("delete hire failed", e); }
   }
   revalidatePath("/keezer-hire");
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+/** Cancels a meal deal table. The customer is not told by the site, so ring or email them. */
+export async function deleteMealBooking(form: FormData): Promise<void> {
+  const owner = await ownerOrLeave();
+  if (!rateLimit(`meal:${owner.name}`, 30, 60_000).ok) redirect("/owners");
+  const id = String(form.get("id") || "");
+  if (id) {
+    try {
+      const b = (await listMeals()).find((x) => x.id === id);
+      await deleteMeal(id);
+      await logChange(owner.name, `Cancelled a meal deal table${b ? ` (${b.date} ${b.slot}, ${b.people} people, ${b.name})` : ""}`);
+    } catch (e) { console.error("delete meal failed", e); }
+  }
   revalidatePath("/owners");
   redirect("/owners");
 }
