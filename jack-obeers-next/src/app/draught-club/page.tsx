@@ -28,17 +28,15 @@ const LOCAL: Perk[] = [
  * The prices are from the Draught Club leaflet Rhys supplied: The Regular 24.99 a month, The Legend 39.99 a month.
  * Do not take them from Shopify (the draft products there are not the real prices).
  */
-const TIERS: { name: string; price: string; icon: string; perks: Perk[] }[] = [
+const TIERS: { name: string; price: string; perks: Perk[] }[] = [
   {
     name: "The Regular",
     price: "£24.99",
-    icon: "🍻",
     perks: [...LOCAL, { text: "3 × 500ml beers included each month" }, { text: "Early access to limited kegs" }],
   },
   {
     name: "The Legend",
     price: "£39.99",
-    icon: "🔥",
     perks: [
       ...LOCAL,
       { text: "Early access to limited kegs", from: "The Regular" },
@@ -68,7 +66,7 @@ export default async function Page() {
             <div className="tiers">
               {TIERS.map((t) => (
                 <article key={t.name} className="hcard tier">
-                  <p className="mono"><span aria-hidden="true">{t.icon} </span>Monthly membership</p>
+                  <p className="mono">Monthly membership</p>
                   <h2 className="h3">{t.name}</h2>
                   <p className="tier-price"><b>{t.price}</b> <span>a month</span></p>
                   <ul className="tier-list">
