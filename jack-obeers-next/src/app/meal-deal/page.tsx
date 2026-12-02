@@ -8,7 +8,7 @@ import { getSpecial, getWeeklyHours } from "@/lib/settings-store";
 import { addDays, londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
 
-export const metadata = pageMeta({ title: "Meal deal in Milngavie, pie, charcuterie and 3 drinks", description: "Book a table for the Jack O’Beers and Deli meal deal in Milngavie: a pie, charcuterie and any 3 drinks for £35. Two hour windows, up to 8 inside.", path: "/meal-deal" });
+export const metadata = pageMeta({ title: "Meal deal in Milngavie, pie, charcuterie and 3 drinks", description: "Book a table for the Jack O’Beers and Deli meal deal in Milngavie: a pie, charcuterie and any 3 drinks from the wall or fridge for £35. Two hour windows, up to 8 inside.", path: "/meal-deal" });
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
@@ -28,7 +28,7 @@ export default async function Page() {
           <div className="wrap">
             <p className="mono">Eat in</p>
             <h1 className="h2">The meal deal, <em>pie, charcuterie and 3 drinks.</em></h1>
-            <p className="lede">A pie, a charcuterie board and any 3 drinks for £{MEAL.price} each. We seat up to {MEAL.capacity} inside, in two hour windows from when we open. The last booking is usually 5pm.</p>
+            <p className="lede">A pie, a charcuterie board and any 3 drinks from the wall or fridge for £{MEAL.price} each. We seat up to {MEAL.capacity} inside, in two hour windows from when we open. The last booking is usually 5pm.</p>
           </div>
         </section>
         <section className="cream" style={{ background: "var(--cream)", paddingTop: "3rem" }}>

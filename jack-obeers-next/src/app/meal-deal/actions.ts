@@ -46,7 +46,7 @@ export async function bookMeal(_prev: MealState, form: FormData): Promise<MealSt
     const id = await createMeal({ name, email, phone, date, slot, people, notes });
     const when = `${prettyDate(date)}, ${slotLabel(slot)}`;
     await notifyOwners(`Meal deal table ${mealRef(id)}: ${when}, ${people} people`, [name, `${email}  ${phone}`, `${when}`, `${people} people, meal deal at £${MEAL.price} each`, notes ? `Notes: ${notes}` : ""].filter(Boolean).join("\n"), email);
-    await sendMail(email, `Your meal deal table, ${when}`, [`Hi ${name.trim().split(/\s+/)[0] || "there"},`, "", `Your table is booked: ${when}, ${people} ${people === 1 ? "person" : "people"}.`, `The meal deal is a pie, charcuterie and any 3 drinks, £${MEAL.price} each.`, `Your reference is ${mealRef(id)}.`, "", `Need to change it? Call ${SHOP.phone} or reply to this email.`, "", `Jack O'Beers and Deli\n${SHOP.address.join(", ")}`].join("\n"));
+    await sendMail(email, `Your meal deal table, ${when}`, [`Hi ${name.trim().split(/\s+/)[0] || "there"},`, "", `Your table is booked: ${when}, ${people} ${people === 1 ? "person" : "people"}.`, `The meal deal is a pie, charcuterie and any 3 drinks from the wall or fridge, £${MEAL.price} each.`, `Your reference is ${mealRef(id)}.`, "", `Need to change it? Call ${SHOP.phone} or reply to this email.`, "", `Jack O'Beers and Deli\n${SHOP.address.join(", ")}`].join("\n"));
     revalidatePath("/owners");
     return { ok: true, ref: mealRef(id) };
   } catch (e) {
