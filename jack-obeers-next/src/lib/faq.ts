@@ -11,7 +11,7 @@ export const FAQ: Faq[] = [
   { q: "How far are you from the start of the West Highland Way?", a: "About 200 metres, according to the West Highland Way listing.", confirm: true },
   {
     q: "What is takeaway draught beer?",
-    a: "We have 23 taps on the wall. Pick a beer or cider from the taps and we fill a 500ml or 1 litre bottle for you straight from the keg, with no foam. Wine can be transferred into a 500ml or 1 litre bottle too.",
+    a: "We have 23 taps on the wall. Pick a beer or cider from the taps and we fill a 500ml bottle for you straight from the keg, with no foam. Wine can be transferred into a 500ml bottle too.",
   },
   { q: "How long does takeaway draught beer keep?", a: "A sealed bottle keeps for up to two weeks." },
   { q: "What are your opening hours?", a: "We are open Wednesday to Monday, 11am to 7pm, and closed on Tuesday.", confirm: true },

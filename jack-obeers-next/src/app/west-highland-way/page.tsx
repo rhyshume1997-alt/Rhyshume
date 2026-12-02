@@ -35,7 +35,7 @@ export default async function Page() {
           <div className="wrap walk-grid">
             <div className="walk-copy">
               <h2 className="h3">What to pick up</h2>
-              <p>Fresh draught beer or cider in a 500ml or 1 litre bottle, filled for you from our 23 taps. Wine can be transferred into a 500ml or 1 litre bottle too.</p>
+              <p>Fresh draught beer or cider in a 500ml bottle, filled for you from our 23 taps. Wine can be transferred into a 500ml bottle too.</p>
               <p>From the deli: {[...ALLOWED_PAIRINGS.map((x) => x.toLowerCase()), "popcorn"].join(", ")}.</p>
               <h2 className="h3">How the bottles keep</h2>
               <p>We fill the bottle straight from the keg with no foam. A sealed bottle keeps for up to two weeks.</p>

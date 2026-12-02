@@ -13,7 +13,7 @@ export function storeSchema(hours?: DayHours[], contact?: { phone: string; email
     "@id": STORE_ID,
     name: NAME,
     url: SITE_URL,
-    description: "Independent craft beer, cider and wine shop and deli in Milngavie, near the start of the West Highland Way. Fresh draught beer to take away in 500ml or 1 litre bottles.",
+    description: "Independent craft beer, cider and wine shop and deli in Milngavie, near the start of the West Highland Way. Fresh draught beer to take away in 500ml bottles.",
     image: abs("/media/photos/shopfront-street-1200.webp"),
     logo: abs("/media/jack-logo.png"),
     telephone: contact?.phone ?? PHONE,

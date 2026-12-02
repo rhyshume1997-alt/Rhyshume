@@ -35,7 +35,7 @@ export function TapsSection() {
           <div className="taps-copy">
             <p className="mono">From the tap wall</p>
             <h2 className="h2" id="tp-h">Keg fresh, <em>to take home.</em></h2>
-            <p className="lede">There are 23 taps on the wall. Beer, cider and wine are transferred into a 500ml or 1 litre bottle for you to take home.</p>
+            <p className="lede">There are 23 taps on the wall. Beer, cider and wine are transferred into a 500ml bottle for you to take home.</p>
           </div>
           <div className="taps-fig">
             <Seal />

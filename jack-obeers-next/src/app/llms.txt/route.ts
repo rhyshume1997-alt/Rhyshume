@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export function GET() {
   const text = `# ${NAME}
 
-> Independent craft beer, cider and wine shop and deli in Milngavie, near the start of the West Highland Way. Fresh draught beer to take away in 500ml or 1 litre bottles.
+> Independent craft beer, cider and wine shop and deli in Milngavie, near the start of the West Highland Way. Fresh draught beer to take away in 500ml bottles.
 
 ## The shop
 
@@ -15,7 +15,7 @@ export function GET() {
 - Phone: ${PHONE}
 - Email: ${EMAIL}
 - Opening hours: ${SHOP.hours}
-- 23 taps on the wall. Beer, cider and wine can be transferred into a 500ml or 1 litre bottle to take home. A sealed bottle keeps for up to two weeks.
+- 23 taps on the wall. Beer, cider and wine can be transferred into a 500ml bottle to take home. A sealed bottle keeps for up to two weeks.
 - Deli: pork pies, salami beer sticks, cheeses, oatcakes, chutneys, chilli jams and popcorn (£3.50). A sit-in menu with soups, dumplings and pies.
 - Online checkout is not open yet.
 

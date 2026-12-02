@@ -321,7 +321,6 @@ export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
       <div className="own-row">
         <div><label htmlFor={`${id}-p1`}>250ml £</label><input id={`${id}-p1`} name="p250" inputMode="decimal" defaultValue={tap?.p250 ?? ""} /></div>
         <div><label htmlFor={`${id}-p2`}>500ml £</label><input id={`${id}-p2`} name="p500" inputMode="decimal" defaultValue={tap?.p500 ?? ""} /></div>
-        <div><label htmlFor={`${id}-p3`}>1 litre fill £</label><input id={`${id}-p3`} name="p1000" inputMode="decimal" defaultValue={tap?.p1000 ?? ""} /></div>
       </div>
       <label htmlFor={`${id}-d`}>Description</label>
       <input id={`${id}-d`} name="desc" defaultValue={tap?.desc} maxLength={300} />
