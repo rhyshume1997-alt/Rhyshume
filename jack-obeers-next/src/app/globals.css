@@ -2253,3 +2253,6 @@ form > *, fieldset { min-width: 0; }
 /* Hampers: room between "Something good to give." and the first hamper, so the heading no longer sits on the names. */
 .hampers .hamper-list { margin-top: clamp(1.6rem, 3.5vw, 2.6rem); }
 .hampers .hcard h3 { margin-top: 0; }
+
+/* Sit-in band: the "Options to sit in or take away." line sits under the heading with room before the columns. */
+.sitin .h2 + .lede { margin: .7rem 0 clamp(1.8rem, 3.5vw, 2.6rem); }

@@ -5,11 +5,12 @@ export function SitIn() {
   return (
     <section className="sitin" id="sit-in" aria-labelledby="sitin-h">
       <div className="wrap">
-        <h2 className="h2" id="sitin-h">We're a beer shop and deli, and you can sit in too.</h2>
+        <h2 className="h2" id="sitin-h">We're an independent British beer shop and deli.</h2>
+        <p className="lede">Options to sit in or take away.</p>
         <div className="sitin-cols">
           <div>
             <h3>Sit in or take away</h3>
-            <p>We're a specialist beer shop and deli, with a small sit-in area next to the shop. Come in for your lunch and a drink, or order food to take away. The menu's the same either way.</p>
+            <p>There's a small sit-in area next to the shop. Come in for your lunch and a drink, or order food to take away. The menu's the same either way.</p>
             <p><a className="btn" href="/menu">View menu</a></p>
           </div>
           <div>
