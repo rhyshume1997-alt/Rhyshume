@@ -122,6 +122,7 @@ test("landing pages carry only confirmed facts", async ({ page }) => {
   await page.goto("/craft-beer-milngavie");
   const t = await page.locator("main").innerText();
   expect(t).toMatch(/23 taps/);
-  expect(t).toMatch(/popcorn at £3\.50/);
+  expect(t).toMatch(/popcorn/);
+  expect(t).not.toMatch(/popcorn[^.]{0,12}£3\.50/);
   expect(t).toMatch(/5 star reviews on Google/);
 });

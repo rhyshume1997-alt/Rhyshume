@@ -8,8 +8,6 @@ import { ALLOWED_PAIRINGS, canBuyNow, type Product } from "@/lib/catalogue";
 import { AddToBasket } from "@/components/AddToBasket";
 import { stockOf } from "@/lib/cards";
 
-/** Popcorn is sold at 3.50 pounds, confirmed by Michael. */
-export const POPCORN_PRICE = 3.5;
 const money = (n: number) => `£${n.toFixed(2)}`;
 const priceOf = (p: Product) => {
   const v = p.variants.find((x) => x.available) || p.variants[0];
@@ -30,7 +28,7 @@ export function DeliSection({ products }: { products: Product[] }) {
       .map((p) => p.name);
   const items = deli.length
     ? deli.map((p) => ({ key: p.handle, handle: p.handle as string | null, available: p.variants.some((v) => v.available), stock: stockOf(p), name: p.name, price: priceOf(p), image: p.image, with: goesWith(p.name) }))
-    : [...ALLOWED_PAIRINGS.map((n) => ({ key: n, handle: null as string | null, available: false, stock: null as number | null, name: n as string, price: null as number | null, image: null as string | null, with: goesWith(n) })), { key: "Popcorn", handle: null as string | null, available: false, stock: null as number | null, name: "Popcorn", price: POPCORN_PRICE as number | null, image: null as string | null, with: [] as string[] }];
+    : [...ALLOWED_PAIRINGS.map((n) => ({ key: n, handle: null as string | null, available: false, stock: null as number | null, name: n as string, price: null as number | null, image: null as string | null, with: goesWith(n) })), { key: "Popcorn", handle: null as string | null, available: false, stock: null as number | null, name: "Popcorn", price: null as number | null, image: null as string | null, with: [] as string[] }];
   return (
     <section className="deli" id="deli" aria-labelledby="deli-h">
       <div className="sec-bg" aria-hidden="true"><BgVideo loop={MEDIA.bgDeli} className="sec-video" /></div>
