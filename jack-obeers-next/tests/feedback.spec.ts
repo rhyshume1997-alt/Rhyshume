@@ -4,16 +4,12 @@ import { test, expect, type Page } from "@playwright/test";
 const seen = (page: Page) => page.addInitScript(() => sessionStorage.setItem("jo_opened", "1"));
 const mat = (page: Page, sel: string) => page.locator(sel).first().evaluate((e) => { const c = getComputedStyle(e); const a = getComputedStyle(e, "::after"); return { bg: c.backgroundColor, pad: parseFloat(c.paddingLeft), shadow: c.boxShadow !== "none", line: a.borderTopWidth, radius: c.borderTopLeftRadius }; });
 
-test("every real photo has the same cream mount: the two shop photos on About and the Ilkley picture match the other framed pictures", async ({ page }) => {
+test("every real photo has the same cream mount: the Ilkley picture matches the other framed pictures", async ({ page }) => {
   await seen(page);
-  await page.goto("/about");
-  const ref = await mat(page, ".about-more .photo-strip li:first-child .mount-pic");
+  await page.goto("/");
+  const ref = await mat(page, ".photo-strip li:nth-child(2) .mount-pic"); // the home strip's variant "a" mount
   expect(ref.bg).toBe("rgb(251, 246, 234)");
   expect(ref.pad).toBeGreaterThan(8);
-  await expect(page.locator(".about-more .photo-strip figcaption")).toHaveText(["Michael and Tanya"]); // the two photos of Michael alone stay held at his request (HOLD_MICHAEL_PHOTOS)
-  await page.goto("/");
-  const home = await mat(page, ".photo-strip li:nth-child(2) .mount-pic"); // the home strip's variant "a" mount, the one the About photos use
-  expect(home.bg).toBe(ref.bg);
   await page.goto("/events");
   const il = await mat(page, ".ilkley-frame");
   expect(il.bg).toBe(ref.bg);
@@ -22,6 +18,20 @@ test("every real photo has the same cream mount: the two shop photos on About an
   expect(il.line).toBe(ref.line);
   expect(il.radius).toBe(ref.radius);
 });
+
+for (const url of ["/", "/about"]) {
+  test(`owners photo on ${url}: the supplied Michael and Tanya photo, one copy, with its caption; the old photo is gone`, async ({ page }) => {
+    await seen(page);
+    await page.goto(url);
+    const fig = page.locator(".polaroid.about-people").first();
+    await expect(fig.locator("figcaption")).toHaveText("Michael and Tanya, who run Jack O’Beers and Deli");
+    expect(await fig.locator("img[alt^='Michael and Tanya']").getAttribute("src")).toContain("michael-and-tanya-shop");
+    expect(await page.locator("img[src*='michael-and-tanya-1200']").count()).toBe(0);
+    expect(await page.locator("img[src*='michael-and-tanya-shop']").count()).toBeGreaterThan(0);
+    const photos = await page.locator("img[src*='michael-and-tanya-shop']").evaluateAll((els) => els.map((e) => decodeURIComponent((e as HTMLImageElement).currentSrc || e.getAttribute("src") || "")));
+    expect(new Set(photos).size).toBe(1);
+  });
+}
 
 for (const url of ["/sponsors", "/about"]) {
   test(`sponsors list on ${url}: one under the other, left aligned`, async ({ page }) => {

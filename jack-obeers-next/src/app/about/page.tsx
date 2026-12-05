@@ -5,7 +5,7 @@ import { Mount } from "@/components/Photo";
 import { Hours } from "@/components/Hours";
 import { JsonLd } from "@/components/JsonLd";
 import { forBasket, getCatalogue } from "@/lib/catalogue";
-import { MICHAEL_AND_TANYA_SHOP, MICHAEL_AT_THE_FRIDGES, MICHAEL_OUTSIDE } from "@/lib/photos";
+import { MICHAEL_AT_THE_FRIDGES, MICHAEL_OUTSIDE } from "@/lib/photos";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { DIRECTIONS_URL, EMAIL, ADDRESS_LINE } from "@/lib/site";
@@ -36,13 +36,13 @@ export default async function Page() {
         <AboutSection standalone />
         <section className="cream about-more" style={{ background: "var(--cream)" }}>
           <div className="wrap">
-            <ul className="photo-strip" aria-label="Photos of the shop and its owners">
-              {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop", held: true }, { ...MICHAEL_AT_THE_FRIDGES, caption: "A selection of fridge stocked beers", held: true }, { ...MICHAEL_AND_TANYA_SHOP, caption: "Michael and Tanya", held: false }].filter((p) => !(HOLD_MICHAEL_PHOTOS && p.held)).map((p) => (
+            {!HOLD_MICHAEL_PHOTOS && <ul className="photo-strip" aria-label="Michael in the shop">
+              {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop" }, { ...MICHAEL_AT_THE_FRIDGES, caption: "A selection of fridge stocked beers" }].map((p) => (
                 <li key={p.file}>
                   <Mount variant="a" caption={p.caption}><Image src={p.file} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 40rem) 100vw, 50vw" /></Mount>
                 </li>
               ))}
-            </ul>
+            </ul>}
             <div style={{ marginTop: "2rem" }}><Sponsors /></div>
             <h2 className="h3" style={{ marginTop: "2rem" }}>Come and say hello</h2>
             <p>{ADDRESS_LINE}.</p>
