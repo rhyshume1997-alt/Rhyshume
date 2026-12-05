@@ -27,7 +27,7 @@ export default async function Page() {
       crumb="Beer gift boxes and hampers"
       mono="Gifts"
       h1={<>Beer gift boxes <em>and hampers.</em></>}
-      lede="Gift hampers from Jack O’Beers and Deli in Milngavie. What is on offer changes, so the current ones are listed here."
+      lede="Everybody loves a gift, so why not give something good? Here are our current hampers. They do change from time to time, so if you don’t see what you’re after, give us a call or drop us an email and we’ll help."
       photo={DELI_CABINET}
       sections={[
         { h: "Current hampers", body: hampers.length ? (

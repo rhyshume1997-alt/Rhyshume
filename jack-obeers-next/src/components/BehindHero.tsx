@@ -26,7 +26,7 @@ export function BehindHero() {
           <XmasKicker />
           <OpenNow variant="hero" />
           <h1 className="bh-h1"><span className="bh-l1">Welcome,</span> <span className="bh-l2">come on in<i className="bh-dot">.</i></span></h1>
-          <p className="bh-lede">Specialist British beer shop and deli in Milngavie, with a small sit-in area. Come in for your lunch and a drink, or order food to take away.</p>
+          <p className="bh-lede">We&rsquo;re an independent British beer shop in Milngavie, and we love good food and good beer. If you&rsquo;re in the area, pop in for lunch and a drink, grab a seat if there&rsquo;s one going, or take something home with you to enjoy if you&rsquo;re just stopping by.</p>
           <div className="bh-cta">
             <a className="btn" href="#shelf">Shop drinks</a>
             <a className="btn ghost" href="/menu">View menu</a>

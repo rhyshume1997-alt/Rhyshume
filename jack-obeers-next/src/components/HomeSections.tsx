@@ -82,6 +82,7 @@ export function HampersSection({ products, checkoutOn }: { products: Product[]; 
       <div className="wrap">
         <p className="mono">Gift hampers</p>
         <h2 className="h2" id="h-h">Something good <em>to give.</em></h2>
+        <p className="lede">Everybody loves a gift, so why not give something good? Here are our current hampers. They do change from time to time, so if you don&rsquo;t see what you&rsquo;re after, give us a call or drop us an email and we&rsquo;ll help.</p>
         <div className="hlist hamper-list">
           {hampers.map((p) => {
             const v = p.variants.some((x) => x.available);

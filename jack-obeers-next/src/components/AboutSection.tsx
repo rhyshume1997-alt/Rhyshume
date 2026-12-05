@@ -38,6 +38,8 @@ export function AboutSection({ standalone = false }: { standalone?: boolean } = 
             <p>At Jack O&rsquo;Beers, we&rsquo;re focused on ensuring that we can bring you the best quality at the best affordable prices.</p>
             <p>We have many events that are running throughout the year, and we also offer a sit-in experience to try some of our beautiful soups and dumplings, or our wonderful pies that we have from Jarvis Pickle. They truly are amazing. It&rsquo;s matched in with our charcuterie from Hammond, and also our fish charcuterie that we do from Belhaven.</p>
             <p>We look forward to seeing you at Jack O&rsquo;Beers soon.</p>
+            <h3 className="h3">Why we&rsquo;re here</h3>
+            <p>We opened Jack O&rsquo;Beers because we wanted good beer and good food in the same place, and we couldn&rsquo;t find that, especially around Glasgow. So we thought: we know good food and we know good beer, so why not turn it into a place that sells both? That&rsquo;s what we&rsquo;ve done, and that&rsquo;s why we&rsquo;re here. We built it and made it ourselves.</p>
           </div>
           <div className="about-side">
             <Hours />

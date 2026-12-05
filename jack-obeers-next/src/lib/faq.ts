@@ -7,11 +7,11 @@ import { ADDRESS_LINE, PHONE } from "@/lib/site";
 export type Faq = { q: string; a: string; confirm?: boolean };
 
 export const FAQ: Faq[] = [
-  { q: "Where is Jack O’Beers and Deli?", a: `We are at ${ADDRESS_LINE}, near the start of the West Highland Way.` },
+  { q: "Where is Jack O’Beers and Deli?", a: `You'll find us at ${ADDRESS_LINE}. We're only a stone's throw from the start of the West Highland Way.` },
   { q: "How far are you from the start of the West Highland Way?", a: "About 200 metres, according to the West Highland Way listing.", confirm: true },
   {
     q: "What is takeaway draught beer?",
-    a: "We have 23 taps on the wall. Pick a beer or cider from the taps and we fill a 500ml bottle for you straight from the keg, with no foam. Wine can be transferred into a 500ml bottle too.",
+    a: "We've got 23 taps on the wall, plenty to choose from. Choose a beer or cider and we'll fill a 500ml bottle for you straight from the keg. No foam, no fuss. We do the same for wine, so if beer or cider isn't your choice you can still take something good home.",
   },
   { q: "How long does takeaway draught beer keep?", a: "A sealed bottle keeps for up to two weeks." },
   { q: "What are your opening hours?", a: "We are open Wednesday to Monday, 11am to 7pm, and closed on Tuesday.", confirm: true },
@@ -19,17 +19,17 @@ export const FAQ: Faq[] = [
   { q: "Do you sell wine and cider?", a: "Yes, both, and frizzante. Our wines include Georgian wines such as Tsinandali and Saperavi. Cider is on the taps and in the fridge." },
   {
     q: "What deli food do you sell?",
-    a: "Pork pies, salami beer sticks, cheeses, oatcakes, chutneys, chilli jams and popcorn. You can also sit in to try our soups, dumplings and pies, with charcuterie.",
+    a: "We have a selection of pork pies, salami beer sticks, cheeses, oatcakes, chutneys, chilli jams and popcorn, everything you could want with a beer, wine, cider or whatever suits your taste. If you're popping by, stay a while and try our soups, dumplings and pies, with charcuterie on the side.",
   },
   {
     q: "Can I order online?",
-    a: `Not yet. Online checkout is being set up, and you can add things to your basket now. Until then, come into the shop or call ${PHONE}.`,
+    a: `Not just yet. You can fill your basket now, but online checkout isn't open yet. Until then, pop into the shop or give us a call on ${PHONE}.`,
     confirm: true,
   },
   { q: "What is the minimum order?", a: "The minimum order is £35. The basket tells you how much more to add." },
   {
     q: "Do you deliver?",
-    a: "We deliver locally to Milngavie, Baljaffray and Strathblane. We do not deliver across the UK or abroad. Delivery runs Wednesday to Monday, 2pm to 9pm, with last orders at 7pm, and costs £3.50. The minimum order is £35.",
+    a: "We deliver locally to Milngavie, Baljaffray and Strathblane, but not across the UK or abroad. Delivery runs Wednesday to Monday, 2pm to 9pm, with last orders at 7pm. It's £3.50, and the minimum order is £35.",
     confirm: true,
   },
   {
