@@ -23,7 +23,7 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Can I order online?",
-    a: `Not just yet. You can fill your basket now, but online checkout isn't open yet. Until then, pop into the shop or give us a call on ${PHONE}.`,
+    a: `Yes, you can. Fill your basket and order online, and we deliver locally or you can collect. If that's not your thing and you're in the area, pop into the shop or give us a call on ${PHONE}.`,
     confirm: true,
   },
   { q: "What is the minimum order?", a: "The minimum order is £35. The basket tells you how much more to add." },
@@ -34,7 +34,7 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Can I collect my order from the shop?",
-    a: `Yes. Click and collect stays as an option: order online, then collect from 13 Station Road in opening hours. Photo ID may be asked for when you collect alcohol. Online ordering is not open yet, so until then come into the shop or call ${PHONE}.`,
+    a: `Yes. Click and collect stays as an option: order online, then collect from 13 Station Road in opening hours. Photo ID may be asked for when you collect alcohol.`,
     confirm: true,
   },
   {
