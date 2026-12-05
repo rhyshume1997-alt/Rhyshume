@@ -13,6 +13,7 @@ import { SHOP } from "@/lib/brand";
 import { AddToBasket } from "@/components/AddToBasket";
 import { stockOf } from "@/lib/cards";
 import { FEATURED } from "@/lib/featured-events";
+import { EventBooking, type BookableEvent } from "@/components/EventBooking";
 
 export const metadata = pageMeta({ title: "Events at the shop, Milngavie", description: "Events at Jack O’Beers and Deli, Milngavie, and how to get a ticket. We supplied the bar for 1,500 people at an England match screening at Ilkley Brewery.", path: "/events" });
 export const dynamic = "force-dynamic";
@@ -32,6 +33,10 @@ export default async function Page() {
   const basketHandles = new Set(forBasket(catalogue.all).map((p) => p.handle));
   const stockByHandle = new Map(forBasket(catalogue.all).map((p) => [p.handle, stockOf(p)] as const));
   const ticketsOn = process.env.CHECKOUT_ENABLED === "true";
+  const bookable: BookableEvent[] = [
+    ...FEATURED.filter((f) => f.end >= today).map((f) => ({ id: f.id, title: f.title, when: f.when, description: f.text, price: 0, handle: null, available: true, stock: null, canBuy: false, href: f.href, cta: f.cta })),
+    ...upcoming.map((e) => ({ id: e.handle, title: e.title, when: when(e.date, e.time), description: e.description || "", price: e.price, handle: basketHandles.has(e.handle) ? e.handle : null, available: e.available, stock: stockByHandle.get(e.handle) ?? null, canBuy: ticketsOn && !!e.buy, href: "", cta: "" })),
+  ];
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Events", path: "/events" }])} />
@@ -44,39 +49,14 @@ export default async function Page() {
         </section>
         <section className="cream page-pad" style={{ background: "var(--cream)", paddingTop: "3rem" }}>
           <div className="wrap">
-            <ul className="events">
-              {FEATURED.filter((f) => f.end >= today).map((f) => (
-                <li key={f.id} id={f.id} className="hcard event">
-                  <p className="mono">Event</p>
-                  <h2 className="h3">{f.title}</h2>
-                  <p className="when">{f.when}</p>
-                  <p>{f.text}</p>
-                  {f.href ? <p className="hamper-btns"><a className="btn dk" href={f.href}>{f.cta}</a></p> : null}
-                </li>
-              ))}
-            </ul>
-            {upcoming.length === 0 ? (
+            {bookable.length === 0 ? (
               <div className="events-empty">
                 <h2 className="h3">Events coming soon</h2>
                 <p>Join the newsletter and we will tell you when the next one is on.</p>
                 <NewsletterForm id="nl-events" siteKey={turnstileSiteKey()} />
               </div>
             ) : (
-              <ul className="events">
-                {upcoming.map((e) => (
-                  <li key={e.handle} id={e.handle} className="hcard event">
-                    <p className="mono">Event</p>
-                    <h2 className="h3">{e.title}</h2>
-                    <p className="when">{when(e.date, e.time)}</p>
-                    {e.description && <p>{e.description}</p>}
-                    {e.price > 0 && <p className="price">{`£${e.price.toFixed(2)} a ticket`}</p>}
-                    <p className="hamper-btns">
-                      {basketHandles.has(e.handle) && e.available && <AddToBasket handle={e.handle} name={e.title} stock={stockByHandle.get(e.handle) ?? null} />}
-                      {ticketsOn && e.available && e.buy ? <button type="button" className="btn dk" data-buy={e.handle}>Buy tickets</button> : null}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+              <EventBooking events={bookable} />
             )}
             <div className="ilkley">
               <div>

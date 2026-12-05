@@ -2256,3 +2256,10 @@ form > *, fieldset { min-width: 0; }
 
 /* Sit-in band: the "Options to sit in or take away." line sits under the heading with room before the columns. */
 .sitin .h2 + .lede { margin: .7rem 0 clamp(1.8rem, 3.5vw, 2.6rem); }
+
+/* Events: one booking box with a dropdown instead of a card per event. */
+.event-book { max-width: 40rem; }
+.event-book label { display: block; font-weight: 700; margin: .4rem 0 .4rem; }
+.event-book select { width: 100%; text-overflow: ellipsis; }
+.event-book .event-detail { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid rgba(0, 0, 0, .15); }
+.event-book .event-detail .h3 { margin-top: 0; }
