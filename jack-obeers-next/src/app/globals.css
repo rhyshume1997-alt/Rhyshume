@@ -2249,3 +2249,7 @@ form > *, fieldset { min-width: 0; }
 .menu-img img { width: 100%; height: auto; display: block; border: 1px solid rgba(33, 20, 14, .3); }
 .menu-img figcaption { margin-top: .5rem; font-size: .92rem; }
 @media (max-width: 52rem) { .menu-wrap { grid-template-columns: 1fr; } .menu-img { position: static; } }
+
+/* Hampers: room between "Something good to give." and the first hamper, so the heading no longer sits on the names. */
+.hampers .hamper-list { margin-top: clamp(1.6rem, 3.5vw, 2.6rem); }
+.hampers .hcard h3 { margin-top: 0; }
