@@ -34,7 +34,7 @@ export default async function Page() {
         <section className="cream about-more" style={{ background: "var(--cream)" }}>
           <div className="wrap">
             <ul className="photo-strip" aria-label="Photos of the shop and its owners">
-              {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop" }, { ...MICHAEL_AT_THE_FRIDGES, caption: "Michael by the fridges" }, { ...MICHAEL_AND_TANYA_SHOP, caption: "Michael and Tanya" }].map((p) => (
+              {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop" }, { ...MICHAEL_AT_THE_FRIDGES, caption: "A selection of fridge stocked beers" }, { ...MICHAEL_AND_TANYA_SHOP, caption: "Michael and Tanya" }].map((p) => (
                 <li key={p.file}>
                   <Mount variant="a" caption={p.caption}><Image src={p.file} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 40rem) 100vw, 50vw" /></Mount>
                 </li>

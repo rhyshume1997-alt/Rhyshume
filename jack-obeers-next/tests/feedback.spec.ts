@@ -10,8 +10,8 @@ test("every real photo has the same cream mount: the two shop photos on About an
   const ref = await mat(page, ".about-more .photo-strip li:first-child .mount-pic");
   expect(ref.bg).toBe("rgb(251, 246, 234)");
   expect(ref.pad).toBeGreaterThan(8);
-  for (const sel of [".about-more .photo-strip li:nth-child(2) .mount-pic"]) expect(await mat(page, sel)).toEqual(ref);
-  await expect(page.locator(".about-more .photo-strip figcaption")).toHaveText(["Michael outside the shop", "Michael by the fridges"]);
+  for (const sel of [".about-more .photo-strip li:nth-child(2) .mount-pic", ".about-more .photo-strip li:nth-child(3) .mount-pic"]) expect(await mat(page, sel)).toEqual(ref);
+  await expect(page.locator(".about-more .photo-strip figcaption")).toHaveText(["Michael outside the shop", "A selection of fridge stocked beers", "Michael and Tanya"]);
   await page.goto("/");
   const home = await mat(page, ".photo-strip li:nth-child(2) .mount-pic"); // the home strip's variant "a" mount, the one the About photos use
   expect(home.bg).toBe(ref.bg);
