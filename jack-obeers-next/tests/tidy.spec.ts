@@ -16,7 +16,7 @@ for (const path of PAGES) {
 
 test("about page shows the real photo of Michael and Tanya and no placeholder", async ({ page }) => {
   await page.goto("/about");
-  const img = page.locator('img[alt="Owners Michael and Tanya outside Jack O\'Beers"]');
+  const img = page.locator('img[alt="Michael and Tanya outside Jack O’Beers and Deli"]');
   await expect(img).toHaveCount(1);
   expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 100)).toBe(true);
   await expect(page.locator(".arch-slot, .video-slot")).toHaveCount(0);
