@@ -15,7 +15,7 @@ export default function Page() {
         <section className="page-top">
           <div className="wrap">
             <p className="mono">Community</p>
-            <h1 className="h2">Sponsorship. <em>Who we back.</em></h1>
+            <h1 className="h2">Who we sponsor</h1>
           </div>
         </section>
         <section className="cream page-pad" style={{ background: "var(--cream)", paddingTop: "3rem" }}>

@@ -2194,3 +2194,58 @@ html[data-look="behind"] .ilkley { max-width: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn:active, .btn:active:hover, :is(button.tab, a.cartbtn, .hire-day:not([disabled])):active { transform: none; }
 }
+
+/* Sold out drinks: dimmed so nobody taps them hoping, with a plain badge and the button disabled (ProductGrid) */
+.pg-card.pg-out { opacity: .6; background: #f0e9d8; }
+.pg-card.pg-out .pg-glass { filter: grayscale(1); }
+.pg-soldout { display: inline-block; margin-left: .5rem; padding: .1rem .5rem; border-radius: 999px; background: #3b2f1e; color: #fffaf0; font-size: .75rem; font-weight: 600; letter-spacing: .02em; }
+
+/* iPhone: the date box was wider than the form and ran off the right edge. Let every field shrink to the column. */
+.own-form > *, .own-row > * { min-width: 0; }
+.own-form input, .own-form select, .own-form textarea { box-sizing: border-box; max-width: 100%; }
+.own-form input[type="date"], .own-form input[type="time"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; }
+.own-form input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+
+/* Site wide: no field, anywhere, is allowed to be wider than the box it sits in (the same fault as the meal deal date box on iPhone). */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { box-sizing: border-box; max-width: 100%; }
+input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"] { -webkit-appearance: none; appearance: none; min-width: 0; }
+form > *, fieldset { min-width: 0; }
+
+/* best sellers and new in: every card is the same height and the price and button sit on one line across the row, whatever the name length */
+.newin li { display: flex; flex-direction: column; gap: .25rem; }
+.newin li .newin-row { margin-top: auto; padding-top: .5rem; }
+
+/* LOCKED (Dec 2026, Rhys): the pint glass sits in the middle of its own column, level with the middle of the name block, on every card.
+   Jack comes in from the left of the glass, inside the column, so he never covers a word. Do not move the glass back to one side. */
+.pg-grid .pg-card { --bull: 2rem; }
+.pg-grid .pg-card .pg-top { grid-template-columns: 5.8rem minmax(0, 1fr); align-items: center; }
+.pg-grid .pg-card .pg-glassbox { width: 5.8rem; margin: 0; display: flex; justify-content: center; align-items: center; align-self: center; }
+.pg-grid .pg-card .pg-glassbox .pg-glass { margin-left: 0; }
+.pg-grid .pg-card[data-side] .pg-push { left: 0; width: var(--bull); }
+
+/* ---- what the place is: a beer shop and deli with a small sit-in area (Michael, 2 Dec 2026) ---- */
+.sitin { background: var(--cream); padding-block: clamp(2.4rem, 5vw, 4rem); border-bottom: 1px solid rgba(33, 20, 14, .25); }
+.sitin .h2 { max-width: 22ch; margin-bottom: 1.4rem; }
+.sitin-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.sitin-cols > div { padding: .2rem 1.6rem 0 1.6rem; border-left: 1px solid rgba(33, 20, 14, .35); display: flex; flex-direction: column; }
+.sitin-cols > div:first-child { padding-left: 0; border-left: 0; }
+.sitin-cols h3 { font: 400 1.35rem/1.2 var(--serif); margin: 0 0 .5rem; }
+.sitin-cols p { margin: 0 0 .7rem; }
+.sitin-cols p:last-child { margin: auto 0 0; padding-top: .4rem; }
+@media (max-width: 52rem) { .sitin-cols { grid-template-columns: 1fr; gap: 1.6rem; } .sitin-cols > div, .sitin-cols > div:first-child { padding: 0 0 0 0; border-left: 0; } .sitin-cols > div + div { border-top: 1px solid rgba(33, 20, 14, .3); padding-top: 1.2rem; } }
+.deli-extra { max-width: 44rem; margin: .4rem 0 1.6rem; }
+.deli-offers { list-style: none; margin: .8rem 0 1rem; padding: 0; display: grid; gap: .35rem; }
+.deli-offers li { padding-left: 1rem; border-left: 3px solid #d9a24c; }
+
+/* the menu page: the words are the menu, the picture is the printed copy */
+.menu-wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.4rem); align-items: start; }
+.menu-block { margin: 0 0 2rem; scroll-margin-top: 5.5rem; }
+.menu-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .9rem; }
+.menu-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px dotted rgba(60, 35, 15, .45); padding-bottom: .25rem; }
+.menu-row h3 { font: 600 1.1rem/1.25 var(--serif); margin: 0; }
+.menu-price { margin: 0; white-space: nowrap; font-variant-numeric: lining-nums; font-weight: 600; }
+.menu-note { margin: .25rem 0 0; font-size: .96rem; color: #4d3d2c; }
+.menu-img { margin: 0; position: sticky; top: 5.5rem; }
+.menu-img img { width: 100%; height: auto; display: block; border: 1px solid rgba(33, 20, 14, .3); }
+.menu-img figcaption { margin-top: .5rem; font-size: .92rem; }
+@media (max-width: 52rem) { .menu-wrap { grid-template-columns: 1fr; } .menu-img { position: static; } }

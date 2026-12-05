@@ -33,7 +33,7 @@ export function AboutSection({ standalone = false }: { standalone?: boolean } = 
         <div className="about-home-grid">
           <div className="about-copy">
             <p className="lede">Hello, welcome to Jack O&rsquo;Beers. My name&rsquo;s Michael Blakely, and my wife and I run Jack O&rsquo;Beers.</p>
-            <p>We have 23 taps on the wall, with our custom transfer system to ensure keg-fresh beer and cider. And wine can be transferred into a 500ml or 1 litre bottle for you to take home and enjoy in the comfort of your own home, or at a friend&rsquo;s, or wherever you want to enjoy it.</p>
+            <p>We have 23 taps on the wall, with our custom transfer system to ensure keg-fresh beer and cider. And wine can be transferred into a 500ml bottle for you to take home and enjoy in the comfort of your own home, or at a friend&rsquo;s, or wherever you want to enjoy it.</p>
             <p>In the fridge we focus on the best of British produce, as we do on the wall for the best of British beers.</p>
             <p>At Jack O&rsquo;Beers, we&rsquo;re focused on ensuring that we can bring you the best quality at the best affordable prices.</p>
             <p>We have many events that are running throughout the year, and we also offer a sit-in experience to try some of our beautiful soups and dumplings, or our wonderful pies that we have from Jarvis Pickle. They truly are amazing. It&rsquo;s matched in with our charcuterie from Hammond, and also our fish charcuterie that we do from Belhaven.</p>

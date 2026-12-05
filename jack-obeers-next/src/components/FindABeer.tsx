@@ -69,7 +69,7 @@ export function FindABeer({ cards }: { cards: Card[] }) {
         })}
         <div className="find-out" role="status" aria-live="polite">
           {answered === 0 && <p className="find-hint">Tap an answer or two and we will point you at a beer.</p>}
-          {answered > 0 && picks.length === 0 && <p className="find-hint">Nothing matches those yet. Try a different answer, or look through the whole range.</p>}
+          {answered > 0 && picks.length === 0 && <p className="find-hint">Nothing matches those yet. Try a different answer, or have a look through all the beers.</p>}
           {picks.map(({ c, why }) => (
             <div key={c.handle} className="find-pick">
               <div>

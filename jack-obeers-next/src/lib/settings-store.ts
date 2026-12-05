@@ -1,6 +1,7 @@
 import { admin, hireBackend } from "@/lib/hire-store";
 import { SPONSORS, type Sponsor } from "@/lib/sponsors";
-import { cleanHours, DEFAULT_HOURS, type DayHours } from "@/lib/hours";
+import { applySpecial, cleanHours, cleanSpecial, DEFAULT_HOURS, type DayHours, type Special } from "@/lib/hours";
+import { londonDate } from "@/lib/london";
 import { DELIVERY_POSTCODES } from "@/lib/delivery-areas";
 import tapsJson from "@/data/taps.json";
 
@@ -16,13 +17,17 @@ export type HirePrices = { pricePerDay: number | null; deposit: number | null; p
 export type Social = { label: string; url: string };
 export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null; socials: Social[] };
 export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
-export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: { text: string; on: boolean } | null; log: LogEntry[] };
+/** A run of days the keezer cannot be hired (holiday, away). The note is private to the owners. */
+export type Blocked = { from: string; to: string; note: string };
+/** A delivery area with its own charge. The website shows the charge as a guide; the shop's checkout settings still decide what is actually charged. */
+export type Zone = { name: string; postcodes: string[]; price: number | null; freeOver: number | null };
+export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: { text: string; on: boolean } | null; blocked: Blocked[]; special: Special[]; zones: Zone[]; log: LogEntry[] };
 export type LogEntry = { at: string; who: string; what: string };
 
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] }, taps: null, hours: null, delivery: null, banner: null, log: [] });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] }, taps: null, hours: null, delivery: null, banner: null, blocked: [], special: [], zones: [], log: [] });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
@@ -59,6 +64,21 @@ export function cleanBanner(raw: unknown): { text: string; on: boolean } | null 
   const t = text(b.text, 160);
   return t ? { text: t, on: b.on === true } : null;
 }
+export function cleanBlocked(raw: unknown): Blocked[] {
+  if (!Array.isArray(raw)) return [];
+  const ok = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T12:00:00Z`).toISOString().slice(0, 10) === v;
+  return (raw as Record<string, unknown>[]).flatMap((b) => (ok(b?.from) && ok(b?.to) && b.to >= b.from ? [{ from: b.from, to: b.to, note: typeof b.note === "string" ? b.note.trim().slice(0, 80) : "" }] : [])).sort((a, b) => a.from.localeCompare(b.from)).slice(0, 40);
+}
+export function cleanZones(raw: unknown): Zone[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as Record<string, unknown>[]).flatMap((z) => {
+    const name = text(z?.name, 40);
+    const postcodes = cleanDelivery(z?.postcodes) ?? [];
+    if (!name || !postcodes.length) return [];
+    const money = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 500 ? Math.round(v * 100) / 100 : null);
+    return [{ name, postcodes, price: money(z.price), freeOver: money(z.freeOver) }];
+  }).slice(0, 6);
+}
 export function cleanLog(raw: unknown): LogEntry[] {
   if (!Array.isArray(raw)) return [];
   return (raw as Record<string, unknown>[]).flatMap((e) => (typeof e?.at === "string" && typeof e?.who === "string" && typeof e?.what === "string" ? [{ at: e.at.slice(0, 30), who: e.who.slice(0, 40), what: e.what.slice(0, 160) }] : [])).slice(0, 100);
@@ -75,11 +95,33 @@ export async function logChange(who: string, what: string): Promise<void> {
     console.error("log failed", e);
   }
 }
-export async function getHours(): Promise<DayHours[]> {
+/** The usual week, as the owners set it. For the owners form only. */
+export async function getWeeklyHours(): Promise<DayHours[]> {
   return (await getSettings()).hours ?? DEFAULT_HOURS;
 }
+/** What the public sees: the usual week with any special day in the next 7 days swapped in. */
+export async function getHours(): Promise<DayHours[]> {
+  const s = await getSettings();
+  return applySpecial(s.hours ?? DEFAULT_HOURS, s.special, londonDate());
+}
+/** Blocked ranges that have not finished yet. */
+export async function getBlocked(): Promise<Blocked[]> {
+  const today = londonDate();
+  return (await getSettings()).blocked.filter((b) => b.to >= today);
+}
+/** Special days that have not passed yet. */
+export async function getSpecial(): Promise<Special[]> {
+  const today = londonDate();
+  return (await getSettings()).special.filter((x) => x.date >= today);
+}
+export async function getZones(): Promise<Zone[]> {
+  return (await getSettings()).zones;
+}
+/** Every postcode area the shop delivers to: the areas in the priced zones if there are any, otherwise the plain list. */
 export async function getDeliveryPostcodes(): Promise<string[]> {
-  return (await getSettings()).delivery ?? DELIVERY_POSTCODES;
+  const s = await getSettings();
+  if (s.zones.length) return [...new Set(s.zones.flatMap((z) => z.postcodes))];
+  return s.delivery ?? DELIVERY_POSTCODES;
 }
 
 /** The tap list: the owners' own list once they have saved one, otherwise the supplied tap guide. */
@@ -92,7 +134,7 @@ export async function getTaps(): Promise<Tap[]> {
 export function clean(raw: unknown): Settings {
   const d = defaults();
   if (!raw || typeof raw !== "object") return d;
-  const r = raw as { banner?: unknown; log?: unknown; hours?: unknown; delivery?: unknown; taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
+  const r = raw as { banner?: unknown; blocked?: unknown; special?: unknown; zones?: unknown; log?: unknown; hours?: unknown; delivery?: unknown; taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
   const c = r.contact || {};
   const mail = (v: unknown) => { const t = text(v, 120); return t && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(t) ? t : null; };
   const link = (v: unknown) => { const t = text(v, 200); return t && /^https:\/\//.test(t) ? t : null; };
@@ -106,10 +148,12 @@ export function clean(raw: unknown): Settings {
         return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined, logo: logo && /^\/api\/sponsor-logo\/[a-f0-9]{16}$/.test(logo) ? logo : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail), socials: cleanSocials(c.socials) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), log: cleanLog(r.log) };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail), socials: cleanSocials(c.socials) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), blocked: cleanBlocked(r.blocked), special: cleanSpecial(r.special), zones: cleanZones(r.zones), log: cleanLog(r.log) };
 }
 
 const TTL = 60_000;
+/** True when the last read from Shopify failed. A save right after would write defaults over the owners' real settings, so it is refused. */
+const readState = globalThis as unknown as { __joSettingsReadFailed?: boolean };
 const cache = globalThis as unknown as { __joSettingsCache?: { at: number; value: Settings } };
 
 /** Read once a minute at most, so busy pages and the public hours and delivery lookups do not each call Shopify. */
@@ -117,7 +161,7 @@ export async function getSettings(): Promise<Settings> {
   const hit = cache.__joSettingsCache;
   if (hit && Date.now() - hit.at < TTL) return hit.value;
   const value = await readSettings();
-  if (hireBackend() === "shopify") cache.__joSettingsCache = { at: Date.now(), value };
+  if (hireBackend() === "shopify" && !readState.__joSettingsReadFailed) cache.__joSettingsCache = { at: Date.now(), value };
   return value;
 }
 
@@ -126,9 +170,11 @@ async function readSettings(): Promise<Settings> {
     try {
       const d = await admin<{ shop: { metafield: { value: string } | null } }>(`query($ns: String!, $k: String!) { shop { metafield(namespace: $ns, key: $k) { value } } }`, { ns: NS, k: KEY });
       const v = d.shop.metafield?.value;
+      readState.__joSettingsReadFailed = false;
       return v ? clean(JSON.parse(v)) : defaults();
     } catch (e) {
       console.error("settings read failed", e);
+      readState.__joSettingsReadFailed = true;
       return defaults();
     }
   }
@@ -136,6 +182,7 @@ async function readSettings(): Promise<Settings> {
 }
 
 export async function saveSettings(next: Settings): Promise<void> {
+  if (hireBackend() === "shopify" && readState.__joSettingsReadFailed) throw new Error("Could not read the current settings, so nothing was saved");
   const s = clean(next);
   cache.__joSettingsCache = undefined;
   if (hireBackend() === "shopify") {

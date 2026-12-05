@@ -108,6 +108,26 @@ async function deleteShopify(id: string): Promise<void> {
   await admin(`mutation($input: ProductDeleteInput!) { productDelete(input: $input) { userErrors { message } } }`, { input: { id } });
 }
 
+async function updateShopify(id: string, e: NewEvent): Promise<void> {
+  if (!id.startsWith("gid://shopify/Product/")) throw new Error("Not a product id");
+  const check = await admin<{ product: { productType: string; variants: { nodes: { id: string }[] } } | null }>(`query($id: ID!) { product(id: $id) { productType variants(first: 1) { nodes { id } } } }`, { id });
+  if (!check.product || check.product.productType.trim().toLowerCase() !== "event") throw new Error("Not an event");
+  const tags = [`date:${e.date}`, ...(e.time ? [`time:${e.time}`] : [])];
+  const r = await admin<{ productUpdate: { userErrors: { message: string }[] } }>(
+    `mutation($product: ProductUpdateInput!) { productUpdate(product: $product) { userErrors { message } } }`,
+    { product: { id, title: e.title, descriptionHtml: `<p>${esc(e.description)}</p>`, tags } },
+  );
+  if (r.productUpdate.userErrors.length) throw new Error("Shopify would not update the event");
+  const v = check.product.variants.nodes[0];
+  if (v) {
+    const p = await admin<{ productVariantsBulkUpdate: { userErrors: { message: string }[] } }>(
+      `mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $productId, variants: $variants) { userErrors { message } } }`,
+      { productId: id, variants: [{ id: v.id, price: e.price.toFixed(2) }] },
+    );
+    if (p.productVariantsBulkUpdate.userErrors.length) throw new Error("Shopify would not update the ticket price");
+  }
+}
+
 /* ---------- what the owners page uses ---------- */
 export async function listOwnerEvents(): Promise<OwnerEvent[]> {
   const list = eventsBackend() === "shopify" ? await listShopify() : mock();
@@ -133,4 +153,10 @@ export async function getPublicEvents(): Promise<{ events: ShopEvent[]; live: bo
     };
   }
   return getEvents();
+}
+
+export async function updateOwnerEvent(id: string, e: NewEvent): Promise<void> {
+  if (eventsBackend() === "shopify") { await updateShopify(id, e); return; }
+  const i = mock().findIndex((x) => x.id === id);
+  if (i >= 0) mock()[i] = { ...mock()[i], ...e };
 }

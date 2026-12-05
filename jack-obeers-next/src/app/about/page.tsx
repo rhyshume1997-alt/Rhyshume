@@ -18,6 +18,9 @@ export const metadata = pageMeta({
   path: "/about",
 });
 
+/** Michael asked (2 Dec 2026) for the photos of him alone to stay off the site until he sends a new one. Set to false when it arrives. */
+const HOLD_MICHAEL_PHOTOS = true;
+
 export default async function Page() {
   const catalogue = await getCatalogue();
   return (
@@ -34,7 +37,7 @@ export default async function Page() {
         <section className="cream about-more" style={{ background: "var(--cream)" }}>
           <div className="wrap">
             <ul className="photo-strip" aria-label="Photos of the shop and its owners">
-              {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop" }, { ...MICHAEL_AT_THE_FRIDGES, caption: "A selection of fridge stocked beers" }, { ...MICHAEL_AND_TANYA_SHOP, caption: "Michael and Tanya" }].map((p) => (
+              {[{ ...MICHAEL_OUTSIDE, caption: "Michael outside the shop", held: true }, { ...MICHAEL_AT_THE_FRIDGES, caption: "A selection of fridge stocked beers", held: true }, { ...MICHAEL_AND_TANYA_SHOP, caption: "Michael and Tanya", held: false }].filter((p) => !(HOLD_MICHAEL_PHOTOS && p.held)).map((p) => (
                 <li key={p.file}>
                   <Mount variant="a" caption={p.caption}><Image src={p.file} alt={p.alt} width={p.width} height={p.height} sizes="(max-width: 40rem) 100vw, 50vw" /></Mount>
                 </li>

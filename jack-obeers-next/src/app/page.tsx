@@ -13,6 +13,8 @@ import { ShopTiles } from "@/components/ShopTiles";
 import { rangeOf } from "@/lib/cards";
 import { BestSellers } from "@/components/BestSellers";
 import { checkoutOn, getBestSellers } from "@/lib/catalogue";
+import { FEATURED } from "@/lib/featured-events";
+import { SitIn } from "@/components/SitIn";
 import { BackBarHero, CinematicScenes } from "@/components/LookHeroes";
 import { isIndexable } from "@/lib/site";
 import { BehindHero } from "@/components/BehindHero";
@@ -25,14 +27,14 @@ import { XmasDecor, XmasKicker } from "@/components/XmasDecor";
 export const metadata = pageMeta({
   title: "Craft beer shop in Milngavie | Jack O’Beers and Deli",
   absoluteTitle: true,
-  description: "Independent craft beer, cider and wine shop in Milngavie. Fresh draught beer to take away, and a deli with pies and cheese. Open Wednesday to Monday, 11am to 7pm.",
+  description: "Specialist British beer shop and deli in Milngavie, with a small sit-in area for lunch and drinks. Fresh draught beer to take away, pies, cheese and charcuterie. Open Wednesday to Monday, 11am to 7pm.",
   path: "/",
 });
 
 export default async function Page() {
   const catalogue = await getCatalogue();
   const best = await getBestSellers(catalogue.all);
-  const preview = !isIndexable();
+  const preview = true; // the Behind the Counter design is the site on every deployment; only the look switch and notes are preview tools
   // On the live site the opening is the only hero and its title is the page's h1. On previews every look's hero is in the page, so only the default
   // (Behind the Counter) is a real h1 and the others are paragraphs that the look script promotes when they are the one in use (lib/look-script.ts).
   const Hero1 = preview ? "p" : "h1";
@@ -42,10 +44,11 @@ export default async function Page() {
   const homeEvents: HomeEvent[] = ev.events
     .filter((e): e is typeof e & { date: string } => !e.sample && !!e.date && e.date >= addDays(serverToday, -1))
     .map((e) => ({ handle: e.handle, title: e.title, description: e.description, image: e.image, price: e.price, date: e.date, time: e.time }));
+  for (const f of FEATURED) homeEvents.push({ handle: f.id, title: f.title, description: f.text, image: null, price: 0, date: f.start, end: f.end, when: f.when, href: f.href || "/events#" + f.id, time: null });
   const WEEK = <ThisWeek updates={weekly} events={homeEvents} serverToday={serverToday} />;
   const EVENTS = <EventsSection events={homeEvents} serverToday={serverToday} />;
   const STAGE = (
-    <section className="stage" aria-label="Opening"><div className="stage-in"><XmasDecor /><div className="arch logo-arch" aria-hidden="true"><div className="interior"><BgVideo loop={MEDIA.landing} className="enter" priority /><div className="interior-shade" /></div><div className="arch-logo"><div className="jack-charge" /></div><div className="doors"><div className="door l"><span /></div><div className="door r"><span /></div></div></div><div className="hero-copy"><XmasKicker /><p className="mono">Craft beer &middot; cider &middot; wine &middot; deli &middot; gifts</p><Hero1 className="big"><span className="w">Welcome,</span>{" "}<span className="acc"><span className="w">come</span>{" "}<span className="w">on</span>{" "}<span className="w">in.</span></span></Hero1><p className="lede">Independent British drink shop in Milngavie. Come in, have a look along the shelf, and take something good home to enjoy.</p><div className="btns"><a className="btn" href="#shelf" data-come-in="">Come in</a><a className="btn ghost" href="/drinks?c=beers">Shop beers</a></div><OpenNow variant="hero" /></div><aside className="hero-card" aria-label="Where we are"><OpenNow variant="card" /><p className="hc-addr"><b>13 Station Road</b>, Milngavie</p><ul><li>2 minutes from Milngavie station</li><li>200 m from the West Highland Way start</li></ul></aside><div className="counter" aria-hidden="true"></div><button type="button" className="open-skip">Skip</button><p className="scrollcue" aria-hidden="true">Scroll</p></div></section>
+    <section className="stage" aria-label="Opening"><div className="stage-in"><XmasDecor /><div className="arch logo-arch" aria-hidden="true"><div className="interior"><BgVideo loop={MEDIA.landing} className="enter" priority /><div className="interior-shade" /></div><div className="arch-logo"><div className="jack-charge" /></div><div className="doors"><div className="door l"><span /></div><div className="door r"><span /></div></div></div><div className="hero-copy"><XmasKicker /><p className="mono">Craft beer &middot; cider &middot; wine &middot; deli &middot; gifts</p><Hero1 className="big"><span className="w">Welcome,</span>{" "}<span className="acc"><span className="w">come</span>{" "}<span className="w">on</span>{" "}<span className="w">in.</span></span></Hero1><p className="lede">Specialist British beer shop and deli in Milngavie, with a small sit-in area. Come in for your lunch and a drink, or order food to take away.</p><div className="btns"><a className="btn" href="#shelf" data-come-in="">Come in</a><a className="btn ghost" href="/drinks?c=beers">Shop beers</a><a className="btn ghost" href="/menu">View menu</a></div><OpenNow variant="hero" /></div><aside className="hero-card" aria-label="Where we are"><OpenNow variant="card" /><p className="hc-addr"><b>13 Station Road</b>, Milngavie</p><ul><li>2 minutes from Milngavie station</li><li>200 m from the West Highland Way start</li></ul></aside><div className="counter" aria-hidden="true"></div><button type="button" className="open-skip">Skip</button><p className="scrollcue" aria-hidden="true">Scroll</p></div></section>
   );
   const TILES = <ShopTiles ranges={{ beer: rangeOf(catalogue.all, "beer"), cider: rangeOf(catalogue.all, "cider"), wine: rangeOf(catalogue.all, "wine") }} events={catalogue.all.filter((p) => p.category === "events").length} subs={catalogue.all.filter((p) => p.category === "subscriptions").length} checkoutOn={checkoutOn()} fancy={preview} />;
   const BEST = <BestSellers products={best} />;
@@ -53,7 +56,7 @@ export default async function Page() {
   const DELI = <DeliSection products={catalogue.all} />;
   const HAMP = <HampersSection products={catalogue.all} checkoutOn={checkoutOn()} />;
   const SERV = (
-    <section className="services" id="services" aria-labelledby="s-h"><div className="wrap"><p className="mono">However you like to shop</p><h2 className="h2" id="s-h">Collect it, <em>or we deliver.</em></h2><div className="svc"><details><summary><span className="no">01</span><span className="nm">Click &amp; collect</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Order online and pick it up from the shop at 13 Station Road, Wednesday to Monday, 11am to 7pm. The shop is closed on Tuesday.</p><p>Photo ID may be asked for when you collect alcohol.</p></div></details><details><summary><span className="no">02</span><span className="nm">Local delivery</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>We are setting up local delivery to Milngavie, Baljaffray and Strathblane.</p><p>Delivery days, times and charges will be confirmed before online ordering opens. The minimum order is &pound;35.</p></div></details><details><summary><span className="no">03</span><span className="nm">Members</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Members have their own area, and there is a beer club if you want to join. <a href="/draught-club">See the Draught Club</a> or <a href="/members">go to the members&rsquo; area</a>.</p></div></details></div></div></section>
+    <section className="services" id="services" aria-labelledby="s-h"><div className="wrap"><p className="mono">Getting your order</p><h2 className="h2" id="s-h">Collect it, or we'll deliver it.</h2><div className="svc"><details><summary><span className="no">01</span><span className="nm">Click &amp; collect</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Order online and pick it up from the shop at 13 Station Road, Wednesday to Monday, 11am to 7pm. The shop is closed on Tuesday.</p><p>Photo ID may be asked for when you collect alcohol.</p></div></details><details><summary><span className="no">02</span><span className="nm">Local delivery</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>We deliver locally to Milngavie, Baljaffray and Strathblane.</p><p>Delivery runs Wednesday to Monday, 2pm to 9pm, with last orders at 7pm, and costs £3.50. The minimum order is &pound;35.</p></div></details><details><summary><span className="no">03</span><span className="nm">Meal deal</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>A pie, charcuterie and any 3 drinks for &pound;35 each. We seat up to 8 inside, in two hour windows.</p><p><a href="/meal-deal">Book a table</a></p></div></details><details><summary><span className="no">04</span><span className="nm">Members</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Members have their own area, and there is a beer club if you want to join. <a href="/draught-club">See the Draught Club</a> or <a href="/members">go to the members&rsquo; area</a>.</p></div></details></div></div></section>
   );
   return (
     <>
@@ -61,10 +64,11 @@ export default async function Page() {
       <link rel="preload" as="image" href={MEDIA.landing.posterTall} media="(max-width: 832px)" fetchPriority="high" />
       <link rel="preload" as="image" href={MEDIA.landing.posterWide} media="(min-width: 833px)" fetchPriority="high" />
 <main id="main">
-      {preview && <><BackBarHero /><CinematicScenes /><BehindHero /></>}
+      {!isIndexable() && <><BackBarHero /><CinematicScenes /></>}<BehindHero />
       {preview ? (
         <>
           {STAGE}
+          <SitIn />
           {TILES}
           {WEEK}
           {BEST}

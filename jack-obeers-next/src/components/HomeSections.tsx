@@ -1,6 +1,6 @@
+import { LUNCH_DEAL } from "@/lib/menu";
 import Image from "next/image";
 import { Mount } from "@/components/Photo";
-import { isIndexable } from "@/lib/site";
 import { BgVideo } from "@/components/BgVideo";
 import { MEDIA } from "@/lib/media";
 import { DELI_CABINET, DELI_COUNTER } from "@/lib/photos";
@@ -35,13 +35,22 @@ export function DeliSection({ products }: { products: Product[] }) {
     <section className="deli" id="deli" aria-labelledby="deli-h">
       <div className="sec-bg" aria-hidden="true"><BgVideo loop={MEDIA.bgDeli} className="sec-video" /></div>
       <div className="wrap">
-        {!isIndexable() && (
+        {(
           <div className="deli-lead">
             <Mount variant="a" mat caption="Pies, cheese and charcuterie, over the counter"><Image src={DELI_COUNTER.file} alt={DELI_COUNTER.alt} width={DELI_COUNTER.width} height={DELI_COUNTER.height} sizes="(max-width: 53rem) 100vw, 36vw" /></Mount>
           </div>
         )}
         <p className="mono">The deli counter</p>
-        <h2 className="h2" id="deli-h">Good things to eat, <em>next to the beer.</em></h2>
+        <h2 className="h2" id="deli-h">Pies, cheese and charcuterie.</h2>
+        <div className="deli-extra">
+          <p className="lede">There's a small sit-in area next to the shop, so you can have your lunch and a drink here or take it away. The menu's the same either way.</p>
+          <ul className="deli-offers">
+            <li>{LUNCH_DEAL.price} lunch deal, every day: {LUNCH_DEAL.what}.</li>
+            <li>Our Jarvis Pickle pies are £6.95 hot and £5.95 cold.</li>
+            <li>We stock gin from Isle of Cumbrae Distillery, in the shop.</li>
+          </ul>
+          <p><a className="btn" href="/menu">View menu</a> <a className="btn ghost on-cream" href="/christmas-functions">Christmas functions, £35 a head</a></p>
+        </div>
         <ul className="deli-list">
           {items.map((it) => (
             <li key={it.key} className="deli-item">

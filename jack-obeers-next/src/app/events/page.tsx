@@ -12,6 +12,7 @@ import { turnstileSiteKey } from "@/lib/turnstile";
 import { SHOP } from "@/lib/brand";
 import { AddToBasket } from "@/components/AddToBasket";
 import { stockOf } from "@/lib/cards";
+import { FEATURED } from "@/lib/featured-events";
 
 export const metadata = pageMeta({ title: "Events at the shop, Milngavie", description: "Events at Jack O’Beers and Deli, Milngavie, and how to get a ticket. We supplied the bar for 1,500 people at an England match screening at Ilkley Brewery.", path: "/events" });
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ function when(date: string | null, time: string | null): string {
   const day = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return time ? `${day}, ${time}` : day;
 }
+
 
 export default async function Page() {
   const [catalogue, ev] = await Promise.all([getCatalogue(), getPublicEvents()]);
@@ -37,11 +39,22 @@ export default async function Page() {
         <section className="page-top">
           <div className="wrap">
             <p className="mono">What&rsquo;s on</p>
-            <h1 className="h2">Events at the shop, <em>and how to get a ticket.</em></h1>
+            <h1 className="h2">Events at the shop</h1>
           </div>
         </section>
         <section className="cream page-pad" style={{ background: "var(--cream)", paddingTop: "3rem" }}>
           <div className="wrap">
+            <ul className="events">
+              {FEATURED.filter((f) => f.end >= today).map((f) => (
+                <li key={f.id} id={f.id} className="hcard event">
+                  <p className="mono">Event</p>
+                  <h2 className="h3">{f.title}</h2>
+                  <p className="when">{f.when}</p>
+                  <p>{f.text}</p>
+                  {f.href ? <p className="hamper-btns"><a className="btn dk" href={f.href}>{f.cta}</a></p> : null}
+                </li>
+              ))}
+            </ul>
             {upcoming.length === 0 ? (
               <div className="events-empty">
                 <h2 className="h3">Events coming soon</h2>

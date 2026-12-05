@@ -4,9 +4,11 @@ import { revalidatePath } from "next/cache";
 import { guardForm, visitorIp } from "@/lib/antispam";
 import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks } from "@/lib/sanitize";
 import { londonDate } from "@/lib/london";
-import { checkRequest } from "@/lib/hire";
+import { blockedDays, checkRequest, eachDay } from "@/lib/hire";
+import { getBlocked } from "@/lib/settings-store";
 import { createBooking, listBookings, refOf } from "@/lib/hire-store";
 import { notifyOwners } from "@/lib/notify";
+import { hireReceived } from "@/lib/emails";
 
 export type HireState = { ok?: boolean; error?: string; ref?: string } | undefined;
 
@@ -28,12 +30,15 @@ export async function requestHire(_prev: HireState, form: FormData): Promise<Hir
   const existing = await listBookings();
   const problem = checkRequest(input, londonDate(), existing);
   if (problem) return { error: problem };
+  const off = new Set(blockedDays(await getBlocked().catch(() => [])));
+  if (eachDay(input.start, input.end).some((d) => off.has(d))) return { error: "Sorry, we cannot hire the keezer out on one of those days. Please choose different dates, or call the shop." };
   try {
     const id = await createBooking({
       name: input.name, email: input.email as string, phone: input.phone, start: input.start, end: input.end,
       mode: input.mode as "deliver" | "collect", address: input.mode === "deliver" ? input.address : "", notes, pints: null, settled: null,
     });
     await notifyOwners(`Keezer hire request ${refOf(id)}: ${input.start} to ${input.end}`, [`${input.name}`, `${input.email}  ${input.phone}`, `${input.start} to ${input.end}`, input.mode === "deliver" ? `Deliver to: ${input.address}` : "Collects from the shop", notes ? `Notes: ${notes}` : "", "", "Confirm or decline it on the owners page: /owners"].filter(Boolean).join("\n"), input.email as string);
+    await hireReceived({ id, name: input.name, email: input.email as string, phone: input.phone, start: input.start, end: input.end, mode: input.mode as "deliver" | "collect", address: input.mode === "deliver" ? input.address : "", notes, status: "requested", createdAt: new Date().toISOString() }, id);
     revalidatePath("/keezer-hire");
     revalidatePath("/owners");
     return { ok: true, ref: refOf(id) };

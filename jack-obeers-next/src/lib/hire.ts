@@ -57,6 +57,8 @@ export type HireBooking = {
   pints?: number | null;
   /** The final amount worked out when it was settled, in pounds. */
   settled?: number | null;
+  /** Set once the day-before reminder has gone, so it is never sent twice. */
+  reminded?: boolean;
 };
 
 /** Statuses that keep a keezer for those dates. A request holds the dates until the shop answers, so two people cannot ask for the same days. */
@@ -104,6 +106,11 @@ export function heldCount(bookings: HireBooking[]): Map<string, number> {
 /** The dates with no keezer left, for the calendar. */
 export function fullDays(bookings: HireBooking[], keezers: number = HIRE.keezers): string[] {
   return [...heldCount(bookings)].filter(([, n]) => n >= keezers).map(([d]) => d).sort();
+}
+
+/** Every day inside the blocked ranges (days the shop cannot hire the keezer out: holidays, away). */
+export function blockedDays(ranges: { from: string; to: string }[]): string[] {
+  return ranges.flatMap((r) => eachDay(r.from, r.to));
 }
 
 export type HireInput = { start: string; end: string; mode: string; name: string; email: string | null; phone: string; address: string };

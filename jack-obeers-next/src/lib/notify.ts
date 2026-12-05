@@ -76,6 +76,47 @@ export async function sendMail(to: string, subject: string, body: string, replyT
   return deliver(to, subject, body, replyTo);
 }
 
+/**
+ * Sends many separate emails (the newsletter). Through Resend that is 100 per request, so a few hundred people takes seconds.
+ * If a batch is refused (one bad address spoils a whole batch), that batch is retried one by one so everyone else still gets theirs.
+ * Through the shop mailbox it goes one at a time, slowly. Returns how many went.
+ */
+export function maxPerSend(): number {
+  return smtpReady() ? 200 : 2000;
+}
+
+export async function sendMany(items: { to: string; subject: string; body: string }[], replyTo?: string): Promise<number> {
+  if (!mailReady()) return 0;
+  let sent = 0;
+  if (!smtpReady()) {
+    for (let i = 0; i < items.length; i += 100) {
+      const chunk = items.slice(i, i + 100);
+      try {
+        const res = await fetch("https://api.resend.com/emails/batch", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify(chunk.map((m) => ({ from: process.env.NOTIFY_FROM, to: [m.to], subject: clean(m.subject), text: m.body.slice(0, 4000), ...(replyTo ? { reply_to: replyTo } : {}) }))),
+          cache: "no-store",
+        });
+        if (res.ok) { sent += chunk.length; continue; }
+        console.error("batch mail refused", res.status);
+      } catch (e) {
+        console.error("batch mail failed", e);
+      }
+      for (const m of chunk) {
+        if (await deliver(m.to, m.subject, m.body, replyTo)) sent++;
+        await new Promise((r) => setTimeout(r, 550));
+      }
+    }
+    return sent;
+  }
+  for (const m of items) {
+    if (await deliver(m.to, m.subject, m.body, replyTo)) sent++;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return sent;
+}
+
 /** How the site sends email, for the owners page status panel. */
 export function mailRoute(): "mailbox" | "resend" | "off" {
   return smtpReady() ? "mailbox" : resendReady() ? "resend" : "off";

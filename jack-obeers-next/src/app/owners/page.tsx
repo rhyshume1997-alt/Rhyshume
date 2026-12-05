@@ -2,17 +2,21 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
-import { deleteEvent, logout, logPints, savePrices, setHireStatus } from "./actions";
+import { deleteEvent, deleteHire, deleteMealBooking, deleteSantaBooking, logout, logPints, removeBlocked, removeSpecial, savePrices, setHireStatus } from "./actions";
 import { getSettings } from "@/lib/settings-store";
 import { notifyReady } from "@/lib/notify";
 import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
-import { prettyDate } from "@/lib/london";
+import { londonDate, prettyDate } from "@/lib/london";
+import { listMeals } from "@/lib/meal-store";
+import { listSanta } from "@/lib/santa-store";
+import { SANTA, santaSlotLabel, santaTotal } from "@/lib/santa";
+import { slotLabel } from "@/lib/meal";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, DeliveryForm, ResetButton, BannerForm, AskRhysForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
 import { mailRoute } from "@/lib/notify";
-import { getContact, getDeliveryPostcodes, getHours, getTaps } from "@/lib/settings-store";
+import { getBlocked, getContact, getDeliveryPostcodes, getSpecial, getTaps, getWeeklyHours, getZones } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listProducts, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
 import { audienceOf } from "@/lib/offers";
@@ -49,8 +53,13 @@ export default async function Page() {
     try { report = await customerReport(); } catch (e) { console.error("customer report failed", e); reportError = true; }
   }
   const contact = await getContact().catch(() => null);
-  const hoursList = await getHours().catch(() => []);
+  const hoursList = await getWeeklyHours().catch(() => []);
+  const blockedList = owner && !mustChange ? await getBlocked().catch(() => []) : [];
+  const specialList = owner && !mustChange ? await getSpecial().catch(() => []) : [];
   const deliveryList = await getDeliveryPostcodes().catch(() => []);
+  const zoneList = await getZones().catch(() => []);
+  const santa = (await listSanta().catch(() => [])).filter((m) => m.date >= londonDate());
+  const meals = (await listMeals().catch(() => [])).filter((m) => m.date >= londonDate());
   const banner = settings?.banner ?? null;
   const changeLog = owner && !owner.demo ? settings?.log ?? [] : [];
   const route = mailRoute();
@@ -114,7 +123,7 @@ export default async function Page() {
                 <nav className="own-jump" aria-label="Jump to a section">
                   <p><b>Jump to</b></p>
                   <ul>
-                    <li><a href="#add-an-event">Events</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
+                    <li><a href="#add-an-event">Events</a></li><li><a href="#meal-deal">Meal deal</a></li><li><a href="#santa-lunch">Santa lunch</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
                     <li><a href="#message-across-the-top-of-the-site">Top banner</a></li><li><a href="#contact-details-and-links">Contact and links</a></li><li><a href="#opening-hours">Opening hours</a></li><li><a href="#delivery-areas">Delivery</a></li><li><a href="#what-is-on-tap">On tap</a></li>
                     <li><a href="#newsletter">Newsletter</a></li><li><a href="#draught-club-members">Members</a></li><li><a href="#member-offers">Offers</a></li><li><a href="#where-your-customers-live">Customers</a></li>
                     <li><a href="#ask-rhys-for-a-change">Ask Rhys</a></li><li><a href="#what-has-been-changed">Changes made</a></li><li><a href="#change-my-password">Password</a></li>
@@ -135,11 +144,54 @@ export default async function Page() {
                           <small>{when(e.date, e.time)} · {e.price > 0 ? `£${e.price.toFixed(2)} a ticket` : "free"}</small>
                         </div>
                         <details>
+                          <summary>Edit</summary>
+                          <EventEditForm ev={e} />
+                        </details>
+                        <details>
                           <summary>Delete</summary>
                           <form action={deleteEvent}>
                             <input type="hidden" name="id" value={e.id} />
                             <p>Delete &ldquo;{e.title}&rdquo;? It comes off the website straight away.</p>
                             <button className="btn dk sm" type="submit">Yes, delete it</button>
+                          </form>
+                        </details>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <h2 className="h3" id="meal-deal">Meal deal tables</h2>
+                {meals.length === 0 ? <p className="note-s">No meal deal tables booked yet.</p> : (
+                  <ul className="own-list">
+                    {meals.map((m) => (
+                      <li key={m.id}>
+                        <b>{prettyDate(m.date)}, {slotLabel(m.slot)}</b>, {m.people} {m.people === 1 ? "person" : "people"}<br />
+                        {m.name}, {m.email}, {m.phone}{m.notes ? <><br />Notes: {m.notes}</> : null}
+                        <details style={{ marginTop: ".4rem" }}>
+                          <summary>Cancel this table</summary>
+                          <form action={deleteMealBooking}>
+                            <input type="hidden" name="id" value={m.id} />
+                            <p>Cancel it for good? The customer is not told, so ring or email them.</p>
+                            <button className="btn dk sm" type="submit">Yes, cancel it</button>
+                          </form>
+                        </details>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <h2 className="h3" id="santa-lunch">Santa lunch bookings</h2>
+                {santa.length === 0 ? <p className="note-s">No Santa lunch requests yet.</p> : (
+                  <ul className="own-list">
+                    {santa.map((m) => (
+                      <li key={m.id}>
+                        <b>{prettyDate(m.date)}, {santaSlotLabel(m.slot)}</b>, £{santaTotal(m.qty).toFixed(2)} NOT YET PAID<br />
+                        {SANTA.tickets.filter((t) => m.qty[t.key] > 0).map((t) => `${m.qty[t.key]} x ${t.name}`).join(", ")}<br />
+                        {m.name}, {m.email}, {m.phone}{m.notes ? <><br />Notes: {m.notes}</> : null}
+                        <details style={{ marginTop: ".4rem" }}>
+                          <summary>Cancel this booking</summary>
+                          <form action={deleteSantaBooking}>
+                            <input type="hidden" name="id" value={m.id} />
+                            <p>Cancel it for good? The customer is not told, so ring or email them.</p>
+                            <button className="btn dk sm" type="submit">Yes, cancel it</button>
                           </form>
                         </details>
                       </li>
@@ -162,6 +214,26 @@ export default async function Page() {
                   <button className="btn" type="submit">Save prices</button>
                   <p className="note-s">Leave a box empty if the price is not decided. The website then says it is agreed when we reply.</p>
                 </form>
+                <h3 className="h4" id="days-we-cannot-hire">Days we cannot hire</h3>
+                <p className="note-s">Holiday, away, or the keezer is needed for something else. These days are crossed out on the website calendar and nobody can ask for them.</p>
+                {blockedList.length > 0 && (
+                  <ul className="own-list">
+                    {blockedList.map((b) => (
+                      <li key={b.from + b.to}>
+                        <div><b>{b.from === b.to ? prettyDate(b.from) : `${prettyDate(b.from)} to ${prettyDate(b.to)}`}</b>{b.note ? <><br /><small>{b.note}</small></> : null}</div>
+                        <form action={removeBlocked}>
+                          <input type="hidden" name="from" value={b.from} /><input type="hidden" name="to" value={b.to} />
+                          <button className="btn dk sm" type="submit">Open these days again</button>
+                        </form>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <BlockedForm />
+                <h3 className="h4" id="add-a-phone-booking">Add a booking taken by phone</h3>
+                <p className="note-s">For someone who rang or came in. It is confirmed straight away and holds the dates so nobody else can book them.</p>
+                <PhoneBookingForm />
+                <h3 className="h4">Hire requests and bookings</h3>
                 {hires.length === 0 ? <p>No hire requests yet.</p> : (
                   <ul className="own-list">
                     {hires.map((b) => {
@@ -174,7 +246,7 @@ export default async function Page() {
                             <br />
                             <small>{prettyDate(b.start)} to {prettyDate(b.end)} · {b.mode === "deliver" ? `deliver to ${b.address}` : "collects from shop"} · ref {refOf(b.id)}</small>
                             <br />
-                            <small><a href={`mailto:${b.email}`}>{b.email}</a> · <a href={`tel:${b.phone}`}>{b.phone}</a>{b.notes ? ` · ${b.notes}` : ""}</small>
+                            <small>{b.email ? <a href={`mailto:${b.email}`}>{b.email}</a> : "no email"} · {b.phone ? <a href={`tel:${b.phone}`}>{b.phone}</a> : "no phone"}{b.notes ? ` · ${b.notes}` : ""}</small>
                             {bill && (
                               <small style={{ display: "block", marginTop: ".4rem" }}>
                                 {bill.lines.map((l) => `${l.label}: ${l.amount === null ? "price not set" : `£${l.amount.toFixed(2)}`}`).join(" · ")}
@@ -189,6 +261,20 @@ export default async function Page() {
                                 <button className="btn dk sm" type="submit">{text}</button>
                               </form>
                             ))}
+                            {(b.status === "requested" || b.status === "confirmed") && (
+                              <details style={{ marginTop: ".4rem" }}>
+                                <summary>Change the dates</summary>
+                                <ChangeDatesForm id={b.id} start={b.start} end={b.end} hasEmail={!!b.email} />
+                              </details>
+                            )}
+                            <details style={{ marginTop: ".4rem" }}>
+                              <summary>Delete this booking</summary>
+                              <form action={deleteHire}>
+                                <input type="hidden" name="id" value={b.id} />
+                                <p>Delete it for good? The customer is not told. To tell them, use Decline or Cancel instead.</p>
+                                <button className="btn dk sm" type="submit">Yes, delete it</button>
+                              </form>
+                            </details>
                             {(b.status === "collected" || b.status === "completed") && (
                               <form action={logPints} style={{ marginTop: ".4rem" }}>
                                 <input type="hidden" name="id" value={b.id} />
@@ -233,9 +319,25 @@ export default async function Page() {
                 <p className="note-s">These show on the website and decide the &ldquo;Open now&rdquo; badge. Tick Closed for a day the shop is shut. Change them for Christmas or bank holidays, then change them back.</p>
                 <HoursForm hours={hoursList} />
                 <ResetButton section="hours" />
+                <h3 className="h4" id="special-days">Christmas, bank holidays and one-off days</h3>
+                <p className="note-s">Add a day that is different from the usual week. The website shows it in the 7 days before, and it drops off by itself afterwards, so there is nothing to change back.</p>
+                {specialList.length > 0 && (
+                  <ul className="own-list">
+                    {specialList.map((x) => (
+                      <li key={x.date}>
+                        <div><b>{prettyDate(x.date)}</b><br /><small>{x.from && x.to ? `${x.from} to ${x.to}` : "Closed"}{x.note ? ` · ${x.note}` : ""}</small></div>
+                        <form action={removeSpecial}>
+                          <input type="hidden" name="date" value={x.date} />
+                          <button className="btn dk sm" type="submit">Remove</button>
+                        </form>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <SpecialForm />
                 <h2 className="h3" id="delivery-areas">Delivery areas</h2>
                 <p className="note-s">Customers can type their postcode in the basket to see if you deliver. Write G62 for a whole area, G62 8 for part of it, or a full postcode. This is a guide: Shopify&rsquo;s own delivery settings decide what checkout accepts, so keep them matching.</p>
-                <DeliveryForm postcodes={deliveryList} />
+                <ZonesForm zones={zoneList} fallback={deliveryList} />
                 <ResetButton section="delivery" />
                 <h2 className="h3" id="what-is-on-tap">What is on tap</h2>
                 <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Open a tap to change it. Use Delete for a keg that has finished.</p>

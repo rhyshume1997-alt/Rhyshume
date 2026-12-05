@@ -80,6 +80,7 @@ const attrs = (b: Omit<HireBooking, "id" | "createdAt">): Attr[] => [
   { key: "hire_notes", value: b.notes },
   { key: "hire_pints", value: b.pints == null ? "" : String(b.pints) },
   { key: "hire_settled", value: b.settled == null ? "" : String(b.settled) },
+  { key: "hire_reminded", value: b.reminded ? "yes" : "" },
 ];
 
 function fromNode(n: DraftNode): HireBooking {
@@ -100,6 +101,7 @@ function fromNode(n: DraftNode): HireBooking {
     createdAt: n.createdAt,
     pints: pints === "" ? null : Number(pints),
     settled: settled === "" ? null : Number(settled),
+    reminded: a("hire_reminded") === "yes",
   };
 }
 
@@ -116,7 +118,7 @@ async function createShopify(b: Omit<HireBooking, "id" | "createdAt">): Promise<
     `mutation($input: DraftOrderInput!) { draftOrderCreate(input: $input) { draftOrder { id } userErrors { message } } }`,
     {
       input: {
-        email: b.email,
+        ...(b.email ? { email: b.email } : {}),
         tags: [TAG],
         note: `Keezer hire ${b.start} to ${b.end}, ${b.mode === "deliver" ? "delivery" : "collection"}. Asked for on the website. Nothing has been charged.`,
         customAttributes: attrs(b),
@@ -133,9 +135,21 @@ async function updateShopify(id: string, b: HireBooking): Promise<void> {
   if (!id.startsWith("gid://shopify/DraftOrder/")) throw new Error("Not a draft order id");
   const d = await admin<{ draftOrderUpdate: { userErrors: { message: string }[] } }>(
     `mutation($id: ID!, $input: DraftOrderInput!) { draftOrderUpdate(id: $id, input: $input) { userErrors { message } } }`,
-    { id, input: { customAttributes: attrs(b), tags: [TAG] } },
+    { id, input: { customAttributes: attrs(b), tags: [TAG], note: `Keezer hire ${b.start} to ${b.end}, ${b.mode === "deliver" ? "delivery" : "collection"}. Nothing has been charged on the website.` } },
   );
   if (d.draftOrderUpdate.userErrors.length) throw new Error("Shopify would not update the booking");
+}
+
+async function deleteShopify(id: string): Promise<void> {
+  if (!id.startsWith("gid://shopify/DraftOrder/")) throw new Error("Not a draft order id");
+  // only ever remove a keezer booking, so a wrong id can never delete someone's real order
+  const c = await admin<{ draftOrder: { tags: string[] } | null }>(`query($id: ID!) { draftOrder(id: $id) { tags } }`, { id });
+  if (!c.draftOrder || !c.draftOrder.tags.includes(TAG)) throw new Error("Not a keezer booking");
+  const d = await admin<{ draftOrderDelete: { userErrors: { message: string }[] } }>(
+    `mutation($input: DraftOrderDeleteInput!) { draftOrderDelete(input: $input) { userErrors { message } } }`,
+    { input: { id } },
+  );
+  if (d.draftOrderDelete.userErrors.length) throw new Error("Shopify would not delete the booking");
 }
 
 /* ---------- what the site uses ---------- */
@@ -150,21 +164,28 @@ export async function publicBookings(): Promise<HireBooking[]> {
   return all.map((b) => ({ ...b, name: "", email: "", phone: "", address: "", notes: "" }));
 }
 
-export async function createBooking(b: Omit<HireBooking, "id" | "createdAt" | "status">): Promise<string> {
-  const full = { ...b, status: "requested" as HireStatus };
+export async function createBooking(b: Omit<HireBooking, "id" | "createdAt" | "status">, status: HireStatus = "requested"): Promise<string> {
+  const full = { ...b, status };
   if (hireBackend() === "shopify") return createShopify(full);
   const id = "hire-" + Math.random().toString(36).slice(2, 10);
   mock().push({ ...full, id, createdAt: new Date().toISOString() });
   return id;
 }
 
-export async function updateBooking(id: string, patch: Partial<Pick<HireBooking, "status" | "pints" | "settled">>): Promise<void> {
+export async function updateBooking(id: string, patch: Partial<Pick<HireBooking, "status" | "pints" | "settled" | "reminded" | "start" | "end">>): Promise<void> {
   const current = (await listBookings()).find((x) => x.id === id);
   if (!current) throw new Error("No such booking");
   const next = { ...current, ...patch };
   if (hireBackend() === "shopify") { await updateShopify(id, next); return; }
   const i = mock().findIndex((x) => x.id === id);
   if (i >= 0) mock()[i] = next;
+}
+
+/** Removes a booking for good (a test, or one entered by mistake). Cancel or decline instead when the customer should be told. */
+export async function deleteBooking(id: string): Promise<void> {
+  if (hireBackend() === "shopify") { await deleteShopify(id); return; }
+  const i = mock().findIndex((x) => x.id === id);
+  if (i >= 0) mock().splice(i, 1);
 }
 
 /** A short reference for the customer. */

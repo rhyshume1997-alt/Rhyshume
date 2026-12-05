@@ -3,8 +3,8 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { HireBooking } from "@/components/HireBooking";
-import { HIRE, fullDays } from "@/lib/hire";
-import { getSettings } from "@/lib/settings-store";
+import { HIRE, blockedDays, fullDays } from "@/lib/hire";
+import { getBlocked, getSettings } from "@/lib/settings-store";
 import { publicBookings } from "@/lib/hire-store";
 import { addDays, londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
@@ -18,7 +18,8 @@ export default async function Page() {
   const today = londonDate();
   let taken: Awaited<ReturnType<typeof publicBookings>> = [];
   try { taken = await publicBookings(); } catch (e) { console.error("keezer-hire: could not read bookings", e); }
-  const full = fullDays(taken);
+  const blocked = await getBlocked().catch(() => []);
+  const full = [...new Set([...fullDays(taken), ...blockedDays(blocked)])].sort();
   const price = (await getSettings()).hire;
   return (
     <>
@@ -27,8 +28,8 @@ export default async function Page() {
         <section className="page-top">
           <div className="wrap">
             <p className="mono">Parties and events</p>
-            <h1 className="h2">Keezer hire, <em>draught beer at your do.</em></h1>
-            <p className="lede">A keezer is a freezer turned into a beer tap. We bring it to you before your date, you pour what you like, and we collect it afterwards. You pay for the beer you actually pour.</p>
+            <h1 className="h2">Hire a keezer for your party</h1>
+            <p className="lede">A keezer is a freezer turned into a beer tap. It has two taps, and you can pick any beer from our wall. We bring it to you before your date, you pour what you like, and we collect it afterwards. You only pay for the beer you actually pour.</p>
           </div>
         </section>
         <section className="cream" style={{ background: "var(--cream)", paddingTop: "3rem" }}>

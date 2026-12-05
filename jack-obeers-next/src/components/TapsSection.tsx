@@ -4,7 +4,6 @@ import { Seal } from "@/components/Seal";
 import { Frame } from "@/components/Frame";
 import { KegBlurb } from "@/components/KegBlurb";
 import { MEDIA } from "@/lib/media";
-import { isIndexable } from "@/lib/site";
 import { TAP_WALL_FULL } from "@/lib/photos";
 
 const CLIPS = [
@@ -18,8 +17,8 @@ const CLIPS = [
  */
 export function TapsSection() {
   return (
-    <section className="taps" id="taps" {...(isIndexable() ? { "aria-labelledby": "tp-h" } : { "aria-label": "From keg to bottle: the tap wall" })}>
-      {!isIndexable() && (
+    <section className="taps" id="taps" aria-label="From keg to bottle: the tap wall">
+      {(
         <div className="taps-cine" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/media/photos/taps-numbered-close-2400.webp" alt="" width={2400} height={1800} loading="lazy" decoding="async" />
@@ -29,13 +28,13 @@ export function TapsSection() {
       <div className="taps-bg" aria-hidden="true">
         <BgVideo loop={MEDIA.bgTaps} className="taps-video" />
       </div>
-      {!isIndexable() && <KegToBottle />}
+      <KegToBottle />
       <div className="wrap taps-old">
         <div className="taps-grid">
           <div className="taps-copy">
             <p className="mono">From the tap wall</p>
             <h2 className="h2" id="tp-h">Keg fresh, <em>to take home.</em></h2>
-            <p className="lede">There are 23 taps on the wall. Beer, cider and wine are transferred into a 500ml or 1 litre bottle for you to take home.</p>
+            <p className="lede">There are 23 taps on the wall. Beer, cider and wine are transferred into a 500ml bottle for you to take home.</p>
           </div>
           <div className="taps-fig">
             <Seal />
@@ -72,7 +71,7 @@ function KegToBottle() {
     <div className="wrap taps-new">
       <header className="kb-head">
         <h2 className="kb-h" id="kb-h">From keg to bottle.</h2>
-        <p className="kb-intro">Good beer starts at the tap. Explore our 23 taps and we’ll fill your bottle fresh at the counter, ready to take home.</p>
+        <p className="kb-intro">We've got 23 taps on the wall. Pick what you fancy and we'll fill a bottle for you at the counter, fresh from the keg, to take home.</p>
       </header>
       <div className="kb-feature">
         <span className="kb-rail" aria-hidden="true"><i className="kb-collar" /><i className="kb-run" /><i className="kb-ferrule" /><i className="kb-drop" /></span>
@@ -84,10 +83,10 @@ function KegToBottle() {
         <figure className="kb-fig kb-b">
           <p className="kb-no"><b>02</b> The perfect pour</p>
           <div className="kb-frame"><BgVideo loop={MEDIA.pour} className="kb-video" /></div>
-          <figcaption>A good beer deserves a good pour.</figcaption>
+          <figcaption>Fresh from the keg.</figcaption>
         </figure>
       </div>
-      <p className="kb-quote">Find something you fancy on the tap wall. We’ll take care of the bottle, so you can enjoy a fresh pour at home.</p>
+      <p className="kb-quote">Find something you fancy on the wall and we'll sort the bottle, so you can have a fresh pour at home.</p>
     </div>
   );
 }

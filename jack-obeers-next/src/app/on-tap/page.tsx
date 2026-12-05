@@ -37,7 +37,6 @@ export default async function Page() {
                     <p className="ot-price">
                       {t.p250 !== null && <span>{money(t.p250)} <small>250ml</small></span>}
                       {t.p500 !== null && <span>{money(t.p500)} <small>500ml</small></span>}
-                      {t.p1000 !== null && <span>{money(t.p1000)} <small>1 litre</small></span>}
                     </p>
                   </div>
                   <p className="ot-meta">

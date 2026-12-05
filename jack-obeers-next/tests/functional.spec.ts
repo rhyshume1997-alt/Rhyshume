@@ -114,7 +114,10 @@ test("postcode check: unconfigured until a list is supplied, never invents cover
   expect(checkPostcode("G6 3AB", list).status).toBe("not-listed"); // G6 is not G63
   expect(checkPostcode("G61 4XY", ["G6 1"]).status).toBe("not-listed"); // "G6 1" is sector 1 of G6, not the G61 district
   expect(checkPostcode("G6 1AB", ["G6 1"]).status).toBe("listed");
-  expect(DELIVERY_POSTCODES).toEqual(["G62 6", "G62 7", "G62 8", "G61 4", "G63 9"]); // proposed list, awaiting Michael's confirmation
+  expect(DELIVERY_POSTCODES.slice(0, 4)).toEqual(["G62 6", "G62 7", "G62 8", "G61 4"]); // proposed list, awaiting Michael's confirmation
+  expect(DELIVERY_POSTCODES).not.toContain("G63 9"); // the whole sector also holds Blanefield and Killearn, which Michael removed
+  expect(checkPostcode("G63 9DJ", DELIVERY_POSTCODES).status).toBe("listed"); // Kirkburn Road, Strathblane
+  expect(checkPostcode("G63 9HX", DELIVERY_POSTCODES).status).toBe("not-listed"); // Glasgow Road, Blanefield
   expect(checkPostcode("G62 8PG").status).toBe("listed");
   expect(checkPostcode("G1 1AA").status).toBe("not-listed");
 });
