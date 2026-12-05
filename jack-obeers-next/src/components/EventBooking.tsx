@@ -26,7 +26,8 @@ export type BookableEvent = {
 };
 
 export function EventBooking({ events }: { events: BookableEvent[] }) {
-  const [id, setId] = useState(events[0]?.id ?? "");
+  // Open on the first event that can be bought, so a ticket is one tap from the box; otherwise the first in the list.
+  const [id, setId] = useState((events.find((e) => e.handle && e.available) ?? events[0])?.id ?? "");
 
   // Links like /events#santa or /events#some-event choose that event.
   useEffect(() => {
