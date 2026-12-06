@@ -4,6 +4,7 @@ import { addDays, londonDate } from "@/lib/london";
 import { listBookings, updateBooking } from "@/lib/hire-store";
 import { hireReminder } from "@/lib/emails";
 import { mailReady } from "@/lib/notify";
+import { runMorning } from "@/lib/automations";
 
 /**
  * The daily reminder job. Vercel calls this once a morning (see vercel.json) and sends CRON_SECRET as a bearer token.
@@ -33,5 +34,7 @@ export async function GET(req: Request) {
     } else failed++;
   }
   console.log(`[cron] hire reminders for ${tomorrow}: sent ${sent}, failed ${failed}`);
-  return NextResponse.json({ ok: true, date: tomorrow, sent, failed });
+  const more = await runMorning().catch((e) => { console.error("morning automations failed", e); return null; });
+  console.log("[cron] morning automations", more);
+  return NextResponse.json({ ok: true, date: tomorrow, sent, failed, more });
 }

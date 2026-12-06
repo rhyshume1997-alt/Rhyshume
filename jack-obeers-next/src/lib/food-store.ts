@@ -46,20 +46,28 @@ export function describeLines(lines: FoodLine[]): string {
   return lines.map((l) => { const it = itemById(l.id)!; return `${l.qty} x ${it.name}${it.option ? ` (${it.option})` : ""}  ${money(it.pence * l.qty)}`; }).concat(`Total ${money(totalPence(lines))}`).join("\n");
 }
 
-export type FoodRow = FoodOrder & { id: string; paid: boolean; total: string; items: string };
-type ListNode = { id: string; email: string | null; status: string; totalPriceSet: { shopMoney: { amount: string } }; customAttributes: { key: string; value: string }[]; lineItems: { nodes: { title: string; quantity: number }[] } };
+export type FoodRow = FoodOrder & { id: string; paid: boolean; total: string; items: string; tags: string[]; payUrl: string | null };
+type ListNode = { id: string; email: string | null; status: string; tags: string[]; invoiceUrl: string | null; totalPriceSet: { shopMoney: { amount: string } }; customAttributes: { key: string; value: string }[]; lineItems: { nodes: { title: string; quantity: number }[] } };
 
 /** Food orders for the owners page, newest day first. A paid online order shows as paid because Shopify completes the draft when it is paid. */
 export async function listFood(): Promise<FoodRow[]> {
   if (hireBackend() !== "shopify") {
-    return mock().map((o) => ({ ...o, paid: false, total: money(totalPence(o.lines)), items: o.lines.map((l) => `${l.qty} x ${itemById(l.id)?.name || l.id}`).join(", ") }));
+    return mock().map((o) => ({ ...o, tags: [] as string[], payUrl: null, paid: false, total: money(totalPence(o.lines)), items: o.lines.map((l) => `${l.qty} x ${itemById(l.id)?.name || l.id}`).join(", ") }));
   }
   const d = await admin<{ draftOrders: { nodes: ListNode[] } }>(
-    `query($q: String!) { draftOrders(first: 100, query: $q, sortKey: UPDATED_AT, reverse: true) { nodes { id email status totalPriceSet { shopMoney { amount } } customAttributes { key value } lineItems(first: 30) { nodes { title quantity } } } } }`,
+    `query($q: String!) { draftOrders(first: 100, query: $q, sortKey: UPDATED_AT, reverse: true) { nodes { id email status tags invoiceUrl totalPriceSet { shopMoney { amount } } customAttributes { key value } lineItems(first: 30) { nodes { title quantity } } } } }`,
     { q: `tag:${TAG}` },
   );
   return d.draftOrders.nodes.map((n) => {
     const a = (k: string) => n.customAttributes.find((x) => x.key === k)?.value || "";
-    return { id: n.id, name: a("food_name"), email: n.email || "", phone: a("food_phone"), mode: a("food_mode"), pay: a("food_pay"), date: a("food_date"), time: a("food_time"), notes: a("food_notes"), lines: [], paid: n.status === "COMPLETED", total: `£${Number(n.totalPriceSet.shopMoney.amount).toFixed(2)}`, items: n.lineItems.nodes.map((l) => `${l.quantity} x ${l.title}`).join(", ") };
+    return { id: n.id, name: a("food_name"), email: n.email || "", phone: a("food_phone"), mode: a("food_mode"), pay: a("food_pay"), date: a("food_date"), time: a("food_time"), notes: a("food_notes"), lines: [], paid: n.status === "COMPLETED", tags: n.tags, payUrl: n.invoiceUrl, total: `£${Number(n.totalPriceSet.shopMoney.amount).toFixed(2)}`, items: n.lineItems.nodes.map((l) => `${l.quantity} x ${l.title}`).join(", ") };
   }).filter((o) => o.date).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+/** Marks a draft order with a tag, so an automatic email can never be sent twice for it. */
+export async function addDraftTag(id: string, tag: string): Promise<void> {
+  if (hireBackend() !== "shopify") return;
+  if (!id.startsWith("gid://shopify/DraftOrder/")) throw new Error("Not a draft order id");
+  const r = await admin<{ tagsAdd: { userErrors: { message: string }[] } }>(`mutation($id: ID!, $tags: [String!]!) { tagsAdd(id: $id, tags: $tags) { userErrors { message } } }`, { id, tags: [tag] });
+  if (r.tagsAdd.userErrors.length) throw new Error("Shopify would not tag the order");
 }

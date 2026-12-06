@@ -14,6 +14,8 @@ import { createMember, getOffers, newClaimCode, removeMember, saveOffers, setMem
 import { AUDIENCES, type Audience } from "@/lib/offers";
 import { listSubscribers, unsubscribeLink } from "@/lib/newsletter-store";
 import { pingIndexNow } from "@/lib/indexnow";
+import { listFood } from "@/lib/food-store";
+import { sendReady } from "@/lib/automations";
 import { createOwnerEvent, deleteOwnerEvent, updateOwnerEvent } from "@/lib/events-store";
 
 export type FormState = { ok?: boolean; error?: string; message?: string } | undefined;
@@ -873,4 +875,47 @@ export async function deleteSantaBooking(form: FormData): Promise<void> {
   }
   revalidatePath("/owners");
   redirect("/owners");
+}
+
+/** The "Food is ready" button: emails the customer once and marks the order. */
+export async function markFoodReady(form: FormData): Promise<void> {
+  const owner = await ownerOrLeave();
+  if (!rateLimit(`food:${owner.name}`, 60, 60_000).ok) redirect("/owners");
+  const id = String(form.get("id") || "");
+  try {
+    const f = id ? (await listFood()).find((x) => x.id === id) : undefined;
+    if (f && (await sendReady(f))) await logChange(owner.name, `Told ${f.name} their food is ready`);
+  } catch (e) { console.error("ready email failed", e); }
+  revalidatePath("/owners");
+  redirect("/owners");
+}
+
+/** "Email this week's taps": builds a short list from the taps on the site. The test button sends only to the owner's own email. */
+export async function sendTapsEmail(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await memberOwner();
+  if ("error" in o) return o;
+  if (!mailReady()) return { error: "Email is not switched on yet." };
+  if (!rateLimit(`taps-email:${o.name}`, 6, 60 * 60_000).ok) return { error: "Too many sends. Please wait an hour." };
+  const test = String(form.get("intent")) === "test";
+  try {
+    const taps = await getTaps();
+    if (!taps.length) return { error: "There are no taps listed to send." };
+    const price = (t: Tap) => [t.p250 ? `250ml £${t.p250.toFixed(2)}` : "", t.p500 ? `500ml £${t.p500.toFixed(2)}` : "", t.p1000 ? `1 litre £${t.p1000.toFixed(2)}` : ""].filter(Boolean).join(", ");
+    const text = ["Here is what is on the wall at Jack O'Beers this week:", "", ...taps.map((t) => `${t.name}${t.brewery ? `, ${t.brewery}` : ""}${t.style ? `, ${t.style}` : ""}${t.abv ? `, ${t.abv}%` : ""}${price(t) ? `. ${price(t)}` : ""}`), "", "Full list: https://jackobeers.com/on-tap", "Open Wednesday to Monday, 11am to 7pm. 13 Station Road, Milngavie."].join("
+");
+    const subject = "On tap this week at Jack O'Beers";
+    const to = test ? [{ id: "", email: ownerEmail(o.name) || "" }].filter((x) => x.email) : await listSubscribers();
+    if (!to.length) return { error: test ? "No email set for your login." : "Nobody is signed up yet." };
+    if (to.length > maxPerSend()) return { error: `${to.length} people is more than can go in one send (${maxPerSend()}).` };
+    const sent = await sendMany(to.map((s) => ({ to: s.email, subject, body: text + (test ? "" : `
+
+--
+Jack O'Beers & Deli, 13 Station Road, Milngavie G62 8PG
+Don't want these? Unsubscribe: ${unsubscribeLink(s.email)}`) })));
+    await logChange(o.name, `Sent the taps email ${test ? "as a test" : "to the list"} (${sent})`);
+    return { ok: true, message: test ? "Test sent to your own email." : `Sent to ${sent} of ${to.length} people.` };
+  } catch (e) {
+    console.error("taps email failed", e);
+    return { error: "Could not send. Nothing may have gone out, check before trying again." };
+  }
 }

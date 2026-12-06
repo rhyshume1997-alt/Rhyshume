@@ -29,6 +29,7 @@ export default function Page() {
               <li><b>Food orders.</b> Your name, email, phone, what you ordered, when you are coming, and any notes. If you tell us about an allergy we use it only to prepare your food safely.</li>
               <li><b>Bookings.</b> Meal deal tables, Santa lunches, keezer hire and events: your name, email, phone, the date and any notes, so we can run your booking and contact you about it.</li>
               <li><b>Newsletter and Draught Club.</b> Your name and email, so we can send you news and offers you asked for. You can unsubscribe from any email.</li>
+              <li><b>Emails about your order.</b> We may email you a reminder before your booking or food order, tell you when your food is ready, remind you if an online payment was not finished, and ask once for a Google review the day after. We do not track whether you open them. Reply to any of them to stop.</li>
               <li><b>Messages.</b> What you write to us in a form or email, so we can reply.</li>
               <li><b>Keeping the site safe.</b> Our forms use Cloudflare Turnstile to stop spam and bots. It checks your browser and your internet address.</li>
             </ul>
