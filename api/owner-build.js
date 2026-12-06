@@ -2,7 +2,7 @@
 
 /*
   POST /api/owner-build   (JSON: { key, website, competitor?, niche? })
-  niche is optional: none, or one of the keys of NICHES in tools/preview.js (engineering, trades, hospitality, childcare, weddings).
+  niche is optional: none, or one of the keys of NICHES in api/_lib/tools/preview.js (engineering, trades, hospitality, childcare, weddings).
   Rhys only. Builds one concept for one prospect website with the same engine as the public /upgrade button,
   but with no Turnstile and no Sheet limits, saves it under a private random link, and returns that link.
 
@@ -20,8 +20,8 @@ const path = require('node:path');
 const live = require('./upgrade-live');
 const upgrade = require('./upgrade');
 const blob = require('./_lib/blob');
-const preview = require('../tools/preview');
-const rich = require('../tools/concept-rich');
+const preview = require('./_lib/tools/preview');
+const rich = require('./_lib/tools/concept-rich');
 
 const REPLY_EMAIL = 'rhys@rhyshume.co.uk';
 const BUDGET_MS = 100 * 1000;

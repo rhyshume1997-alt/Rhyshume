@@ -1,7 +1,7 @@
 'use strict';
 
 // Run with: node --test
-// Checks on the preview generator (tools/preview.js) and on every preview page saved under /preview.
+// Checks on the preview generator (api/_lib/tools/preview.js) and on every preview page saved under /preview.
 // The generator is run against a made-up firm with a faked fetch and a faked Claude reply, so
 // nothing here touches the network or needs ANTHROPIC_API_KEY.
 const test = require('node:test');
@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const gen = require('../tools/preview.js');
+const gen = require('../api/_lib/tools/preview.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = function (p) { return fs.readFileSync(path.join(ROOT, p), 'utf8'); };
@@ -296,7 +296,7 @@ test('every preview page saved in the repo follows the rules', function () {
 });
 
 test('the generator does not touch the live styles, form handler or other tests', function () {
-  const src = read('tools/preview.js');
+  const src = read('api/_lib/tools/preview.js');
   assert.ok(!/styles\.css['"]\s*[,)]\s*[^/]*writeFile/.test(src));
   assert.ok(!/api\/contact/.test(src));
 });
@@ -468,7 +468,7 @@ test('niche: the Action passes the niche through env only', function () {
 });
 
 test('the hard rule "left out, never filled" is in the AI instructions and in docs/PREVIEW-RULES.md', function () {
-  const src = read('tools/preview.js');
+  const src = read('api/_lib/tools/preview.js');
   assert.match(src, /Hard rule for every part of the page: a part that needs a fact the site does not state is left out, never filled/);
   const doc = read('docs/PREVIEW-RULES.md');
   assert.match(doc, /switches on only when the facts it needs were found/);
@@ -497,7 +497,7 @@ test('Action safety: manual only, one run at a time, 20 a day, up to 3 prospects
   // 5) an existing preview folder stops the build, checked up front and again right before building
   const checks = yml.match(/if \[ -e "preview\/\$(slug|SLUG)" \]/g) || [];
   assert.strictEqual(checks.length, 2);
-  assert.ok(yml.indexOf('-e "preview/$slug"') < yml.indexOf('node tools/preview.js'));
+  assert.ok(yml.indexOf('-e "preview/$slug"') < yml.indexOf('node api/_lib/tools/preview.js'));
   // the key still comes from the repo secret, only on the build step
   assert.match(yml, /ANTHROPIC_API_KEY: \$\{\{ secrets\.ANTHROPIC_API_KEY \}\}/);
   assert.strictEqual((yml.match(/secrets\.ANTHROPIC_API_KEY/g) || []).length, 1);
@@ -600,7 +600,7 @@ test('niche: the build records what the page says about itself to a search engin
 });
 
 test('niche: the command line help names every niche', function () {
-  assert.match(read('tools/preview.js'), /\[--niche engineering\|trades\|hospitality\|childcare\|weddings\]/);
+  assert.match(read('api/_lib/tools/preview.js'), /\[--niche engineering\|trades\|hospitality\|childcare\|weddings\]/);
 });
 
 // ---------------------------------------------------------------- photos: keep their own work and trade, drop obvious misfits
@@ -796,7 +796,7 @@ test('email: found on the contact page when it is not on the home page, and show
   try {
     const r = await generate(GOOD);
     assert.strictEqual(r.content.email, 'hello@hartley-metalwork.test');
-    const html = require('../tools/concept-rich').renderRich(r.content, r.brand, r.points, { cta: { mail: 'mailto:rhys@rhyshume.co.uk' }, evidence: r.evidence });
+    const html = require('../api/_lib/tools/concept-rich').renderRich(r.content, r.brand, r.points, { cta: { mail: 'mailto:rhys@rhyshume.co.uk' }, evidence: r.evidence });
     assert.ok(html.includes('href="mailto:hello@hartley-metalwork.test"'));
     assert.ok(html.includes('<dt>Email</dt><dd>hello@hartley-metalwork.test</dd>'));
   } finally { restore(); }
