@@ -45,3 +45,21 @@ export async function createFood(o: FoodOrder): Promise<{ id: string; payUrl: st
 export function describeLines(lines: FoodLine[]): string {
   return lines.map((l) => { const it = itemById(l.id)!; return `${l.qty} x ${it.name}${it.option ? ` (${it.option})` : ""}  ${money(it.pence * l.qty)}`; }).concat(`Total ${money(totalPence(lines))}`).join("\n");
 }
+
+export type FoodRow = FoodOrder & { id: string; paid: boolean; total: string; items: string };
+type ListNode = { id: string; email: string | null; status: string; totalPriceSet: { shopMoney: { amount: string } }; customAttributes: { key: string; value: string }[]; lineItems: { nodes: { title: string; quantity: number }[] } };
+
+/** Food orders for the owners page, newest day first. A paid online order shows as paid because Shopify completes the draft when it is paid. */
+export async function listFood(): Promise<FoodRow[]> {
+  if (hireBackend() !== "shopify") {
+    return mock().map((o) => ({ ...o, paid: false, total: money(totalPence(o.lines)), items: o.lines.map((l) => `${l.qty} x ${itemById(l.id)?.name || l.id}`).join(", ") }));
+  }
+  const d = await admin<{ draftOrders: { nodes: ListNode[] } }>(
+    `query($q: String!) { draftOrders(first: 100, query: $q, sortKey: UPDATED_AT, reverse: true) { nodes { id email status totalPriceSet { shopMoney { amount } } customAttributes { key value } lineItems(first: 30) { nodes { title quantity } } } } }`,
+    { q: `tag:${TAG}` },
+  );
+  return d.draftOrders.nodes.map((n) => {
+    const a = (k: string) => n.customAttributes.find((x) => x.key === k)?.value || "";
+    return { id: n.id, name: a("food_name"), email: n.email || "", phone: a("food_phone"), mode: a("food_mode"), pay: a("food_pay"), date: a("food_date"), time: a("food_time"), notes: a("food_notes"), lines: [], paid: n.status === "COMPLETED", total: `£${Number(n.totalPriceSet.shopMoney.amount).toFixed(2)}`, items: n.lineItems.nodes.map((l) => `${l.quantity} x ${l.title}`).join(", ") };
+  }).filter((o) => o.date).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}

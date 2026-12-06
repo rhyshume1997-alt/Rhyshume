@@ -87,7 +87,7 @@ export function FoodOrder({ siteKey, earliest, latest, online, phone }: Props) {
       <label htmlFor="f-notes">Allergies or anything we should know? (optional)</label>
       <textarea id="f-notes" name="notes" rows={2} maxLength={300} placeholder="Allergies, how many of you are sitting in" />
       <SpamGuard siteKey={siteKey} resetKey={state} />
-      <p className="note-s"><b>Total {money(total)}</b>. {pay === "online" ? "You will pay on our secure payment page next." : "Nothing is charged on the website. Pay when you arrive."} Questions? Call <a href={`tel:${phone.replace(/\s+/g, "")}`}>{phone}</a>.</p>
+      <p className="note-s"><b>Total {money(total)}</b>. {pay === "online" ? "You will pay on our secure payment page next." : "Nothing is charged on the website. Pay when you arrive."} We use your details only for this order: see our <a href="/privacy">privacy notice</a>. Questions? Call <a href={`tel:${phone.replace(/\s+/g, "")}`}>{phone}</a>.</p>
       <button className="btn" type="submit" disabled={pending || !time || total === 0}>{pending ? "Sending…" : pay === "online" ? "Order and pay online" : "Place my order"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
     </form>
