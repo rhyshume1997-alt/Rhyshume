@@ -5,8 +5,7 @@ export function SitIn() {
   return (
     <section className="sitin" id="sit-in" aria-labelledby="sitin-h">
       <div className="wrap">
-        <h2 className="h2" id="sitin-h">We're an independent British beer shop and deli.</h2>
-        <p className="lede">Options to sit in or take away.</p>
+        <h2 className="h2" id="sitin-h">Independent British beer shop and Deli.</h2>
         <div className="sitin-cols">
           <div>
             <h3>Sit in or take away</h3>

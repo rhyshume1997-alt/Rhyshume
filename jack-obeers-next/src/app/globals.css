@@ -2263,3 +2263,20 @@ form > *, fieldset { min-width: 0; }
 .event-book select { width: 100%; text-overflow: ellipsis; }
 .event-book .event-detail { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid rgba(0, 0, 0, .15); }
 .event-book .event-detail .h3 { margin-top: 0; }
+
+/* Room around headings, on every page: a heading is no longer jammed against the writing under or above it.
+   Product cards and price columns keep their own spacing (they are not matched here). */
+.wrap > :is(h2, h3, h4):not(.vh) + :is(p, ul, ol, dl, div:not(.sitin-cols)),
+main :is(div:not([class*="pg-"]), article:not(.hcard.event), section) > :is(h2, h3, h4):not(.vh):not(.pg-name) + :is(p, ul, ol, dl):not([class*="price"]):not([class*="pg-"]),
+.event-detail > h2 + p, .hcard.tier > h2 + p { margin-top: .8rem; }
+.wrap > :is(p, ul, ol, dl) + :is(h2, h3, h4):not(.vh) { margin-top: 1.9rem; }
+
+/* Find-a-beer answers: a gap between the cards instead of touching. */
+.find-out { display: grid; gap: .8rem; }
+
+/* Two buttons side by side or stacked always have a gap, never touching. */
+p:has(> a.btn ~ a.btn) { display: flex; flex-wrap: wrap; gap: .8rem; }
+.hcard.tier h2 + .tier-price { margin-top: .6rem; }
+
+/* The hanging Jack sign drops below the hero into this band: start the heading below it. */
+.sitin { padding-top: clamp(4.8rem, 7vw, 5.6rem); }
