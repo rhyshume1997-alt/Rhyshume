@@ -15,6 +15,8 @@ function fitTitle(t: string): string {
   while (parts.length > 1 && parts.join(", ").length > room) parts.pop();
   const kept = parts.join(", ");
   if (kept.length <= room) return kept;
+  const dash = kept.slice(0, room).lastIndexOf(" - ");
+  if (dash >= 20) return kept.slice(0, dash).trimEnd();
   const cut = kept.slice(0, room - 1);
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 20)).trimEnd()}…`;
 }

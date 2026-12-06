@@ -8,7 +8,7 @@ import { getSpecial, getWeeklyHours } from "@/lib/settings-store";
 import { addDays, londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
 
-export const metadata = pageMeta({ title: "Meal deal in Milngavie, pie, charcuterie and 3 drinks", description: "Book a table for the Jack O’Beers and Deli meal deal in Milngavie: a pie, charcuterie and any 3 drinks from the wall or fridge for £35. Two hour windows, up to 8 inside.", path: "/meal-deal" });
+export const metadata = pageMeta({ title: "Meal deal in Milngavie, pie and 3 drinks", description: "Book a table for the Jack O’Beers and Deli meal deal in Milngavie: a pie, charcuterie and any 3 drinks from the wall or fridge for £35. Two hour windows, up to 8 inside.", path: "/meal-deal" });
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
