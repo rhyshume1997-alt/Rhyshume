@@ -2263,3 +2263,7 @@ form > *, fieldset { min-width: 0; }
 .event-book select { width: 100%; text-overflow: ellipsis; }
 .event-book .event-detail { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid rgba(0, 0, 0, .15); }
 .event-book .event-detail .h3 { margin-top: 0; }
+
+/* Bigger touch areas: checkboxes at least 24px, and plain text links get a little height without moving the lines. */
+input[type="checkbox"], input[type="radio"] { min-width: 1.5rem; min-height: 1.5rem; }
+main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
