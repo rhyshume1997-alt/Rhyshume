@@ -9,6 +9,7 @@ import { createFood, describeLines, foodRef, onlinePaymentOn } from "@/lib/food-
 import { getSpecial, getWeeklyHours } from "@/lib/settings-store";
 import { notifyOwners, sendMail } from "@/lib/notify";
 import { SHOP } from "@/lib/brand";
+import { alertShop } from "@/lib/alert";
 
 export type FoodDay = { closed: boolean; times: { time: string; label: string }[] };
 
@@ -51,6 +52,7 @@ export async function placeFood(_prev: FoodState, form: FormData): Promise<FoodS
     const payLabel = pay === "online" ? "PAYING ONLINE (check it shows as paid in Shopify before making it)" : "PAYING ON ARRIVAL";
     await notifyOwners(`FOOD ORDER ${ref}: ${mode === "sit-in" ? "SIT IN" : "COLLECT"} ${when}, ${money(totalPence(lines))}`, [name, `${email}  ${phone}`, `${modeLabel}, ${when}`, payLabel, "", describeLines(lines), notes ? `\nNotes: ${notes}` : ""].filter((x) => x !== undefined).join("\n"), email);
     await sendMail(email, `Your food order ${ref}, ${when}`, [`Hi ${name.trim().split(/\s+/)[0] || "there"},`, "", `We have your order for ${mode === "sit-in" ? "sitting in" : "collection"} on ${when}.`, "", describeLines(lines), "", pay === "online" ? (payUrl ? `Please finish paying here: ${payUrl}` : "Please finish paying online.") : "Please pay when you arrive.", `Your reference is ${ref}.`, "", `Need to change it? Call ${SHOP.phone} or reply to this email.`, "", `Jack O'Beers and Deli\n${SHOP.address.join(", ")}`].join("\n"));
+    await alertShop(`FOOD ORDER ${ref}: ${mode === "sit-in" ? "SIT IN" : "COLLECT"} ${when}, ${money(totalPence(lines))}, ${pay === "online" ? "paying online" : "pays on arrival"}. ${name}`);
     revalidatePath("/owners");
     return { ok: true, ref, pay, when, ...(payUrl ? { payUrl } : {}) };
   } catch (e) {
