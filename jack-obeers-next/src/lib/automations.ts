@@ -3,7 +3,10 @@ import { clock, MODES } from "@/lib/food";
 import { addDraftTag, listFood, type FoodRow } from "@/lib/food-store";
 import { listMeals } from "@/lib/meal-store";
 import { slotLabel } from "@/lib/meal";
-import { mailReady, notifyOwners, sendMail } from "@/lib/notify";
+import { mailReady, maxPerSend, notifyOwners, sendMail, sendMany } from "@/lib/notify";
+import { getEvents } from "@/lib/catalogue";
+import { listSubscribers, unsubscribeLink } from "@/lib/newsletter-store";
+import { listBookings } from "@/lib/hire-store";
 import { GOOGLE_WRITE_REVIEW_URL } from "@/lib/site";
 import { SHOP } from "@/lib/brand";
 
@@ -70,4 +73,55 @@ export async function runEvening(): Promise<{ sent: boolean; orders: number }> {
 /** "Your order is ready", from the button on the owners page. */
 export async function sendReady(f: FoodRow): Promise<boolean> {
   return once(f, "ready", `Your food is ready, ${clock(f.time)}`, [`Hi ${first(f.name)},`, "", f.mode === "sit-in" ? "Your food is ready. Come on in and we will bring it to you." : "Your food is ready to collect from the counter.", f.items, "", sign].join("\n"));
+}
+
+/* ---------- extras: event reminder to the list, unanswered hire requests, Monday numbers ---------- */
+
+/** Email the newsletter list the day before a ticketed event. Runs once a day, so an event is only ever mentioned once. */
+async function eventReminders(): Promise<number> {
+  const tomorrow = addDays(londonDate(), 1);
+  const { events, live } = await getEvents().catch(() => ({ events: [], live: false }));
+  if (!live) return 0;
+  const todays = events.filter((e) => e.date === tomorrow && !e.sample);
+  if (!todays.length) return 0;
+  const people = await listSubscribers().catch(() => []);
+  if (!people.length || people.length > maxPerSend()) return 0;
+  let sent = 0;
+  for (const e of todays) {
+    const subject = `Tomorrow at Jack O'Beers: ${e.title}`;
+    const lines = [`Just a reminder that ${e.title} is tomorrow, ${prettyDate(e.date as string)}${e.time ? ` at ${clock(e.time)}` : ""}.`, "", e.available ? `Tickets are still available: https://jackobeers.com/events` : "It is sold out, but pop in and say hello anyway.", "", sign];
+    sent += await sendMany(people.map((p) => ({ to: p.email, subject, body: [...lines, "", "--", `Do not want these? Unsubscribe: ${unsubscribeLink(p.email)}`].join("\n") })));
+  }
+  return sent;
+}
+
+/** One email to the shop when keezer hire requests have waited more than 2 days with no answer. */
+async function hireChase(): Promise<number> {
+  const old = Date.now() - 2 * 86_400_000;
+  const waiting = (await listBookings().catch(() => [])).filter((b) => b.status === "requested" && new Date(b.createdAt).getTime() < old);
+  if (!waiting.length) return 0;
+  await notifyOwners(`${waiting.length} keezer hire ${waiting.length === 1 ? "request is" : "requests are"} still waiting for a reply`, [`These have been waiting more than 2 days:`, "", ...waiting.map((b) => `- ${b.name}, ${b.phone || b.email}, ${prettyDate(b.start)} to ${prettyDate(b.end)}`), "", "Confirm or decline them at jackobeers.com/owners"].join("\n"));
+  return waiting.length;
+}
+
+/** Mondays only: a short plain summary of the last 7 days for the shop. */
+async function mondayNumbers(): Promise<boolean> {
+  const today = londonDate();
+  if (new Date(`${today}T12:00:00Z`).getUTCDay() !== 1) return false;
+  const from = addDays(today, -7);
+  const inWeek = (d: string) => d >= from && d < today;
+  const foods = (await listFood().catch(() => [] as FoodRow[])).filter((f) => inWeek(f.date));
+  const meals = (await listMeals().catch(() => [])).filter((m) => inWeek(m.date));
+  const hires = (await listBookings().catch(() => [])).filter((b) => b.createdAt.slice(0, 10) >= from && b.createdAt.slice(0, 10) < today);
+  const people = (await listSubscribers().catch(() => [])).length;
+  const pence = foods.reduce((n, f) => n + Math.round(Number(f.total.replace(/[^0-9.]/g, "")) * 100), 0);
+  return notifyOwners(`Last week at Jack O'Beers: ${foods.length} food orders`, [`${prettyDate(from)} to ${prettyDate(addDays(today, -1))}`, "", `Food orders: ${foods.length}, worth £${(pence / 100).toFixed(2)}`, `Meal deal tables booked for the week: ${meals.length}`, `New keezer hire requests: ${hires.length}`, `People on the newsletter list now: ${people}`, "", "Full detail: jackobeers.com/owners"].join("\n"));
+}
+
+export async function runExtras(): Promise<{ eventEmails: number; hireWaiting: number; monday: boolean }> {
+  if (!mailReady()) return { eventEmails: 0, hireWaiting: 0, monday: false };
+  const eventEmails = await eventReminders().catch((e) => { console.error("event reminders failed", e); return 0; });
+  const hireWaiting = await hireChase().catch((e) => { console.error("hire chase failed", e); return 0; });
+  const monday = await mondayNumbers().catch((e) => { console.error("monday numbers failed", e); return false; });
+  return { eventEmails, hireWaiting, monday };
 }
