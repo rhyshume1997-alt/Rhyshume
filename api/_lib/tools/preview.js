@@ -3,7 +3,7 @@
 
 // Preview generator.
 //
-//   node tools/preview.js <prospect-url> <firm-slug> [competitor-url] [--name "Firm Name"] [--niche engineering|trades|hospitality|childcare|weddings] [--no-browser]
+//   node api/_lib/tools/preview.js <prospect-url> <firm-slug> [competitor-url] [--name "Firm Name"] [--niche engineering|trades|hospitality|childcare|weddings] [--no-browser]
 //
 // Fetches the prospect's home page plus up to 3 linked pages (services, about, contact),
 // asks the Claude API to write the new home page copy from that text only, checks the copy
@@ -29,7 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..', '..');
 const BANNER = 'Concept by Rhys Hume, not a live site';
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
@@ -1313,7 +1313,7 @@ async function main(argv) {
   const noBrowser = args.indexOf('--no-browser');
   if (noBrowser !== -1) args.splice(noBrowser, 1);
   if (args.length < 2 || args.length > 3) {
-    console.error('Usage: node tools/preview.js <prospect-url> <firm-slug> [competitor-url] [--name "Firm Name"] [--niche engineering|trades|hospitality|childcare|weddings]');
+    console.error('Usage: node api/_lib/tools/preview.js <prospect-url> <firm-slug> [competitor-url] [--name "Firm Name"] [--niche engineering|trades|hospitality|childcare|weddings]');
     process.exit(1);
   }
   try {

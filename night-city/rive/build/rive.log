@@ -1,0 +1,923 @@
+[19:42:04.700] error   city:25:67  [type] Expected this to be
+	'("astc-4x4-unorm" | "astc-6x6-unorm" | "astc-8x8-unorm" | "bc1-rgba-unorm" | "bc3-rgba-unorm" | "bc7-rgba-unorm" | "bgra8unorm" | "depth16unorm" | "depth24plus-stencil8" | "depth32float" | "depth32float-stencil8" | "etc2-rgb8unorm" | "etc2-rgba8unorm" | "r16float" | "r8unorm" | "rg11b10ufloat" | "rg16float" | "rg8unorm" | "rgb10a2unorm" | "rgba16float" | "rgba32float" | "rgba8unorm")?'
+but got
+	'"depth24plus"'
+[19:42:04.700] error   city:37:35  [type] Expected this to be
+	'("depth16unorm" | "depth24plus-stencil8" | "depth32float" | "depth32float-stencil8")?'
+but got
+	'"depth24plus"'
+[19:42:04.700] rive  build failed (0 bytes, 27ms, 2 errors, 0 warnings)
+[19:42:09.619] rive  verified (0 bytes, 28ms, 0 errors, 0 warnings)
+[19:42:10.597] rive  built (287168 bytes, 48ms, 0 errors, 0 warnings)
+[19:42:10.599] rive  showing Main [1/2]
+[19:42:10.600] rive  viewport 1280x720 @1x
+[19:42:12.431] rive  wrote build/spike.png
+[19:42:12.431] console city:68  init okrgba8unorm
+[19:47:40.515] rive  compiling 2 markup files as one document: data.rml, scene.rml
+[19:47:40.867] error   scene.rml:52:1  [rml] duplicate id "0:90", first used in data.rml line 49. Every .rml in a project compiles as one document, so a spare copy of a file collides with the original; move it out, list it under exclude in rive.yaml, or give it a leading dot
+[19:47:40.868] rive  build failed (0 bytes, 374ms, 1 errors, 0 warnings)
+[19:47:55.043] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:47:55.295] rive  verified (0 bytes, 253ms, 0 errors, 0 warnings)
+[19:48:09.886] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:10.107] rive  built (1299580 bytes, 222ms, 0 errors, 0 warnings)
+[19:48:10.117] rive  showing Speedo [7/9]
+[19:48:10.117] rive  viewport 512x320 @1x
+[19:48:10.826] rive  wrote build/Speedo.png
+[19:48:10.972] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:11.213] rive  built (1299580 bytes, 242ms, 0 errors, 0 warnings)
+[19:48:11.217] rive  showing Nav [8/9]
+[19:48:11.218] rive  viewport 512x320 @1x
+[19:48:11.345] rive  wrote build/Nav.png
+[19:48:11.503] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:11.750] rive  built (1299580 bytes, 248ms, 0 errors, 0 warnings)
+[19:48:11.754] rive  showing Hud [9/9]
+[19:48:11.754] rive  viewport 1024x384 @1x
+[19:48:11.823] rive  wrote build/Hud.png
+[19:48:11.955] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:12.211] rive  built (1299580 bytes, 258ms, 0 errors, 0 warnings)
+[19:48:12.215] rive  showing AdCola [2/9]
+[19:48:12.216] rive  viewport 640x360 @1x
+[19:48:12.623] rive  wrote build/AdCola.png
+[19:48:12.817] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:13.126] rive  built (1299580 bytes, 311ms, 0 errors, 0 warnings)
+[19:48:13.130] rive  showing AdRamen [3/9]
+[19:48:13.131] rive  viewport 640x360 @1x
+[19:48:13.389] rive  wrote build/AdRamen.png
+[19:48:13.508] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:13.752] rive  built (1299580 bytes, 245ms, 0 errors, 0 warnings)
+[19:48:13.757] rive  showing AdCabs [4/9]
+[19:48:13.757] rive  viewport 640x360 @1x
+[19:48:13.878] rive  wrote build/AdCabs.png
+[19:48:14.000] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:14.224] rive  built (1299580 bytes, 225ms, 0 errors, 0 warnings)
+[19:48:14.227] rive  showing AdHotel [5/9]
+[19:48:14.228] rive  viewport 640x360 @1x
+[19:48:14.645] rive  wrote build/AdHotel.png
+[19:48:14.771] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:15.019] rive  built (1299580 bytes, 250ms, 0 errors, 0 warnings)
+[19:48:15.024] rive  showing AdSynth [6/9]
+[19:48:15.024] rive  viewport 640x360 @1x
+[19:48:15.121] rive  wrote build/AdSynth.png
+[19:48:52.569] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:48:52.816] rive  verified (0 bytes, 248ms, 0 errors, 0 warnings)
+[19:53:14.560] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:53:14.886] error   city:822:28  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:35  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:42  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:49  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:55  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:62  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:69  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:76  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:82  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:89  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:96  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:822:103  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:825:24  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:825:36  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:825:48  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:827:45  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:827:60  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:827:75  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:33  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:45  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:57  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:66  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:73  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:80  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:87  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:94  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:828:101  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:33  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:45  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:57  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:66  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:73  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:80  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:87  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:94  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:829:101  [type] Value of type 'Panel?' could be nil
+[19:53:14.886] error   city:884:9  [type] Cannot call a value of the union type:
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { hover: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, new: (t1) -> t1, tagged: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean } } & { getArtboard: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: BindableArtboard? }?, getBlob: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: Blob }?, getBoolean: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }... *TRUNCATED*
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+  | (Artboard<any>, PointerEvent) -> number
+We are unable to determine the appropriate result type for such a call.
+[19:53:14.886] error   city:886:9  [type] Cannot call a value of the union type:
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { hover: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, new: (t1) -> t1, tagged: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean } } & { getArtboard: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: BindableArtboard? }?, getBlob: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: Blob }?, getBoolean: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }... *TRUNCATED*
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+  | (Artboard<any>, PointerEvent) -> number
+We are unable to determine the appropriate result type for such a call.
+[19:53:14.886] error   city:888:9  [type] Cannot call a value of the union type:
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { hover: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, new: (t1) -> t1, tagged: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean } } & { getArtboard: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: BindableArtboard? }?, getBlob: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: Blob }?, getBoolean: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }... *TRUNCATED*
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+  | (Artboard<any>, PointerEvent) -> number
+We are unable to determine the appropriate result type for such a call.
+[19:53:14.886] error   city:890:9  [type] Cannot call a value of the union type:
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { hover: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, new: (t1) -> t1, tagged: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean } } & { getArtboard: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: BindableArtboard? }?, getBlob: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: Blob }?, getBoolean: (*CYCLE*, string) -> { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }... *TRUNCATED*
+  | (Artboard<t1>, PointerEvent) -> number where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+  | (Artboard<any>, PointerEvent) -> number
+We are unable to determine the appropriate result type for such a call.
+[19:53:14.886] warning city:15:7  [lint] Variable 'ROAD' is never used; prefix with '_' to silence
+[19:53:14.886] warning city:18:7  [lint] Variable 'SIGN_COUNT' is never used; prefix with '_' to silence
+[19:53:14.886] rive  build failed (0 bytes, 333ms, 40 errors, 2 warnings)
+[19:53:30.030] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:53:30.236] error   city:887:9  [type] Cannot call a value of type *error-type* in union:
+  ((Artboard<t1>, PointerEvent) -> number) | ((Artboard<t2>, PointerEvent) -> number) | *error-type* where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+[19:53:30.236] error   city:889:9  [type] Cannot call a value of type *error-type* in union:
+  ((Artboard<t1>, PointerEvent) -> number) | ((Artboard<t2>, PointerEvent) -> number) | *error-type* where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+[19:53:30.236] error   city:891:9  [type] Cannot call a value of type *error-type* in union:
+  ((Artboard<t1>, PointerEvent) -> number) | ((Artboard<t2>, PointerEvent) -> number) | *error-type* where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+[19:53:30.236] error   city:893:9  [type] Cannot call a value of type *error-type* in union:
+  ((Artboard<t1>, PointerEvent) -> number) | ((Artboard<t2>, PointerEvent) -> number) | *error-type* where t1 = { altitude: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: number }, boost: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), value: boolean }, heading: { addListener: ((*CYCLE*, () -> ()) -> ()) & (<K>(*CYCLE*, K, (K) -> ()) -> ()), removeListener: ((*CYCLE*, () -> ()) -> ())... *TRUNCATED*
+[19:53:30.236] rive  build failed (0 bytes, 208ms, 4 errors, 0 warnings)
+[19:53:39.263] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:53:39.601] rive  verified (0 bytes, 340ms, 0 errors, 0 warnings)
+[19:53:39.826] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:53:40.180] rive  built (1331192 bytes, 355ms, 0 errors, 0 warnings)
+[19:53:40.191] rive  showing Main [1/9]
+[19:53:40.192] rive  viewport 1280x720 @1x
+[19:53:41.350] rive  wrote build/city.png
+[19:54:16.842] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:54:17.205] rive  verified (0 bytes, 365ms, 0 errors, 0 warnings)
+[19:54:17.336] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:54:17.742] rive  built (1331174 bytes, 407ms, 0 errors, 0 warnings)
+[19:54:17.752] rive  showing Main [1/9]
+[19:54:17.752] rive  viewport 1280x720 @1x
+[19:54:17.753] rive  a command is its flag without the dashes, one per line:
+[19:54:17.753] rive    advance <N|Ns|Nms>          step animation time
+[19:54:17.753] rive    pointer <spec>              a mouse gesture
+[19:54:17.753] rive    touch <spec>                a finger gesture
+[19:54:17.753] rive    key <spec>                  a key event
+[19:54:17.753] rive    gamepad <spec>              a gamepad event
+[19:54:17.753] rive    data <path>=<value>         write a view model property
+[19:54:17.753] rive    semantic-action <type@lbl>  an accessibility action
+[19:54:17.753] rive    screenshot [path]           write a png
+[19:54:17.753] rive    semantics [path]            write the accessibility tree
+[19:54:17.753] rive    data-dump [path]            write the view model state
+[19:54:17.753] rive    viewport <WxH>              lay the artboard out at a size
+[19:54:17.753] rive    artboard [name]             switch artboard, or list them
+[19:54:17.753] rive    fit [mode]                  set the fit, or report it
+[19:54:17.753] rive    reload                      rebuild the project and load it
+[19:54:17.753] rive    quit                        end the run
+[19:54:17.753] rive    help, ?                     this list
+[19:54:17.753] rive  blank lines and # comments are skipped; every command answers ok or err on stdout
+[19:54:29.082] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:54:29.352] rive  built (1331174 bytes, 271ms, 0 errors, 0 warnings)
+[19:54:29.358] rive  showing Main [1/9]
+[19:54:29.359] rive  viewport 1280x720 @1x
+[19:54:29.359] rive  a command is its flag without the dashes, one per line:
+[19:54:29.359] rive    advance <N|Ns|Nms>          step animation time
+[19:54:29.359] rive    pointer <spec>              a mouse gesture
+[19:54:29.359] rive    touch <spec>                a finger gesture
+[19:54:29.359] rive    key <spec>                  a key event
+[19:54:29.359] rive    gamepad <spec>              a gamepad event
+[19:54:29.359] rive    data <path>=<value>         write a view model property
+[19:54:29.359] rive    semantic-action <type@lbl>  an accessibility action
+[19:54:29.359] rive    screenshot [path]           write a png
+[19:54:29.359] rive    semantics [path]            write the accessibility tree
+[19:54:29.359] rive    data-dump [path]            write the view model state
+[19:54:29.359] rive    viewport <WxH>              lay the artboard out at a size
+[19:54:29.359] rive    artboard [name]             switch artboard, or list them
+[19:54:29.359] rive    fit [mode]                  set the fit, or report it
+[19:54:29.359] rive    reload                      rebuild the project and load it
+[19:54:29.359] rive    quit                        end the run
+[19:54:29.359] rive    help, ?                     this list
+[19:54:29.359] rive  blank lines and # comments are skipped; every command answers ok or err on stdout
+[19:54:43.309] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:54:43.601] rive  built (1331174 bytes, 293ms, 0 errors, 0 warnings)
+[19:54:43.608] rive  showing Main [1/9]
+[19:54:43.608] rive  viewport 1280x720 @1x
+[19:54:44.313] rive  wrote build/a.png
+[19:54:44.498] rive  wrote build/b.png
+[19:54:44.689] rive  wrote build/c.png
+[19:55:17.496] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:55:17.830] rive  built (1331174 bytes, 335ms, 0 errors, 0 warnings)
+[19:55:17.840] rive  showing Main [1/9]
+[19:55:17.840] rive  viewport 1280x720 @1x
+[19:55:18.189] rive  wrote build/d1.png
+[19:55:18.318] rive  wrote build/d2.png
+[19:55:18.461] rive  wrote build/d3.png
+[19:55:52.343] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:55:52.682] rive  verified (0 bytes, 341ms, 0 errors, 0 warnings)
+[19:55:52.789] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:55:53.084] rive  built (1331319 bytes, 297ms, 0 errors, 0 warnings)
+[19:55:53.091] rive  showing Main [1/9]
+[19:55:53.092] rive  viewport 1280x720 @1x
+[19:55:53.461] rive  wrote build/e1.png
+[19:55:53.697] rive  wrote build/e2.png
+[19:59:28.680] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:59:29.004] rive  built (1331498 bytes, 326ms, 0 errors, 0 warnings)
+[19:59:29.012] rive  showing Main [1/9]
+[19:59:29.012] rive  viewport 1280x720 @1x
+[19:59:29.020] rive  viewport 390x700 @1x
+[19:59:29.310] rive  wrote build/phone.png
+[19:59:29.310] rive  viewport 1920x820 @1x
+[19:59:29.551] rive  wrote build/wide.png
+[19:59:29.551] console city:908  TAGS10000000
+[19:59:29.551] console city:908  TAGS00000000
+[19:59:29.551] console city:908  TAGS10000000
+[19:59:29.635] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:59:29.933] rive  verified (0 bytes, 299ms, 0 errors, 0 warnings)
+[19:59:49.503] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:59:49.823] rive  verified (0 bytes, 322ms, 0 errors, 0 warnings)
+[19:59:49.941] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[19:59:50.258] rive  built (1331647 bytes, 318ms, 0 errors, 0 warnings)
+[19:59:50.268] rive  showing Main [1/9]
+[19:59:50.268] rive  viewport 1280x720 @1x
+[19:59:50.268] rive  viewport 390x700 @1x
+[19:59:50.510] rive  wrote build/phone.png
+[20:00:12.401] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:00:12.680] rive  verified (0 bytes, 280ms, 0 errors, 0 warnings)
+[20:00:12.782] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:00:13.076] rive  built (1331725 bytes, 295ms, 0 errors, 0 warnings)
+[20:00:13.082] rive  showing Main [1/9]
+[20:00:13.082] rive  viewport 1280x720 @1x
+[20:00:13.082] rive  viewport 390x700 @1x
+[20:00:13.287] rive  wrote build/phone.png
+[20:00:13.288] rive  viewport 1280x720 @1x
+[20:00:13.405] rive  wrote build/desk.png
+[20:01:32.859] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:01:33.216] rive  built (1331725 bytes, 359ms, 0 errors, 0 warnings)
+[20:01:33.225] rive  showing Main [1/9]
+[20:01:33.225] rive  viewport 1280x720 @1x
+[20:01:33.614] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0000.png
+[20:01:33.824] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0001.png
+[20:01:34.019] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0002.png
+[20:01:34.208] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0003.png
+[20:01:34.417] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0004.png
+[20:01:34.590] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0005.png
+[20:01:34.759] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0006.png
+[20:01:34.928] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0007.png
+[20:01:35.109] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0008.png
+[20:01:35.302] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0009.png
+[20:01:35.477] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0010.png
+[20:01:35.672] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0011.png
+[20:01:35.867] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0012.png
+[20:01:36.034] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0013.png
+[20:01:36.196] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0014.png
+[20:01:36.355] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0015.png
+[20:01:36.528] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0016.png
+[20:01:36.689] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0017.png
+[20:01:36.879] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0018.png
+[20:01:37.077] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0019.png
+[20:01:37.240] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0020.png
+[20:01:37.417] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0021.png
+[20:01:37.572] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0022.png
+[20:01:37.726] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0023.png
+[20:01:37.878] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0024.png
+[20:01:38.022] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0025.png
+[20:01:38.179] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0026.png
+[20:01:38.330] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0027.png
+[20:01:38.508] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0028.png
+[20:01:38.712] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0029.png
+[20:01:38.878] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0030.png
+[20:01:39.065] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0031.png
+[20:01:39.208] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0032.png
+[20:01:39.385] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0033.png
+[20:01:39.539] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0034.png
+[20:01:39.704] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0035.png
+[20:01:39.872] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0036.png
+[20:01:40.027] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0037.png
+[20:01:40.184] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0038.png
+[20:01:40.339] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0039.png
+[20:01:40.507] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0040.png
+[20:01:40.665] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0041.png
+[20:01:40.827] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0042.png
+[20:01:40.974] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0043.png
+[20:01:41.124] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0044.png
+[20:01:41.268] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0045.png
+[20:01:41.406] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0046.png
+[20:01:41.557] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0047.png
+[20:01:41.725] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0048.png
+[20:01:41.872] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0049.png
+[20:01:42.063] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0050.png
+[20:01:42.243] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0051.png
+[20:01:42.431] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0052.png
+[20:01:42.593] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0053.png
+[20:01:42.765] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0054.png
+[20:01:42.958] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0055.png
+[20:01:43.158] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0056.png
+[20:01:43.330] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0057.png
+[20:01:43.510] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0058.png
+[20:01:43.685] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0059.png
+[20:01:43.858] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0060.png
+[20:01:44.024] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0061.png
+[20:01:44.194] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0062.png
+[20:01:44.347] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0063.png
+[20:01:44.552] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0064.png
+[20:01:44.707] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0065.png
+[20:01:44.859] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0066.png
+[20:01:45.019] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0067.png
+[20:01:45.199] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0068.png
+[20:01:45.361] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0069.png
+[20:01:45.526] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0070.png
+[20:01:45.673] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0071.png
+[20:01:45.853] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0072.png
+[20:01:46.023] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0073.png
+[20:01:46.178] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0074.png
+[20:01:46.340] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0075.png
+[20:01:46.500] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0076.png
+[20:01:46.666] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0077.png
+[20:01:46.850] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0078.png
+[20:01:47.003] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0079.png
+[20:01:47.156] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0080.png
+[20:01:47.315] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0081.png
+[20:01:47.495] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0082.png
+[20:01:47.647] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0083.png
+[20:01:47.814] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0084.png
+[20:01:47.977] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0085.png
+[20:01:48.153] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0086.png
+[20:01:48.307] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0087.png
+[20:01:48.508] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0088.png
+[20:01:48.665] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0089.png
+[20:01:48.842] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0090.png
+[20:01:49.005] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0091.png
+[20:01:49.190] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0092.png
+[20:01:49.357] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0093.png
+[20:01:49.525] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0094.png
+[20:01:49.687] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0095.png
+[20:01:49.892] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0096.png
+[20:01:50.070] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0097.png
+[20:01:50.269] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0098.png
+[20:01:50.428] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0099.png
+[20:01:50.630] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0100.png
+[20:01:50.817] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0101.png
+[20:01:51.017] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0102.png
+[20:01:51.216] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0103.png
+[20:01:51.415] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0104.png
+[20:01:51.617] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0105.png
+[20:01:51.854] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0106.png
+[20:01:52.111] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0107.png
+[20:01:52.278] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0108.png
+[20:01:52.434] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0109.png
+[20:01:52.591] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0110.png
+[20:01:52.745] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0111.png
+[20:01:52.912] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0112.png
+[20:01:53.074] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0113.png
+[20:01:53.259] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0114.png
+[20:01:53.420] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0115.png
+[20:01:53.619] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0116.png
+[20:01:53.795] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0117.png
+[20:01:53.977] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0118.png
+[20:01:54.140] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0119.png
+[20:01:54.293] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0120.png
+[20:01:54.441] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0121.png
+[20:01:54.597] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0122.png
+[20:01:54.778] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0123.png
+[20:01:54.931] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0124.png
+[20:01:55.086] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0125.png
+[20:01:55.247] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0126.png
+[20:01:55.430] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0127.png
+[20:01:55.585] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0128.png
+[20:01:55.763] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0129.png
+[20:01:55.968] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0130.png
+[20:01:56.165] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0131.png
+[20:01:56.355] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0132.png
+[20:01:56.558] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0133.png
+[20:01:56.729] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0134.png
+[20:01:56.935] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0135.png
+[20:01:57.111] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0136.png
+[20:01:57.274] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0137.png
+[20:01:57.444] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0138.png
+[20:01:57.615] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0139.png
+[20:01:57.775] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0140.png
+[20:01:57.968] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0141.png
+[20:01:58.148] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0142.png
+[20:01:58.336] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0143.png
+[20:01:58.532] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0144.png
+[20:01:58.715] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0145.png
+[20:01:58.898] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0146.png
+[20:01:59.070] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0147.png
+[20:01:59.274] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0148.png
+[20:01:59.447] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0149.png
+[20:01:59.636] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0150.png
+[20:01:59.815] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0151.png
+[20:02:00.011] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0152.png
+[20:02:00.212] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0153.png
+[20:02:00.445] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0154.png
+[20:02:00.751] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0155.png
+[20:02:01.038] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0156.png
+[20:02:01.248] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0157.png
+[20:02:01.426] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0158.png
+[20:02:01.647] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0159.png
+[20:02:01.883] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0160.png
+[20:02:02.075] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0161.png
+[20:02:02.322] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0162.png
+[20:02:02.543] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0163.png
+[20:02:02.732] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0164.png
+[20:02:02.908] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0165.png
+[20:02:03.139] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0166.png
+[20:02:03.366] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0167.png
+[20:02:03.587] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0168.png
+[20:02:03.824] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0169.png
+[20:02:04.058] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0170.png
+[20:02:04.250] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0171.png
+[20:02:04.520] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0172.png
+[20:02:04.723] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0173.png
+[20:02:04.922] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0174.png
+[20:02:05.092] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0175.png
+[20:02:05.279] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0176.png
+[20:02:05.458] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0177.png
+[20:02:05.625] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0178.png
+[20:02:05.828] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0179.png
+[20:02:06.010] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0180.png
+[20:02:06.216] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0181.png
+[20:02:06.394] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0182.png
+[20:02:06.565] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0183.png
+[20:02:06.734] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0184.png
+[20:02:06.981] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0185.png
+[20:02:07.187] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0186.png
+[20:02:07.394] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0187.png
+[20:02:07.574] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0188.png
+[20:02:07.733] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0189.png
+[20:02:07.948] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0190.png
+[20:02:08.116] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0191.png
+[20:02:08.283] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0192.png
+[20:02:08.488] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0193.png
+[20:02:08.711] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0194.png
+[20:02:08.902] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0195.png
+[20:02:09.091] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0196.png
+[20:02:09.308] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0197.png
+[20:02:09.474] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0198.png
+[20:02:09.638] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0199.png
+[20:02:09.791] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0200.png
+[20:02:09.956] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0201.png
+[20:02:10.123] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0202.png
+[20:02:10.281] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0203.png
+[20:02:10.441] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0204.png
+[20:02:10.588] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0205.png
+[20:02:10.739] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0206.png
+[20:02:10.893] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0207.png
+[20:02:11.064] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0208.png
+[20:02:11.283] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0209.png
+[20:02:11.463] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0210.png
+[20:02:11.664] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0211.png
+[20:02:11.837] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0212.png
+[20:02:12.021] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0213.png
+[20:02:12.162] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0214.png
+[20:02:12.323] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0215.png
+[20:02:12.485] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0216.png
+[20:02:12.631] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0217.png
+[20:02:12.790] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0218.png
+[20:02:12.945] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0219.png
+[20:02:13.187] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0220.png
+[20:02:13.380] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0221.png
+[20:02:13.651] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0222.png
+[20:02:13.832] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0223.png
+[20:02:14.011] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0224.png
+[20:02:14.200] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0225.png
+[20:02:14.352] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0226.png
+[20:02:14.512] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0227.png
+[20:02:14.671] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0228.png
+[20:02:14.849] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0229.png
+[20:02:15.049] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0230.png
+[20:02:15.205] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0231.png
+[20:02:15.361] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0232.png
+[20:02:15.588] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0233.png
+[20:02:15.748] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0234.png
+[20:02:15.908] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0235.png
+[20:02:16.084] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0236.png
+[20:02:16.263] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0237.png
+[20:02:16.432] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0238.png
+[20:02:16.588] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0239.png
+[20:02:16.746] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0240.png
+[20:02:16.907] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0241.png
+[20:02:17.092] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0242.png
+[20:02:17.264] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0243.png
+[20:02:17.466] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0244.png
+[20:02:17.628] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0245.png
+[20:02:17.846] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0246.png
+[20:02:18.025] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0247.png
+[20:02:18.203] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0248.png
+[20:02:18.400] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0249.png
+[20:02:18.721] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0250.png
+[20:02:18.934] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0251.png
+[20:02:19.120] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0252.png
+[20:02:19.320] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0253.png
+[20:02:19.550] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0254.png
+[20:02:19.781] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0255.png
+[20:02:19.974] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0256.png
+[20:02:20.251] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0257.png
+[20:02:20.496] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0258.png
+[20:02:20.694] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0259.png
+[20:02:20.902] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0260.png
+[20:02:21.076] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0261.png
+[20:02:21.241] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0262.png
+[20:02:21.425] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0263.png
+[20:02:21.613] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0264.png
+[20:02:21.803] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0265.png
+[20:02:22.064] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0266.png
+[20:02:22.301] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0267.png
+[20:02:22.475] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0268.png
+[20:02:22.645] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0269.png
+[20:02:22.829] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0270.png
+[20:02:23.016] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0271.png
+[20:02:23.214] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0272.png
+[20:02:23.389] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0273.png
+[20:02:23.576] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0274.png
+[20:02:23.752] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0275.png
+[20:02:23.965] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0276.png
+[20:02:24.142] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0277.png
+[20:02:24.355] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0278.png
+[20:02:24.582] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0279.png
+[20:02:24.784] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0280.png
+[20:02:24.995] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0281.png
+[20:02:25.167] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0282.png
+[20:02:25.354] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0283.png
+[20:02:25.546] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0284.png
+[20:02:25.746] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0285.png
+[20:02:25.935] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0286.png
+[20:02:26.158] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0287.png
+[20:02:26.385] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0288.png
+[20:02:26.565] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0289.png
+[20:02:26.741] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0290.png
+[20:02:26.927] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0291.png
+[20:02:27.153] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0292.png
+[20:02:27.463] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0293.png
+[20:02:27.654] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0294.png
+[20:02:27.859] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0295.png
+[20:02:28.040] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0296.png
+[20:02:28.215] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0297.png
+[20:02:28.404] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0298.png
+[20:02:28.626] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0299.png
+[20:02:28.849] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0300.png
+[20:02:29.034] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0301.png
+[20:02:29.221] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0302.png
+[20:02:29.435] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0303.png
+[20:02:29.618] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0304.png
+[20:02:29.883] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0305.png
+[20:02:30.124] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0306.png
+[20:02:30.324] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0307.png
+[20:02:30.539] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0308.png
+[20:02:30.720] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0309.png
+[20:02:30.941] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0310.png
+[20:02:31.140] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0311.png
+[20:02:31.310] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0312.png
+[20:02:31.500] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0313.png
+[20:02:31.689] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0314.png
+[20:02:31.902] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0315.png
+[20:02:32.129] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0316.png
+[20:02:32.389] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0317.png
+[20:02:32.567] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0318.png
+[20:02:32.763] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0319.png
+[20:03:10.624] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:03:10.986] rive  verified (0 bytes, 364ms, 0 errors, 0 warnings)
+[20:03:11.270] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:03:11.638] rive  built (1331939 bytes, 369ms, 0 errors, 0 warnings)
+[20:03:11.647] rive  showing Main [1/9]
+[20:03:11.647] rive  viewport 1280x720 @1x
+[20:03:12.102] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0000.png
+[20:03:12.297] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0001.png
+[20:03:12.494] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0002.png
+[20:03:12.683] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0003.png
+[20:03:12.848] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0004.png
+[20:03:13.025] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0005.png
+[20:03:13.223] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0006.png
+[20:03:13.433] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0007.png
+[20:03:13.623] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0008.png
+[20:03:13.800] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0009.png
+[20:03:14.001] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0010.png
+[20:03:14.181] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0011.png
+[20:03:14.369] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0012.png
+[20:03:14.547] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0013.png
+[20:03:14.719] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0014.png
+[20:03:14.915] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0015.png
+[20:03:15.082] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0016.png
+[20:03:15.249] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0017.png
+[20:03:15.434] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0018.png
+[20:03:15.609] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0019.png
+[20:03:15.797] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0020.png
+[20:03:15.999] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0021.png
+[20:03:16.189] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0022.png
+[20:03:16.363] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0023.png
+[20:03:16.557] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0024.png
+[20:03:16.741] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0025.png
+[20:03:16.898] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0026.png
+[20:03:17.082] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0027.png
+[20:03:17.253] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0028.png
+[20:03:17.456] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0029.png
+[20:03:17.624] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0030.png
+[20:03:17.782] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0031.png
+[20:03:17.981] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0032.png
+[20:03:18.203] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0033.png
+[20:03:18.437] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0034.png
+[20:03:18.647] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0035.png
+[20:03:18.821] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0036.png
+[20:03:19.019] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0037.png
+[20:03:19.221] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0038.png
+[20:03:19.405] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0039.png
+[20:03:19.598] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0040.png
+[20:03:19.787] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0041.png
+[20:03:19.951] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0042.png
+[20:03:20.148] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0043.png
+[20:03:20.331] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0044.png
+[20:03:20.529] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0045.png
+[20:03:20.712] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0046.png
+[20:03:20.872] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0047.png
+[20:03:21.063] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0048.png
+[20:03:21.264] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0049.png
+[20:03:21.434] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0050.png
+[20:03:21.593] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0051.png
+[20:03:21.740] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0052.png
+[20:03:21.899] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0053.png
+[20:03:22.062] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0054.png
+[20:03:22.232] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0055.png
+[20:03:22.390] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0056.png
+[20:03:22.549] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0057.png
+[20:03:22.687] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0058.png
+[20:03:22.858] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0059.png
+[20:03:23.038] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0060.png
+[20:03:23.188] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0061.png
+[20:03:23.339] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0062.png
+[20:03:23.539] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0063.png
+[20:03:23.742] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0064.png
+[20:03:23.926] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0065.png
+[20:03:24.088] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0066.png
+[20:03:24.240] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0067.png
+[20:03:24.415] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0068.png
+[20:03:24.571] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0069.png
+[20:03:24.803] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0070.png
+[20:03:24.974] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0071.png
+[20:03:25.136] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0072.png
+[20:03:25.309] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0073.png
+[20:03:25.488] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0074.png
+[20:03:25.714] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0075.png
+[20:03:25.881] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0076.png
+[20:03:26.042] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0077.png
+[20:03:26.247] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0078.png
+[20:03:26.438] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0079.png
+[20:03:26.648] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0080.png
+[20:03:26.815] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0081.png
+[20:03:26.985] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0082.png
+[20:03:27.186] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0083.png
+[20:03:27.375] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0084.png
+[20:03:27.577] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0085.png
+[20:03:27.770] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0086.png
+[20:03:27.965] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0087.png
+[20:03:28.124] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0088.png
+[20:03:28.277] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0089.png
+[20:03:28.465] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0090.png
+[20:03:28.649] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0091.png
+[20:03:28.819] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0092.png
+[20:03:28.982] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0093.png
+[20:03:29.146] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0094.png
+[20:03:29.305] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0095.png
+[20:03:29.467] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0096.png
+[20:03:29.631] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0097.png
+[20:03:29.817] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0098.png
+[20:03:29.989] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0099.png
+[20:03:30.143] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0100.png
+[20:03:30.304] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0101.png
+[20:03:30.472] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0102.png
+[20:03:30.671] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0103.png
+[20:03:30.879] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0104.png
+[20:03:31.050] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0105.png
+[20:03:31.262] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0106.png
+[20:03:31.422] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0107.png
+[20:03:31.607] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0108.png
+[20:03:31.769] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0109.png
+[20:03:31.942] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0110.png
+[20:03:32.134] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0111.png
+[20:03:32.342] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0112.png
+[20:03:32.526] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0113.png
+[20:03:32.687] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0114.png
+[20:03:32.858] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0115.png
+[20:03:33.057] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0116.png
+[20:03:33.244] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0117.png
+[20:03:33.415] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0118.png
+[20:03:33.582] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0119.png
+[20:03:33.774] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0120.png
+[20:03:34.002] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0121.png
+[20:03:34.204] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0122.png
+[20:03:34.384] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0123.png
+[20:03:34.545] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0124.png
+[20:03:34.738] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0125.png
+[20:03:34.941] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0126.png
+[20:03:35.140] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0127.png
+[20:03:35.303] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0128.png
+[20:03:35.470] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0129.png
+[20:03:35.657] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0130.png
+[20:03:35.825] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0131.png
+[20:03:35.981] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0132.png
+[20:03:36.161] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0133.png
+[20:03:36.365] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0134.png
+[20:03:36.556] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0135.png
+[20:03:36.738] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0136.png
+[20:03:36.936] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0137.png
+[20:03:37.120] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0138.png
+[20:03:37.313] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0139.png
+[20:03:37.494] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0140.png
+[20:03:37.666] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0141.png
+[20:03:37.862] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0142.png
+[20:03:38.067] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0143.png
+[20:03:38.250] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0144.png
+[20:03:38.439] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0145.png
+[20:03:38.657] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0146.png
+[20:03:38.859] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0147.png
+[20:03:39.084] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0148.png
+[20:03:39.260] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0149.png
+[20:03:39.438] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0150.png
+[20:03:39.658] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0151.png
+[20:03:39.865] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0152.png
+[20:03:40.032] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0153.png
+[20:03:40.216] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0154.png
+[20:03:40.415] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0155.png
+[20:03:40.589] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0156.png
+[20:03:40.774] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0157.png
+[20:03:40.990] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0158.png
+[20:03:41.217] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0159.png
+[20:03:41.460] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0160.png
+[20:03:41.663] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0161.png
+[20:03:41.855] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0162.png
+[20:03:42.066] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0163.png
+[20:03:42.302] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0164.png
+[20:03:42.485] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0165.png
+[20:03:42.683] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0166.png
+[20:03:42.892] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0167.png
+[20:03:43.096] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0168.png
+[20:03:43.320] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0169.png
+[20:03:43.509] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0170.png
+[20:03:43.752] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0171.png
+[20:03:43.946] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0172.png
+[20:03:44.231] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0173.png
+[20:03:44.427] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0174.png
+[20:03:44.649] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0175.png
+[20:03:44.923] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0176.png
+[20:03:45.101] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0177.png
+[20:03:45.311] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0178.png
+[20:03:45.508] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0179.png
+[20:03:45.681] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0180.png
+[20:03:45.857] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0181.png
+[20:03:46.127] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0182.png
+[20:03:46.313] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0183.png
+[20:03:46.482] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0184.png
+[20:03:46.647] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0185.png
+[20:03:46.812] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0186.png
+[20:03:46.986] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0187.png
+[20:03:47.155] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0188.png
+[20:03:47.381] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0189.png
+[20:03:47.577] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0190.png
+[20:03:47.732] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0191.png
+[20:03:47.934] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0192.png
+[20:03:48.137] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0193.png
+[20:03:48.342] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0194.png
+[20:03:48.516] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0195.png
+[20:03:48.692] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0196.png
+[20:03:48.892] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0197.png
+[20:03:49.095] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0198.png
+[20:03:49.263] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0199.png
+[20:03:49.471] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0200.png
+[20:03:49.661] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0201.png
+[20:03:49.853] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0202.png
+[20:03:50.034] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0203.png
+[20:03:50.233] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0204.png
+[20:03:50.391] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0205.png
+[20:03:50.567] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0206.png
+[20:03:50.724] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0207.png
+[20:03:50.871] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0208.png
+[20:03:51.019] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0209.png
+[20:03:51.218] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0210.png
+[20:03:51.386] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0211.png
+[20:03:51.550] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0212.png
+[20:03:51.717] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0213.png
+[20:03:51.873] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0214.png
+[20:03:52.024] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0215.png
+[20:03:52.241] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0216.png
+[20:03:52.400] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0217.png
+[20:03:52.557] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0218.png
+[20:03:52.715] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0219.png
+[20:03:52.917] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0220.png
+[20:03:53.073] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0221.png
+[20:03:53.276] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0222.png
+[20:03:53.440] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0223.png
+[20:03:53.652] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0224.png
+[20:03:53.832] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0225.png
+[20:03:54.029] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0226.png
+[20:03:54.221] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0227.png
+[20:03:54.393] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0228.png
+[20:03:54.572] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0229.png
+[20:03:54.780] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0230.png
+[20:03:54.973] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0231.png
+[20:03:55.141] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0232.png
+[20:03:55.326] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0233.png
+[20:03:55.550] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0234.png
+[20:03:55.751] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0235.png
+[20:03:55.934] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0236.png
+[20:03:56.135] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0237.png
+[20:03:56.341] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0238.png
+[20:03:56.510] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0239.png
+[20:03:56.675] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0240.png
+[20:03:56.873] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0241.png
+[20:03:57.041] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0242.png
+[20:03:57.245] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0243.png
+[20:03:57.420] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0244.png
+[20:03:57.676] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0245.png
+[20:03:57.952] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0246.png
+[20:03:58.134] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0247.png
+[20:03:58.322] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0248.png
+[20:03:58.524] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0249.png
+[20:03:58.725] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0250.png
+[20:03:58.926] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0251.png
+[20:03:59.181] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0252.png
+[20:03:59.476] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0253.png
+[20:03:59.679] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0254.png
+[20:03:59.880] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0255.png
+[20:04:00.094] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0256.png
+[20:04:00.291] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0257.png
+[20:04:00.488] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0258.png
+[20:04:00.674] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0259.png
+[20:04:00.869] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0260.png
+[20:04:01.093] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0261.png
+[20:04:01.308] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0262.png
+[20:04:01.516] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0263.png
+[20:04:01.693] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0264.png
+[20:04:01.861] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0265.png
+[20:04:02.033] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0266.png
+[20:04:02.216] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0267.png
+[20:04:02.381] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0268.png
+[20:04:02.557] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0269.png
+[20:04:02.740] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0270.png
+[20:04:02.943] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0271.png
+[20:04:03.124] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0272.png
+[20:04:03.327] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0273.png
+[20:04:03.539] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0274.png
+[20:04:03.752] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0275.png
+[20:04:03.951] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0276.png
+[20:04:04.118] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0277.png
+[20:04:04.280] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0278.png
+[20:04:04.488] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0279.png
+[20:04:04.690] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0280.png
+[20:04:04.916] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0281.png
+[20:04:05.092] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0282.png
+[20:04:05.260] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0283.png
+[20:04:05.427] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0284.png
+[20:04:05.597] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0285.png
+[20:04:05.772] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0286.png
+[20:04:05.970] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0287.png
+[20:04:06.155] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0288.png
+[20:04:06.336] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0289.png
+[20:04:06.614] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0290.png
+[20:04:06.804] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0291.png
+[20:04:07.028] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0292.png
+[20:04:07.209] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0293.png
+[20:04:07.433] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0294.png
+[20:04:07.623] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0295.png
+[20:04:07.799] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0296.png
+[20:04:08.019] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0297.png
+[20:04:08.235] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0298.png
+[20:04:08.427] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0299.png
+[20:04:08.645] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0300.png
+[20:04:08.831] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0301.png
+[20:04:09.047] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0302.png
+[20:04:09.209] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0303.png
+[20:04:09.388] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0304.png
+[20:04:09.604] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0305.png
+[20:04:09.789] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0306.png
+[20:04:09.959] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0307.png
+[20:04:10.156] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0308.png
+[20:04:10.360] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0309.png
+[20:04:10.564] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0310.png
+[20:04:10.774] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0311.png
+[20:04:10.974] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0312.png
+[20:04:11.166] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0313.png
+[20:04:11.336] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0314.png
+[20:04:11.547] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0315.png
+[20:04:11.811] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0316.png
+[20:04:12.028] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0317.png
+[20:04:12.244] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0318.png
+[20:04:12.413] rive  wrote /tmp/claude-0/-home-user-Rhyshume/2553d554-389a-55a8-8d5e-b56cd50a717d/scratchpad/frames/f0319.png
+[20:04:21.405] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:04:21.816] rive  built (1331939 bytes, 414ms, 0 errors, 0 warnings)
+[20:04:21.820] rive  showing Speedo [7/9]
+[20:04:21.821] rive  viewport 512x320 @1x
+[20:04:21.871] rive  wrote /home/user/Rhyshume/night-city/preview/Speedo.png
+[20:04:21.981] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:04:22.300] rive  built (1331939 bytes, 319ms, 0 errors, 0 warnings)
+[20:04:22.304] rive  showing Nav [8/9]
+[20:04:22.304] rive  viewport 512x320 @1x
+[20:04:22.371] rive  wrote /home/user/Rhyshume/night-city/preview/Nav.png
+[20:04:22.497] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:04:22.786] rive  built (1331939 bytes, 290ms, 0 errors, 0 warnings)
+[20:04:22.790] rive  showing AdCola [2/9]
+[20:04:22.790] rive  viewport 640x360 @1x
+[20:04:22.864] rive  wrote /home/user/Rhyshume/night-city/preview/AdCola.png
+[20:04:22.977] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:04:23.358] rive  built (1331939 bytes, 382ms, 0 errors, 0 warnings)
+[20:04:23.363] rive  showing AdRamen [3/9]
+[20:04:23.364] rive  viewport 640x360 @1x
+[20:04:23.478] rive  wrote /home/user/Rhyshume/night-city/preview/AdRamen.png
+[20:04:23.659] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:04:23.964] rive  built (1331939 bytes, 307ms, 0 errors, 0 warnings)
+[20:04:23.968] rive  showing AdCabs [4/9]
+[20:04:23.968] rive  viewport 640x360 @1x
+[20:04:24.038] rive  wrote /home/user/Rhyshume/night-city/preview/AdCabs.png
+[20:04:24.158] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:04:24.453] rive  built (1331939 bytes, 296ms, 0 errors, 0 warnings)
+[20:04:24.456] rive  showing AdHotel [5/9]
+[20:04:24.456] rive  viewport 640x360 @1x
+[20:04:24.541] rive  wrote /home/user/Rhyshume/night-city/preview/AdHotel.png
+[20:04:24.670] rive  compiling 4 markup files as one document: ads.rml, data.rml, scene.rml, screens.rml
+[20:04:25.054] rive  built (1331939 bytes, 385ms, 0 errors, 0 warnings)
+[20:04:25.058] rive  showing AdSynth [6/9]
+[20:04:25.059] rive  viewport 640x360 @1x
+[20:04:25.145] rive  wrote /home/user/Rhyshume/night-city/preview/AdSynth.png

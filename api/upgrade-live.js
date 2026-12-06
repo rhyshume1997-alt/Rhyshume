@@ -11,7 +11,7 @@
        visitor per day and a daily total. If the Sheet cannot be reached or says no, nothing is built
        and no API money is spent.
     3. Reads their site (public pages only, every address and every redirect checked), asks Claude to write
-       the new copy with the same engine and checks as the Build preview Action (tools/preview.js), and
+       the new copy with the same engine and checks as the Build preview Action (api/_lib/tools/preview.js), and
        returns the page. No screenshots or Lighthouse here, so the before and after is the list of changes.
     4. Tells the Sheet how it went.
 
@@ -33,8 +33,8 @@ const os = require('node:os');
 const path = require('node:path');
 const antispam = require('./_lib/antispam');
 const upgrade = require('./upgrade');
-const preview = require('../tools/preview');
-const rich = require('../tools/concept-rich');
+const preview = require('./_lib/tools/preview');
+const rich = require('./_lib/tools/concept-rich');
 
 const TURNSTILE_ACTION = 'upgrade';
 const TURNSTILE_HOSTNAMES = ['rhyshume.co.uk', 'www.rhyshume.co.uk'];

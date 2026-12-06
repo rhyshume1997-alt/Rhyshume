@@ -8,7 +8,7 @@ skills-lock.json
 c-3e9a41b7d20f58c6/cinematic
 tools/workbook-meeting
 tools/workbook-client-link
-# development tooling and automation that the live site does not need (tools/preview.js, concept-rich.js, brand.js, evidence.js and preview-measure.js stay: api/owner-build.js and api/upgrade-live.js require them)
+# development tooling and automation that the live site does not need (the five runtime scripts now live in api/_lib/tools, which is never served as a static file)
 .github
 tools/build-portfolio.py
 tools/build-website-concepts.py
