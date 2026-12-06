@@ -1,5 +1,5 @@
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, eventSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { forBasket, getCatalogue } from "@/lib/catalogue";
@@ -40,6 +40,7 @@ export default async function Page() {
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Events", path: "/events" }])} />
+      {upcoming.map((e) => <JsonLd key={e.handle} data={eventSchema({ title: e.title, description: e.description || "", date: e.date as string, time: e.time, price: e.price, available: e.available, image: e.image })} />)}
       <main id="main">
         <section className="page-top">
           <div className="wrap">

@@ -13,6 +13,7 @@ import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks, LI
 import { createMember, getOffers, newClaimCode, removeMember, saveOffers, setMemberTier } from "@/lib/member-store";
 import { AUDIENCES, type Audience } from "@/lib/offers";
 import { listSubscribers, unsubscribeLink } from "@/lib/newsletter-store";
+import { pingIndexNow } from "@/lib/indexnow";
 import { createOwnerEvent, deleteOwnerEvent, updateOwnerEvent } from "@/lib/events-store";
 
 export type FormState = { ok?: boolean; error?: string; message?: string } | undefined;
@@ -70,6 +71,7 @@ export async function createEvent(_prev: FormState, form: FormData): Promise<For
     return { error: "Shopify did not accept that. Nothing was added." };
   }
   await logChange(owner.name, `Added event ${title}`);
+  await pingIndexNow(["/events"]);
   revalidatePath("/events");
   revalidatePath("/owners");
   return { ok: true, message: `Added “${title}”.` };
@@ -99,6 +101,7 @@ export async function updateEvent(_prev: FormState, form: FormData): Promise<For
     return { error: "Shopify did not accept that. Nothing was changed." };
   }
   await logChange(o.name, `Changed event ${title}`);
+  await pingIndexNow(["/events"]);
   revalidatePath("/events");
   revalidatePath("/owners");
   return { ok: true, message: "Saved." };
@@ -109,7 +112,7 @@ export async function deleteEvent(form: FormData): Promise<void> {
   if (!rateLimit(`event:${owner.name}`, 20, 60_000).ok) redirect("/owners");
   const id = String(form.get("id") || "");
   if (id) {
-    try { await deleteOwnerEvent(id); } catch (e) { console.error("delete event failed", e); }
+    try { await deleteOwnerEvent(id); await pingIndexNow(["/events"]); } catch (e) { console.error("delete event failed", e); }
   }
   revalidatePath("/events");
   revalidatePath("/owners");
