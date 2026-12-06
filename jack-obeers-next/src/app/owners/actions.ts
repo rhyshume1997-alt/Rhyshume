@@ -901,17 +901,12 @@ export async function sendTapsEmail(_prev: FormState, form: FormData): Promise<F
     const taps = await getTaps();
     if (!taps.length) return { error: "There are no taps listed to send." };
     const price = (t: Tap) => [t.p250 ? `250ml £${t.p250.toFixed(2)}` : "", t.p500 ? `500ml £${t.p500.toFixed(2)}` : "", t.p1000 ? `1 litre £${t.p1000.toFixed(2)}` : ""].filter(Boolean).join(", ");
-    const text = ["Here is what is on the wall at Jack O'Beers this week:", "", ...taps.map((t) => `${t.name}${t.brewery ? `, ${t.brewery}` : ""}${t.style ? `, ${t.style}` : ""}${t.abv ? `, ${t.abv}%` : ""}${price(t) ? `. ${price(t)}` : ""}`), "", "Full list: https://jackobeers.com/on-tap", "Open Wednesday to Monday, 11am to 7pm. 13 Station Road, Milngavie."].join("
-");
+    const text = ["Here is what is on the wall at Jack O'Beers this week:", "", ...taps.map((t) => `${t.name}${t.brewery ? `, ${t.brewery}` : ""}${t.style ? `, ${t.style}` : ""}${t.abv ? `, ${t.abv}%` : ""}${price(t) ? `. ${price(t)}` : ""}`), "", "Full list: https://jackobeers.com/on-tap", "Open Wednesday to Monday, 11am to 7pm. 13 Station Road, Milngavie."].join("\n");
     const subject = "On tap this week at Jack O'Beers";
     const to = test ? [{ id: "", email: ownerEmail(o.name) || "" }].filter((x) => x.email) : await listSubscribers();
     if (!to.length) return { error: test ? "No email set for your login." : "Nobody is signed up yet." };
     if (to.length > maxPerSend()) return { error: `${to.length} people is more than can go in one send (${maxPerSend()}).` };
-    const sent = await sendMany(to.map((s) => ({ to: s.email, subject, body: text + (test ? "" : `
-
---
-Jack O'Beers & Deli, 13 Station Road, Milngavie G62 8PG
-Don't want these? Unsubscribe: ${unsubscribeLink(s.email)}`) })));
+    const sent = await sendMany(to.map((s) => ({ to: s.email, subject, body: text + (test ? "" : `\n\n--\nJack O'Beers & Deli, 13 Station Road, Milngavie G62 8PG\nDon't want these? Unsubscribe: ${unsubscribeLink(s.email)}`) })));
     await logChange(o.name, `Sent the taps email ${test ? "as a test" : "to the list"} (${sent})`);
     return { ok: true, message: test ? "Test sent to your own email." : `Sent to ${sent} of ${to.length} people.` };
   } catch (e) {
