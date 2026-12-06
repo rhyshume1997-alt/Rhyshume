@@ -2,18 +2,20 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
-import { deleteEvent, deleteHire, deleteMealBooking, deleteSantaBooking, logout, logPints, removeBlocked, removeSpecial, savePrices, setHireStatus } from "./actions";
+import { deleteEvent, deleteHire, deleteMealBooking, markFoodReady, deleteSantaBooking, logout, logPints, removeBlocked, removeSpecial, savePrices, setHireStatus } from "./actions";
 import { getSettings } from "@/lib/settings-store";
 import { notifyReady } from "@/lib/notify";
 import { hireBackend, listBookings, refOf } from "@/lib/hire-store";
 import { HIRE, STATUS_LABEL, HOLDING, settle, type HireStatus } from "@/lib/hire";
 import { londonDate, prettyDate } from "@/lib/london";
 import { listMeals } from "@/lib/meal-store";
+import { listFood } from "@/lib/food-store";
+import { clock } from "@/lib/food";
 import { listSanta } from "@/lib/santa-store";
 import { SANTA, santaSlotLabel, santaTotal } from "@/lib/santa";
 import { slotLabel } from "@/lib/meal";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, ContactForm, TapForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, TapsEmailForm, ContactForm, TapForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
 import { mailRoute } from "@/lib/notify";
 import { getBlocked, getContact, getDeliveryPostcodes, getSpecial, getTaps, getWeeklyHours, getZones } from "@/lib/settings-store";
@@ -60,6 +62,7 @@ export default async function Page() {
   const zoneList = await getZones().catch(() => []);
   const santa = (await listSanta().catch(() => [])).filter((m) => m.date >= londonDate());
   const meals = (await listMeals().catch(() => [])).filter((m) => m.date >= londonDate());
+  const foods = (await listFood().catch(() => [])).filter((f) => f.date >= londonDate());
   const banner = settings?.banner ?? null;
   const changeLog = owner && !owner.demo ? settings?.log ?? [] : [];
   const route = mailRoute();
@@ -123,7 +126,7 @@ export default async function Page() {
                 <nav className="own-jump" aria-label="Jump to a section">
                   <p><b>Jump to</b></p>
                   <ul>
-                    <li><a href="#add-an-event">Events</a></li><li><a href="#meal-deal">Meal deal</a></li><li><a href="#santa-lunch">Santa lunch</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
+                    <li><a href="#add-an-event">Events</a></li><li><a href="#food-orders">Food orders</a></li><li><a href="#meal-deal">Meal deal</a></li><li><a href="#santa-lunch">Santa lunch</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
                     <li><a href="#message-across-the-top-of-the-site">Top banner</a></li><li><a href="#contact-details-and-links">Contact and links</a></li><li><a href="#opening-hours">Opening hours</a></li><li><a href="#delivery-areas">Delivery</a></li><li><a href="#what-is-on-tap">On tap</a></li>
                     <li><a href="#newsletter">Newsletter</a></li><li><a href="#draught-club-members">Members</a></li><li><a href="#member-offers">Offers</a></li><li><a href="#where-your-customers-live">Customers</a></li>
                     <li><a href="#ask-rhys-for-a-change">Ask Rhys</a></li><li><a href="#what-has-been-changed">Changes made</a></li><li><a href="#change-my-password">Password</a></li>
@@ -155,6 +158,21 @@ export default async function Page() {
                             <button className="btn dk sm" type="submit">Yes, delete it</button>
                           </form>
                         </details>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <h2 className="h3" id="food-orders">Food orders</h2>
+                {foods.length === 0 ? <p className="note-s">No food orders coming up.</p> : (
+                  <ul className="own-list">
+                    {foods.map((f) => (
+                      <li key={f.id}>
+                        <b>{prettyDate(f.date)}, {clock(f.time)}</b>, {f.mode === "sit-in" ? "SIT IN" : "COLLECT"}, {f.total}, {f.pay === "online" ? (f.paid ? "PAID ONLINE" : "ONLINE PAYMENT NOT YET MADE") : "PAYS ON ARRIVAL"}<br />
+                        {f.items}<br />
+                        {f.name}, {f.email}, {f.phone}{f.notes ? <><br />Notes: {f.notes}</> : null}
+                        {f.email ? (f.tags.includes("ready") ? <><br /><span className="note-s">Customer told it is ready.</span></> : (
+                          <form action={markFoodReady}><input type="hidden" name="id" value={f.id} /><button className="btn dk sm" type="submit">Food is ready: email the customer</button></form>
+                        )) : null}
                       </li>
                     ))}
                   </ul>
@@ -361,6 +379,8 @@ export default async function Page() {
                   <>
                     <p className="note-s">{subs.length} {subs.length === 1 ? "person is" : "people are"} signed up. Type your message, press &ldquo;Send a test to me&rdquo; first, then &ldquo;Send to everyone&rdquo;. Every email gets an unsubscribe link automatically.</p>
                     <NewsletterSendForm siteKey={turnstileSiteKey()} />
+                    <h3 className="h3">Weekly taps email</h3>
+                    <TapsEmailForm />
                     {subs.length > 0 && (<details><summary>Who is signed up</summary><ul className="own-list">{subs.map((s) => (<li key={s.id}><div><small>{s.email}</small></div></li>))}</ul></details>)}
                   </>
                 )}

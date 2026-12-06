@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, sendTapsEmail, type FormState } from "./actions";
 
 /**
  * Sends a form to its server action without React wiping the boxes afterwards. (React clears every box after a form action finishes, even
@@ -259,6 +259,21 @@ export function NewsletterSendForm({ siteKey }: { siteKey: string | null }) {
       <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
         <button className="btn dk" name="intent" value="test" type="submit" disabled={pending}>Send a test to me</button>
         <button className="btn" name="intent" value="send" type="submit" disabled={pending}>{pending ? "Sending…" : "Send to everyone"}</button>
+      </div>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function TapsEmailForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(sendTapsEmail, undefined);
+  return (
+    <form onSubmit={keep(action)} className="own-form">
+      <p className="note-s">Sends a short list of the taps above, with prices, to everyone on the newsletter list. Send a test to yourself first.</p>
+      <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+        <button className="btn dk" name="intent" value="test" type="submit" disabled={pending}>Send a test to me</button>
+        <button className="btn" name="intent" value="send" type="submit" disabled={pending}>{pending ? "Sending…" : "Email this week's taps to the list"}</button>
       </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}

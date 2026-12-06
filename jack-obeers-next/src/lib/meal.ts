@@ -7,7 +7,7 @@ import type { DayHours, Special } from "@/lib/hours";
  */
 export const MEAL = { price: 35, capacity: 8, windowHours: 2, leadDays: 0, horizonDays: 60 } as const;
 
-export type MealBooking = { id: string; name: string; email: string; phone: string; date: string; slot: string; people: number; notes: string; createdAt: string };
+export type MealBooking = { id: string; name: string; email: string; phone: string; date: string; slot: string; people: number; notes: string; createdAt: string; reminded?: boolean };
 
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const pad = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;

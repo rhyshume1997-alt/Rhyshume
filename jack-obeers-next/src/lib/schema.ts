@@ -90,3 +90,20 @@ export function productSchema(p: Product, path: string) {
     },
   };
 }
+
+/** One upcoming event, for the Events page. Times are shop time (London), so no offset is written. */
+export function eventSchema(e: { title: string; description: string; date: string; time: string | null; price: number; available: boolean; image: string | null }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: e.title,
+    startDate: e.time ? `${e.date}T${e.time}` : e.date,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: { "@type": "Place", name: NAME, address: { "@type": "PostalAddress", streetAddress: ADDRESS.street, addressLocality: ADDRESS.town, postalCode: ADDRESS.postcode, addressCountry: ADDRESS.country } },
+    ...(e.description ? { description: e.description } : {}),
+    ...(e.image ? { image: [e.image] } : {}),
+    organizer: { "@id": STORE_ID },
+    offers: { "@type": "Offer", price: e.price.toFixed(2), priceCurrency: "GBP", availability: e.available ? "https://schema.org/InStock" : "https://schema.org/SoldOut", url: abs("/events") },
+  };
+}

@@ -17,7 +17,8 @@ export default function Page() {
           <div className="wrap">
             <p className="mono">Eat and drink</p>
             <h1 className="h2">Our menu, sit in or take away</h1>
-            <p className="lede">There's a small sit-in area next to the shop, so you can come in for your lunch and a drink. Everything on the food menu is for sitting in or taking away. To order food to take away, come in or give us a call on <a href={PHONE_HREF}>{PHONE}</a>.</p>
+            <p className="lede">There's a small sit-in area next to the shop, so you can come in for your lunch and a drink. Everything on the food menu is for sitting in or taking away. You can <a href="/order-food">order food online</a> to collect or sit in, or come in or give us a call on <a href={PHONE_HREF}>{PHONE}</a>.</p>
+            <p><a className="btn" href="/order-food">Order food to collect or sit in</a></p>
           </div>
         </section>
         <section className="cream menu-sec" style={{ background: "var(--cream)" }}>

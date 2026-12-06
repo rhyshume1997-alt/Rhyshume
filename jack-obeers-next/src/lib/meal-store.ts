@@ -7,19 +7,19 @@ const g = globalThis as unknown as { __joMeal?: MealBooking[] };
 const mock = (): MealBooking[] => (g.__joMeal ||= []);
 
 type Attr = { key: string; value: string };
-type Node = { id: string; email: string | null; createdAt: string; customAttributes: Attr[] };
+type Node = { id: string; email: string | null; createdAt: string; tags?: string[]; customAttributes: Attr[] };
 const attrs = (b: Omit<MealBooking, "id" | "createdAt" | "email">): Attr[] => [
   { key: "meal_name", value: b.name }, { key: "meal_phone", value: b.phone }, { key: "meal_date", value: b.date },
   { key: "meal_slot", value: b.slot }, { key: "meal_people", value: String(b.people) }, { key: "meal_notes", value: b.notes },
 ];
 function fromNode(n: Node): MealBooking {
   const a = (k: string) => n.customAttributes.find((x) => x.key === k)?.value || "";
-  return { id: n.id, name: a("meal_name"), email: n.email || "", phone: a("meal_phone"), date: a("meal_date"), slot: a("meal_slot"), people: Number(a("meal_people")) || 0, notes: a("meal_notes"), createdAt: n.createdAt };
+  return { id: n.id, name: a("meal_name"), email: n.email || "", phone: a("meal_phone"), date: a("meal_date"), slot: a("meal_slot"), people: Number(a("meal_people")) || 0, notes: a("meal_notes"), createdAt: n.createdAt, reminded: !!n.tags?.includes("reminded") };
 }
 
 export async function listMeals(): Promise<MealBooking[]> {
   const list = hireBackend() === "shopify"
-    ? (await admin<{ draftOrders: { nodes: Node[] } }>(`query($q: String!) { draftOrders(first: 100, query: $q, sortKey: UPDATED_AT, reverse: true) { nodes { id email createdAt customAttributes { key value } } } }`, { q: `tag:${TAG}` })).draftOrders.nodes.map(fromNode)
+    ? (await admin<{ draftOrders: { nodes: Node[] } }>(`query($q: String!) { draftOrders(first: 100, query: $q, sortKey: UPDATED_AT, reverse: true) { nodes { id email createdAt tags customAttributes { key value } } } }`, { q: `tag:${TAG}` })).draftOrders.nodes.map(fromNode)
     : [...mock()];
   return list.filter((b) => b.date).sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
 }

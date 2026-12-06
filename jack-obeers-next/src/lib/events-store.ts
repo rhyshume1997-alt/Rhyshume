@@ -1,5 +1,6 @@
 import { adminToken } from "@/lib/hire-store";
 import { getEvents, type ShopEvent } from "@/lib/catalogue";
+import { publicationIds } from "@/lib/product-prices";
 
 /**
  * Where events are created and deleted. Server only.
@@ -91,11 +92,14 @@ async function createShopify(e: NewEvent): Promise<string> {
       { productId: p.id, variants: [{ id: variant.id, price: e.price.toFixed(2) }] },
     );
   }
-  if (process.env.SHOPIFY_PUBLICATION_ID) {
-    await admin(
+  // Publish to the same sales channels the owners' "Add a product" uses (Headless and Online Store), or the website cannot see the event.
+  const pubs = await publicationIds();
+  if (pubs.length) {
+    const r = await admin<{ publishablePublish: { userErrors: { message: string }[] } }>(
       `mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) { userErrors { message } } }`,
-      { id: p.id, input: [{ publicationId: process.env.SHOPIFY_PUBLICATION_ID }] },
+      { id: p.id, input: pubs.map((publicationId) => ({ publicationId })) },
     );
+    if (r.publishablePublish.userErrors.length) throw new Error("Shopify would not publish the event to the website");
   }
   return p.id;
 }
