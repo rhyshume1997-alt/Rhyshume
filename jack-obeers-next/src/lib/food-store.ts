@@ -8,8 +8,8 @@ import { itemById, money, totalPence, type FoodLine } from "@/lib/food";
  */
 const TAG = "food-order";
 
-/** Online payment only when checkout is switched on and Shopify is connected. */
-export const onlinePaymentOn = (): boolean => process.env.CHECKOUT_ENABLED === "true" && hireBackend() === "shopify";
+/** Online payment for food has its own switch, FOOD_PAY_ONLINE=true, because it has not been tested with a real payment. It also needs checkout on and Shopify connected. */
+export const onlinePaymentOn = (): boolean => process.env.FOOD_PAY_ONLINE === "true" && process.env.CHECKOUT_ENABLED === "true" && hireBackend() === "shopify";
 export type FoodOrder = { name: string; email: string; phone: string; mode: string; pay: string; date: string; time: string; notes: string; lines: FoodLine[] };
 
 const g = globalThis as unknown as { __joFood?: (FoodOrder & { id: string })[] };
