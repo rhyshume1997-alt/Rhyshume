@@ -15,7 +15,8 @@ export const DELIVERY_WINDOW = "2pm to 9pm";
 export const DELIVERY_LAST_ORDER = "7pm";
 export const DELIVERY_AREAS_TEXT = "Milngavie, Baljaffray and Strathblane";
 
+/** Confirmed with Rhys and matching the Shopify local delivery rate: £3.50, minimum order £35. No free delivery. */
 export const SHIPPING = {
-  freeFrom: 50,
-  standard: 4.99,
+  minimum: 35,
+  standard: 3.5,
 } as const;
