@@ -30,15 +30,21 @@ export function ThisWeek({ updates, events, serverToday }: { updates: WeeklyUpda
   const today = useToday(serverToday);
   const wk = londonWeek(today);
   const shown = updates.filter((u) => inWeek(u, today));
-  const onThisWeek = events.filter((e) => e.date >= wk.start && e.date <= wk.end && e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
-  const next = events.filter((e) => (e.end || e.date) >= today).sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""))[0];
+  const lastDay = (e: HomeEvent) => e.end || e.date;
+  const byDate = (a: HomeEvent, b: HomeEvent) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || "");
+  // Events that fall in this Monday to Sunday week and have not finished, from the same events data as the Events section.
+  const onThisWeek = events.filter((e) => e.date <= wk.end && lastDay(e) >= wk.start && lastDay(e) >= today).sort(byDate);
+  // Nothing this week: show the next upcoming event instead, so the box is never empty while events exist.
+  const next = onThisWeek.length ? undefined : events.filter((e) => lastDay(e) >= today).sort(byDate)[0];
+  const eventCards = onThisWeek.length ? onThisWeek : next ? [next] : [];
+  const eventTag = onThisWeek.length ? "On this week" : "Coming up";
   return (
     <section className="week" id="this-week" aria-labelledby="week-h">
       <XmasSectionDecor kind="corner" />
       <div className="wrap">
         <p className="mono" data-week-range="">{weekLabel(wk)}</p>
         <h2 className="h2" id="week-h">What&rsquo;s Happening This Week</h2>
-        {shown.length > 0 ? (
+        {(shown.length > 0 || eventCards.length > 0) ? (
           <ul className="week-list">
             {shown.map((u) => (
               <li key={u.id} className="week-card">
@@ -51,17 +57,21 @@ export function ThisWeek({ updates, events, serverToday }: { updates: WeeklyUpda
                 </div>
               </li>
             ))}
+            {eventCards.map((e) => (
+              <li key={e.handle} className="week-card">
+                {e.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.image} alt="" width={160} height={160} loading="lazy" decoding="async" />}
+                <div>
+                  <span className="week-tag">{eventTag}</span>
+                  <h3>{e.title}</h3>
+                  <p>{e.when || whenOf(e.date, e.time)}</p>
+                  <a className="week-link" href={e.href || `/events#${e.handle}`}>See the event <span aria-hidden="true">&rarr;</span><span className="vh"> {e.title}</span></a>
+                </div>
+              </li>
+            ))}
           </ul>
         ) : (
-          <p className="week-empty">Nothing new this week. Pop in for a look round, or see what's coming up under Events.</p>
+          <p className="week-empty">There is nothing on this week and no event is booked yet. Pop in for a look round, or join the newsletter on the Events page and we will tell you what is next.</p>
         )}
-        {onThisWeek.length > 0 ? (
-          <p className="week-events"><span className="week-tag">On this week</span> {onThisWeek.map((e, i) => (
-            <span key={e.handle}>{i > 0 && ", "}<a href={e.href || `/events#${e.handle}`}>{e.title}</a> ({prettyDate(e.date).replace(/,/g, "").split(" ").slice(0, 3).join(" ")}{e.time ? `, ${e.time}` : ""})</span>
-          ))}</p>
-        ) : next ? (
-          <p className="week-events"><span className="week-tag">Coming up</span> <a href={next.href || `/events#${next.handle}`}>{next.title}</a> ({prettyDate(next.date).replace(/,/g, "").split(" ").slice(0, 3).join(" ")}{next.time ? `, ${next.time}` : ""})</p>
-        ) : null}
       </div>
     </section>
   );

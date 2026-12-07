@@ -67,7 +67,7 @@ export default async function Page() {
       {!isIndexable() && <><BackBarHero /><CinematicScenes /></>}<BehindHero />
       {preview ? (
         <>
-          {STAGE}
+          {!isIndexable() && STAGE}
           <SitIn />
           {TILES}
           {WEEK}

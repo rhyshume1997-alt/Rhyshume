@@ -1,3 +1,4 @@
+import { HamperOptions } from "@/components/HamperOptions";
 import { AddToBasket } from "@/components/AddToBasket";
 import { Landing } from "@/components/Landing";
 import { getCatalogue } from "@/lib/catalogue";
@@ -30,6 +31,7 @@ export default async function Page() {
       lede="Everybody loves a gift, so why not give something good? Here are our current hampers. They do change from time to time, so if you don’t see what you’re after, give us a call or drop us an email and we’ll help."
       photo={DELI_CABINET}
       sections={[
+        { h: "Our hampers", body: <HamperOptions /> },
         { h: "Current hampers", body: hampers.length ? (
           <ul className="gift-list">
             {hampers.map((p) => {

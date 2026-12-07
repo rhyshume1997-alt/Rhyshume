@@ -74,7 +74,7 @@ function KegToBottle() {
         <p className="kb-intro">We've got 23 taps on the wall. Pick what you fancy and we'll fill a bottle for you at the counter, fresh from the keg, to take home.</p>
       </header>
       <div className="kb-feature">
-        <span className="kb-rail" aria-hidden="true"><i className="kb-collar" /><i className="kb-run" /><i className="kb-ferrule" /><i className="kb-drop" /></span>
+        <span className="kb-rail" aria-hidden="true"><i className="kb-collar" /><i className="kb-run" /><i className="kb-ferrule" /></span>
         <figure className="kb-fig kb-a">
           <p className="kb-no"><b>01</b> Fresh from the tap</p>
           <div className="kb-frame"><BgVideo loop={MEDIA.takeaway} className="kb-video" /></div>

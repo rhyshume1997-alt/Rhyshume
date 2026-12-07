@@ -56,7 +56,7 @@ export function MealBooking({ siteKey, earliest, latest, capacity, price, occasi
       <label htmlFor="m-notes">Anything we should know? (optional)</label>
       <textarea id="m-notes" name="notes" rows={2} maxLength={300} placeholder="Allergies, a birthday, a high chair" />
       <SpamGuard siteKey={siteKey} resetKey={state} />
-      <p className="note-s">{occasion === "christmas" ? "A Christmas function is a charcuterie board, a Christmas pie and any 3 drinks" : "The meal deal is a pie, charcuterie and any 3 drinks from the wall or fridge"}, £{price} each. This books your seats. Nothing is charged on the website.</p>
+      <p className="note-s">{occasion === "christmas" ? "A Christmas function is a charcuterie board, a Christmas pie and any 3 drinks" : "The meal deal is a pie, charcuterie and any 3 drinks from the wall or fridge"}, £{price} a head. This books your seats. Nothing is charged on the website.</p>
       <button className="btn" type="submit" disabled={pending || !slot}>{pending ? "Booking…" : occasion === "christmas" ? "Book my Christmas function" : "Book my table"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
     </form>
