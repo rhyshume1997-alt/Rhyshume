@@ -2294,3 +2294,4 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
 .event-book .event-photo { display: block; width: 100%; max-width: 22rem; height: auto; border-radius: 1.2rem; margin: 0 0 1rem; }
 .xhampers { margin-top: 2rem; }
 .xhampers > h3 { margin: 0 0 .4rem; }
+.fn-poster { display: block; width: 100%; max-width: 26rem; height: auto; border-radius: 1.2rem; margin: 0 0 2rem; }

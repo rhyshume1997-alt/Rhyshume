@@ -1,4 +1,6 @@
 /**
+ * Hampers that are NOT Shopify products. The £30, £40 and £60 set hampers are real Shopify products now (found live on 8 Dec 2026: Beer Hamper any 4 beers,
+ * Wine and Deli Hamper, Beer and Deli Hamper 8 beers), so they are shown from Shopify with Add to basket and are not listed here.
  * The set hampers the shop offers. The prices and what goes in each are exactly as Michael and Tanya gave them (6 Dec 2026).
  *
  * TODO(michael): these are not Shopify products yet, so they cannot be bought in the basket. Until they are, the page tells people to
@@ -14,8 +16,5 @@ export const HAMPER_WRAP_PRICE = 3.5;
 export type HamperOption = { key: string; title: string; price: number | null; what: string };
 
 export const HAMPER_OPTIONS: HamperOption[] = [
-  { key: "beers-4", title: "£30 hamper", price: 30, what: "You pick any 4 beers, plus 1 long chips in your choice of flavour: truffle, cheese or rosemary onion." },
-  { key: "wine", title: "£40 hamper", price: 40, what: "You pick the wine. Michael picks the meats and charcuterie, and it comes with cheese and light snacks." },
-  { key: "beers-8", title: "£60 hamper", price: 60, what: "8 beers that you pick, or that we pick for you, plus meat, cheese and savoury snacks." },
   { key: "own-pick", title: "Pick your own", price: null, what: `You choose what goes in. We add £${HAMPER_WRAP_PRICE.toFixed(2)} for the hamper wrapping service.` },
 ];

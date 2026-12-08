@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
@@ -33,6 +34,7 @@ export default async function Page() {
         </section>
         <section className="cream" style={{ background: "var(--cream)", paddingTop: "3rem" }}>
           <div className="wrap own">
+            <Image className="fn-poster" src="/media/photos/christmas-function-poster-645.webp" alt="Poster: Book your Christmas function at Jackobeers, £35 per person. A Christmas charcuterie board to share, a Christmas pie for each, any 3 drinks for each person (beer, wine, cider or frizzante), and Christmas decoration included. Available from 11am to 7pm." width={645} height={905} sizes="(max-width: 40rem) 100vw, 26rem" />
             <h2 className="h3">Book your Christmas function</h2>
             <MealBooking occasion="christmas" siteKey={turnstileSiteKey()} earliest={today} latest={addDays(today, MEAL.horizonDays)} capacity={MEAL.capacity} price={MEAL.price} slotsByDay={slotsByDay} />
           </div>
