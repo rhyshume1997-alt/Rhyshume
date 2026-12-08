@@ -18,3 +18,11 @@ export const MIN_ORDER_GBP = 35;
  * a hamper and at least one of them is a real hamper, not just the wrapping service. Mixed baskets (a hamper with a beer) still need £35.
  */
 export const HAMPER_WRAP_HANDLE = "hamper-wrapping-service";
+
+/**
+ * Any product tagged "no-minimum" in Shopify is not held to the £35 minimum, so Michael can exempt a product himself (Santa lunch tickets, an
+ * event, a gift card) by adding the tag, with no code change. Like hampers, a basket skips the minimum only when EVERY line is a hamper or
+ * tagged, and at least one is a real product (not just the wrapping service). Mixed with a beer, the £35 minimum applies again.
+ */
+export const NO_MIN_TAG = "no-minimum";
+export const hasNoMinTag = (tags: string[] | undefined): boolean => !!tags && tags.some((t) => t.trim().toLowerCase() === NO_MIN_TAG);

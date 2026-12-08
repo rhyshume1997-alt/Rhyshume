@@ -8,11 +8,13 @@ import { SANTA_IN_SHOP } from "@/lib/photos";
 import { SANTA } from "@/lib/santa";
 import { londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
+import { santaProducts } from "@/lib/santa-shop";
 
 export const metadata = pageMeta({ title: "Christmas lunch with Santa in Milngavie", description: "Christmas lunch with Santa at Jack O’Beers and Deli, Milngavie, on Sunday 13 and 20 December. Santa visit £5.95, kids’ lunch £12.95, parents’ lunch deal £10.95. Booking essential.", path: "/santa" });
 export const dynamic = "force-dynamic";
 
-export default function Page() {
+export default async function Page() {
+  const online = !!(await santaProducts());
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Events", path: "/events" }, { name: "Christmas lunch with Santa", path: "/santa" }])} />
@@ -36,8 +38,8 @@ export default function Page() {
                 </li>
               ))}
             </ul>
-            <h2 className="h3">Request your places</h2>
-            <SantaBooking siteKey={turnstileSiteKey()} today={londonDate()} />
+            <h2 className="h3">{online ? "Book and pay online" : "Request your places"}</h2>
+            <SantaBooking siteKey={turnstileSiteKey()} today={londonDate()} online={online} />
           </div>
         </section>
       </main>

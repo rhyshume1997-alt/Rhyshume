@@ -4,7 +4,7 @@ import { clientIp, rateLimit, sameOrigin } from "@/lib/antispam";
 import { endpoint, forBasket, getCatalogue, memberProductsFor } from "@/lib/catalogue";
 import { getMember } from "@/lib/members";
 import { pickVariant } from "@/lib/variants";
-import { HAMPER_WRAP_HANDLE, MAX_PER_LINE, MIN_ORDER_GBP } from "@/lib/limits";
+import { HAMPER_WRAP_HANDLE, MAX_PER_LINE, MIN_ORDER_GBP, hasNoMinTag } from "@/lib/limits";
 
 // Checkout is OFF unless CHECKOUT_ENABLED is exactly "true" in Vercel.
 // Do not turn it on until the licence and age-check for selling alcohol are confirmed.
@@ -101,7 +101,10 @@ export async function POST(req: Request) {
     }
     lines.push(attributes ? { merchandiseId: picked.id, quantity: q, attributes } : { merchandiseId: picked.id, quantity: q });
     subtotal += picked.price * q;
-    if (p.category !== "hampers") allHampers = false; else if (p.handle !== HAMPER_WRAP_HANDLE) realHamper = true;
+    // Hampers, and anything Michael tags "no-minimum" in Shopify, do not need the £35 minimum (see src/lib/limits.ts).
+    if (hasNoMinTag(p.tags)) realHamper = true;
+    else if (p.category !== "hampers") allHampers = false;
+    else if (p.handle !== HAMPER_WRAP_HANDLE) realHamper = true;
   }
   if (!lines.length) return NextResponse.json({ ok: false, reason: "empty" }, { status: 400 });
 

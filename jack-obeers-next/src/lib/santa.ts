@@ -37,3 +37,12 @@ export function checkSanta(i: { date: string; slot: string; qty: SantaQty }, tod
   if (santaCount(i.qty) < 1) return "Please choose at least one ticket.";
   return null;
 }
+
+/**
+ * Paying online (Shopify). Each ticket type is a Shopify product, and each day and time is a variant of it, named "Sunday 13 December / 12pm to 1:15pm"
+ * (Shopify joins two options with " / "). The site finds the variant by that name, so a typo in Shopify means the ticket is not found and the
+ * old request form is shown instead, never a wrong booking. Handles are fixed here and must match the Shopify products.
+ */
+export const SANTA_HANDLES: Record<SantaKey, string> = { visit: "santa-visit-under-3s", kids: "kids-christmas-lunch-with-santa", parents: "parents-christmas-lunch-deal" };
+export const santaDayLabel = (d: string): string => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+export const santaVariantTitle = (date: string, slot: string): string => `${santaDayLabel(date)} / ${santaSlotLabel(slot)}`;
