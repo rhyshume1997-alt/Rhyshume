@@ -15,6 +15,10 @@ const BY_HANDLE: Record<string, PickSpec> = {
   "beer-hamper-any-4-beers": { beers: 4, chips: true, notes: true },
   "beer-and-deli-hamper-8-beers": { beers: 8, notes: true },
   "wine-and-deli-hamper": { wines: 1, notes: true },
+  // The Christmas hampers work the same way: pick the beers, or leave it to the shop (9 Dec 2026).
+  "little-christmas-treat": { beers: 4, notes: true },
+  "festive-favourite": { beers: 6, notes: true },
+  "luxury-christmas-hamper": { beers: 8, notes: true },
 };
 
 export function pickSpec(handle: string, category: string): PickSpec | null {

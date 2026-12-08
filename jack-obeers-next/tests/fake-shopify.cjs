@@ -71,6 +71,7 @@ add('Beer Hamper, any 4 beers', 'Hamper', 'Jack O’Beers', [], 30, { handle: 'b
 add('Wine and Deli Hamper', 'Hamper', 'Jack O’Beers', [], 40, { handle: 'wine-and-deli-hamper', qty: null });
 add('Hamper Wrapping Service', 'Hamper', 'Jack O’Beers', [], 3.5, { handle: 'hamper-wrapping-service', qty: null });
 add('Test Christmas Hamper', 'Hamper', 'Jack O’Beers', ['until:2099-12-31', 'christmas'], 50, { handle: 'test-christmas-hamper', qty: null });
+add('Little Christmas Treat', 'Hamper', 'Jack O’Beers', ['until:2099-12-31', 'christmas'], 30, { handle: 'little-christmas-treat', qty: null });
 add('Old Christmas Hamper', 'Hamper', 'Jack O’Beers', ['until:2020-12-31', 'christmas'], 50, { handle: 'old-christmas-hamper', qty: null });
 http.createServer((req, res) => {
   let body = '';

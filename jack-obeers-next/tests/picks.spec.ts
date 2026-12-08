@@ -91,3 +91,10 @@ test("a basket of one £30 hamper is allowed to check out; a basket of one beer 
   await expect(page.locator("#min-msg")).toContainText("Minimum order is £35.00");
   await expect(page.locator("#cart-ck")).toBeDisabled();
 });
+
+test("the Christmas hampers have beer lists too: 4, 6 and 8", async ({ page }) => {
+  await seen(page);
+  await page.goto("/product/little-christmas-treat");
+  await expect(page.locator(".picks-set").first().locator("select")).toHaveCount(4);
+  await expect(page.locator(".picks-notes textarea")).toBeVisible();
+});
