@@ -4,7 +4,7 @@ import { clientIp, rateLimit, sameOrigin } from "@/lib/antispam";
 import { endpoint, forBasket, getCatalogue, memberProductsFor } from "@/lib/catalogue";
 import { getMember } from "@/lib/members";
 import { pickVariant } from "@/lib/variants";
-import { MAX_PER_LINE, MIN_ORDER_GBP } from "@/lib/limits";
+import { HAMPER_WRAP_HANDLE, MAX_PER_LINE, MIN_ORDER_GBP } from "@/lib/limits";
 
 // Checkout is OFF unless CHECKOUT_ENABLED is exactly "true" in Vercel.
 // Do not turn it on until the licence and age-check for selling alcohol are confirmed.
@@ -74,6 +74,8 @@ export async function POST(req: Request) {
   const lines: { merchandiseId: string; quantity: number; attributes?: { key: string; value: string }[] }[] = [];
   const perVariant = new Map<string, number>();
   let subtotal = 0;
+  let allHampers = true;
+  let realHamper = false;
   if ((body.lines || []).length > 50) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
   const wanted = body.lines || [];
   for (const l of wanted) {
@@ -99,10 +101,12 @@ export async function POST(req: Request) {
     }
     lines.push(attributes ? { merchandiseId: picked.id, quantity: q, attributes } : { merchandiseId: picked.id, quantity: q });
     subtotal += picked.price * q;
+    if (p.category !== "hampers") allHampers = false; else if (p.handle !== HAMPER_WRAP_HANDLE) realHamper = true;
   }
   if (!lines.length) return NextResponse.json({ ok: false, reason: "empty" }, { status: 400 });
 
-  if (subtotal < MIN_ORDER_GBP) return NextResponse.json({ ok: false, reason: "min" }, { status: 400 });
+  // A basket of hampers is not held to the minimum, because hampers are collected for free (see src/lib/limits.ts).
+  if (subtotal < MIN_ORDER_GBP && !(allHampers && realHamper)) return NextResponse.json({ ok: false, reason: "min" }, { status: 400 });
 
   const res = await fetch(endpoint(domain), {
     method: "POST",

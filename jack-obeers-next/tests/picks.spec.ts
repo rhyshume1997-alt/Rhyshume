@@ -72,3 +72,22 @@ test("a Christmas hamper tagged until a past date is not listed; one tagged for 
   expect(t).toContain("Test Christmas Hamper");
   expect(t).not.toContain("Old Christmas Hamper");
 });
+
+test("a basket of one £30 hamper is allowed to check out; a basket of one beer is still held to the minimum", async ({ page }) => {
+  await seen(page);
+  await page.goto("/product/beer-hamper-any-4-beers");
+  await page.locator(".picks .atb-add").click();
+  await page.locator(".cartbtn").first().click();
+  await page.locator("#age-dob").fill("1990-01-01");
+  await page.locator("#age-ok").check();
+  await expect(page.locator("#min-msg")).toContainText("No minimum order for hampers");
+  await expect(page.locator("#cart-ck")).toBeEnabled();
+  await page.reload();
+  await page.evaluate(() => localStorage.setItem("jo5_cart", JSON.stringify([{ h: "p6", q: 1 }])));
+  await page.reload();
+  await page.locator(".cartbtn").first().click();
+  await page.locator("#age-dob").fill("1990-01-01");
+  await page.locator("#age-ok").check();
+  await expect(page.locator("#min-msg")).toContainText("Minimum order is £35.00");
+  await expect(page.locator("#cart-ck")).toBeDisabled();
+});

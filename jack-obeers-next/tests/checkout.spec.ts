@@ -300,3 +300,19 @@ test("hamper choices are checked: odd shapes are refused, control characters are
   expect(r3.status).toBe(200);
   expect(((await lastCart())!.lines[0] as { attributes?: unknown }).attributes).toEqual([{ key: "Wine", value: "Red wine" }]);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Hampers are collected for free: a basket of hampers is not held to the £35 minimum. Anything else still is.
+// ---------------------------------------------------------------------------------------------------------------------
+test("a single £30 hamper can be checked out; the wrapping service alone, or a hamper with a small extra, still hits the £35 minimum", async () => {
+  let r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1 }], ...adult });
+  expect(r.status).toBe(200);
+  r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1 }, { h: "hamper-wrapping-service", q: 1 }], ...adult }); // £33.50, a hamper and its wrapping
+  expect(r.status).toBe(200);
+  r = await post({ lines: [{ h: "hamper-wrapping-service", q: 1 }], ...adult }); // £3.50, no real hamper
+  expect(r.status).toBe(400);
+  expect((await r.json()).reason).toBe("min");
+  r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1 }, { h: "p6", q: 1 }], ...adult }); // £34.20, not only hampers
+  expect(r.status).toBe(400);
+  expect((await r.json()).reason).toBe("min");
+});

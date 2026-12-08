@@ -4,7 +4,7 @@
 /* Jack O'Beers Rev 5: shared behaviour. Header, basket, toast, reveals, the opening, the shelf with its beer-bottle cursor, the label panel. */
 import { DELIVERY_AREAS_TEXT, DELIVERY_WINDOW, DELIVERY_LAST_ORDER, SHIPPING } from "@/lib/shipping";
 import { pickVariant, sizeLabel, sizeManaged } from "@/lib/variants";
-import { MAX_PER_LINE, MIN_ORDER_GBP } from "@/lib/limits";
+import { HAMPER_WRAP_HANDLE, MAX_PER_LINE, MIN_ORDER_GBP } from "@/lib/limits";
 
 export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => void {
   const offs: Array<() => void> = [];
@@ -73,8 +73,10 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   /* ---- basket ---- */
   var MIN_ORDER = MIN_ORDER_GBP; /* the website's minimum (src/lib/limits.ts). Not enforced in Shopify. */
   function subtotal() { return cart.reduce(function (a, l) { var p = by(l.h); return a + (p ? price(p, l.v) * l.q : 0); }, 0); }
-  function minOk() { return subtotal() >= MIN_ORDER; }
-  function minNote() { var m = $('#min-msg'); if (!m) return; var s = subtotal(); m.textContent = (cart.length && s < MIN_ORDER) ? 'Minimum order is ' + money(MIN_ORDER) + '. Add ' + money(MIN_ORDER - s) + ' more to check out.' : 'Minimum order ' + money(MIN_ORDER) + '.'; }
+  /* A basket of hampers (at least one a real hamper, not only the wrapping service) is not held to the minimum: hampers are collected for free. */
+  function hamperBasket() { var real = false; return cart.length > 0 && cart.every(function (l) { var p = by(l.h); if (!p || !/hamper/i.test(p.productType || '')) return false; if (l.h !== HAMPER_WRAP_HANDLE) real = true; return true; }) && real; }
+  function minOk() { return hamperBasket() || subtotal() >= MIN_ORDER; }
+  function minNote() { var m = $('#min-msg'); if (!m) return; var s = subtotal(); if (hamperBasket()) { m.textContent = 'No minimum order for hampers.'; return; } m.textContent = (cart.length && s < MIN_ORDER) ? 'Minimum order is ' + money(MIN_ORDER) + '. Add ' + money(MIN_ORDER - s) + ' more to check out.' : 'Minimum order ' + money(MIN_ORDER) + '.'; }
   function ageOf(v) { if (!v) return -1; var d = new Date(v + 'T00:00:00'); if (isNaN(d)) return -1; var n = new Date(), a = n.getFullYear() - d.getFullYear(), m = n.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && n.getDate() < d.getDate())) a--; return a; }
   function ageOk() { var d = $('#age-dob'), c = $('#age-ok'); return !!(d && c && c.checked && ageOf(d.value) >= 18); }
   function ageNote() { var d = $('#age-dob'), c = $('#age-ok'), m = $('#age-msg'); if (!m || !d || !c) return; var a = ageOf(d.value); m.textContent = (d.value && a < 18) ? 'You need to be 18 or over to order drinks.' : ((d.value && a >= 18 && !c.checked) ? 'Please tick the box to confirm.' : ''); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote(); }
