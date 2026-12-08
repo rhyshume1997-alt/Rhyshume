@@ -14,7 +14,7 @@ export const MAX_PER_LINE = 24;
 export const MIN_ORDER_GBP = 35;
 
 /**
- * Hampers are collected for free, so a basket of hampers is not held to the £35 minimum (decided 9 Dec 2026). A basket skips the minimum when every line is
+ * Hampers are collected for free, so a basket of hampers is not held to the £35 minimum (decided 9 Dec 2026). Shopify's local delivery has its own £35 minimum, so a hamper basket under £35 can only be collected, and the basket says so. A basket skips the minimum when every line is
  * a hamper and at least one of them is a real hamper, not just the wrapping service. Mixed baskets (a hamper with a beer) still need £35.
  */
 export const HAMPER_WRAP_HANDLE = "hamper-wrapping-service";

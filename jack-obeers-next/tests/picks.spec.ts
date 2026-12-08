@@ -80,7 +80,7 @@ test("a basket of one £30 hamper is allowed to check out; a basket of one beer 
   await page.locator(".cartbtn").first().click();
   await page.locator("#age-dob").fill("1990-01-01");
   await page.locator("#age-ok").check();
-  await expect(page.locator("#min-msg")).toContainText("No minimum order for hampers");
+  await expect(page.locator("#min-msg")).toContainText("Hampers can be collected free");
   await expect(page.locator("#cart-ck")).toBeEnabled();
   await page.reload();
   await page.evaluate(() => localStorage.setItem("jo5_cart", JSON.stringify([{ h: "p6", q: 1 }])));
