@@ -2285,4 +2285,3 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
 .hamper-options { margin-bottom: 1rem; }
 .hamper-order { margin: .4rem 0 1.6rem; }
 .hamper-options .hcard h3 { margin-top: 0; }
-.hamper-snacks { margin: .2rem 0 .4rem; }

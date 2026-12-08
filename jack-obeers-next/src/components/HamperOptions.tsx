@@ -13,7 +13,6 @@ export function HamperOptions() {
           </li>
         ))}
       </ul>
-      <p className="hamper-snacks">The snacks come from our deli counter: pork pies, salami beer sticks, cheeses, oatcakes, chutneys, chilli jams and popcorn.</p>
       <p className="hamper-order">To order one, call <a href={PHONE_HREF}>{PHONE}</a> or email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Click and collect is free.</p>
     </>
   );
