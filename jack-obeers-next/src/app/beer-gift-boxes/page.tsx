@@ -1,5 +1,6 @@
 import { untilDate } from "@/lib/categories";
 import { londonDate } from "@/lib/london";
+import { pickSpec } from "@/lib/hamper-picks";
 import { HamperOptions } from "@/components/HamperOptions";
 import { AddToBasket } from "@/components/AddToBasket";
 import { Landing } from "@/components/Landing";
@@ -43,7 +44,7 @@ export default async function Page() {
               return (
                 <li key={p.handle}>
                   <a href={`/product/${p.handle}`}><b>{p.name}</b></a> {v ? <span>{money(v.price)}</span> : null}
-                  {on ? <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} /> : <span> Sold out</span>}
+                  {on ? (pickSpec(p.handle, p.category) ? <a className="pg-btn solid" href={`/product/${p.handle}`}>Choose your picks<span className="vh"> for {p.name}</span></a> : <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} />) : <span> Sold out</span>}
                 </li>
               );
             })}

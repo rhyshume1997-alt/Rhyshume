@@ -264,3 +264,39 @@ test("the customer is only ever sent to a secure (https) Shopify address", async
   expect(r.status).toBe(502);
   expect((await r.json()).reason).toBe("shopify");
 });
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Hamper choices: which beers, the flavour and a note travel with the basket line to Shopify as line item properties.
+// ---------------------------------------------------------------------------------------------------------------------
+const picks = JSON.stringify([["Beer 1", "Ilkley Joshua Jane"], ["Beer 2", "Pick for me"], ["Long chips flavour", "Truffle"], ["Notes", "No hops please"]]);
+
+test("a hamper's choices reach the Shopify cart as line item properties, and a plain line has none", async () => {
+  let r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 2, n: picks }], ...adult }); // two, so the £35 minimum is met
+  expect(r.status).toBe(200);
+  const cart = (await lastCart())!;
+  expect(cart.lines).toHaveLength(1);
+  expect((cart.lines[0] as { attributes?: unknown }).attributes).toEqual([
+    { key: "Beer 1", value: "Ilkley Joshua Jane" },
+    { key: "Beer 2", value: "Pick for me" },
+    { key: "Long chips flavour", value: "Truffle" },
+    { key: "Notes", value: "No hops please" },
+  ]);
+  r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 2 }], ...adult });
+  expect(r.status).toBe(200);
+  expect((await lastCart())!.lines[0]).not.toHaveProperty("attributes");
+});
+
+test("hamper choices are checked: odd shapes are refused, control characters are cleaned, other products cannot carry them", async () => {
+  for (const n of ["not json", "{}", JSON.stringify([["only one"]]), JSON.stringify([[1, 2]]), JSON.stringify(Array.from({ length: 20 }, (_, i) => [`k${i}`, "v"]))]) {
+    const r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1, n }], ...adult });
+    expect(r.status, n).toBe(400);
+    expect((await r.json()).reason).toBe("picks");
+  }
+  const r2 = await post({ lines: [{ h: "p0", q: 1, n: picks }], ...adult });
+  expect(r2.status).toBe(400);
+  expect((await r2.json()).reason).toBe("picks");
+  const r3 = await post({ lines: [{ h: "wine-and-deli-hamper", q: 1, n: JSON.stringify([["Wine\u0007", "  Red\n\nwine  "]]) }], ...adult });
+  expect(r3.status).toBe(200);
+  expect(((await lastCart())!.lines[0] as { attributes?: unknown }).attributes).toEqual([{ key: "Wine", value: "Red wine" }]);
+});

@@ -2295,3 +2295,15 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
 .xhampers { margin-top: 2rem; }
 .xhampers > h3 { margin: 0 0 .4rem; }
 .fn-poster { display: block; width: 100%; max-width: 26rem; height: auto; border-radius: 1.2rem; margin: 0 0 2rem; }
+
+/* Hamper choices on the product page. */
+.picks { display: grid; gap: 1rem; margin: 1rem 0; max-width: 34rem; }
+.picks-set { border: 1.5px solid rgba(33, 20, 14, .35); border-radius: 1.2rem; padding: .9rem 1.1rem 1.1rem; margin: 0; display: grid; gap: .6rem; }
+.picks-set legend { font-weight: 700; padding: 0 .4rem; }
+.picks-help { margin: 0; font-size: .95rem; color: var(--ink-2); }
+.picks-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: .6rem; }
+.picks-row select, .picks-notes textarea { font: inherit; min-height: 2.75rem; max-width: 100%; padding: .45rem .8rem; border: 2px solid var(--brass); border-radius: 1rem; background: #fffaf0; color: var(--ink); box-sizing: border-box; }
+.picks-notes { display: grid; gap: .4rem; font-weight: 700; }
+.picks-notes textarea { width: 100%; resize: vertical; font-weight: 400; }
+.picks-line { color: var(--ink-2); font-size: .85rem; line-height: 1.35; display: inline-block; margin-top: .15rem; }
+@media (max-width: 30rem) { .picks-row { grid-template-columns: 1fr; gap: .25rem; } }

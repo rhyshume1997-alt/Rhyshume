@@ -8,6 +8,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { canBuyNow, checkoutOn, getCatalogue, safePairings, similarInStock } from "@/lib/catalogue";
 import { lowStock, stockOf } from "@/lib/cards";
 import { AddToBasket } from "@/components/AddToBasket";
+import { HamperPicks } from "@/components/HamperPicks";
+import { pickSpec } from "@/lib/hamper-picks";
 import { pickVariant, sizeManaged, sizesOf } from "@/lib/variants";
 import { breadcrumbSchema, productDescription, productPrice, productSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
@@ -40,6 +42,11 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
   const path = `/product/${p.handle}`;
   const { price, available } = productPrice(p);
   const range = RANGE[p.category as keyof typeof RANGE] || RANGE.beer;
+  // Hamper choices: the real beers and wines that are on sale now (nothing from the fridges yet).
+  const spec = pickSpec(p.handle, p.category);
+  const onSale = (cat: string) => [...new Set(catalogue.all.filter((x) => x.category === cat && x.variants.some((v) => v.available)).map((x) => x.name))].sort((a, b) => a.localeCompare(b));
+  const pickBeers = spec?.beers ? onSale("beer") : [];
+  const pickWines = spec?.wines ? onSale("wine") : [];
   const buyNow = canBuyNow(p);
   const low = sizeManaged(p.variants) ? null : lowStock(pickVariant(p.variants));
   const pairs = safePairings(p.profile);
@@ -70,6 +77,9 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
                 </ul>
               )}
               {pairs.length > 0 && <p className="pg-goes"><b>Suggested with</b> {pairs.join(", ")}</p>}
+              {available && spec ? (
+                <HamperPicks handle={p.handle} name={p.name} stock={stockOf(p)} spec={spec} beers={pickBeers} wines={pickWines} showBuy={checkoutOn() && buyNow} />
+              ) : (
               <div className="pg-btns prod-btns">
                 {available ? (
                   <>
@@ -80,6 +90,7 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
                   <button type="button" className="pg-btn solid" disabled>Sold out</button>
                 )}
               </div>
+              )}
                             <p className="note-s">18+ only, please drink responsibly.</p>
               <p><a href={range[1]}>← All {range[0].toLowerCase()}</a></p>
             </div>

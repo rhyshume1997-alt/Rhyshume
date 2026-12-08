@@ -23,7 +23,7 @@ export type Size = { id: string; label: string; price: number; available: boolea
  * variants, a two-button size choice appears first (the same segmented control the beer filters use, prices in the labels), the default
  * is 500ml, and the chosen variant id travels with the basket line in data-v.
  */
-export function AddToBasket({ handle, name, stock, label = "Add to basket", variant, sizes = [] }: { handle: string; name: string; stock: number | null; label?: string; variant?: string; sizes?: Size[] }) {
+export function AddToBasket({ handle, name, stock, label = "Add to basket", variant, sizes = [], picks }: { handle: string; name: string; stock: number | null; label?: string; variant?: string; sizes?: Size[]; picks?: string }) {
   const firstSize = (sizes.find((x) => x.label === "500ml" && x.available) || sizes.find((x) => x.available) || sizes[0])?.id;
   const [size, setSize] = useState<string | undefined>(firstSize);
   const chosen = sizes.length ? sizes.find((x) => x.id === size) : undefined;
@@ -80,7 +80,7 @@ export function AddToBasket({ handle, name, stock, label = "Add to basket", vari
           <span aria-hidden="true">+</span>
         </button>
       </span>
-      <button type="button" className="pg-btn soft atb-add" data-add={handle} data-q={shown} data-v={variantId} data-atb="" data-state="idle">
+      <button type="button" className="pg-btn soft atb-add" data-add={handle} data-q={shown} data-v={variantId} data-n={picks || undefined} data-atb="" data-state="idle">
         <i className="atb-led" aria-hidden="true" />
         <span className="atb-t">{label}</span>
         <span className="atb-d" aria-hidden="true">Added to basket</span>

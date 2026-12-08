@@ -8,6 +8,7 @@ import { ALLOWED_PAIRINGS, canBuyNow, type Product } from "@/lib/catalogue";
 import { AddToBasket } from "@/components/AddToBasket";
 import { londonDate } from "@/lib/london";
 import { untilDate } from "@/lib/categories";
+import { pickSpec } from "@/lib/hamper-picks";
 import { HamperOptions } from "@/components/HamperOptions";
 import { stockOf } from "@/lib/cards";
 
@@ -99,8 +100,8 @@ export function HampersSection({ products, checkoutOn }: { products: Product[]; 
                 <h3>{p.name}</h3>
                 {priceOf(p) !== null && <p>{money(priceOf(p) as number)}</p>}
                 <p className="hamper-btns">
-                  {v && <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} />}
-                  {checkoutOn && v && buyNow ? <button type="button" className="pg-btn solid" data-buy={p.handle}>Buy now</button> : !v ? <span>Sold out</span> : null}
+                  {v && (pickSpec(p.handle, p.category) ? <a className="pg-btn solid" href={`/product/${p.handle}`}>Choose your picks<span className="vh"> for {p.name}</span></a> : <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} />)}
+                  {checkoutOn && v && buyNow && !pickSpec(p.handle, p.category) ? <button type="button" className="pg-btn solid" data-buy={p.handle}>Buy now</button> : !v ? <span>Sold out</span> : null}
                 </p>
               </article>
             );

@@ -87,25 +87,25 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   function count() { return cart.reduce(function (a, l) { return a + l.q; }, 0); }
   /* Stock Shopify shares for the variant checkout uses (the first one on sale), or null when it is not shared. Never guessed. */
   function stockOf(p, vid) { if (sizeManaged(p.variants)) return null; var v = pickVariant(p.variants, vid); return v && typeof v.stock === 'number' ? v.stock : null; }
-  /* A basket line is one product in one variant. v is empty unless a size was chosen. */
-  function same(l, h, v) { return l.h === h && (l.v || '') === (v || ''); }
-  function inBasket(h, v) { var l = cart.filter(function (x) { return same(x, h, v); })[0]; return l ? l.q : 0; }
+  /* A basket line is one product in one variant with one set of choices. v is empty unless a size was chosen. n is empty unless a hamper's choices were made (see src/lib/hamper-picks.ts). */
+  function same(l, h, v, n) { return l.h === h && (l.v || '') === (v || '') && (l.n || '') === (n || ''); }
+  function inBasket(h, v, n) { var l = cart.filter(function (x) { return same(x, h, v, n); })[0]; return l ? l.q : 0; }
   /* How many more can go in: Shopify's stock minus what is already in the basket, or null when there is no verified limit. */
   /* How many more of this product and size can go in. Never unlimited: the line cap always applies, and Shopify's stock figure too when it is shared. */
-  function stockRoom(h, v) { var p = by(h), s = p ? stockOf(p, v) : null; return s === null ? null : Math.max(0, s - inBasket(h, v)); }
-  function room(h, v) { var cap = Math.max(0, MAX_PER_LINE - inBasket(h, v)), r = stockRoom(h, v); return r === null ? cap : Math.min(cap, r); }
-  function limitInfo(h, v) { var sr = stockRoom(h, v), cap = Math.max(0, MAX_PER_LINE - inBasket(h, v)); return { room: room(h, v), byStock: sr !== null && sr < cap }; }
+  function stockRoom(h, v, n) { var p = by(h), s = p ? stockOf(p, v) : null; return s === null ? null : Math.max(0, s - inBasket(h, v, n)); }
+  function room(h, v, n) { var cap = Math.max(0, MAX_PER_LINE - inBasket(h, v, n)), r = stockRoom(h, v, n); return r === null ? cap : Math.min(cap, r); }
+  function limitInfo(h, v, n) { var sr = stockRoom(h, v, n), cap = Math.max(0, MAX_PER_LINE - inBasket(h, v, n)); return { room: room(h, v, n), byStock: sr !== null && sr < cap }; }
   /* One action adds the whole quantity. Returns what really happened, checked against the basket after the change. */
-  function add(h, q, v) {
-    var p = by(h); q = Math.floor(q); v = v || '';
+  function add(h, q, v, n) {
+    var p = by(h); q = Math.floor(q); v = v || ''; n = n || '';
     if (!p || !(q >= 1)) return { ok: false, why: 'invalid' };
-    var r = room(h, v), want = q, byStock = limitInfo(h, v).byStock;
+    var r = room(h, v, n), want = q, byStock = limitInfo(h, v, n).byStock;
     if (q > r) q = r;
-    if (q < 1) return { ok: false, why: byStock ? 'stock' : 'max', have: inBasket(h, v), stock: stockOf(p, v) };
-    var before = inBasket(h, v), l = cart.filter(function (x) { return same(x, h, v); })[0];
-    if (l) l.q += q; else cart.push(v ? { h: h, q: q, v: v } : { h: h, q: q });
+    if (q < 1) return { ok: false, why: byStock ? 'stock' : 'max', have: inBasket(h, v, n), stock: stockOf(p, v) };
+    var before = inBasket(h, v, n), l = cart.filter(function (x) { return same(x, h, v, n); })[0];
+    if (l) l.q += q; else { var nl = { h: h, q: q }; if (v) nl.v = v; if (n) nl.n = n; cart.push(nl); }
     saveCart();
-    var after = inBasket(h, v);
+    var after = inBasket(h, v, n);
     if (after !== before + q) return { ok: false, why: 'basket' };
     toast(p.title + (q > 1 ? ' × ' + q : '') + ' added to your basket');
     return { ok: true, added: q, line: after, clamped: q < want, byStock: byStock };
@@ -142,12 +142,12 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
     m.textContent = text; m.classList.toggle('bad', !!bad);
   }
   function press(a) {
-    if (!a.hasAttribute('data-atb')) { add(a.dataset.add, +(a.dataset.q || 1), a.dataset.v); spark(a); return; }
+    if (!a.hasAttribute('data-atb')) { add(a.dataset.add, +(a.dataset.q || 1), a.dataset.v, a.dataset.n); spark(a); return; }
     if (a.dataset.state === 'busy') return;
     var key = a.dataset.add; clearTimeout(resetT[key]);
     a.dataset.state = 'busy'; a.setAttribute('aria-busy', 'true'); say(a, '');
     requestAnimationFrame(function () {
-      var res = add(a.dataset.add, +(a.dataset.q || 1), a.dataset.v);
+      var res = add(a.dataset.add, +(a.dataset.q || 1), a.dataset.v, a.dataset.n);
       a.removeAttribute('aria-busy');
       if (res.ok) {
         a.dataset.state = 'added';
@@ -159,18 +159,20 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
       resetT[key] = setTimeout(function () { a.dataset.state = 'idle'; say(a, ''); }, res.ok ? 1800 : 3500);
     });
   }
+  /* A hamper's choices, as short readable text for the basket. They are shown exactly as the customer chose them. */
+  function picksText(n) { try { var a = JSON.parse(n); return a.map(function (x) { return x[0] + ': ' + x[1]; }).join(' · '); } catch (e) { return ''; } }
   function renderCart() {
     $$('[data-count]').forEach(function (n) { n.textContent = count(); });
     var b = $('#cart-body'); if (!b) return;
     var tot = 0;
-    b.innerHTML = cart.length ? '<ul>' + cart.map(function (l) { var p = by(l.h); if (!p) return ''; tot += price(p, l.v) * l.q; var sz = l.v ? sizeLabel(pickVariant(p.variants, l.v), p.variants) : ''; return '<li style="display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line)"><span><b>' + esc(p.title) + '</b>' + (sz ? ' (' + esc(sz) + ')' : '') + ' × ' + l.q + '<br><button class="rm" data-rm="' + esc(l.h) + '" data-rv="' + esc(l.v || '') + '" style="background:none;border:0;text-decoration:underline;min-height:2.75rem;padding:0">Remove</button></span><span class="price">' + money(price(p, l.v) * l.q) + '</span></li>'; }).join('') + '</ul><p class="price" style="margin-top:1rem;display:flex;justify-content:space-between"><span>Subtotal' + (cart.some(function (l) { var q = by(l.h); return q && q.sample; }) ? ' (sample prices)' : '') + '</span><span>' + money(tot) + '</span></p>' + pairing() + freeDelivery(tot) : '<p>Your basket is empty. Find something good on the shelf.</p>';
+    b.innerHTML = cart.length ? '<ul>' + cart.map(function (l) { var p = by(l.h); if (!p) return ''; tot += price(p, l.v) * l.q; var sz = l.v ? sizeLabel(pickVariant(p.variants, l.v), p.variants) : ''; return '<li style="display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line)"><span><b>' + esc(p.title) + '</b>' + (sz ? ' (' + esc(sz) + ')' : '') + ' × ' + l.q + (l.n ? '<br><small class="picks-line">' + esc(picksText(l.n)) + '</small>' : '') + '<br><button class="rm" data-rm="' + esc(l.h) + '" data-rv="' + esc(l.v || '') + '" data-rn="' + esc(l.n || '') + '" style="background:none;border:0;text-decoration:underline;min-height:2.75rem;padding:0">Remove</button></span><span class="price">' + money(price(p, l.v) * l.q) + '</span></li>'; }).join('') + '</ul><p class="price" style="margin-top:1rem;display:flex;justify-content:space-between"><span>Subtotal' + (cart.some(function (l) { var q = by(l.h); return q && q.sample; }) ? ' (sample prices)' : '') + '</span><span>' + money(tot) + '</span></p>' + pairing() + freeDelivery(tot) : '<p>Your basket is empty. Find something good on the shelf.</p>';
     var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote();
   }
   on(document, 'click', function (e) {
-    var rm = e.target.closest('[data-rm]'); if (rm) { cart = cart.filter(function (l) { return !same(l, rm.dataset.rm, rm.dataset.rv); }); saveCart(); }
+    var rm = e.target.closest('[data-rm]'); if (rm) { cart = cart.filter(function (l) { return !same(l, rm.dataset.rm, rm.dataset.rv, rm.dataset.rn); }); saveCart(); }
     var a = e.target.closest('[data-add]'); if (a) press(a);
     /* Buy now: no Shopify cart link. The item goes in this basket and the basket opens, so the minimum order and age checks always apply. */
-    var bn = e.target.closest('[data-buy]'); if (bn) { add(bn.dataset.buy, 1, bn.dataset.v); var dlg = $('#cart'); if (dlg && !dlg.open) dlg.showModal(); }
+    var bn = e.target.closest('[data-buy]'); if (bn) { add(bn.dataset.buy, 1, bn.dataset.v, bn.dataset.n); var dlg = $('#cart'); if (dlg && !dlg.open) dlg.showModal(); }
     var oc = e.target.closest('[data-open-cart]'); if (oc) { e.preventDefault(); $('#cart').showModal(); }
     var cl = e.target.closest('[data-close]'); if (cl) { var d = cl.closest('dialog'); if (d) d.close(); }
   });
@@ -184,7 +186,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
         ckb.disabled = !cart.length;
         if (j && j.ok && j.url) { location.href = j.url; return; }
         /* A refusal that has a reason is explained in the basket. Only a real failure (off, Shopify, origin) shows the pop in or call box. */
-        var say = j && ({ quantity: 'An item is over the limit of ' + MAX_PER_LINE + ' per order. Please lower the quantity and try again.', unavailable: 'Something in your basket is no longer available. Please remove it and try again.', slow: 'Too many tries. Please wait a minute and try again.' })[j.reason];
+        var say = j && ({ quantity: 'An item is over the limit of ' + MAX_PER_LINE + ' per order. Please lower the quantity and try again.', unavailable: 'Something in your basket is no longer available. Please remove it and try again.', picks: 'Something about your hamper choices could not be sent. Please remove the hamper and add it again.', slow: 'Too many tries. Please wait a minute and try again.' })[j.reason];
         if (say) { var mm = $('#min-msg'); if (mm) mm.textContent = say; return; }
         if (j && j.reason === 'min') { minNote(); return; }
         if (j && j.reason === 'age') { ageNote(); return; }
