@@ -22,6 +22,9 @@ export function pickSpec(handle: string, category: string): PickSpec | null {
   return BY_HANDLE[handle] ?? { notes: true };
 }
 
+/** True when a hamper has real choices (beers, wine or a flavour), so its card sends people to the page to make them. A notes box alone does not. */
+export const hasChoices = (s: PickSpec | null): boolean => !!s && !!(s.beers || s.wines || s.chips);
+
 const MAX_PAIRS = 14;
 const clean = (s: string, max: number) => s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
