@@ -1,3 +1,5 @@
+import { untilDate } from "@/lib/categories";
+import { londonDate } from "@/lib/london";
 import { HamperOptions } from "@/components/HamperOptions";
 import { AddToBasket } from "@/components/AddToBasket";
 import { Landing } from "@/components/Landing";
@@ -21,7 +23,8 @@ const money = (n: number) => `£${n.toFixed(2)}`;
 /** Hampers come from Shopify products typed as hampers. Nothing about what is in a box is written here: it comes from the product. */
 export default async function Page() {
   const catalogue = await getCatalogue();
-  const hampers = catalogue.all.filter((p) => p.category === "hampers");
+  const allHampers = catalogue.all.filter((p) => p.category === "hampers");
+  const hampers = allHampers.filter((p) => { const u = untilDate(p.tags); return !u || u >= londonDate(); });
   return (
     <Landing
       path="/beer-gift-boxes"
@@ -31,7 +34,7 @@ export default async function Page() {
       lede="Everybody loves a gift, so why not give something good? Here are our current hampers. They do change from time to time, so if you don’t see what you’re after, give us a call or drop us an email and we’ll help."
       photo={DELI_CABINET}
       sections={[
-        { h: "Our hampers", body: <HamperOptions /> },
+        { h: "Our hampers", body: <HamperOptions shopTitles={allHampers.map((p) => p.title)} /> },
         { h: "Current hampers", body: hampers.length ? (
           <ul className="gift-list">
             {hampers.map((p) => {

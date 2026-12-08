@@ -6,6 +6,8 @@ import { MEDIA } from "@/lib/media";
 import { DELI_CABINET, DELI_COUNTER } from "@/lib/photos";
 import { ALLOWED_PAIRINGS, canBuyNow, type Product } from "@/lib/catalogue";
 import { AddToBasket } from "@/components/AddToBasket";
+import { londonDate } from "@/lib/london";
+import { untilDate } from "@/lib/categories";
 import { HamperOptions } from "@/components/HamperOptions";
 import { stockOf } from "@/lib/cards";
 
@@ -76,14 +78,17 @@ export function DeliSection({ products }: { products: Product[] }) {
 
 /** Something good to give. Hampers come from Shopify products typed as hampers. Until then, two placeholders. */
 export function HampersSection({ products, checkoutOn }: { products: Product[]; checkoutOn: boolean }) {
-  const hampers = products.filter((p) => p.category === "hampers");
+  const today = londonDate();
+  const allHampers = products.filter((p) => p.category === "hampers");
+  // A hamper tagged until:YYYY-MM-DD (the Christmas ones) stops showing after that day.
+  const hampers = allHampers.filter((p) => { const u = untilDate(p.tags); return !u || u >= today; });
   return (
     <section className="hampers" id="hampers" aria-labelledby="h-h">
       <div className="wrap">
         <p className="mono">Gift hampers</p>
         <h2 className="h2" id="h-h">Something good <em>to give.</em></h2>
         <p className="lede">Everybody loves a gift, so why not give something good? Here are our current hampers. They do change from time to time, so if you don&rsquo;t see what you&rsquo;re after, give us a call or drop us an email and we&rsquo;ll help.</p>
-        <HamperOptions />
+        <HamperOptions shopTitles={allHampers.map((p) => p.title)} />
         {hampers.length > 0 && <div className="hlist hamper-list hamper-shop">
           {hampers.map((p) => {
             const v = p.variants.some((x) => x.available);
