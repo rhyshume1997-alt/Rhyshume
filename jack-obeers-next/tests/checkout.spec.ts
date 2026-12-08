@@ -317,3 +317,14 @@ test("a single £30 hamper can be checked out; the wrapping service alone, or a 
   expect(r.status).toBe(400);
   expect((await r.json()).reason).toBe("min");
 });
+
+test("the age box is hidden for an empty basket and shown once a drink is in it", async ({ page }) => {
+  await seen(page);
+  await page.goto("/product/p6");
+  await page.evaluate(() => (document.querySelector("#cart") as HTMLDialogElement).showModal());
+  await expect(page.locator(".agebox")).toBeHidden();
+  await page.evaluate(() => (document.querySelector("#cart") as HTMLDialogElement).close());
+  await page.locator("[data-buy]").click();
+  await expect(page.locator("#cart")).toHaveAttribute("open", "");
+  await expect(page.locator(".agebox")).toBeVisible();
+});

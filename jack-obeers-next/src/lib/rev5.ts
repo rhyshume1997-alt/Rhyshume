@@ -171,7 +171,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
     var b = $('#cart-body'); if (!b) return;
     var tot = 0;
     b.innerHTML = cart.length ? '<ul>' + cart.map(function (l) { var p = by(l.h); if (!p) return ''; tot += price(p, l.v) * l.q; var sz = l.v ? sizeLabel(pickVariant(p.variants, l.v), p.variants) : ''; return '<li style="display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line)"><span><b>' + esc(p.title) + '</b>' + (sz ? ' (' + esc(sz) + ')' : '') + ' × ' + l.q + (l.n ? '<br><small class="picks-line">' + esc(picksText(l.n)) + '</small>' : '') + '<br><button class="rm" data-rm="' + esc(l.h) + '" data-rv="' + esc(l.v || '') + '" data-rn="' + esc(l.n || '') + '" style="background:none;border:0;text-decoration:underline;min-height:2.75rem;padding:0">Remove</button></span><span class="price">' + money(price(p, l.v) * l.q) + '</span></li>'; }).join('') + '</ul><p class="price" style="margin-top:1rem;display:flex;justify-content:space-between"><span>Subtotal' + (cart.some(function (l) { var q = by(l.h); return q && q.sample; }) ? ' (sample prices)' : '') + '</span><span>' + money(tot) + '</span></p>' + pairing() + freeDelivery(tot) : '<p>Your basket is empty. Find something good on the shelf.</p>';
-    var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote();
+    ageBox(); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote();
   }
   on(document, 'click', function (e) {
     var rm = e.target.closest('[data-rm]'); if (rm) { cart = cart.filter(function (l) { return !same(l, rm.dataset.rm, rm.dataset.rv, rm.dataset.rn); }); saveCart(); }
