@@ -2236,10 +2236,11 @@ form > *, fieldset { min-width: 0; }
 /* the menu page: the words are the menu, the picture is the printed copy */
 .menu-wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.4rem); align-items: start; }
 .menu-block { margin: 0 0 2rem; scroll-margin-top: 5.5rem; }
-.menu-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .9rem; }
+.menu-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
 .menu-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px dotted rgba(60, 35, 15, .45); padding-bottom: .25rem; }
+@media (max-width: 30rem) { .menu-row { flex-wrap: wrap; gap: .25rem 1rem; } .menu-price { white-space: normal; } }
 .menu-row h3 { font: 600 1.1rem/1.25 var(--serif); margin: 0; }
-.menu-price { margin: 0; white-space: nowrap; font-variant-numeric: lining-nums; font-weight: 600; }
+.menu-price { margin: 0; min-width: 0; white-space: nowrap; font-variant-numeric: lining-nums; font-weight: 600; }
 .menu-note { margin: .25rem 0 0; font-size: .96rem; color: #4d3d2c; }
 .menu-img { margin: 0; position: sticky; top: 5.5rem; }
 .menu-img img { width: 100%; height: auto; display: block; border: 1px solid rgba(33, 20, 14, .3); }
@@ -2297,13 +2298,13 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
 .fn-poster { display: block; width: 100%; max-width: 26rem; height: auto; border-radius: 1.2rem; margin: 0 0 2rem; }
 
 /* Hamper choices on the product page. */
-.picks { display: grid; gap: 1rem; margin: 1rem 0; max-width: 34rem; }
-.picks-set { border: 1.5px solid rgba(33, 20, 14, .35); border-radius: 1.2rem; padding: .9rem 1.1rem 1.1rem; margin: 0; display: grid; gap: .6rem; }
+.picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1rem 0; max-width: 34rem; }
+.picks-set { border: 1.5px solid rgba(33, 20, 14, .35); border-radius: 1.2rem; padding: .9rem 1.1rem 1.1rem; margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
 .picks-set legend { font-weight: 700; padding: 0 .4rem; }
 .picks-help { margin: 0; font-size: .95rem; color: var(--ink-2); }
 .picks-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: .6rem; }
-.picks-row select, .picks-notes textarea { font: inherit; min-height: 2.75rem; max-width: 100%; padding: .45rem .8rem; border: 2px solid var(--brass); border-radius: 1rem; background: #fffaf0; color: var(--ink); box-sizing: border-box; }
+.picks-row select, .picks-notes textarea { font: inherit; width: 100%; min-width: 0; min-height: 2.75rem; max-width: 100%; padding: .45rem .8rem; border: 2px solid var(--brass); border-radius: 1rem; background: #fffaf0; color: var(--ink); box-sizing: border-box; }
 .picks-notes { display: grid; gap: .4rem; font-weight: 700; }
 .picks-notes textarea { width: 100%; resize: vertical; font-weight: 400; }
 .picks-line { color: var(--ink-2); font-size: .85rem; line-height: 1.35; display: inline-block; margin-top: .15rem; }
-@media (max-width: 30rem) { .picks-row { grid-template-columns: 1fr; gap: .25rem; } }
+@media (max-width: 30rem) { .picks-row { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }

@@ -78,8 +78,11 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   function minOk() { return hamperBasket() || subtotal() >= MIN_ORDER; }
   function minNote() { var m = $('#min-msg'); if (!m) return; var s = subtotal(); if (hamperBasket() && s < MIN_ORDER) { m.textContent = 'Hampers can be collected free from the shop, or delivered locally for £5.'; return; } m.textContent = (cart.length && s < MIN_ORDER) ? 'Minimum order is ' + money(MIN_ORDER) + '. Add ' + money(MIN_ORDER - s) + ' more to check out.' : 'Minimum order ' + money(MIN_ORDER) + '.'; }
   function ageOf(v) { if (!v) return -1; var d = new Date(v + 'T00:00:00'); if (isNaN(d)) return -1; var n = new Date(), a = n.getFullYear() - d.getFullYear(), m = n.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && n.getDate() < d.getDate())) a--; return a; }
-  function ageOk() { var d = $('#age-dob'), c = $('#age-ok'); return !!(d && c && c.checked && ageOf(d.value) >= 18); }
-  function ageNote() { var d = $('#age-dob'), c = $('#age-ok'), m = $('#age-msg'); if (!m || !d || !c) return; var a = ageOf(d.value); m.textContent = (d.value && a < 18) ? 'You need to be 18 or over to order drinks.' : ((d.value && a >= 18 && !c.checked) ? 'Please tick the box to confirm.' : ''); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote(); }
+  /* Only drink-type baskets are asked for a date of birth; food, art and merch are not (needsAgeCheck in src/lib/limits.ts). */
+  function needAge() { return cart.some(function (l) { var p = by(l.h); return !p || p.restricted; }); }
+  function ageBox() { var b = document.querySelector('.agebox'); if (b) b.hidden = !needAge(); }
+  function ageOk() { if (!needAge()) return true; var d = $('#age-dob'), c = $('#age-ok'); return !!(d && c && c.checked && ageOf(d.value) >= 18); }
+  function ageNote() { ageBox(); var d = $('#age-dob'), c = $('#age-ok'), m = $('#age-msg'); if (!m || !d || !c) return; var a = ageOf(d.value); m.textContent = (d.value && a < 18) ? 'You need to be 18 or over to order drinks.' : ((d.value && a >= 18 && !c.checked) ? 'Please tick the box to confirm.' : ''); ageBox(); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote(); }
   document.addEventListener('input', function (e) { if (e.target && (e.target.id === 'age-dob' || e.target.id === 'age-ok')) ageNote(); });
 
   var cart = []; try { cart = JSON.parse(ls('jo5_cart') || '[]'); } catch (e) { cart = []; }

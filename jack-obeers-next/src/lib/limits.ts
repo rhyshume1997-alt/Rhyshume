@@ -26,3 +26,8 @@ export const HAMPER_WRAP_HANDLE = "hamper-wrapping-service";
  */
 export const NO_MIN_TAG = "no-minimum";
 export const hasNoMinTag = (tags: string[] | undefined): boolean => !!tags && tags.some((t) => t.trim().toLowerCase() === NO_MIN_TAG);
+
+/** Baskets only ask for a date of birth when they hold something age restricted (8 Dec 2026): drink, hampers (they hold drink), Draught Club and tastings.
+ *  Food, art and merch do not. The hamper wrapping service on its own is not restricted. */
+const AGE_CATEGORIES = ["beer", "cider", "wine", "hampers", "subscriptions", "events"];
+export const needsAgeCheck = (category: string, handle: string): boolean => AGE_CATEGORIES.includes(category) && handle !== HAMPER_WRAP_HANDLE;

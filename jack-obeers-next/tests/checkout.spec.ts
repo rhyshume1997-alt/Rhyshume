@@ -62,9 +62,10 @@ test("handoff refuses: under the £35 minimum, no age declaration, under 18, for
   const cheap = all.find((n) => /Salami beer sticks/i.test(n.title))!;
   const soldOut = all.find((n) => /SOLD OUT LAGER/i.test(n.title))!;
   expect((await (await post({ lines: [{ h: cheap.handle, q: 1 }], ...adult })).json()).reason).toBe("min");
-  expect((await (await post({ lines: [{ h: cheap.handle, q: 20 }], dob: "1990-01-01", ageConfirmed: false })).json()).reason).toBe("age");
+  // The age check only applies to drink (food, art and merch need none), so the age refusals below use a beer.
+  expect((await (await post({ lines: [{ h: "p0", q: 20 }], dob: "1990-01-01", ageConfirmed: false })).json()).reason).toBe("age");
   const kid = new Date(); kid.setFullYear(kid.getFullYear() - 16);
-  expect((await (await post({ lines: [{ h: cheap.handle, q: 20 }], dob: kid.toISOString().slice(0, 10), ageConfirmed: true })).json()).reason).toBe("age");
+  expect((await (await post({ lines: [{ h: "p0", q: 20 }], dob: kid.toISOString().slice(0, 10), ageConfirmed: true })).json()).reason).toBe("age");
   expect((await post({ lines: [{ h: cheap.handle, q: 20 }], ...adult }, "https://evil.example")).status).toBe(403);
   expect((await (await post({ lines: [{ h: soldOut.handle, q: 20 }], ...adult })).json()).reason).toBe("unavailable");
   expect((await (await post({ lines: [], ...adult })).json()).reason).toBe("empty");

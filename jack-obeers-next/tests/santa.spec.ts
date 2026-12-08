@@ -91,3 +91,18 @@ test("a product tagged no-minimum can be checked out under 35 pounds, alone but 
   expect(withBeer.status).toBe(400);
   expect(((await withBeer.json()) as { reason: string }).reason).toBe("min");
 });
+
+test("food, art and merch need no age check; anything with drink in it still does", async () => {
+  // A deli item on its own: no date of birth asked, and no age declaration is put on the cart.
+  const food = await post({ lines: [{ h: "test-no-minimum", q: 1 }] });
+  expect(food.status).toBe(200);
+  const cart = await lastCart();
+  expect(cart?.attributes.some((a) => a.key === "age_declaration")).toBe(false);
+  // The same basket with a beer in it needs the date of birth again.
+  const mixed = await post({ lines: [{ h: "test-no-minimum", q: 1 }, { h: "p0", q: 7 }] });
+  expect(mixed.status).toBe(400);
+  expect(((await mixed.json()) as { reason: string }).reason).toBe("age");
+  const mixedOk = await post({ lines: [{ h: "test-no-minimum", q: 1 }, { h: "p0", q: 7 }], ...adult });
+  expect(mixedOk.status).toBe(200);
+  expect((await lastCart())?.attributes.some((a) => a.key === "age_declaration")).toBe(true);
+});
