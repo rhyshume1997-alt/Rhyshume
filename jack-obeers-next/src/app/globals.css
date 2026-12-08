@@ -2285,3 +2285,12 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
 .hamper-options { margin-bottom: 1rem; }
 .hamper-order { margin: .4rem 0 1.6rem; }
 .hamper-options .hcard h3 { margin-top: 0; }
+
+/* Christmas hampers (until the end of December) and the event poster. */
+.xhampers { margin: 0 0 2rem; }
+.xhampers > p { margin: 0 0 1rem; }
+.xhampers-in { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 52rem) { .xhampers-in { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2rem; } .xhampers-in .hamper-list { grid-template-columns: 1fr; } }
+.event-book .event-photo { display: block; width: 100%; max-width: 22rem; height: auto; border-radius: 1.2rem; margin: 0 0 1rem; }
+.xhampers { margin-top: 2rem; }
+.xhampers > h3 { margin: 0 0 .4rem; }

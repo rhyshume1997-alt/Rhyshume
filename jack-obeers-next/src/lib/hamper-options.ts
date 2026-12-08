@@ -14,7 +14,7 @@ export type HamperOption = { key: string; title: string; price: number | null; w
 
 export const HAMPER_OPTIONS: HamperOption[] = [
   { key: "beers-4", title: "£30 hamper", price: 30, what: "You pick any 4 beers, plus 1 long chips in your choice of flavour: truffle, cheese or rosemary onion." },
-  { key: "beers-8", title: "£60 hamper", price: 60, what: "8 beers, plus meat, cheese and savoury snacks." },
   { key: "wine", title: "£40 hamper", price: 40, what: "You pick the wine. Michael picks the meats and charcuterie, and it comes with cheese and light snacks." },
+  { key: "beers-8", title: "£60 hamper", price: 60, what: "8 beers, plus meat, cheese and savoury snacks." },
   { key: "own-pick", title: "Pick your own", price: null, what: `You choose what goes in. We add £${HAMPER_WRAP_PRICE.toFixed(2)} for the hamper wrapping service.` },
 ];

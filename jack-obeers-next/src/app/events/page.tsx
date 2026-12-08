@@ -34,7 +34,7 @@ export default async function Page() {
   const stockByHandle = new Map(forBasket(catalogue.all).map((p) => [p.handle, stockOf(p)] as const));
   const ticketsOn = process.env.CHECKOUT_ENABLED === "true";
   const bookable: BookableEvent[] = [
-    ...FEATURED.filter((f) => f.end >= today).map((f) => ({ id: f.id, title: f.title, when: f.when, description: f.text, price: 0, handle: null, available: true, stock: null, canBuy: false, href: f.href, cta: f.cta })),
+    ...FEATURED.filter((f) => f.end >= today).map((f) => ({ id: f.id, title: f.title, when: f.when, description: f.text, price: 0, handle: null, available: true, stock: null, canBuy: false, href: f.href, cta: f.cta, image: f.image, imageAlt: f.imageAlt })),
     ...upcoming.map((e) => ({ id: e.handle, title: e.title, when: when(e.date, e.time), description: e.description || "", price: e.price, handle: basketHandles.has(e.handle) ? e.handle : null, available: e.available, stock: stockByHandle.get(e.handle) ?? null, canBuy: ticketsOn && !!e.buy, href: "", cta: "" })),
   ];
   return (
