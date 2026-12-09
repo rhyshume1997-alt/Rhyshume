@@ -20,7 +20,7 @@ export function SantaBooking({ siteKey, today, online = false }: { siteKey: stri
       </div>
     );
   }
-  if (!dates.length) return <p>Both Santa lunches have now passed. Join the newsletter to hear about the next one.</p>;
+  if (!dates.length) return <p>The Santa lunch has now passed. Join the newsletter to hear about the next one.</p>;
   return (
     <form action={action} className="own-form hire-form">
       <label htmlFor="s-date">Day</label>

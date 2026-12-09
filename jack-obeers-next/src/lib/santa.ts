@@ -4,7 +4,7 @@
  * so nothing here limits it. Pure rules only, no storage. The website takes no payment: a booking is a request the shop confirms.
  */
 export const SANTA = {
-  dates: ["2026-12-13", "2026-12-20"],
+  dates: ["2026-12-20"],
   slots: [
     { slot: "12:00", label: "12pm to 1:15pm" },
     { slot: "13:45", label: "1:45pm to 3pm" },
@@ -27,7 +27,7 @@ export const santaCount = (q: SantaQty): number => SANTA.tickets.reduce((n, t) =
 
 /** A plain sentence for the first thing wrong, or null when the request can go ahead. */
 export function checkSanta(i: { date: string; slot: string; qty: SantaQty }, today: string): string | null {
-  if (!(SANTA.dates as readonly string[]).includes(i.date)) return "Please pick Sunday 13 or Sunday 20 December.";
+  if (!(SANTA.dates as readonly string[]).includes(i.date)) return "Please pick Sunday 20 December.";
   if (i.date < today) return "That date has passed. Please pick another.";
   if (!SANTA.slots.some((s) => s.slot === i.slot)) return "Please choose one of the times shown.";
   for (const t of SANTA.tickets) {
