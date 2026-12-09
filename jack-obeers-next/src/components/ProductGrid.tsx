@@ -76,9 +76,9 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
                 </div>
               </div>
               <div className="pg-buy">
-                <span className="pg-price">£{c.price.toFixed(2)}{!c.available && <span className="pg-soldout">Sold out</span>}{c.low !== null && <span className="pg-low">Only {c.low} left</span>}</span>
+                <span className="pg-price">£{c.price.toFixed(2)}{!c.available && <span className="pg-soldout">{c.soon ? "Coming soon" : "Sold out"}</span>}{c.low !== null && <span className="pg-low">Only {c.low} left</span>}</span>
                 {!c.available ? (
-                  <button type="button" className="pg-btn solid" disabled>Sold out</button>
+                  <button type="button" className="pg-btn solid" disabled>{c.soon ? "Coming soon" : "Sold out"}</button>
                 ) : (
                   <span className="pg-btns">
                     <AddToBasket handle={c.handle} name={c.name} stock={c.stock} sizes={c.sizes} />

@@ -37,3 +37,8 @@ export const needsAgeCheck = (category: string, handle: string, tags?: string[])
   if (category === "events" && tags && tags.some((t) => t.trim().toLowerCase() === NO_AGE_TAG)) return false;
   return AGE_CATEGORIES.includes(category) && handle !== HAMPER_WRAP_HANDLE;
 };
+
+/** A product tagged "coming-soon" in Shopify shows "Coming soon", cannot be bought and sorts after what is on sale (9 Dec 2026).
+ *  Michael adds or removes the tag in Shopify and the site follows within about 5 minutes, no deploy. Sold out is separate: it comes from Shopify stock. */
+export const COMING_SOON_TAG = "coming-soon";
+export const isComingSoon = (tags: string[] | undefined): boolean => !!tags && tags.some((t) => t.trim().toLowerCase() === COMING_SOON_TAG);

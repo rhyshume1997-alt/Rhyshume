@@ -1,3 +1,4 @@
+import { isComingSoon } from "@/lib/limits";
 import { isAvailable, pickVariant, sizeManaged, sizesOf } from "@/lib/variants";
 import { canBuyNow, safePairings, STYLE_CHIPS, type Category, type GlassSpec, type Product, type Profile } from "@/lib/catalogue";
 
@@ -11,6 +12,8 @@ export type Card = {
   styles: string[];
   price: number;
   available: boolean;
+  /** Tagged coming-soon in Shopify: shown as "Coming soon" instead of "Sold out". */
+  soon: boolean;
   buy: boolean;
   glass: GlassSpec;
   profile: Profile | null;
@@ -62,6 +65,7 @@ export function toCard(p: Product): Card {
     styles: p.styles,
     price: v ? v.price : 0,
     available: isAvailable(p.variants),
+    soon: isComingSoon(p.tags),
     buy: canBuyNow(p),
     glass: p.glass,
     // A product with no built-in profile still gets "See flavour profile" when Shopify has a description: it opens that description,

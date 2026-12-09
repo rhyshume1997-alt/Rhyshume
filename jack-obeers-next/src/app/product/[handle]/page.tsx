@@ -1,3 +1,4 @@
+import { isComingSoon } from "@/lib/limits";
 import type { Metadata } from "next";
 import { Description } from "@/components/Description";
 import Image from "next/image";
@@ -69,7 +70,7 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
                 {p.abvNum !== null && <span>{p.abvNum}% ABV</span>}
                 {p.style && <span>{p.style}</span>}
               </p>
-              <p className="prod-price">£{price.toFixed(2)} <small>{available ? (stockOf(p) !== null && (stockOf(p) as number) >= 1 ? "In stock" : "Available") : "Sold out"}</small>{low !== null && <span className="pg-low">Only {low} left</span>}</p>
+              <p className="prod-price">£{price.toFixed(2)} <small>{available ? (stockOf(p) !== null && (stockOf(p) as number) >= 1 ? "In stock" : "Available") : (isComingSoon(p.tags) ? "Coming soon" : "Sold out")}</small>{low !== null && <span className="pg-low">Only {low} left</span>}</p>
               {p.blurb && <div className="lede"><Description text={p.blurb} /></div>}
               {p.profile && (
                 <ul className="pg-flav" aria-label="Flavours">
@@ -87,7 +88,7 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
                     {checkoutOn() && buyNow ? <button type="button" className="pg-btn solid" data-buy={p.handle}>Buy now</button> : null}
                   </>
                 ) : (
-                  <button type="button" className="pg-btn solid" disabled>Sold out</button>
+                  <button type="button" className="pg-btn solid" disabled>{isComingSoon(p.tags) ? "Coming soon" : "Sold out"}</button>
                 )}
               </div>
               )}
