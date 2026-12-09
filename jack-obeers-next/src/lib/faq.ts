@@ -29,7 +29,7 @@ export const FAQ: Faq[] = [
   { q: "What is the minimum order?", a: "The minimum order is £35. The basket tells you how much more to add." },
   {
     q: "Do you deliver?",
-    a: "We deliver locally to Milngavie, Baljaffray and Strathblane, but not across the UK or abroad. Delivery runs Wednesday to Monday, 2pm to 9pm, with last orders at 7pm. It's £3.50, and the minimum order is £35. Hampers are £5 to deliver, with no minimum.",
+    a: "We deliver locally to Milngavie, Baljaffray and Strathblane, but not across the UK or abroad. Delivery runs Wednesday to Monday, 2pm to 9pm, with last orders at 7pm. It's £3.50, and the minimum basket is £35. A hamper on its own can be collected free from the shop, or add a little more to reach £35 and we'll deliver it.",
     confirm: true,
   },
   {
