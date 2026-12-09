@@ -119,8 +119,9 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   /* the delivery bottle: it fills as the basket grows toward the local delivery minimum (numbers in src/lib/shipping.ts) */
   function freeDelivery(tot) {
     var left = SHIPPING.minimum - tot, fill = Math.max(0, Math.min(1, tot / SHIPPING.minimum));
-    var msg = left > 0 ? 'Add ' + money(Math.ceil(left * 100) / 100) + ' to reach the ' + money(SHIPPING.minimum) + ' minimum for local delivery' : 'You have reached the ' + money(SHIPPING.minimum) + ' minimum. Local delivery is ' + money(SHIPPING.standard) + '.';
-    var note = 'Local delivery only: ' + DELIVERY_AREAS_TEXT + ', ' + DELIVERY_WINDOW + ', last orders ' + DELIVERY_LAST_ORDER + '. Delivery is ' + money(SHIPPING.standard) + ', confirmed at checkout.';
+    var hb = hamperBasket() && left > 0;
+    var msg = hb ? 'A hamper on its own is ' + money(SHIPPING.hamper) + ' to deliver locally, or collect it free from the shop.' : left > 0 ? 'Add ' + money(Math.ceil(left * 100) / 100) + ' to reach the ' + money(SHIPPING.minimum) + ' minimum for local delivery' : 'You have reached the ' + money(SHIPPING.minimum) + ' minimum. Local delivery is ' + money(SHIPPING.standard) + '.';
+    var note = 'Local delivery only: ' + DELIVERY_AREAS_TEXT + ', ' + DELIVERY_WINDOW + ', last orders ' + DELIVERY_LAST_ORDER + '. Delivery is ' + money(hb ? SHIPPING.hamper : SHIPPING.standard) + ', confirmed at checkout.';
     return '<div class="fd" style="--fill:' + fill.toFixed(3) + '"><svg class="fd-bottle" viewBox="0 0 60 170" width="36" height="102" aria-hidden="true" focusable="false"><defs><clipPath id="fdc"><path d="M24 10h12v38c0 8 14 14 14 32v76c0 4-3 6-6 6H16c-3 0-6-2-6-6V80c0-18 14-24 14-32z"/></clipPath></defs><g clip-path="url(#fdc)"><rect class="fd-liq" x="0" y="10" width="60" height="150" fill="#E0A030"/></g><path d="M24 10h12v38c0 8 14 14 14 32v76c0 4-3 6-6 6H16c-3 0-6-2-6-6V80c0-18 14-24 14-32z" fill="none" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round"/><rect x="22" y="3" width="16" height="10" rx="3" fill="#B98A3E" stroke="#2a1a10" stroke-width="2.4"/></svg><div><p class="fd-msg" role="status">' + msg + '</p><p class="fd-note">' + note + '</p></div></div>';
   }
   /* a small spark on the button that was pressed: 150 ms, ease-out. With reduced motion it is a still ring for a moment. */

@@ -41,7 +41,7 @@ export function HamperOptions({ shopTitles = [] }: { shopTitles?: string[] }) {
           </li>
         ))}
       </ul>}
-      {(christmas || setCards.length > 0) && <p className="hamper-order">To order one, call <a href={PHONE_HREF}>{PHONE}</a> or email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Click and collect is free.</p>}
+      {(christmas || setCards.length > 0) && <p className="hamper-order">To order one, call <a href={PHONE_HREF}>{PHONE}</a> or email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Click and collect is free, or we deliver locally for £5.</p>}
     </>
   );
 }
