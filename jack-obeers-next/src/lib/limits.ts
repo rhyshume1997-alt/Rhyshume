@@ -30,4 +30,10 @@ export const hasNoMinTag = (tags: string[] | undefined): boolean => !!tags && ta
 /** Baskets only ask for a date of birth when they hold something age restricted (8 Dec 2026): drink, hampers (they hold drink), Draught Club and tastings.
  *  Food, art and merch do not. The hamper wrapping service on its own is not restricted. */
 const AGE_CATEGORIES = ["beer", "cider", "wine", "hampers", "subscriptions", "events"];
-export const needsAgeCheck = (category: string, handle: string): boolean => AGE_CATEGORIES.includes(category) && handle !== HAMPER_WRAP_HANDLE;
+export const NO_AGE_TAG = "no-age-check";
+/** An EVENT with no drink in it (Santa visit, a quiz, a craft night) can be tagged "no-age-check" in Shopify to skip the date of birth box (9 Dec 2026).
+ *  Only events can be exempted this way: drink, hampers and Draught Club always ask, and an untagged event still asks, so nothing is dropped by accident. */
+export const needsAgeCheck = (category: string, handle: string, tags?: string[]): boolean => {
+  if (category === "events" && tags && tags.some((t) => t.trim().toLowerCase() === NO_AGE_TAG)) return false;
+  return AGE_CATEGORIES.includes(category) && handle !== HAMPER_WRAP_HANDLE;
+};

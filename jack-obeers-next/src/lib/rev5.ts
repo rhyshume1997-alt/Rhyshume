@@ -82,7 +82,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   function needAge() { return cart.some(function (l) { var p = by(l.h); return !p || p.restricted; }); }
   function ageBox() { var b = document.querySelector('.agebox'); if (b) b.hidden = !needAge(); }
   function ageOk() { if (!needAge()) return true; var d = $('#age-dob'), c = $('#age-ok'); return !!(d && c && c.checked && ageOf(d.value) >= 18); }
-  function ageNote() { ageBox(); var d = $('#age-dob'), c = $('#age-ok'), m = $('#age-msg'); if (!m || !d || !c) return; var a = ageOf(d.value); m.textContent = (d.value && a < 18) ? 'You need to be 18 or over to order drinks.' : ((d.value && a >= 18 && !c.checked) ? 'Please tick the box to confirm.' : ''); ageBox(); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote(); }
+  function ageNote() { ageBox(); var d = $('#age-dob'), c = $('#age-ok'), m = $('#age-msg'); if (!m || !d || !c) return; var a = ageOf(d.value); m.textContent = (d.value && a < 18) ? 'You need to be 18 or over to order drinks.' : ((d.value && a >= 18 && !c.checked) ? 'Please tick the box to confirm.' : ((needAge() && cart.length && !(d.value && c.checked)) ? 'To check out, add your date of birth and tick the box above. Drinks are 18+ only.' : ((ls('jo_t', '1') === null && cart.length) ? 'Your browser is blocking storage, so keep this page open while you check out.' : ''))); ageBox(); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote(); }
   document.addEventListener('input', function (e) { if (e.target && (e.target.id === 'age-dob' || e.target.id === 'age-ok')) ageNote(); });
 
   var cart = []; try { cart = JSON.parse(ls('jo5_cart') || '[]'); } catch (e) { cart = []; }
@@ -172,7 +172,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
     var b = $('#cart-body'); if (!b) return;
     var tot = 0;
     b.innerHTML = cart.length ? '<ul>' + cart.map(function (l) { var p = by(l.h); if (!p) return ''; tot += price(p, l.v) * l.q; var sz = l.v ? sizeLabel(pickVariant(p.variants, l.v), p.variants) : ''; return '<li style="display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--line)"><span><b>' + esc(p.title) + '</b>' + (sz ? ' (' + esc(sz) + ')' : '') + ' × ' + l.q + (l.n ? '<br><small class="picks-line">' + esc(picksText(l.n)) + '</small>' : '') + '<br><button class="rm" data-rm="' + esc(l.h) + '" data-rv="' + esc(l.v || '') + '" data-rn="' + esc(l.n || '') + '" style="background:none;border:0;text-decoration:underline;min-height:2.75rem;padding:0">Remove</button></span><span class="price">' + money(price(p, l.v) * l.q) + '</span></li>'; }).join('') + '</ul><p class="price" style="margin-top:1rem;display:flex;justify-content:space-between"><span>Subtotal' + (cart.some(function (l) { var q = by(l.h); return q && q.sample; }) ? ' (sample prices)' : '') + '</span><span>' + money(tot) + '</span></p>' + pairing() + freeDelivery(tot) : '<p>Your basket is empty. Find something good on the shelf.</p>';
-    ageBox(); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote();
+    ageNote();
   }
   on(document, 'click', function (e) {
     var rm = e.target.closest('[data-rm]'); if (rm) { cart = cart.filter(function (l) { return !same(l, rm.dataset.rm, rm.dataset.rv, rm.dataset.rn); }); saveCart(); }

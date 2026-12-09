@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     }
     lines.push(attributes ? { merchandiseId: picked.id, quantity: q, attributes } : { merchandiseId: picked.id, quantity: q });
     subtotal += picked.price * q;
-    if (needsAgeCheck(p.category, p.handle)) restricted = true;
+    if (needsAgeCheck(p.category, p.handle, p.tags)) restricted = true;
     // Hampers, and anything Michael tags "no-minimum" in Shopify, do not need the £35 minimum (see src/lib/limits.ts).
     if (hasNoMinTag(p.tags)) realHamper = true;
     else if (p.category !== "hampers") allHampers = false;
