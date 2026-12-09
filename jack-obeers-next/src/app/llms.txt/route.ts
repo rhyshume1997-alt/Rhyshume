@@ -17,7 +17,7 @@ export function GET() {
 - Opening hours: ${SHOP.hours}
 - 23 taps on the wall. Beer, cider and wine can be transferred into a 500ml bottle to take home. A sealed bottle keeps for up to two weeks.
 - Deli: pork pies, salami beer sticks, cheeses, oatcakes, chutneys, chilli jams and popcorn. A sit-in menu with soups, dumplings and pies.
-- You can order online: fill your basket and we deliver locally or you can collect.
+- You can order online: fill your basket and we deliver locally to Milngavie, Baljaffray and Strathblane (Wednesday to Monday, 2pm to 9pm, £3.50, minimum order £35) or you can collect.
 
 ## Pages
 
