@@ -27,7 +27,7 @@ import { XmasDecor, XmasKicker } from "@/components/XmasDecor";
 export const metadata = pageMeta({
   title: "Craft beer shop in Milngavie | Jack O’Beers and Deli",
   absoluteTitle: true,
-  description: "Specialist British beer shop and deli in Milngavie, with a small sit-in area for lunch and drinks. Fresh draught beer to take away, pies, cheese and charcuterie. Open Wednesday to Monday, 11am to 7pm.",
+  description: "British craft beer shop and deli in Milngavie. Fresh draught beer to take away, pies, cheese and charcuterie. Open Wednesday to Monday, 11am to 7pm.",
   path: "/",
 });
 
