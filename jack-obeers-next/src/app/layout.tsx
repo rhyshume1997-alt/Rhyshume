@@ -14,6 +14,8 @@ import { CommentsPanel } from "@/components/CommentsPanel";
 import { SeasonWatcher } from "@/components/SeasonWatcher";
 import { seasonScript } from "@/lib/season";
 import { LOOK_SCRIPT } from "@/lib/look-script";
+import { GA_ID, GA_SCRIPT } from "@/lib/analytics";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -57,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: seasonScript(!isIndexable()) }} />
         <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('jo_tr')==='1')document.documentElement.dataset.tr='1'}catch(e){}addEventListener('load',function(){document.documentElement.classList.add('loaded')})" }} />
         {!isIndexable() && <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />}
+        {isIndexable() && <><script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} /><script dangerouslySetInnerHTML={{ __html: GA_SCRIPT }} /></>}
       </head>
       <body>
         <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email, instagram: contactNow.instagram, facebook: contactNow.facebook, socials: contactNow.socials }), websiteSchema()]} />
@@ -69,6 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <StickyBar />
         <PageTransition />
         <SeasonWatcher />
+        {isIndexable() && <ConsentBanner />}
         {!isIndexable() && <><LookEffects /><CommentsPanel /></>}
       </body>
     </html>
