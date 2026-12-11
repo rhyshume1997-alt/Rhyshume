@@ -3,7 +3,7 @@
 import { deleteSanta, listSanta } from "@/lib/santa-store";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
+import { hasOwnPassword, checkLogin, ownerExists, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
 import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
 import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice, updateShopProduct } from "@/lib/product-prices";
@@ -27,9 +27,11 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
   const guard = await guardForm(form, await visitorIp(), "login", { limit: 5, windowMs: 10 * 60_000 });
   if (!guard.ok) {
     if (guard.kind === "bot") {
+      console.warn("[owners] sign-in refused: looked like a robot (hidden box filled, or sent in under 3 seconds)", { name: name.toLowerCase() });
       await wait(900);
       return { error: "That name or password is not right." }; // the same reply a real wrong password gets
     }
+    console.warn("[owners] sign-in refused by the form guard", { kind: guard.kind, name: name.toLowerCase() });
     return { error: guard.message };
   }
   // Also slow down one account being attacked from many addresses.
@@ -37,6 +39,8 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
   if (!byName.ok) return { error: `Too many attempts. Please wait ${minutes(byName.retryAfterMs)} minutes and try again.` };
   const owner = await checkLogin(name, String(form.get("password") || ""));
   if (!owner) {
+    // For the developer to read in the logs: whether the name was real. Never the password.
+    console.warn("[owners] sign-in refused: wrong name or password", { name: name.toLowerCase(), knownName: await ownerExists(name) });
     await wait(700); // slows down guessing
     return { error: "That name or password is not right." };
   }
