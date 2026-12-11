@@ -121,3 +121,11 @@ for (const width of [1440, 1024, 768]) {
     });
   }
 }
+
+test("a basket line for a product that is no longer on sale is dropped, not counted as an empty basket", async ({ page }) => {
+  await page.goto("/beers");
+  await page.evaluate(() => localStorage.setItem("jo5_cart", JSON.stringify([{ h: "gone-product-1", q: 5 }, { h: "gone-product-2", q: 3 }])));
+  await page.goto("/beers");
+  await expect(page.locator("[data-count]").first()).toHaveText("0");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).toEqual([]);
+});
