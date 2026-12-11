@@ -2366,3 +2366,6 @@ html[data-look] .find-pick b { letter-spacing: .005em; word-spacing: .1em; }
 html[data-look] .pg-name { letter-spacing: .015em; word-spacing: .18em; line-height: 1.6; }
 html[data-look] .prod-body h1.h2 { letter-spacing: .015em; word-spacing: .18em; }
 html[data-look] .find-pick b { letter-spacing: .012em; word-spacing: .14em; }
+
+/* Beer titles: normal letters, but a clearly wider gap between the words ("Amity   Waterpistol   440ml"). */
+html[data-look] .pg-name, html[data-look] .prod-body h1.h2, html[data-look] .find-pick b { letter-spacing: 0; word-spacing: .42em; }
