@@ -7,7 +7,7 @@ let vid = 1000;
 const day = 86400000;
 function add(title, type, vendor, tags, price, o = {}) {
   P.push({
-    handle: o.handle || 'p' + P.length, title, description: o.desc || '', productType: type, vendor, tags, featuredImage: null,
+    handle: o.handle || 'p' + P.length, title, description: o.desc || '', productType: type, vendor, tags, featuredImage: o.image ? { url: o.image } : null,
     createdAt: new Date(Date.now() - (o.ageDays ?? 400) * day).toISOString(),
     variants: { nodes: [{ id: 'gid://shopify/ProductVariant/' + (vid++), title: 'Default', availableForSale: o.avail !== false, price: { amount: price.toFixed(2) }, quantityAvailable: 'qty' in o ? o.qty : 40 }] },
   });
@@ -72,6 +72,9 @@ add('Wine and Deli Hamper', 'Hamper', 'Jack O’Beers', [], 40, { handle: 'wine-
 add('Hamper Wrapping Service', 'Hamper', 'Jack O’Beers', [], 3.5, { handle: 'hamper-wrapping-service', qty: null });
 add('Test Christmas Hamper', 'Hamper', 'Jack O’Beers', ['until:2099-12-31', 'christmas'], 50, { handle: 'test-christmas-hamper', qty: null });
 add('Little Christmas Treat', 'Hamper', 'Jack O’Beers', ['until:2099-12-31', 'christmas'], 30, { handle: 'little-christmas-treat', qty: null });
+add('Luxury Christmas Hamper', 'Hamper', 'Jack O’Beers', [], 80, { handle: 'luxury-christmas-hamper', qty: null, image: 'https://cdn.shopify.com/s/files/1/0001/hamper.webp?v=1' });
+add('ILKLEY - Alpha Beta - Session IPA ABV 4.5%', 'Beer', '', ['IPA'], 5, { handle: 'merchant-beer-no-vendor', qty: null });
+add('ILKLEY PALE ABV 4.2%', 'Beer', 'Ilkley', ['Pale Ale'], 4, { handle: 'merchant-beer-photo', qty: null, image: 'https://cdn.shopify.com/s/files/1/0001/pale.jpg?v=1' });
 add('Old Christmas Hamper', 'Hamper', 'Jack O’Beers', ['until:2020-12-31', 'christmas'], 50, { handle: 'old-christmas-hamper', qty: null });
 // Santa lunch tickets, as set up in the real shop (8 Dec 2026): three products, each with a variant per day and time. The "Full" one has its
 // 1:45pm on the 20th sold out, to prove a full slot is refused. "no-minimum" is the Shopify tag that exempts a product from the 35 pound minimum.

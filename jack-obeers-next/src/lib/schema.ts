@@ -3,6 +3,8 @@ import { LINKS } from "@/lib/brand";
 import { clock12, label as hoursLabel, type DayHours } from "@/lib/hours";
 import type { Product } from "@/lib/catalogue";
 import { isAvailable, pickVariant } from "@/lib/variants";
+import { DELIVERY_AREAS_TEXT, DELIVERY_WINDOW, SHIPPING } from "@/lib/shipping";
+import { DELIVERY_POSTCODES } from "@/lib/delivery-areas";
 
 /** Structured data, built on the server and written into the page as JSON-LD. Only facts the shop has confirmed. */
 
@@ -67,18 +69,75 @@ export function productPrice(p: Product): { price: number; available: boolean } 
   return { price: v ? v.price : 0, available: isAvailable(p.variants) };
 }
 
-/** Product with one Offer. Price, currency and availability come from Shopify. Nothing about reviews or ratings. */
+/** The shop's own hamper photo, already on the site. Used only for a hamper that has no photo in Shopify. */
+const HAMPER_PHOTO = "/media/photos/christmas-hamper-918.webp";
+
+const CATEGORY_LABEL: Record<string, string> = { beer: "Beer", cider: "Cider", wine: "Wine", hampers: "Hamper", deli: "Deli", art: "Art", merch: "Merchandise" };
+
+/** Own-brand lines (hampers and deli) are sold under the shop's name. */
+const OWN_BRAND = new Set(["hampers", "deli"]);
+
+/**
+ * The image to publish: the Shopify photo if there is one, otherwise the shop's own hamper photo for a hamper (but not the wrapping
+ * service, which is not a box). Always an absolute address. null means there is no real photo, so none is invented.
+ */
+export function productImage(p: Product): string | null {
+  if (p.image) return p.image.startsWith("http") ? p.image : abs(p.image);
+  if (p.category === "hampers" && !/wrapping/i.test(p.title)) return abs(HAMPER_PHOTO);
+  return null;
+}
+
+/**
+ * The brand: the shop for its own hampers and deli, otherwise the brewery or vendor when known. For a beer or cider with no vendor, the
+ * Shopify title is "Brewery - Beer - Style", so the part before the first " - " is the brewery. Nothing is guessed beyond that.
+ */
+export function productBrand(p: Product): string | null {
+  if (OWN_BRAND.has(p.category)) return NAME;
+  if (p.brewery) return p.brewery;
+  if (p.category === "beer" || p.category === "cider") {
+    const parts = p.title.split(" - ");
+    if (parts.length >= 3 && parts[0].trim().length > 0 && parts[0].trim().length <= 40) return parts[0].trim();
+  }
+  return null;
+}
+
+/**
+ * Delivery as the shop really offers it: local only. £3.50, or £5 for a £30 hamper on its own (a basket of £30 to £34.99), minimum order
+ * £35 apart from that hamper, to Milngavie, Baljaffray and Strathblane, Wednesday to Monday, 2pm to 9pm. The destination is the
+ * proposed postcode list (see src/lib/shipping.ts), not the whole UK. Click and collect is free, said with OnSitePickup.
+ * Returns are NOT described here: the shop has not confirmed its returns policy.
+ */
+export function shippingDetails(p: Product, price: number) {
+  const hamperTier = p.category === "hampers" && price >= SHIPPING.hamper && price < SHIPPING.minimum;
+  const rate = hamperTier ? SHIPPING.hamper : SHIPPING.standard;
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: rate.toFixed(2), currency: "GBP" },
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      name: DELIVERY_AREAS_TEXT,
+      addressCountry: "GB",
+      postalCodePrefix: DELIVERY_POSTCODES.filter((x) => x.length <= 5),
+      postalCode: DELIVERY_POSTCODES.filter((x) => x.length > 5),
+    },
+    description: `Local delivery only to ${DELIVERY_AREAS_TEXT}, Wednesday to Monday, ${DELIVERY_WINDOW}. £${SHIPPING.standard.toFixed(2)}, or £${SHIPPING.hamper} for a £30 hamper. Minimum order £${SHIPPING.minimum} (except the £30 hamper). Click and collect is free.`,
+  };
+}
+
+/** Product with one Offer. Price, currency and availability come from Shopify. Nothing about reviews or ratings, and no returns policy yet. */
 export function productSchema(p: Product, path: string) {
   const { price, available } = productPrice(p);
-  const category = p.category === "cider" ? "Cider" : p.category === "wine" ? "Wine" : "Beer";
+  const category = CATEGORY_LABEL[p.category] || "Beer";
+  const image = productImage(p);
+  const brand = productBrand(p);
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.name,
     description: productDescription(p),
     category,
-    ...(p.brewery ? { brand: { "@type": "Brand", name: p.brewery } } : {}),
-    ...(p.image ? { image: [p.image] } : {}),
+    ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
+    ...(image ? { image: [image] } : {}),
     ...(p.abvNum !== null ? { additionalProperty: [{ "@type": "PropertyValue", name: "Alcohol by volume", value: p.abvNum, unitText: "percent" }] } : {}),
     offers: {
       "@type": "Offer",
@@ -86,6 +145,8 @@ export function productSchema(p: Product, path: string) {
       priceCurrency: "GBP",
       price: price.toFixed(2),
       availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      availableDeliveryMethod: "https://schema.org/OnSitePickup",
+      shippingDetails: shippingDetails(p, price),
       seller: { "@id": STORE_ID },
     },
   };
