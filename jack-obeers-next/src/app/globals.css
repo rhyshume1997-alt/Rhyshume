@@ -2372,3 +2372,10 @@ html[data-look] .pg-name, html[data-look] .prod-body h1.h2, html[data-look] .fin
 
 /* Beer titles: the letters inside each word spaced out a touch (about a millimetre or two on a phone), word gaps kept moderate. */
 html[data-look] .pg-name, html[data-look] .prod-body h1.h2, html[data-look] .find-pick b { letter-spacing: .06em; word-spacing: .25em; }
+
+/* Quantity stepper: the round - and + buttons sit fully inside the pill, with the same room all round, on every page and screen size. */
+html[data-look] .atb-q { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem; box-sizing: border-box; overflow: visible; }
+html[data-look] .atb-step { box-sizing: border-box; flex: 0 0 auto; width: 2.4rem; height: 2.4rem; min-width: 2.4rem; min-height: 2.4rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,225,160,.16); }
+html[data-look] .atb-step:active:not([aria-disabled="true"]) { box-shadow: inset 0 1px 0 rgba(255,225,160,.1); }
+html[data-look] .atb-n { flex: 0 0 auto; min-width: 2rem; }
+html[data-look] .pg-buy .atb-q { justify-self: start; width: auto; }
