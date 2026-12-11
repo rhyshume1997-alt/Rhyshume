@@ -11,8 +11,8 @@ import { DELI_CABINET } from "@/lib/photos";
 import { PHONE, PHONE_HREF } from "@/lib/site";
 
 export const metadata = pageMeta({
-  title: "Beer gift boxes and hampers in Milngavie",
-  description: "Beer gift boxes and gift hampers from Jack O’Beers and Deli, Milngavie. See the current hampers, or call 07405 480950 to ask about gifts.",
+  title: "Beer gift hampers in Milngavie",
+  description: "Beer gift boxes and hampers from Jack O’Beers and Deli, Milngavie. Order online for delivery to Milngavie, Baljaffray and Strathblane, or collect. Call 07405 480950.",
   path: "/beer-gift-boxes",
 });
 

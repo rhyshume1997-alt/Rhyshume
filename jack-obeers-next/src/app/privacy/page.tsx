@@ -62,7 +62,7 @@ export default function Page() {
             <p>If you are not happy with how we have handled your details, you can complain to the Information Commissioner&rsquo;s Office at <a href="https://ico.org.uk/make-a-complaint/" rel="noopener noreferrer">ico.org.uk</a> or on 0303 123 1113.</p>
 
             <h2 className="h3">Cookies</h2>
-            <p>We use only the cookies the site needs to work, such as keeping your basket and, for the owners, keeping them signed in. We do not use advertising cookies.</p>
+            <p>We use only the cookies the site needs to work, such as keeping your basket and, for the owners, keeping them signed in. If you press OK on the cookie bar, we also use Google Analytics to count visits and see which pages are looked at. It does not use advertising cookies, and if you press No thanks it stays off.</p>
           </div>
         </section>
       </main>

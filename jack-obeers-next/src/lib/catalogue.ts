@@ -6,6 +6,7 @@ import { isAvailable, pickVariant } from "@/lib/variants";
 export type Variant = { id: string; title: string; price: number; available: boolean; stock?: number | null };
 
 export { categoryOf, type Category } from "@/lib/categories";
+import { isComingSoon } from "@/lib/limits";
 import { categoryOf, hiddenReason, memberTierOf, tierAllows, type Category, type Tier } from "@/lib/categories";
 
 export type Profile = {
@@ -334,7 +335,7 @@ async function fetchAll(domain: string, token: string): Promise<ShopifyProduct[]
 }
 
 function fromNode(n: ShopifyProduct, stock: Map<string, number> = new Map()): Product | null {
-  const variants = n.variants.nodes.map((v) => ({ id: v.id, title: v.title, price: Number(v.price.amount), available: v.availableForSale, stock: v.availableForSale && stock.has(v.id) && (stock.get(v.id) as number) >= 1 ? (stock.get(v.id) as number) : null }));
+  const variants = n.variants.nodes.map((v) => ({ id: v.id, title: v.title, price: Number(v.price.amount), available: !isComingSoon(n.tags) && v.availableForSale, stock: v.availableForSale && stock.has(v.id) && (stock.get(v.id) as number) >= 1 ? (stock.get(v.id) as number) : null }));
   if (!variants.length) return null;
   return enrich({ handle: n.handle, title: n.title, description: n.description, productType: n.productType, vendor: n.vendor, tags: n.tags, image: n.featuredImage ? n.featuredImage.url : null, variants, createdAt: n.createdAt || null });
 }

@@ -19,4 +19,6 @@ export const DELIVERY_AREAS_TEXT = "Milngavie, Baljaffray and Strathblane";
 export const SHIPPING = {
   minimum: 35,
   standard: 3.5,
+  /** A hamper on its own: £30 to £34.99 baskets are delivered for £5 (Shopify local delivery price tier, set 9 Dec 2026). £35 and over is the standard rate. */
+  hamper: 5,
 } as const;
