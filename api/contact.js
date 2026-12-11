@@ -32,6 +32,17 @@ const QUARANTINE_THRESHOLD = 4;
 
 // The three forms. Each sets a hidden field "form" to one of these keys. The subject and the
 // page the visitor goes back to come from here, never from the request.
+// Step 1 on /contact. Anything else is rejected so a mistyped value is not emailed as if it were a real choice.
+const PREVIEW_TRADES = [
+  'Joiner or builder',
+  'Electrician',
+  'Plumber or heating',
+  'Engineering or fabrication',
+  'Personal trainer or coach',
+  'Café or shop',
+  'Something else'
+];
+
 const FORMS = {
   contact: {
     page: '/contact',
@@ -200,6 +211,9 @@ function validate(form, fields) {
   if (data.name && data.name.length < 2) errors.name = 'Please give your name.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'That email address does not look right.';
   if (data.phone && !/^[\d\s+()\-.]{6,30}$/.test(data.phone)) errors.phone = 'That phone number does not look right.';
+  if (Object.prototype.hasOwnProperty.call(data, 'trade') && data.trade && PREVIEW_TRADES.indexOf(data.trade) === -1) {
+    errors.trade = 'Please choose the closest type of work.';
+  }
   return { errors: errors, data: data, rows: rows };
 }
 
