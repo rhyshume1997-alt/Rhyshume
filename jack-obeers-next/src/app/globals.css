@@ -2331,3 +2331,9 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
   html[data-look="behind"] .pg-buy { grid-column: 1; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; gap: 1rem; }
   html[data-look="behind"] .pg-name { font-size: 1.35rem; }
 }
+
+/* Beer names were set too tight (Michael: spacing compressed). Looser lines, a little air, and clear space before the details. */
+html[data-look] .pg-name { line-height: 1.32; letter-spacing: .01em; word-spacing: .06em; margin: 0 0 .2rem; }
+html[data-look] .pg-top { align-items: start; }
+html[data-look] .pg-facts { margin-top: .7rem; }
+html[data-look] .prod-body h1.h2 { line-height: 1.25; letter-spacing: .01em; word-spacing: .06em; margin-bottom: .6rem; }
