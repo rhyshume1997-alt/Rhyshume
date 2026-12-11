@@ -2350,3 +2350,9 @@ html[data-look] .pg-more { margin-top: .5rem; }
 html[data-look] .pg-detail p, html[data-look] .desc p { margin-bottom: 1.1rem; line-height: 1.7; }
 html[data-look] .pg-dh { margin: 1.7rem 0 .7rem; }
 html[data-look] .pg-grid { row-gap: .6rem; }
+
+/* Beer titles, third pass: wider letter and word spacing, taller lines, more room above and below. */
+html[data-look] .pg-name { line-height: 1.55; letter-spacing: .03em; word-spacing: .22em; margin: .2rem 0 .8rem; }
+html[data-look] .prod-body h1.h2 { line-height: 1.45; letter-spacing: .03em; word-spacing: .22em; margin-bottom: 1rem; }
+html[data-look] .find-pick b { letter-spacing: .02em; word-spacing: .16em; line-height: 1.5; }
+html[data-look] .pg-facts { margin-top: 1.1rem; }
