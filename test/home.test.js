@@ -18,15 +18,15 @@ const css = read('home.css');
 const js = read('home.js');
 
 test('home page: the headline, one line under it, the preview button and the smaller chat link', function () {
-  assert.ok(/<h1[^>]*>Make your business easier to find\. And easier to run\.<\/h1>/.test(home), 'headline: business review brief');
+  assert.ok(/<h1[^>]*>I build your website, then automate the admin behind it\.<\/h1>/.test(home), 'headline: website then the admin behind it');
   assert.ok(!/found on google/i.test(home), 'no found on Google claim beside the no guarantee line');
   const heroHtml = home.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-  assert.ok(/<a class="btn" href="\/local-business#enquiry">Request a free business review</.test(heroHtml), 'primary call to action is the business review request, which uses the existing enquiry form');
-  assert.ok(/Choose &lsquo;Not sure yet&rsquo; and mention a business review in your message/.test(heroHtml), 'the hero explains how to ask for a review');
+  assert.ok(/<a class="btn" href="\/contact">Get my free homepage preview</.test(heroHtml), 'primary call to action is the free homepage preview');
+  assert.ok(/Choose &lsquo;Not sure yet&rsquo; on the form and mention a business review in your message/.test(home), 'the page still explains how to ask for a review');
   assert.ok(!/business-review|See how your business compares/.test(home), 'no link to or copy about an automated review tool');
-  assert.ok(/<a class="btn btn-alt" href="\/contact">Get a free website preview</.test(heroHtml), 'secondary call to action is the free preview');
-  assert.ok(/<a href="https:\/\/calendar\.google\.com[^>]*>book a free 20-minute chat/.test(heroHtml), 'the 20 minute chat stays as a small link');
-  assert.ok(!/<a class="btn[^"]*"[^>]*>Book a free 20-minute chat/.test(home), 'the chat is never a main button');
+  assert.ok(/<a class="btn btn-alt" href="https:\/\/calendar\.google\.com[^>]*>Book a free 20-minute chat/.test(heroHtml), 'secondary call to action is the free chat');
+  assert.ok(/<a href="tel:\+447908041480">Call 07908 041480<\/a>/.test(heroHtml), 'the call link is in the hero');
+  assert.ok(/href="https:\/\/wa\.me\/447908041480"/.test(heroHtml), 'WhatsApp sits next to the call link');
   assert.ok(home.split(BOOKING).length - 1 >= 2, 'booking link stays as the smaller chat link in the hero and at the bottom');
   assert.ok((home.match(/<a class="btn[^"]*" href="\/contact">/g) || []).length >= 2, 'the free preview buttons lead to the three step page');
   assert.ok(home.includes('href="tel:+447908041480"'));
@@ -36,25 +36,22 @@ test('home page: the headline, one line under it, the preview button and the sma
   assert.ok(home.includes('<link rel="canonical" href="https://www.rhyshume.co.uk/">'));
 });
 
-test('home page: the JNR Engineering line sits straight after the Marpet slider', function () {
-  assert.ok(/<\/section>\s*<section class="result"[\s\S]*?\/work\/jnr-engineering[\s\S]*?<\/section>\s*<section class="kind"/.test(home.slice(home.indexOf('<section class="proof"'))));
+test('home page: the JNR case study follows the real-work proof section', function () {
+  assert.ok(/<section class="proof"[\s\S]*?<\/section>\s*<section class="result"[\s\S]*?\/work\/jnr-engineering[\s\S]*?<\/section>\s*<section class="kind"/.test(home));
 });
 
-test('home page: the before and after slider is a native range input and says what the after side is', function () {
-  assert.ok(/<input type="range"[^>]*aria-label="[^"]+"/.test(home));
-  assert.ok(home.includes('After: new build, launching soon'));
-  assert.ok(home.includes('Before: current site'));
-  assert.ok(/<img[^>]*marpet-fabrications\.jpg[^>]*alt="[^"]{20,}/.test(home));
-  assert.ok(/<img[^>]*marpet-new-build\.jpg[^>]*alt="[^"]{20,}/.test(home));
+test('home page: the Marpet before and after block is gone, and the screenshots stay in the repo', function () {
+  assert.ok(!/launching soon|coming soon/i.test(home));
+  assert.ok(!/marpet-fabrications\.jpg|marpet-new-build\.jpg|<input type="range"/.test(home));
+  assert.ok(fs.existsSync(path.join(ROOT, 'images/marpet-fabrications.jpg')));
   assert.ok(fs.existsSync(path.join(ROOT, 'images/marpet-new-build.jpg')));
-  const section = home.match(/<section class="proof"[\s\S]*?<\/section>/)[0];
-  assert.ok(!/href=/.test(section), 'the slider section links to nothing');
   assert.ok(!/marpet\.co\.uk|vercel\.app/.test(home), 'no link to a Marpet site');
-  assert.ok(!/coming soon/i.test(home), 'no coming soon wording next to the launching soon label');
+  assert.ok(home.includes('Built JNR Engineering (Hamilton), Tolra and RDH Coaching.'));
+  assert.ok(home.includes('Written quote first.') && home.includes('50% deposit to start.') && home.includes('Not VAT registered, so no VAT is added.'));
 });
 
-test('home page: three services with their existing from prices, and the three automation add-ons in plain words', function () {
-  [['Website', 'From £1,500 one-off'], ['Google profile and SEO', 'From £150'], ['Automatic replies and review requests', 'From £200']].forEach(function (p) {
+test('home page: the ladder leads with the website and the automation package', function () {
+  [['Starter one-page site', 'From £495'], ['Business site', 'From £995'], ['Website and automation', 'From £1,950'], ['Website with quote workflow', 'From £3,800 one-off'], ['Automation add-ons', 'From £150 each'], ['Google profile and SEO', 'From £150']].forEach(function (p) {
     assert.ok(new RegExp(p[1] + '</p>\\s*<h3>' + p[0] + '</h3>').test(home), p.join(' ') + ' missing');
   });
   assert.ok(home.includes('Care plan from £35 a month'));
@@ -67,7 +64,7 @@ test('home page: three services with their existing from prices, and the three a
 
 test('home page: the prices match the local business page', function () {
   const lb = read('local-business.html');
-  ['from £1,500', 'from £35 a month', 'from £150', 'from £120', 'from £200'].forEach(function (p) {
+  ['from £495', 'from £995', 'from £1,950', 'from £3,800', 'from £35 a month', 'from £150', 'from £120', 'from £200', 'from £60'].forEach(function (p) {
     assert.ok(lb.includes(p), p + ' not on the local business page');
     assert.ok(home.toLowerCase().includes(p.toLowerCase()), p + ' not on the home page');
   });
@@ -156,7 +153,8 @@ test('engineering page: carries the old pitch, with Tolra in pilot, no validatio
   const nav = e.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
   assert.ok(!/csv/.test(nav), 'validation in the menu');
   assert.ok(!/two working shops/.test(e));
-  assert.ok(e.includes('Marpet Fabrications, a sister company to JNR Engineering: new build launching soon.'));
+  assert.ok(!/launching soon|coming soon/i.test(e), 'Marpet launching soon line is gone');
+  assert.ok(e.includes('rdhcoaching.com'));
   assert.ok(!/<h3 id="tolra">[\s\S]{0,400}£/.test(e), 'a price in the Tolra block');
   const sitemap = read('sitemap.xml');
   assert.ok(sitemap.includes('https://www.rhyshume.co.uk/engineering</loc>'));

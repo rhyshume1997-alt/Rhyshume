@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Rhys Hume | Websites, systems and automation, Glasgow</title>
-<meta name="description" content="Rhys Hume is a Glasgow developer who builds websites, business systems and automations for engineering firms and small businesses. You deal with him directly.">
+<meta name="description" content="Rhys Hume builds websites and automates the admin behind them for Glasgow firms, and runs RDH Coaching. You deal with him directly.">
 <meta name="theme-color" content="#f4f4f0">
 <link rel="canonical" href="https://www.rhyshume.co.uk/about">
 <meta property="og:type" content="website">
@@ -12,14 +12,14 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://www.rhyshume.co.uk/about">
 <meta property="og:title" content="About Rhys Hume | Websites, systems and automation, Glasgow">
-<meta property="og:description" content="Rhys Hume is a Glasgow developer who builds websites, business systems and automations for engineering firms and small businesses. You deal with him directly.">
+<meta property="og:description" content="Rhys Hume builds websites and automates the admin behind them for Glasgow firms, and runs RDH Coaching. You deal with him directly.">
 <meta property="og:image" content="https://www.rhyshume.co.uk/images/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rhys Hume: systems for engineering and manufacturing firms, Glasgow">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="About Rhys Hume | Websites, systems and automation, Glasgow">
-<meta name="twitter:description" content="Rhys Hume is a Glasgow developer who builds websites, business systems and automations for engineering firms and small businesses. You deal with him directly.">
+<meta name="twitter:description" content="Rhys Hume builds websites and automates the admin behind them for Glasgow firms, and runs RDH Coaching. You deal with him directly.">
 <meta name="twitter:image" content="https://www.rhyshume.co.uk/images/og-image.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,7 +45,8 @@
       "telephone": "+447908041480",
       "email": "rhys@rhyshume.co.uk",
       "sameAs": [
-        "https://www.linkedin.com/in/rhys-hume-701284171"
+        "https://www.linkedin.com/in/rhys-hume-701284171",
+        "https://www.rdhcoaching.com"
       ]
     },
     {
@@ -61,12 +62,125 @@
         "addressLocality": "Glasgow",
         "addressCountry": "GB"
       },
-      "areaServed": {
-        "@type": "City",
-        "name": "Glasgow"
-      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Glasgow",
+          "containedInPlace": {
+            "@type": "AdministrativeArea",
+            "name": "Scotland",
+            "containedInPlace": {
+              "@type": "Country",
+              "name": "United Kingdom",
+              "identifier": "GB"
+            }
+          }
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "East Dunbartonshire",
+          "containedInPlace": {
+            "@type": "AdministrativeArea",
+            "name": "Scotland",
+            "containedInPlace": {
+              "@type": "Country",
+              "name": "United Kingdom",
+              "identifier": "GB"
+            }
+          }
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "North Lanarkshire",
+          "containedInPlace": {
+            "@type": "AdministrativeArea",
+            "name": "Scotland",
+            "containedInPlace": {
+              "@type": "Country",
+              "name": "United Kingdom",
+              "identifier": "GB"
+            }
+          }
+        }
+      ],
       "founder": {
         "@id": "https://www.rhyshume.co.uk/#rhys"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Websites and automation",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Starter one-page site",
+            "price": "495",
+            "priceCurrency": "GBP",
+            "description": "From £495. One page, an enquiry form, mobile-first, your domain, basic local SEO and Google Business Profile guidance."
+          },
+          {
+            "@type": "Offer",
+            "name": "Business site",
+            "price": "995",
+            "priceCurrency": "GBP",
+            "description": "From £995. Up to about 5 pages, a quote or enquiry form, local SEO set-up, and Google Business Profile set-up included."
+          },
+          {
+            "@type": "Offer",
+            "name": "Website and automation package",
+            "price": "1950",
+            "priceCurrency": "GBP",
+            "description": "From £1,950. The business site plus an automated enquiry-to-follow-up flow: instant reply, a notification to you, quote follow-up, and booking or invoice reminders as relevant. A person approves anything that goes out."
+          },
+          {
+            "@type": "Offer",
+            "name": "Website with quote workflow",
+            "price": "3800",
+            "priceCurrency": "GBP",
+            "description": "From £3,800. For engineering and job-based firms. Quotes drafted from your template and follow-ups scheduled for you. Nothing goes out until you approve it."
+          },
+          {
+            "@type": "Offer",
+            "name": "Automation add-on",
+            "price": "150",
+            "priceCurrency": "GBP",
+            "description": "From £150 each. Enquiry auto-reply and alert, quote follow-up, booking reminders, invoice reminders, or Google review requests."
+          },
+          {
+            "@type": "Offer",
+            "name": "Care plan",
+            "price": "35",
+            "priceCurrency": "GBP",
+            "description": "From £35 a month. Hosting, fixes and small edits."
+          },
+          {
+            "@type": "Offer",
+            "name": "Google Business Profile set-up",
+            "price": "150",
+            "priceCurrency": "GBP",
+            "description": "From £150. Set up and tidy a Google Business Profile."
+          },
+          {
+            "@type": "Offer",
+            "name": "Online listings and structured data",
+            "price": "120",
+            "priceCurrency": "GBP",
+            "description": "From £120. Business information set up so search tools can read it."
+          },
+          {
+            "@type": "Offer",
+            "name": "Domain and email set-up",
+            "price": "60",
+            "priceCurrency": "GBP",
+            "description": "From £60. Domain and business email, with the domain registered in your name."
+          },
+          {
+            "@type": "Offer",
+            "name": "Filming",
+            "price": "200",
+            "priceCurrency": "GBP",
+            "description": "From £200. Video filmed for the business."
+          }
+        ]
       }
     },
     {
@@ -99,6 +213,7 @@
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
       <a href="/websites">Websites</a>
+      <a href="/personal-trainers">Personal trainers</a>
       <a href="/seo-and-ai-visibility">SEO and AI visibility</a>
       <a href="/automation">Automation</a>
       <a href="/engineering">Engineering</a>
@@ -128,7 +243,7 @@
 <section class="clause" id="profile" aria-labelledby="profile-h">
   <h2 id="profile-h"><span class="no">1.0</span> <span>Who you would be dealing with</span></h2>
   <div class="clause-body">
-<p class="lead">I’m Rhys Hume, based in Glasgow. I build websites, custom business systems and automations for engineering firms and other small businesses. There is no account manager and no hand-off. You talk to me, and I build it.</p>
+<p class="lead">I’m Rhys Hume, based in Glasgow. I build your website and automate the admin behind it, for small businesses and engineering firms. There is no account manager and no hand-off. You talk to me, and I build it.</p>
 <p>I come from computer system validation for regulated manufacturers, and I still take on validation work. That means proving that a computer system does what it should, with the testing and documents to show it. It is careful, practical work, and it shapes how I build for you. I ask what could go wrong before anything is built, I test with you on real examples, and I put things in writing.</p>
 <p>I got there by studying chemistry, then working in labs and moving through method validation into computer system validation. Alongside that I have built Power BI reports and AI agents, and helped teams use AI.</p>
 <p>Now I build for small firms. I built the JNR Engineering website and the systems behind it, and Tolra, my job management app for CNC shops, which is in pilot.</p>
@@ -160,10 +275,18 @@
 <section class="clause" id="history" aria-labelledby="history-h">
   <h2 id="history-h"><span class="no">3.0</span> <span>My background in brief</span></h2>
   <div class="clause-body">
-<table class="doc"><caption>Where I have worked from</caption><thead><tr><th scope="col">Step</th></tr></thead><tbody><tr><td>Chemistry at university, then lab work in method development, QC and QA</td></tr><tr><td>Validation of methods, machines and then computer systems: protocols, data migration, project work and periodic reviews</td></tr><tr><td>Now: websites and systems for engineering firms and small businesses, including JNR Engineering and Tolra</td></tr></tbody></table>
+<table class="doc"><caption>Where I have worked from</caption><thead><tr><th scope="col">Step</th></tr></thead><tbody><tr><td>Chemistry at university, then lab work in method development, QC and QA</td></tr><tr><td>Validation of methods, machines and then computer systems: protocols, data migration, project work and periodic reviews</td></tr><tr><td>Now: websites and automation for small businesses and engineering firms, including JNR Engineering and Tolra, and RDH Coaching, my personal training business</td></tr></tbody></table>
 </div>
   
   
+</section>
+
+<section class="clause" id="coaching" aria-labelledby="coaching-h">
+  <h2 id="coaching-h"><span class="no">3.5</span> <span>Coaching</span></h2>
+  <div class="clause-body">
+<p class="lead">I’m a chemistry graduate. I then worked in labs, and I now build websites and automation. I also run <a href="https://www.rdhcoaching.com" target="_blank" rel="noopener">RDH Coaching<span class="visually-hidden"> (opens in a new tab)</span></a>, my own personal training and online coaching business, and I built that website myself.</p>
+<p>Trainers and coaches can read <a href="/personal-trainers">websites for personal trainers and coaches</a>.</p>
+</div>
 </section>
 
 <section class="clause" id="across" aria-labelledby="across-h">
@@ -215,12 +338,12 @@
       </div>
       <div>
         <h2>Contents</h2>
-        <ul><li><a href="/websites">Websites</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li></ul>
+        <ul><li><a href="/websites">Websites</a></li><li><a href="/personal-trainers">Personal trainers</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li></ul>
       </div>
       <div>
         <h2>Contact</h2>
         <ul>
-          <li><a href="tel:+447908041480">07908 041480</a></li>
+          <li><a href="tel:+447908041480">07908 041480</a></li><li><a href="https://wa.me/447908041480" target="_blank" rel="noopener">WhatsApp me<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <li><a href="mailto:rhys@rhyshume.co.uk">rhys@rhyshume.co.uk</a></li>
           <li><a href="https://www.linkedin.com/in/rhys-hume-701284171" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <li>Glasgow</li>

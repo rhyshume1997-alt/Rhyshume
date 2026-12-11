@@ -58,12 +58,12 @@ test('deployment: development copies are not deployed, the workbook and hidden r
   SLUGS.forEach(function (s) { assert.ok(!sm.includes('/website-concepts/' + s), s + ' demonstration is not in the sitemap'); });
   assert.ok(!sm.includes('c-3e9a41b7d20f58c6'), 'hidden route not in the sitemap');
   assert.ok(port.includes('<link rel="canonical" href="https://www.rhyshume.co.uk/website-concepts/">') && !/noindex/.test(port), 'the portfolio itself is indexable');
-  [home, port].concat(['about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites'].map(f => read(f + '.html'))).forEach(function (h) { HIDDEN.forEach(function (x) { assert.ok(!h.split('<a href="/w-82503121e7fdf54e/" rel="nofollow">Client login</a>').join('').includes(x), 'public page links ' + x); }); });
+  [home, port].concat(['about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites', 'personal-trainers'].map(f => read(f + '.html'))).forEach(function (h) { HIDDEN.forEach(function (x) { assert.ok(!h.split('<a href="/w-82503121e7fdf54e/" rel="nofollow">Client login</a>').join('').includes(x), 'public page links ' + x); }); });
   assert.ok(!exists('design-concepts.html') && !exists('design-concepts-private.js'), 'the earlier preview-only files are gone');
 });
 
 test('navigation: the portfolio is in the main menu of every public page', function () {
-  ['index', 'about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites'].forEach(function (f) { assert.ok(/<a href="\/website-concepts\/"[^>]*>Website concepts<\/a>/.test(read(f + '.html').split('</header>')[0]), f + ' menu'); });
+  ['index', 'about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites', 'personal-trainers'].forEach(function (f) { assert.ok(/<a href="\/website-concepts\/"[^>]*>Website concepts<\/a>/.test(read(f + '.html').split('</header>')[0]), f + ' menu'); });
   assert.ok(/<a href="\/website-concepts\/" aria-current="page">Website concepts<\/a>/.test(port));
 });
 
@@ -84,16 +84,16 @@ test('home page: four featured concepts, editorial and interactive, with the two
 });
 
 test('home page: positioning, prices, scope clarity and contact routes', function () {
-  assert.ok(/Make your business easier to find\. And easier to run\./.test(home));
+  assert.ok(/I build your website, then automate the admin behind it\./.test(home));
   ['Customers can&rsquo;t find you', 'Your website doesn&rsquo;t bring in enquiries', 'Admin eats the week', 'Work is spread across disconnected systems'].forEach(function (c) { assert.ok(home.includes(c), c); });
   assert.ok(home.includes('href="/csv"'), 'validation still linked');
-  assert.ok(home.includes('From £1,500 one-off') && home.includes('From £3,800 one-off') && home.includes('From £35 a month'), 'live starting prices kept');
+  assert.ok(home.includes('From £495') && home.includes('From £1,950') && home.includes('From £3,800 one-off') && home.includes('From £35 a month'), 'from prices on the ladder');
   assert.ok(!/£2,200|£60 a month/.test(home), 'prices are not changed without approval');
   assert.ok(/Not in these starting prices/.test(home) && /film openings, custom interactions/.test(home), 'advanced work is not implied to be included');
   assert.ok(home.includes('href="tel:+447908041480"') && home.includes('href="mailto:rhys@rhyshume.co.uk"') && home.includes('calendar.google.com/calendar/appointments'), 'contact routes');
   assert.ok(/data-mode="plan"/.test(home) && (home.match(/data-mode="/g) || []).length === 4, 'building example with four jobs');
   assert.ok(home.includes('"@type": "Person"') && /rdhcoaching\.com/.test(home) && home.includes('/work/jnr-engineering'), 'real work and structured data kept');
-  assert.ok(/After: new build, launching soon/.test(home), 'Marpet stays labelled launching soon');
+  assert.ok(!/After: new build, launching soon|coming soon/i.test(home), 'the Marpet launching soon block is gone');
   assert.ok(!/—/.test(home + read('featured.js') + read('featured.css')), 'em dash');
   assert.ok(!BANNED.test(text(home)), 'banned word');
   const t = text(home); assert.ok(!/AI automation|chatgpt|ai listing/i.test(t));

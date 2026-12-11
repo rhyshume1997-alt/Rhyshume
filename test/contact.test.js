@@ -507,6 +507,45 @@ test('local: the honeypot still gets a normal-looking success and nothing is sen
   });
 });
 
+test('preview: a personal trainer or a café is accepted and named in the email', async function () {
+  const trades = ['Personal trainer or coach', 'Café or shop'];
+  for (let i = 0; i < trades.length; i++) {
+    await scenario({}, async function (calls) {
+      const res = await post({
+        form: 'preview',
+        name: 'Alex Reid',
+        company: 'Reid Studio',
+        trade: trades[i],
+        website: '',
+        email: 'alex@reid.example',
+        phone: '',
+        message: 'Please send a first look at a one page site.',
+        'cf-turnstile-response': 'good-token'
+      }, { json: true });
+      assert.strictEqual(res.statusCode, 200, trades[i]);
+      assert.strictEqual(calls.resend.length, 1);
+      assert.ok(calls.resend[0].text.indexOf('What they do: ' + trades[i]) !== -1, trades[i]);
+      assert.ok(calls.resend[0].html.indexOf(trades[i]) !== -1, trades[i]);
+    });
+  }
+});
+
+test('preview: a trade that is not on the form is refused and nothing is emailed', async function () {
+  await scenario({}, async function (calls) {
+    const res = await post({
+      form: 'preview',
+      name: 'Alex Reid',
+      company: 'Reid Studio',
+      trade: 'Astronaut',
+      email: 'alex@reid.example',
+      'cf-turnstile-response': 'good-token'
+    }, { json: true });
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(calls.resend.length, 0);
+    assert.ok(res.json.errors.trade);
+  });
+});
+
 test('local: a missing required field goes back to /local-business with the not sent note', async function () {
   await scenario({}, async function (calls) {
     const res = await post(Object.assign({}, localEnquiry, { service: '' }));

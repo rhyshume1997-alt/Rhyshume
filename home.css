@@ -122,7 +122,7 @@ button, a { touch-action: manipulation; }
 .hero h1 {
   font-size: clamp(2.35rem, 5.4vw, 4.3rem);
   font-weight: 700; line-height: 1.02; letter-spacing: -0.028em;
-  margin: 1rem 0 1.5rem; max-width: 16ch;
+  margin: 1rem 0 1.5rem; max-width: 22ch;
 }
 .sub { font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; color: var(--ink-2); max-width: 33rem; }
 .cta { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; }
@@ -192,7 +192,16 @@ html:not(.js) .ba input { display: none; }
 .ba figcaption { font-size: 0.9rem; color: var(--ink-3); margin-top: 0.7rem; }
 
 /* ---------- services: uneven on purpose, one lead and two lighter ---------- */
+.facts { padding-block: 0.2rem 0.4rem; }
+.facts-list { list-style: none; margin: 0.9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem 1.4rem; }
+.facts-list li { flex: 1 1 12rem; min-width: 0; font: 400 0.82rem/1.45 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
 .services { padding-block: 0 clamp(3.5rem, 8vw, 6rem); }
+.testimonials:not(:has(.testimonial)) { display: none; }
+.testimonials { padding-block: clamp(1.5rem, 4vw, 2.5rem); }
+.testimonials .testimonial { margin: 0; max-width: 40rem; padding: 1.15rem 0; border-top: 1px solid var(--rule); }
+.testimonials blockquote { margin: 0; }
+.testimonials blockquote p { font-size: 1.15rem; line-height: 1.45; }
+.testimonials figcaption { margin-top: 0.75rem; font: 400 0.8125rem/1.4 var(--mono); color: var(--ink-3); }
 .svc { list-style: none; padding: 0; margin: 2.2rem 0 0; display: grid; gap: 1.4rem 3.5rem; }
 @media (min-width: 62rem) {
   .svc { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto; }
@@ -245,12 +254,12 @@ html:not(.js) .ba input { display: none; }
 .callbar { display: none; }
 @media (max-width: 47.99rem) {
   .callbar {
-    display: grid; grid-template-columns: 1fr 1fr; position: fixed; inset-inline: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); position: fixed; inset-inline: 0; bottom: 0; z-index: 30;
     background: var(--ink); padding-bottom: env(safe-area-inset-bottom, 0px);
     border-top: 1px solid #28457c;
   }
   .callbar a {
-    display: flex; align-items: center; justify-content: center; min-block-size: var(--callbar); padding: 0.5rem 0.8rem;
+    display: flex; align-items: center; justify-content: center; min-block-size: var(--callbar); min-width: 0; padding: 0.5rem 0.8rem; overflow-wrap: anywhere;
     font: 600 0.98rem/1.2 var(--sans); color: var(--paper); text-decoration: none; text-align: center;
     padding-inline-start: max(0.8rem, env(safe-area-inset-left, 0px));
   }
@@ -411,7 +420,7 @@ html:not(.js) .ba input { display: none; }
 /* site additions: eight menu links need a little more room */
 .wordmark, .masthead .btn { white-space: nowrap; }
 @media (min-width: 75rem) {
-  .site-nav { gap: 0 1.15rem; }
+  .site-nav { flex: 1 1 0; min-width: 0; gap: 0 1.15rem; }
   .site-nav a { font-size: 0.9rem; }
   .masthead .wrap { gap: 0.6rem 1.3rem; }
   .masthead .btn { padding-inline: 1rem; }
