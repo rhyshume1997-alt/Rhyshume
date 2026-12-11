@@ -2356,3 +2356,13 @@ html[data-look] .pg-name { line-height: 1.55; letter-spacing: .03em; word-spacin
 html[data-look] .prod-body h1.h2 { line-height: 1.45; letter-spacing: .03em; word-spacing: .22em; margin-bottom: 1rem; }
 html[data-look] .find-pick b { letter-spacing: .02em; word-spacing: .16em; line-height: 1.5; }
 html[data-look] .pg-facts { margin-top: 1.1rem; }
+
+/* Beer titles: letters back close to normal (the wide letter spacing looked off); the extra room stays in the word gaps, lines and margins. */
+html[data-look] .pg-name { letter-spacing: .005em; word-spacing: .12em; }
+html[data-look] .prod-body h1.h2 { letter-spacing: .005em; word-spacing: .12em; }
+html[data-look] .find-pick b { letter-spacing: .005em; word-spacing: .1em; }
+
+/* Beer titles: a little more air again, halfway between the tight and the wide setting. */
+html[data-look] .pg-name { letter-spacing: .015em; word-spacing: .18em; line-height: 1.6; }
+html[data-look] .prod-body h1.h2 { letter-spacing: .015em; word-spacing: .18em; }
+html[data-look] .find-pick b { letter-spacing: .012em; word-spacing: .14em; }
