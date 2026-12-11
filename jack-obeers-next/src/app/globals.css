@@ -2337,3 +2337,16 @@ html[data-look] .pg-name { line-height: 1.32; letter-spacing: .01em; word-spacin
 html[data-look] .pg-top { align-items: start; }
 html[data-look] .pg-facts { margin-top: .7rem; }
 html[data-look] .prod-body h1.h2 { line-height: 1.25; letter-spacing: .01em; word-spacing: .06em; margin-bottom: .6rem; }
+
+/* More air on every beer card (Michael, second pass): name, details, price, buttons and the gaps between cards. */
+html[data-look] .pg-card { row-gap: 1.1rem; padding-top: 1.7rem; padding-bottom: 1.8rem; }
+html[data-look] .pg-top { gap: 1.1rem; }
+html[data-look] .pg-name { line-height: 1.42; letter-spacing: .015em; word-spacing: .1em; margin: 0 0 .45rem; }
+html[data-look] .pg-facts { margin-top: 1rem; gap: .6rem; }
+html[data-look] .pg-facts > div { gap: .8rem; }
+html[data-look] .pg-buy { margin-top: .3rem; gap: 1rem; }
+html[data-look] .pg-flav-mini { margin-top: .9rem; line-height: 1.7; }
+html[data-look] .pg-more { margin-top: .5rem; }
+html[data-look] .pg-detail p, html[data-look] .desc p { margin-bottom: 1.1rem; line-height: 1.7; }
+html[data-look] .pg-dh { margin: 1.7rem 0 .7rem; }
+html[data-look] .pg-grid { row-gap: .6rem; }
