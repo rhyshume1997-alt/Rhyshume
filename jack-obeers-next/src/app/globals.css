@@ -2309,3 +2309,25 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
 .picks-notes textarea { width: 100%; resize: vertical; font-weight: 400; }
 .picks-line { color: var(--ink-2); font-size: .85rem; line-height: 1.35; display: inline-block; margin-top: .15rem; }
 @media (max-width: 30rem) { .picks-row { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
+
+/* Beer text readability (Michael: "too compressed"). Layout only, no wording changed. */
+.pg-name, html[data-look] .pg-name { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; overflow-wrap: break-word; line-height: 1.2; }
+.pg-facts { margin: .55rem 0 0; display: grid; gap: .3rem; }
+.pg-facts > div { display: grid; grid-template-columns: 4.2rem 1fr; gap: .5rem; align-items: baseline; }
+.pg-facts dt { font: 700 .68rem var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #6b3508; }
+.pg-facts dd { margin: 0; font: 500 .92rem/1.35 var(--ui); color: #2e2418; overflow-wrap: anywhere; }
+.pg-flav-mini { margin-top: .6rem; line-height: 1.5; }
+.pg-detail { line-height: 1.6; }
+.pg-detail p, .desc p { margin: 0 0 .85rem; font-size: 1rem; line-height: 1.6; }
+.desc p b { display: block; font: 700 .72rem var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #6b3508; margin-bottom: .1rem; }
+.pg-dh { margin: 1.3rem 0 .5rem; font-size: .8rem; }
+.find-facts { display: grid; gap: .2rem; margin-top: .3rem; font: 500 .9rem/1.35 var(--ui); }
+.find-facts i { font: 700 .66rem var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #6b3508; margin-right: .35rem; font-style: normal; }
+.prod-meta { gap: .4rem 1.6rem; }
+/* Desktop beer cards use the same stacked spacing as the phone: words on top, price and button underneath */
+@media (min-width: 34.01rem) {
+  html[data-look="behind"] .pg-card { grid-template-columns: minmax(0, 1fr); row-gap: .7rem; }
+  html[data-look="behind"] .pg-top { grid-template-columns: 4.8rem minmax(0, 1fr); gap: .9rem; align-items: start; }
+  html[data-look="behind"] .pg-buy { grid-column: 1; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; gap: 1rem; }
+  html[data-look="behind"] .pg-name { font-size: 1.35rem; }
+}

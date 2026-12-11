@@ -74,7 +74,12 @@ export function FindABeer({ cards }: { cards: Card[] }) {
             <div key={c.handle} className="find-pick">
               <div>
                 <a href={`/product/${c.handle}`}><b>{c.name}</b></a>
-                <small>{[c.brewery, c.abv !== null ? `${c.abv}% ABV` : "", `£${c.price.toFixed(2)}`].filter(Boolean).join(" · ")}{why.length ? ` · ${why.join(", ")}` : ""}</small>
+                <small className="find-facts">
+                  {c.brewery && <span><i>Brewery</i> {c.brewery}</span>}
+                  {c.abv !== null && <span><i>ABV</i> {c.abv}%</span>}
+                  <span><i>Price</i> £{c.price.toFixed(2)}</span>
+                  {why.length > 0 && <span><i>Why</i> {why.join(", ")}</span>}
+                </small>
               </div>
               <AddToBasket handle={c.handle} name={c.name} stock={c.stock} sizes={c.sizes} />
             </div>
