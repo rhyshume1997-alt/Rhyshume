@@ -2351,3 +2351,73 @@ main :where(p, li) > a:not([class]) { padding-block: 0.2rem; }
 .picks-notes textarea { width: 100%; resize: vertical; font-weight: 400; }
 .picks-line { color: var(--ink-2); font-size: .85rem; line-height: 1.35; display: inline-block; margin-top: .15rem; }
 @media (max-width: 30rem) { .picks-row { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
+
+/* Beer text readability (Michael: "too compressed"). Layout only, no wording changed. */
+.pg-name, html[data-look] .pg-name { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; overflow-wrap: break-word; line-height: 1.2; }
+.pg-facts { margin: .55rem 0 0; display: grid; gap: .3rem; }
+.pg-facts > div { display: grid; grid-template-columns: 4.2rem 1fr; gap: .5rem; align-items: baseline; }
+.pg-facts dt { font: 700 .68rem var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #6b3508; }
+.pg-facts dd { margin: 0; font: 500 .92rem/1.35 var(--ui); color: #2e2418; overflow-wrap: anywhere; }
+.pg-flav-mini { margin-top: .6rem; line-height: 1.5; }
+.pg-detail { line-height: 1.6; }
+.pg-detail p, .desc p { margin: 0 0 .85rem; font-size: 1rem; line-height: 1.6; }
+.desc p b { display: block; font: 700 .72rem var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #6b3508; margin-bottom: .1rem; }
+.pg-dh { margin: 1.3rem 0 .5rem; font-size: .8rem; }
+.find-facts { display: grid; gap: .2rem; margin-top: .3rem; font: 500 .9rem/1.35 var(--ui); }
+.find-facts i { font: 700 .66rem var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #6b3508; margin-right: .35rem; font-style: normal; }
+.prod-meta { gap: .4rem 1.6rem; }
+/* Desktop beer cards use the same stacked spacing as the phone: words on top, price and button underneath */
+@media (min-width: 34.01rem) {
+  html[data-look="behind"] .pg-card { grid-template-columns: minmax(0, 1fr); row-gap: .7rem; }
+  html[data-look="behind"] .pg-top { grid-template-columns: 4.8rem minmax(0, 1fr); gap: .9rem; align-items: start; }
+  html[data-look="behind"] .pg-buy { grid-column: 1; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; gap: 1rem; }
+  html[data-look="behind"] .pg-name { font-size: 1.35rem; }
+}
+
+/* Beer names were set too tight (Michael: spacing compressed). Looser lines, a little air, and clear space before the details. */
+html[data-look] .pg-name { line-height: 1.32; letter-spacing: .01em; word-spacing: .06em; margin: 0 0 .2rem; }
+html[data-look] .pg-top { align-items: start; }
+html[data-look] .pg-facts { margin-top: .7rem; }
+html[data-look] .prod-body h1.h2 { line-height: 1.25; letter-spacing: .01em; word-spacing: .06em; margin-bottom: .6rem; }
+
+/* More air on every beer card (Michael, second pass): name, details, price, buttons and the gaps between cards. */
+html[data-look] .pg-card { row-gap: 1.1rem; padding-top: 1.7rem; padding-bottom: 1.8rem; }
+html[data-look] .pg-top { gap: 1.1rem; }
+html[data-look] .pg-name { line-height: 1.42; letter-spacing: .015em; word-spacing: .1em; margin: 0 0 .45rem; }
+html[data-look] .pg-facts { margin-top: 1rem; gap: .6rem; }
+html[data-look] .pg-facts > div { gap: .8rem; }
+html[data-look] .pg-buy { margin-top: .3rem; gap: 1rem; }
+html[data-look] .pg-flav-mini { margin-top: .9rem; line-height: 1.7; }
+html[data-look] .pg-more { margin-top: .5rem; }
+html[data-look] .pg-detail p, html[data-look] .desc p { margin-bottom: 1.1rem; line-height: 1.7; }
+html[data-look] .pg-dh { margin: 1.7rem 0 .7rem; }
+html[data-look] .pg-grid { row-gap: .6rem; }
+
+/* Beer titles, third pass: wider letter and word spacing, taller lines, more room above and below. */
+html[data-look] .pg-name { line-height: 1.55; letter-spacing: .03em; word-spacing: .22em; margin: .2rem 0 .8rem; }
+html[data-look] .prod-body h1.h2 { line-height: 1.45; letter-spacing: .03em; word-spacing: .22em; margin-bottom: 1rem; }
+html[data-look] .find-pick b { letter-spacing: .02em; word-spacing: .16em; line-height: 1.5; }
+html[data-look] .pg-facts { margin-top: 1.1rem; }
+
+/* Beer titles: letters back close to normal (the wide letter spacing looked off); the extra room stays in the word gaps, lines and margins. */
+html[data-look] .pg-name { letter-spacing: .005em; word-spacing: .12em; }
+html[data-look] .prod-body h1.h2 { letter-spacing: .005em; word-spacing: .12em; }
+html[data-look] .find-pick b { letter-spacing: .005em; word-spacing: .1em; }
+
+/* Beer titles: a little more air again, halfway between the tight and the wide setting. */
+html[data-look] .pg-name { letter-spacing: .015em; word-spacing: .18em; line-height: 1.6; }
+html[data-look] .prod-body h1.h2 { letter-spacing: .015em; word-spacing: .18em; }
+html[data-look] .find-pick b { letter-spacing: .012em; word-spacing: .14em; }
+
+/* Beer titles: normal letters, but a clearly wider gap between the words ("Amity   Waterpistol   440ml"). */
+html[data-look] .pg-name, html[data-look] .prod-body h1.h2, html[data-look] .find-pick b { letter-spacing: 0; word-spacing: .42em; }
+
+/* Beer titles: the letters inside each word spaced out a touch (about a millimetre or two on a phone), word gaps kept moderate. */
+html[data-look] .pg-name, html[data-look] .prod-body h1.h2, html[data-look] .find-pick b { letter-spacing: .06em; word-spacing: .25em; }
+
+/* Quantity stepper: the round - and + buttons sit fully inside the pill, with the same room all round, on every page and screen size. */
+html[data-look] .atb-q { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem; box-sizing: border-box; overflow: visible; }
+html[data-look] .atb-step { box-sizing: border-box; flex: 0 0 auto; width: 2.4rem; height: 2.4rem; min-width: 2.4rem; min-height: 2.4rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,225,160,.16); }
+html[data-look] .atb-step:active:not([aria-disabled="true"]) { box-shadow: inset 0 1px 0 rgba(255,225,160,.1); }
+html[data-look] .atb-n { flex: 0 0 auto; min-width: 2rem; }
+html[data-look] .pg-buy .atb-q { justify-self: start; width: auto; }

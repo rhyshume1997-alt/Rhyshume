@@ -121,3 +121,28 @@ for (const width of [1440, 1024, 768]) {
     });
   }
 }
+
+test("a basket line for a product that is no longer on sale is dropped, not counted as an empty basket", async ({ page }) => {
+  await page.goto("/beers");
+  await page.evaluate(() => localStorage.setItem("jo5_cart", JSON.stringify([{ h: "gone-product-1", q: 5 }, { h: "gone-product-2", q: 3 }])));
+  await page.goto("/beers");
+  await expect(page.locator("[data-count]").first()).toHaveText("0");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).toEqual([]);
+});
+
+test("the round minus and plus buttons sit fully inside the quantity pill with equal room on both sides", async ({ page }) => {
+  for (const url of ["/beers", "/product/vault-city-brewing-iron-brew-sour-of-scotland-sour-abv-4-8", "/"]) {
+    await page.goto(url);
+    const pill = page.locator(".atb-q:visible").first();
+    if (!(await pill.count())) continue;
+    const p = (await pill.boundingBox())!;
+    const [a, b] = [await pill.locator(".atb-step").first().boundingBox(), await pill.locator(".atb-step").last().boundingBox()];
+    for (const s of [a!, b!]) {
+      expect(s.x, url).toBeGreaterThanOrEqual(p.x + 2);
+      expect(s.x + s.width, url).toBeLessThanOrEqual(p.x + p.width - 2);
+      expect(s.y, url).toBeGreaterThanOrEqual(p.y + 2);
+      expect(s.y + s.height, url).toBeLessThanOrEqual(p.y + p.height - 2);
+    }
+    expect(Math.abs(a!.x - p.x - (p.x + p.width - (b!.x + b!.width))), url).toBeLessThanOrEqual(2);
+  }
+});

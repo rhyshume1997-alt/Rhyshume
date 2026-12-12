@@ -168,6 +168,8 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   /* A hamper's choices, as short readable text for the basket. They are shown exactly as the customer chose them. */
   function picksText(n) { try { var a = JSON.parse(n); return a.map(function (x) { return x[0] + ': ' + x[1]; }).join(' · '); } catch (e) { return ''; } }
   function renderCart() {
+    /* A line for a product that is no longer on sale (removed, hidden or past its end date) can never be shown or bought, so it is dropped rather than counted. */
+    if (P.length) { var kept = cart.filter(function (l) { return by(l.h); }); if (kept.length !== cart.length) { cart = kept; saveCart(); } }
     $$('[data-count]').forEach(function (n) { n.textContent = count(); });
     var b = $('#cart-body'); if (!b) return;
     var tot = 0;

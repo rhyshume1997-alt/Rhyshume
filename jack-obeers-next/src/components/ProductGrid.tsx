@@ -68,11 +68,11 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
                 </span>
                 <div className="pg-text">
                   <h2 className="pg-name"><a href={`/product/${c.handle}`}>{c.name}</a></h2>
-                  {c.brewery && <p className="pg-brew">{c.brewery}</p>}
-                  <p className="pg-meta">
-                    {c.abv !== null && <span>{c.abv}% ABV</span>}
-                    {c.style && <span>{c.style}</span>}
-                  </p>
+                  <dl className="pg-facts">
+                    {c.brewery && <div><dt>Brewery</dt><dd className="pg-brew">{c.brewery}</dd></div>}
+                    {c.abv !== null && <div><dt>ABV</dt><dd>{c.abv}%</dd></div>}
+                    {c.style && <div><dt>Style</dt><dd>{c.style}</dd></div>}
+                  </dl>
                 </div>
               </div>
               <div className="pg-buy">

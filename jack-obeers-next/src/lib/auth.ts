@@ -52,6 +52,12 @@ export async function setOwnPassword(name: string, password: string): Promise<vo
   await saveHash(name, hashPassword(password));
 }
 
+/** True when this name has a login (a saved one or a starter one). Used only to say, in the log, whether a refused sign-in named a real person. */
+export async function ownerExists(nameRaw: string): Promise<boolean> {
+  const name = nameRaw.trim().toLowerCase();
+  return !!name && !!((await storedHashes())[name] || users()[name]);
+}
+
 export async function checkLogin(nameRaw: string, password: string): Promise<Owner | null> {
   const name = nameRaw.trim().toLowerCase();
   if (!name || !password || password.length > 200) return null;
