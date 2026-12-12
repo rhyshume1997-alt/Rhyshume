@@ -6,6 +6,10 @@ import { MEDIA } from "@/lib/media";
 import { DELI_CABINET, DELI_COUNTER } from "@/lib/photos";
 import { ALLOWED_PAIRINGS, canBuyNow, type Product } from "@/lib/catalogue";
 import { AddToBasket } from "@/components/AddToBasket";
+import { londonDate } from "@/lib/london";
+import { untilDate } from "@/lib/categories";
+import { hasChoices, pickSpec } from "@/lib/hamper-picks";
+import { HamperOptions } from "@/components/HamperOptions";
 import { stockOf } from "@/lib/cards";
 
 const money = (n: number) => `£${n.toFixed(2)}`;
@@ -76,15 +80,18 @@ export async function DeliSection({ products }: { products: Product[] }) {
 
 /** Something good to give. Hampers come from Shopify products typed as hampers. Until then, two placeholders. */
 export function HampersSection({ products, checkoutOn }: { products: Product[]; checkoutOn: boolean }) {
-  const hampers = products.filter((p) => p.category === "hampers");
-  if (!hampers.length) return null; // hidden until hampers are in Shopify (see MICHAEL-NEEDS.md)
+  const today = londonDate();
+  const allHampers = products.filter((p) => p.category === "hampers");
+  // A hamper tagged until:YYYY-MM-DD (the Christmas ones) stops showing after that day.
+  const hampers = allHampers.filter((p) => { const u = untilDate(p.tags); return !u || u >= today; });
   return (
     <section className="hampers" id="hampers" aria-labelledby="h-h">
       <div className="wrap">
         <p className="mono">Gift hampers</p>
         <h2 className="h2" id="h-h">Something good <em>to give.</em></h2>
         <p className="lede">Everybody loves a gift, so why not give something good? Here are our current hampers. They do change from time to time, so if you don&rsquo;t see what you&rsquo;re after, give us a call or drop us an email and we&rsquo;ll help.</p>
-        <div className="hlist hamper-list">
+        <HamperOptions shopTitles={allHampers.map((p) => p.title)} />
+        {hampers.length > 0 && <div className="hlist hamper-list hamper-shop">
           {hampers.map((p) => {
             const v = p.variants.some((x) => x.available);
             const buyNow = canBuyNow(p);
@@ -94,13 +101,13 @@ export function HampersSection({ products, checkoutOn }: { products: Product[]; 
                 <h3>{p.name}</h3>
                 {priceOf(p) !== null && <p>{money(priceOf(p) as number)}</p>}
                 <p className="hamper-btns">
-                  {v && <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} />}
-                  {checkoutOn && v && buyNow ? <button type="button" className="pg-btn solid" data-buy={p.handle}>Buy now</button> : !v ? <span>Sold out</span> : null}
+                  {v && (hasChoices(pickSpec(p.handle, p.category)) ? <a className="pg-btn solid" href={`/product/${p.handle}`}>Choose your picks<span className="vh"> for {p.name}</span></a> : <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} />)}
+                  {checkoutOn && v && buyNow && !hasChoices(pickSpec(p.handle, p.category)) ? <button type="button" className="pg-btn solid" data-buy={p.handle}>Buy now</button> : !v ? <span>Sold out</span> : null}
                 </p>
               </article>
             );
           })}
-        </div>
+        </div>}
       </div>
     </section>
   );

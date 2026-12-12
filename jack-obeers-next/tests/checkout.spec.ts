@@ -62,9 +62,10 @@ test("handoff refuses: under the £35 minimum, no age declaration, under 18, for
   const cheap = all.find((n) => /Salami beer sticks/i.test(n.title))!;
   const soldOut = all.find((n) => /SOLD OUT LAGER/i.test(n.title))!;
   expect((await (await post({ lines: [{ h: cheap.handle, q: 1 }], ...adult })).json()).reason).toBe("min");
-  expect((await (await post({ lines: [{ h: cheap.handle, q: 20 }], dob: "1990-01-01", ageConfirmed: false })).json()).reason).toBe("age");
+  // The age check only applies to drink (food, art and merch need none), so the age refusals below use a beer.
+  expect((await (await post({ lines: [{ h: "p0", q: 20 }], dob: "1990-01-01", ageConfirmed: false })).json()).reason).toBe("age");
   const kid = new Date(); kid.setFullYear(kid.getFullYear() - 16);
-  expect((await (await post({ lines: [{ h: cheap.handle, q: 20 }], dob: kid.toISOString().slice(0, 10), ageConfirmed: true })).json()).reason).toBe("age");
+  expect((await (await post({ lines: [{ h: "p0", q: 20 }], dob: kid.toISOString().slice(0, 10), ageConfirmed: true })).json()).reason).toBe("age");
   expect((await post({ lines: [{ h: cheap.handle, q: 20 }], ...adult }, "https://evil.example")).status).toBe(403);
   expect((await (await post({ lines: [{ h: soldOut.handle, q: 20 }], ...adult })).json()).reason).toBe("unavailable");
   expect((await (await post({ lines: [], ...adult })).json()).reason).toBe("empty");
@@ -263,4 +264,67 @@ test("the customer is only ever sent to a secure (https) Shopify address", async
   const r = await post({ lines: [{ h: beer.handle, q: 17 }], ...adult }); // the fake answers this one with an http:// address
   expect(r.status).toBe(502);
   expect((await r.json()).reason).toBe("shopify");
+});
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Hamper choices: which beers, the flavour and a note travel with the basket line to Shopify as line item properties.
+// ---------------------------------------------------------------------------------------------------------------------
+const picks = JSON.stringify([["Beer 1", "Ilkley Joshua Jane"], ["Beer 2", "Pick for me"], ["Long chips flavour", "Truffle"], ["Notes", "No hops please"]]);
+
+test("a hamper's choices reach the Shopify cart as line item properties, and a plain line has none", async () => {
+  let r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 2, n: picks }], ...adult }); // two, so the £35 minimum is met
+  expect(r.status).toBe(200);
+  const cart = (await lastCart())!;
+  expect(cart.lines).toHaveLength(1);
+  expect((cart.lines[0] as { attributes?: unknown }).attributes).toEqual([
+    { key: "Beer 1", value: "Ilkley Joshua Jane" },
+    { key: "Beer 2", value: "Pick for me" },
+    { key: "Long chips flavour", value: "Truffle" },
+    { key: "Notes", value: "No hops please" },
+  ]);
+  r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 2 }], ...adult });
+  expect(r.status).toBe(200);
+  expect((await lastCart())!.lines[0]).not.toHaveProperty("attributes");
+});
+
+test("hamper choices are checked: odd shapes are refused, control characters are cleaned, other products cannot carry them", async () => {
+  for (const n of ["not json", "{}", JSON.stringify([["only one"]]), JSON.stringify([[1, 2]]), JSON.stringify(Array.from({ length: 20 }, (_, i) => [`k${i}`, "v"]))]) {
+    const r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1, n }], ...adult });
+    expect(r.status, n).toBe(400);
+    expect((await r.json()).reason).toBe("picks");
+  }
+  const r2 = await post({ lines: [{ h: "p0", q: 1, n: picks }], ...adult });
+  expect(r2.status).toBe(400);
+  expect((await r2.json()).reason).toBe("picks");
+  const r3 = await post({ lines: [{ h: "wine-and-deli-hamper", q: 1, n: JSON.stringify([["Wine\u0007", "  Red\n\nwine  "]]) }], ...adult });
+  expect(r3.status).toBe(200);
+  expect(((await lastCart())!.lines[0] as { attributes?: unknown }).attributes).toEqual([{ key: "Wine", value: "Red wine" }]);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Hampers are collected for free: a basket of hampers is not held to the £35 minimum. Anything else still is.
+// ---------------------------------------------------------------------------------------------------------------------
+test("a single £30 hamper can be checked out; the wrapping service alone, or a hamper with a small extra, still hits the £35 minimum", async () => {
+  let r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1 }], ...adult });
+  expect(r.status).toBe(200);
+  r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1 }, { h: "hamper-wrapping-service", q: 1 }], ...adult }); // £33.50, a hamper and its wrapping
+  expect(r.status).toBe(200);
+  r = await post({ lines: [{ h: "hamper-wrapping-service", q: 1 }], ...adult }); // £3.50, no real hamper
+  expect(r.status).toBe(400);
+  expect((await r.json()).reason).toBe("min");
+  r = await post({ lines: [{ h: "beer-hamper-any-4-beers", q: 1 }, { h: "p6", q: 1 }], ...adult }); // £34.20, not only hampers
+  expect(r.status).toBe(400);
+  expect((await r.json()).reason).toBe("min");
+});
+
+test("the age box is hidden for an empty basket and shown once a drink is in it", async ({ page }) => {
+  await seen(page);
+  await page.goto("/product/p6");
+  await page.evaluate(() => (document.querySelector("#cart") as HTMLDialogElement).showModal());
+  await expect(page.locator(".agebox")).toBeHidden();
+  await page.evaluate(() => (document.querySelector("#cart") as HTMLDialogElement).close());
+  await page.locator("[data-buy]").click();
+  await expect(page.locator("#cart")).toHaveAttribute("open", "");
+  await expect(page.locator(".agebox")).toBeVisible();
 });

@@ -27,6 +27,15 @@ export function categoryOf(productType: string): Category {
   return "other";
 }
 
+/** The last day a product is shown, from its tag until:YYYY-MM-DD (used for Christmas hampers), or null for no end date. */
+export function untilDate(tags: string[]): string | null {
+  for (const t of tags) {
+    const m = /^until:(\d{4}-\d{2}-\d{2})$/i.exec(t.trim());
+    if (m) return m[1];
+  }
+  return null;
+}
+
 /** The date of an event product, from its tag date:YYYY-MM-DD, or null. */
 export function eventDate(tags: string[]): string | null {
   for (const t of tags) {

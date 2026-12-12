@@ -1,9 +1,10 @@
+import { parsePicks } from "@/lib/hamper-picks";
 import { NextResponse } from "next/server";
 import { clientIp, rateLimit, sameOrigin } from "@/lib/antispam";
 import { endpoint, forBasket, getCatalogue, memberProductsFor } from "@/lib/catalogue";
 import { getMember } from "@/lib/members";
 import { pickVariant } from "@/lib/variants";
-import { MAX_PER_LINE, MIN_ORDER_GBP } from "@/lib/limits";
+import { HAMPER_WRAP_HANDLE, MAX_PER_LINE, MIN_ORDER_GBP, hasNoMinTag, needsAgeCheck } from "@/lib/limits";
 
 // Checkout is OFF unless CHECKOUT_ENABLED is exactly "true" in Vercel.
 // Do not turn it on until the licence and age-check for selling alcohol are confirmed.
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
   const limit = rateLimit(`checkout:${clientIp(req.headers)}`, 8, 60_000);
   if (!limit.ok) return NextResponse.json({ ok: false, reason: "slow" }, { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } });
 
-  let body: { lines?: { h?: string; q?: number; v?: string }[]; dob?: string; ageConfirmed?: boolean };
+  let body: { lines?: { h?: string; q?: number; v?: string; n?: string }[]; dob?: string; ageConfirmed?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
   const now = new Date();
   let age = cleanDate ? now.getUTCFullYear() - dob.getUTCFullYear() : -1;
   if (age >= 0 && (now.getUTCMonth() < dob.getUTCMonth() || (now.getUTCMonth() === dob.getUTCMonth() && now.getUTCDate() < dob.getUTCDate()))) age--;
-  if (body.ageConfirmed !== true || age < 18 || age > 120) return NextResponse.json({ ok: false, reason: "age" }, { status: 400 });
+  const ageOk = body.ageConfirmed === true && age >= 18 && age <= 120;
 
   const catalogue = await getCatalogue();
   if (!catalogue.live) return NextResponse.json({ ok: false, reason: "off" }, { status: 503 });
@@ -70,9 +71,12 @@ export async function POST(req: Request) {
   // server, never from anything the browser says, so a members-only handle sent by anyone else is simply "unavailable".
   const member = (body.lines || []).length ? await getMember() : null;
   const pool = [...forBasket(catalogue.all), ...memberProductsFor(catalogue.members, member ? member.tier : null)];
-  const lines: { merchandiseId: string; quantity: number }[] = [];
+  const lines: { merchandiseId: string; quantity: number; attributes?: { key: string; value: string }[] }[] = [];
   const perVariant = new Map<string, number>();
   let subtotal = 0;
+  let allHampers = true;
+  let realHamper = false;
+  let restricted = false;
   if ((body.lines || []).length > 50) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
   const wanted = body.lines || [];
   for (const l of wanted) {
@@ -88,17 +92,33 @@ export async function POST(req: Request) {
     const total = (perVariant.get(picked.id) || 0) + q;
     if (total > MAX_PER_LINE) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
     perVariant.set(picked.id, total);
-    lines.push({ merchandiseId: picked.id, quantity: q });
+    // A hamper's choices (which beers, which flavour, a note) travel with the line as Shopify line item properties. Only hampers may carry them,
+    // and a line whose choices are not in the expected shape is refused rather than sent without them.
+    let attributes: { key: string; value: string }[] | undefined;
+    if (l.n !== undefined && l.n !== "") {
+      const pairs = p.category === "hampers" ? parsePicks(l.n) : null;
+      if (!pairs) return NextResponse.json({ ok: false, reason: "picks" }, { status: 400 });
+      if (pairs.length) attributes = pairs.map(([key, value]) => ({ key, value }));
+    }
+    lines.push(attributes ? { merchandiseId: picked.id, quantity: q, attributes } : { merchandiseId: picked.id, quantity: q });
     subtotal += picked.price * q;
+    if (needsAgeCheck(p.category, p.handle, p.tags)) restricted = true;
+    // Hampers, and anything Michael tags "no-minimum" in Shopify, do not need the £35 minimum (see src/lib/limits.ts).
+    if (hasNoMinTag(p.tags)) realHamper = true;
+    else if (p.category !== "hampers") allHampers = false;
+    else if (p.handle !== HAMPER_WRAP_HANDLE) realHamper = true;
   }
   if (!lines.length) return NextResponse.json({ ok: false, reason: "empty" }, { status: 400 });
+  // The age check only applies when something in the basket is age restricted (food, art and merch need none).
+  if (restricted && !ageOk) return NextResponse.json({ ok: false, reason: "age" }, { status: 400 });
 
-  if (subtotal < MIN_ORDER_GBP) return NextResponse.json({ ok: false, reason: "min" }, { status: 400 });
+  // A basket of hampers is not held to the minimum, because hampers are collected for free (see src/lib/limits.ts).
+  if (subtotal < MIN_ORDER_GBP && !(allHampers && realHamper)) return NextResponse.json({ ok: false, reason: "min" }, { status: 400 });
 
   const res = await fetch(endpoint(domain), {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": token },
-    body: JSON.stringify({ query: CART_CREATE, variables: { lines, attributes: ageAttributes(now) } }),
+    body: JSON.stringify({ query: CART_CREATE, variables: { lines, attributes: restricted ? ageAttributes(now) : [] } }),
     cache: "no-store",
   });
   const json: { data?: { cartCreate?: { cart?: { checkoutUrl?: string }; userErrors?: unknown[] } } } = await res.json();

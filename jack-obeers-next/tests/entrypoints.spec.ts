@@ -38,7 +38,7 @@ test("the checkout route is called from one place, and the only navigation to Sh
 });
 
 test("every Add and Buy control is in a known file, and Buy now and Buy tickets are buttons, never links", () => {
-  const known = ["app/product/[handle]/page.tsx", "components/AddToBasket.tsx", "components/EventBooking.tsx", "components/HomeSections.tsx", "components/ProductGrid.tsx", "lib/rev5.ts"];
+  const known = ["app/product/[handle]/page.tsx", "components/AddToBasket.tsx", "components/EventBooking.tsx", "components/HamperPicks.tsx", "components/HomeSections.tsx", "components/ProductGrid.tsx", "lib/rev5.ts"];
   const withControls = where(/data-add|data-buy/);
   expect(withControls.filter((p) => !known.includes(p)), "a new place starts a purchase: review it against the basket rules").toEqual([]);
   for (const f of code) expect(/<a\b[^>]*data-(buy|add)/.test(f.code), `${f.path} makes a link into a purchase control`).toBe(false);

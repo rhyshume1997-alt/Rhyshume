@@ -385,7 +385,7 @@ for (const [w, h] of [[360, 780], [390, 844], [768, 1024], [1440, 1160]] as cons
     expect(r.railOverText).toBe(false);
     expect(r.framesInside).toBe(true);
     expect(r.sideways).toBe(false);
-    if (w >= 864) expect(r.railPieces).toBe(5); // collar, the line (two measured edges), ferrule, drop
+    if (w >= 864) expect(r.railPieces).toBe(4); // collar, the line (two measured edges), ferrule (the drop icon was removed, 6 Dec 2026)
     else expect(r.mobileRail.every((c) => c !== "none" && c !== "normal")).toBe(true); // the same rail, drawn down the left
   });
 }
@@ -419,8 +419,8 @@ test("From keg to bottle: the line draws once; with reduced motion it is already
   await page.evaluate(() => document.querySelector(".kb-feature")!.scrollIntoView({ block: "center" }));
   await expect(page.locator(".kb-feature.in")).toHaveCount(1, { timeout: 3000 });
   await page.waitForTimeout(2200);
-  const after = await page.evaluate(() => ({ run: getComputedStyle(document.querySelector(".kb-run")!).clipPath, drop: getComputedStyle(document.querySelector(".kb-drop")!).opacity }));
-  expect(after.drop).toBe("1");
+  const after = await page.evaluate(() => ({ run: getComputedStyle(document.querySelector(".kb-run")!).clipPath, ferrule: getComputedStyle(document.querySelector(".kb-ferrule")!).opacity }));
+  expect(after.ferrule).toBe("1");
   expect(after.run === "none" || /inset\(0(px)?( 0(px)?){0,3}( 0%)?\)/.test(after.run)).toBe(true);
 });
 
@@ -432,7 +432,7 @@ test.describe("From keg to bottle, reduced motion", () => {
     await page.waitForTimeout(600);
     const s = await page.evaluate(() => {
       const g = (c: string) => getComputedStyle(document.querySelector(c)!);
-      return { clip: g(".kb-run").clipPath, anim: [".kb-run", ".kb-drop", ".kb-ferrule", ".kb-collar"].map((c) => g(c).animationName), opacity: [".kb-drop", ".kb-ferrule", ".kb-collar"].map((c) => g(c).opacity) };
+      return { clip: g(".kb-run").clipPath, anim: [".kb-run", ".kb-ferrule", ".kb-collar"].map((c) => g(c).animationName), opacity: [".kb-ferrule", ".kb-collar"].map((c) => g(c).opacity) };
     });
     expect(s.clip).toBe("none");
     expect(s.anim.every((a) => a === "none")).toBe(true);

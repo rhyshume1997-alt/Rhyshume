@@ -7,7 +7,7 @@ let vid = 1000;
 const day = 86400000;
 function add(title, type, vendor, tags, price, o = {}) {
   P.push({
-    handle: 'p' + P.length, title, description: o.desc || '', productType: type, vendor, tags, featuredImage: null,
+    handle: o.handle || 'p' + P.length, title, description: o.desc || '', productType: type, vendor, tags, featuredImage: null,
     createdAt: new Date(Date.now() - (o.ageDays ?? 400) * day).toISOString(),
     variants: { nodes: [{ id: 'gid://shopify/ProductVariant/' + (vid++), title: 'Default', availableForSale: o.avail !== false, price: { amount: price.toFixed(2) }, quantityAvailable: 'qty' in o ? o.qty : 40 }] },
   });
@@ -66,11 +66,28 @@ const BLOG = [
   { id: 'gid://shopify/Article/2', title: 'Fixture update: new on tap', excerpt: '', content: '<p>A <b>fixture</b> body with markup &amp; no excerpt.</p>', publishedAt: '2031-01-20T09:00:00Z', tags: ['on-tap', 'product:p0'], image: { url: 'http://localhost:4470/fixture.png', altText: 'Fixture picture' } },
   { id: 'gid://shopify/Article/3', title: 'Fixture update: no dates, published long ago', excerpt: 'Should never show.', content: '', publishedAt: '2020-03-02T09:00:00Z', tags: [], image: null },
 ];
+// Hampers with the real Shopify handles, added LAST so every earlier product keeps its p0, p1... handle. Used by the hamper choices tests.
+add('Beer Hamper, any 4 beers', 'Hamper', 'Jack O’Beers', [], 30, { handle: 'beer-hamper-any-4-beers', qty: null });
+add('Wine and Deli Hamper', 'Hamper', 'Jack O’Beers', [], 40, { handle: 'wine-and-deli-hamper', qty: null });
+add('Hamper Wrapping Service', 'Hamper', 'Jack O’Beers', [], 3.5, { handle: 'hamper-wrapping-service', qty: null });
+add('Test Christmas Hamper', 'Hamper', 'Jack O’Beers', ['until:2099-12-31', 'christmas'], 50, { handle: 'test-christmas-hamper', qty: null });
+add('Little Christmas Treat', 'Hamper', 'Jack O’Beers', ['until:2099-12-31', 'christmas'], 30, { handle: 'little-christmas-treat', qty: null });
+add('Old Christmas Hamper', 'Hamper', 'Jack O’Beers', ['until:2020-12-31', 'christmas'], 50, { handle: 'old-christmas-hamper', qty: null });
+// Santa lunch tickets, as set up in the real shop (8 Dec 2026): three products, each with a variant per day and time. The "Full" one has its
+// 1:45pm on the 20th sold out, to prove a full slot is refused. "no-minimum" is the Shopify tag that exempts a product from the 35 pound minimum.
+const SANTA_DAYS = ['Sunday 13 December', 'Sunday 20 December'], SANTA_TIMES = ['12pm to 1:15pm', '1:45pm to 3pm'];
+for (const [title, handle, price] of [['Santa Visit (under 3s)', 'santa-visit-under-3s', 5.95], ["Kids' Christmas Lunch with Santa (ages 3+)", 'kids-christmas-lunch-with-santa', 12.95], ["Parents' Christmas Lunch Deal", 'parents-christmas-lunch-deal', 10.95]]) {
+  P.push({ handle, title, description: '', productType: 'Santa Lunch', vendor: 'Jack O’Beers', tags: [], featuredImage: null, createdAt: new Date(Date.now() - 400 * day).toISOString(),
+    variants: { nodes: SANTA_DAYS.flatMap((d) => SANTA_TIMES.map((t) => ({ id: 'gid://shopify/ProductVariant/' + (vid++), title: d + ' / ' + t, availableForSale: !(handle === 'santa-visit-under-3s' && d.includes('20') && t.startsWith('1:45')), price: { amount: price.toFixed(2) }, quantityAvailable: null }))) } });
+}
+add('Test No Minimum Item', 'Deli', 'Jack O’Beers', ['no-minimum'], 12, { handle: 'test-no-minimum', qty: null });
 http.createServer((req, res) => {
   let body = '';
   req.on('data', (c) => (body += c));
   req.on('end', () => {
     if (req.method === 'GET' && req.url === '/__last-cart') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(lastCart)); return; }
+    // A stand-in for Cloudflare's Turnstile check, so form tests can run offline (a test sets TURNSTILE_VERIFY_URL to this address).
+    if (req.url === '/turnstile-verify') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ success: true })); return; }
     let q = {}; try { q = JSON.parse(body); } catch (e) {}
     // Shopify's cartCreate, as the site's checkout route calls it. The lines are kept so a test can read back what was handed over.
     if (/cartCreate/.test(q.query || '')) {

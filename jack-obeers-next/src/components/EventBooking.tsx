@@ -23,6 +23,8 @@ export type BookableEvent = {
   /** Events that are not on Shopify yet: where the button goes. */
   href: string;
   cta: string;
+  image?: string;
+  imageAlt?: string;
 };
 
 export function EventBooking({ events }: { events: BookableEvent[] }) {
@@ -50,6 +52,7 @@ export function EventBooking({ events }: { events: BookableEvent[] }) {
         </select>
       </div>
       <div className="event-detail" aria-live="polite">
+        {ev.image && /* eslint-disable-next-line @next/next/no-img-element */ <img className="event-photo" src={ev.image} alt={ev.imageAlt || ""} width={621} height={657} loading="lazy" decoding="async" />}
         <h2 className="h3">{ev.title}</h2>
         {ev.when && <p className="when">{ev.when}</p>}
         {ev.description && <p>{ev.description}</p>}

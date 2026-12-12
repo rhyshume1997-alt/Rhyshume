@@ -1,3 +1,7 @@
+import { untilDate } from "@/lib/categories";
+import { londonDate } from "@/lib/london";
+import { hasChoices, pickSpec } from "@/lib/hamper-picks";
+import { HamperOptions } from "@/components/HamperOptions";
 import { AddToBasket } from "@/components/AddToBasket";
 import { Landing } from "@/components/Landing";
 import { getCatalogue } from "@/lib/catalogue";
@@ -7,8 +11,8 @@ import { DELI_CABINET } from "@/lib/photos";
 import { PHONE, PHONE_HREF } from "@/lib/site";
 
 export const metadata = pageMeta({
-  title: "Beer gift boxes and hampers in Milngavie",
-  description: "Beer gift boxes and gift hampers from Jack O’Beers and Deli, Milngavie. See the current hampers, or call 07405 480950 to ask about gifts.",
+  title: "Beer gift hampers in Milngavie",
+  description: "Beer gift boxes and hampers from Jack O’Beers and Deli, Milngavie. Order online for delivery to Milngavie, Baljaffray and Strathblane, or collect. Call 07405 480950.",
   path: "/beer-gift-boxes",
 });
 
@@ -20,7 +24,8 @@ const money = (n: number) => `£${n.toFixed(2)}`;
 /** Hampers come from Shopify products typed as hampers. Nothing about what is in a box is written here: it comes from the product. */
 export default async function Page() {
   const catalogue = await getCatalogue();
-  const hampers = catalogue.all.filter((p) => p.category === "hampers");
+  const allHampers = catalogue.all.filter((p) => p.category === "hampers");
+  const hampers = allHampers.filter((p) => { const u = untilDate(p.tags); return !u || u >= londonDate(); });
   return (
     <Landing
       path="/beer-gift-boxes"
@@ -30,6 +35,7 @@ export default async function Page() {
       lede="Everybody loves a gift, so why not give something good? Here are our current hampers. They do change from time to time, so if you don’t see what you’re after, give us a call or drop us an email and we’ll help."
       photo={DELI_CABINET}
       sections={[
+        { h: "Our hampers", body: <HamperOptions shopTitles={allHampers.map((p) => p.title)} /> },
         { h: "Current hampers", body: hampers.length ? (
           <ul className="gift-list">
             {hampers.map((p) => {
@@ -38,7 +44,7 @@ export default async function Page() {
               return (
                 <li key={p.handle}>
                   <a href={`/product/${p.handle}`}><b>{p.name}</b></a> {v ? <span>{money(v.price)}</span> : null}
-                  {on ? <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} /> : <span> Sold out</span>}
+                  {on ? (hasChoices(pickSpec(p.handle, p.category)) ? <a className="pg-btn solid" href={`/product/${p.handle}`}>Choose your picks<span className="vh"> for {p.name}</span></a> : <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} />) : <span> Sold out</span>}
                 </li>
               );
             })}
