@@ -11,6 +11,7 @@ import { pageMeta } from "@/lib/seo";
 import { DIRECTIONS_URL, EMAIL, ADDRESS_LINE } from "@/lib/site";
 import { SHOP } from "@/lib/brand";
 import { Sponsors } from "@/components/Sponsors";
+import { getAbout } from "@/lib/settings-store";
 
 export const metadata = pageMeta({
   title: "About us, Michael and Tanya",
@@ -23,6 +24,7 @@ const HOLD_MICHAEL_PHOTOS = true;
 
 export default async function Page() {
   const catalogue = await getCatalogue();
+  const about = await getAbout();
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "About us", path: "/about" }])} />
@@ -33,7 +35,7 @@ export default async function Page() {
             <h1 className="h2">Meet {SHOP.owners[0]} and {SHOP.owners[1]}, <em>and the shop.</em></h1>
           </div>
         </section>
-        <AboutSection standalone />
+        <AboutSection standalone copy={about} />
         <section className="cream about-more" style={{ background: "var(--cream)" }}>
           <div className="wrap">
             {!HOLD_MICHAEL_PHOTOS && <ul className="photo-strip" aria-label="Michael in the shop">

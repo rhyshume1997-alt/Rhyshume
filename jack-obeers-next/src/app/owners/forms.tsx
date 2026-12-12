@@ -319,7 +319,7 @@ export function ContactForm({ values }: { values: { email: string; phone: string
   );
 }
 
-type TapRow = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
+type TapRow = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string; deliver?: boolean; takeaway?: boolean };
 export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveTap, undefined);
   const id = `tp-${index ?? "new"}`;
@@ -339,6 +339,8 @@ export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
       </div>
       <label htmlFor={`${id}-d`}>Description</label>
       <input id={`${id}-d`} name="desc" defaultValue={tap?.desc} maxLength={300} />
+      <label className="own-check"><input type="checkbox" name="takeaway" defaultChecked={tap?.takeaway !== false} /> Customers can order a bottle to collect</label>
+      <label className="own-check"><input type="checkbox" name="deliver" defaultChecked={tap?.deliver !== false} /> Customers can have a bottle delivered</label>
       <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap" }}>
         <button className="btn dk sm" name="intent" value={index === undefined ? "add" : "save"} type="submit" disabled={pending}>{index === undefined ? "Add tap" : "Save"}</button>
         {index !== undefined && <button className="btn del sm" name="intent" value="remove" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm(`Delete ${tap?.name || "this tap"} from the list?`)) e.preventDefault(); }}>Delete</button>}
@@ -457,13 +459,12 @@ export function SponsorForm({ sponsor }: { sponsor?: SponsorShape }) {
   );
 }
 
-type ProductShape = { id: string; title: string; type: string; status: string; description: string; stock: number | null; image: string | null; variants: { id: string; title: string; price: string }[] };
-export function ProductEditForm({ product, types }: { product: ProductShape; types: readonly string[] }) {
+type ProductShape = { id: string; title: string; type: string; status: string; description: string; stock: number | null; image: string | null; variants: { id: string; title: string; price: string }[]; tags?: string[] };
+export function ProductEditForm({ product, types, shelves = [], shelf = "" }: { product: ProductShape; types: readonly string[]; shelves?: { id: string; title: string }[]; shelf?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProduct, undefined);
   const single = product.variants.length === 1 ? product.variants[0] : null;
   const known = types.includes(product.type);
   const k = product.id.split("/").pop();
-  const active = product.status === "ACTIVE";
   const ref = useClearOnSave(state);
   return (
     <form ref={ref} onSubmit={keep(action)} className="own-form">
@@ -480,6 +481,15 @@ export function ProductEditForm({ product, types }: { product: ProductShape; typ
             {types.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
+        {shelves.length > 0 && (
+          <div>
+            <label htmlFor={`pe-h-${k}`}>Which section?</label>
+            <select id={`pe-h-${k}`} name="shelf" defaultValue={shelf}>
+              <option value="">Wherever it already fits</option>
+              {shelves.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+            </select>
+          </div>
+        )}
         {single && <div><label htmlFor={`pe-p-${k}`}>Price, in pounds</label><input id={`pe-p-${k}`} name="price" inputMode="decimal" defaultValue={single.price} /></div>}
         {single && <div><label htmlFor={`pe-s-${k}`}>How many in stock</label><input id={`pe-s-${k}`} name="stock" inputMode="numeric" defaultValue={product.stock ?? ""} placeholder={product.stock === null ? "Not counted" : ""} /></div>}
       </div>
@@ -492,8 +502,7 @@ export function ProductEditForm({ product, types }: { product: ProductShape; typ
       <input id={`pe-f-${k}`} name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
       <div className="own-actions">
         <button className="btn" name="intent" value="save" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-        <button className="btn dk sm" name="intent" value={active ? "hide" : "show"} type="submit" disabled={pending}>{active ? "Hide from the shop" : "Show on the shop"}</button>
-        <button className="btn dk sm" name="intent" value="delete" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm(`Delete "${product.title}" for good? It cannot be brought back. To take it off the shop for now, use Hide instead.`)) e.preventDefault(); }}>Delete</button>
+        <button className="btn dk sm" name="intent" value="delete" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm(`Delete "${product.title}" for good? It cannot be brought back. To take it off the shop for now, press Not live.`)) e.preventDefault(); }}>Delete</button>
       </div>
       <p role="alert" className="own-err">{state?.error}</p>
       {state?.message && <p role="status"><b>{state.message}</b></p>}

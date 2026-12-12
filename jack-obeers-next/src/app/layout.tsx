@@ -6,7 +6,8 @@ import { StickyBar } from "@/components/StickyBar";
 import { PageTransition } from "@/components/PageTransition";
 import { getCatalogue } from "@/lib/catalogue";
 import { JsonLd } from "@/components/JsonLd";
-import { getBanner, getContact, getHours } from "@/lib/settings-store";
+import { getBanner, getContact, getHours, getShelves } from "@/lib/settings-store";
+import { shelfPath } from "@/lib/site-content";
 import { storeSchema, websiteSchema } from "@/lib/schema";
 import { NAME, SITE_URL, isIndexable } from "@/lib/site";
 import { LookEffects } from "@/components/LookPicker";
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const hoursNow = await getHours().catch(() => undefined);
   const contactNow = await getContact();
   const banner = await getBanner().catch(() => null);
+  const sections = (await getShelves().catch(() => [])).filter((s) => s.visible && s.kind !== "taps").map((s) => ({ id: s.id, title: s.title, href: shelfPath(s), note: (s.intro.split(".")[0] || "From the shop").slice(0, 48) }));
   // On previews the default look is in the HTML itself, so the Behind the Counter hero and its real h1 are what a visitor (or a crawler, or someone with
   // JavaScript off) gets. The head script only changes the look when another one was chosen (?look=).
   return (
@@ -62,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email, instagram: contactNow.instagram, facebook: contactNow.facebook, socials: contactNow.socials }), websiteSchema()]} />
         <a className="skip" href="#main">Skip to the content</a>
         {banner?.on && banner.text && <div role="status" style={{ background: "#1c1a17", color: "#f5ecd7", textAlign: "center", padding: ".55rem 1rem", fontSize: ".95rem", position: "relative", zIndex: 60 }}>{banner.text}</div>}
-        <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} />
+        <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} sections={sections} />
         {children}
         <SiteFooter />
         <CartFallback />

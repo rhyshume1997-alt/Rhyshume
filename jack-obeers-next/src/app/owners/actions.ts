@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
 import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
-import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setVariantPrice, updateShopProduct } from "@/lib/product-prices";
+import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setShopState, setVariantPrice, updateShopProduct, type ShopState } from "@/lib/product-prices";
 import { deleteLogo, logoFromWebsite, makeLogo, OwnerError, saveLogo } from "@/lib/logo-store";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
 import { cleanEmail, cleanName, multiLine, oneLine, stripLinks, tooManyLinks, LIMITS } from "@/lib/sanitize";
@@ -373,6 +373,13 @@ export async function saveProduct(_prev: FormState, form: FormData): Promise<For
       revalidatePath("/owners"); revalidatePath("/", "layout");
       return { ok: true, message: intent === "show" ? "Back on the shop." : "Hidden from the shop." };
     }
+    if (intent === "live" || intent === "soon" || intent === "out" || intent === "off") {
+      const message = await setShopState(id, intent as ShopState);
+      const said = { live: "Put a product on sale", soon: "Marked a product coming soon", out: "Marked a product out of stock", off: "Took a product off the shop" }[intent];
+      await logChange(o.name, `${said}: ${label}`);
+      revalidatePath("/owners"); revalidatePath("/", "layout");
+      return { ok: true, message };
+    }
     const title = stripLinks(oneLine(form.get("title"), 140)).slice(0, 140);
     const type = String(form.get("type") || "");
     const variantId = String(form.get("variantId") || "");
@@ -384,13 +391,14 @@ export async function saveProduct(_prev: FormState, form: FormData): Promise<For
     const stock = variantId && /^\d{1,5}$/.test(stockRaw) ? Number(stockRaw) : null;
     const file = form.get("photo");
     const image = file instanceof File ? file : null;
+    const shelf = String(form.get("shelf") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
     if (title.length < 3) return { error: "Give the product a name (3 characters or more)." };
     if (type !== "__keep" && !(PRODUCT_TYPES as readonly string[]).includes(type)) return { error: "Pick what kind of product it is." };
     if (variantId && priceRaw && !price) return { error: "Type a price in pounds, like 4.50." };
     if (stockRaw && variantId && stock === null) return { error: "Stock must be a number with no decimals, like 12." };
     const bad = checkImage(image);
     if (bad) return { error: bad };
-    await updateShopProduct({ id, title, type, description: descNow === stripLinks(descWas).trim() ? null : descNow, variantId: variantId || null, price, stock, image });
+    await updateShopProduct({ id, title, type, description: descNow === stripLinks(descWas).trim() ? null : descNow, variantId: variantId || null, price, stock, image, shelf });
     await logChange(o.name, `Edited product ${title}`);
     revalidatePath("/owners"); revalidatePath("/", "layout");
     return { ok: true, message: "Saved. It shows on the site within about 5 minutes." };
@@ -564,7 +572,8 @@ export async function saveTap(_prev: FormState, form: FormData): Promise<FormSta
       const name = oneLine(form.get("name"), 80);
       if (name.length < 2) return { error: "Type the name." };
       const abv = Number(String(form.get("abv") || "0").replace("%", ""));
-      const tap: Tap = { name, brewery: oneLine(form.get("brewery"), 80), style: oneLine(form.get("style"), 80), abv: Number.isFinite(abv) ? abv : 0, p250: priceOrNull(form.get("p250")), p500: priceOrNull(form.get("p500")), p1000: priceOrNull(form.get("p1000")), desc: oneLine(form.get("desc"), 300) };
+      const prev = Number.isInteger(idx) && idx >= 0 && idx < list.length ? list[idx] : undefined;
+      const tap: Tap = { name, brewery: oneLine(form.get("brewery"), 80), style: oneLine(form.get("style"), 80), abv: Number.isFinite(abv) ? abv : 0, p250: priceOrNull(form.get("p250")), p500: priceOrNull(form.get("p500")), p1000: priceOrNull(form.get("p1000")) ?? prev?.p1000 ?? null, desc: oneLine(form.get("desc"), 300), deliver: form.get("deliver") === "on", takeaway: form.get("takeaway") === "on" };
       if (intent === "add") list.push(tap);
       else { if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) return { error: "Could not find that tap." }; list[idx] = tap; }
     }

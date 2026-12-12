@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
-import { getTaps } from "@/lib/settings-store";
+import { getOffer, getTaps } from "@/lib/settings-store";
 
 export const metadata = pageMeta({ title: "On tap at Jack O’Beers and Deli, Milngavie", description: "What is on the taps at Jack O’Beers and Deli in Milngavie: name, style, ABV and price for a 250ml or 500ml pour, from the shop’s tap guide.", path: "/on-tap" });
 
@@ -15,7 +15,8 @@ const money = (n: number) => `£${n.toFixed(2)}`;
  */
 export const dynamic = "force-dynamic";
 export default async function Page() {
-  const list = await getTaps();
+  const [list, offer] = await Promise.all([getTaps(), getOffer()]);
+  const canOrder = list.some((t) => t.deliver || t.takeaway);
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "On tap", path: "/on-tap" }])} />
@@ -28,7 +29,8 @@ export default async function Page() {
         </section>
         <section className="cream pg-sec" style={{ background: "var(--cream)" }}>
           <div className="wrap pg-wrap">
-            <p className="lede">From our tap guide of 27 November 2026. Taps change, so ask in the shop for what is on today. Please ask a member of the team about allergens before you order.</p>
+            <p className="lede">Taps change, so this is what is pouring now. Please ask a member of the team about allergens before you order.</p>
+            {canOrder && <p><a className="btn" href="/order-food#drinks">{offer.on ? "Order a bottle to collect or have it delivered" : "Order a bottle to collect"}</a></p>}
             <ul className="ot-list">
               {list.map((t) => (
                 <li key={t.name} className="ot-item">
@@ -45,6 +47,7 @@ export default async function Page() {
                     {t.style && <span>{t.style}</span>}
                   </p>
                   <p className="ot-desc">{t.desc}</p>
+                  {(t.takeaway || (offer.on && t.deliver)) && <p className="note-s">{[t.takeaway ? "Takeaway bottle" : "", offer.on && t.deliver ? "Delivery" : ""].filter(Boolean).join(" · ")}</p>}
                 </li>
               ))}
             </ul>

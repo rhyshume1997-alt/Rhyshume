@@ -18,8 +18,8 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
   const shown = useMemo(
     () => {
       const list = active === "All" ? cards : cards.filter((c) => c.styles.some((s) => s.toLowerCase() === active.toLowerCase()));
-      // sold out drinks sit after the ones you can buy (the sort keeps everything else in its order)
-      return [...list.filter((c) => c.available), ...list.filter((c) => !c.available)];
+      const rank = (c: Card) => (c.available ? 0 : c.shopState === "soon" ? 1 : 2);
+      return [...list].sort((a, b) => rank(a) - rank(b));
     },
     [cards, active],
   );
@@ -76,9 +76,9 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
                 </div>
               </div>
               <div className="pg-buy">
-                <span className="pg-price">£{c.price.toFixed(2)}{!c.available && <span className="pg-soldout">Sold out</span>}{c.low !== null && <span className="pg-low">Only {c.low} left</span>}</span>
-                {!c.available ? (
-                  <button type="button" className="pg-btn solid" disabled>Sold out</button>
+                <span className="pg-price">£{c.price.toFixed(2)}{c.shopState === "soon" ? <span className="pg-soldout">Coming soon</span> : !c.available ? <span className="pg-soldout">Sold out</span> : null}{c.low !== null && <span className="pg-low">Only {c.low} left</span>}</span>
+                {c.shopState === "soon" || !c.available ? (
+                  <button type="button" className="pg-btn solid" disabled>{c.shopState === "soon" ? "Coming soon" : "Sold out"}</button>
                 ) : (
                   <span className="pg-btns">
                     <AddToBasket handle={c.handle} name={c.name} stock={c.stock} sizes={c.sizes} />

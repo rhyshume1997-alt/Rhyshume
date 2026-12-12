@@ -367,6 +367,9 @@ dialog::backdrop { background: rgba(15, 7, 4, .75); backdrop-filter: blur(3px); 
 .own-check input { margin-top: .1rem; }
 .own-ticks { display: grid; gap: .8rem; border: 2px solid var(--line, #d9ccb0); border-radius: 1rem; padding: 1rem 1.2rem 1.2rem; margin: .4rem 0 0; min-width: 0; }
 .own-ticks legend { font-weight: 700; padding: 0 .5rem; }
+.own-state { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .35rem 0 .2rem; }
+.own-state button { margin: 0; }
+.own-state .own-err, .own-state [role="status"] { flex-basis: 100%; margin: 0; }
 .own-actions { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin-top: .4rem; }
 .own-actions button { margin-top: 0; }
 .own-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 1rem 1.2rem; align-items: stretch; }
@@ -410,6 +413,45 @@ dialog::backdrop { background: rgba(15, 7, 4, .75); backdrop-filter: blur(3px); 
 .own-jump ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem .6rem; }
 .own-jump a { display: inline-block; padding: .45rem .9rem; border: 2px solid var(--brass); border-radius: 99px; text-decoration: none; color: var(--ink); font-weight: 600; min-height: 2.4rem; }
 .own-jump a:hover { background: #fbe9bd; }
+.own:has(.own-desk) { max-width: 76rem; }
+.own-desk { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); gap: 1.25rem 1.75rem; align-items: start; }
+.own-side { position: sticky; top: calc(var(--hdr) + .6rem); max-height: calc(100svh - var(--hdr) - 1.4rem); overflow: auto; background: #fffaf0; border: 2px solid var(--line, #d9ccb0); border-radius: 1rem; padding: .85rem .7rem; }
+.own-side p { margin: 0 .35rem .45rem; font-weight: 700; }
+.own-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.own-side button { display: block; width: 100%; text-align: left; font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 2px solid transparent; border-radius: .8rem; padding: .45rem .65rem; min-height: 2.6rem; cursor: pointer; }
+.own-side button:hover { background: #fbe9bd; }
+.own-side button[aria-current="page"] { background: #fbe9bd; border-color: var(--brass); }
+.own-side-pick { display: none; }
+.own-stage > .own-pane { display: none; }
+.own-stage[data-show="about-us"] > [data-own="about-us"],
+.own-stage[data-show="shop-sections"] > [data-own="shop-sections"],
+.own-stage[data-show="the-menu"] > [data-own="the-menu"],
+.own-stage[data-show="products"] > [data-own="products"],
+.own-stage[data-show="taps"] > [data-own="taps"],
+.own-stage[data-show="delivery"] > [data-own="delivery"],
+.own-stage[data-show="food-orders"] > [data-own="food-orders"],
+.own-stage[data-show="events"] > [data-own="events"],
+.own-stage[data-show="hours"] > [data-own="hours"],
+.own-stage[data-show="meal-deal"] > [data-own="meal-deal"],
+.own-stage[data-show="santa-lunch"] > [data-own="santa-lunch"],
+.own-stage[data-show="keezer"] > [data-own="keezer"],
+.own-stage[data-show="sponsors"] > [data-own="sponsors"],
+.own-stage[data-show="banner"] > [data-own="banner"],
+.own-stage[data-show="contact"] > [data-own="contact"],
+.own-stage[data-show="newsletter"] > [data-own="newsletter"],
+.own-stage[data-show="members"] > [data-own="members"],
+.own-stage[data-show="customers"] > [data-own="customers"],
+.own-stage[data-show="status"] > [data-own="status"],
+.own-stage[data-show="help"] > [data-own="help"],
+.own-stage[data-show="password"] > [data-own="password"] { display: block; }
+.own-pane > h2.h3, .own-pane > h2.h3.own-first { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (max-width: 860px) {
+  .own-desk { grid-template-columns: 1fr; }
+  .own-side { display: none; }
+  .own-side-pick { display: grid; gap: .35rem; position: sticky; top: calc(var(--hdr) + .35rem); z-index: 20; background: #fffaf0; border: 2px solid var(--line, #d9ccb0); border-radius: 1rem; padding: .7rem .9rem; margin-bottom: .4rem; }
+  .own-side-pick span { font-weight: 700; }
+  .own-side-pick select { font: inherit; min-height: 3rem; padding: .4rem .8rem; border: 2px solid var(--brass); border-radius: .8rem; background: #fffdf6; color: var(--ink); width: 100%; }
+}
 .mem-grid { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem; }
 .hcard.locked { opacity: .7; border-style: dashed; }
 /* ---- about on the home page, category tiles, the product grid ---- */

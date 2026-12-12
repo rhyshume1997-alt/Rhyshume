@@ -4,6 +4,7 @@ import { applySpecial, cleanHours, cleanSpecial, DEFAULT_HOURS, type DayHours, t
 import { londonDate } from "@/lib/london";
 import { DELIVERY_POSTCODES } from "@/lib/delivery-areas";
 import tapsJson from "@/data/taps.json";
+import { cleanAbout, cleanMenu, cleanOffer, cleanShelves, DEFAULT_ABOUT, DEFAULT_OFFER, defaultMenu, DEFAULT_SHELVES, type AboutCopy, type DeliveryOffer, type MenuContent, type Shelf } from "@/lib/site-content";
 
 /**
  * Things the owners change on the owners screen instead of asking a developer: keezer prices and the sponsors list.
@@ -16,18 +17,18 @@ import tapsJson from "@/data/taps.json";
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
 export type Social = { label: string; url: string };
 export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null; socials: Social[] };
-export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string };
+export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string; deliver: boolean; takeaway: boolean };
 /** A run of days the keezer cannot be hired (holiday, away). The note is private to the owners. */
 export type Blocked = { from: string; to: string; note: string };
 /** A delivery area with its own charge. The website shows the charge as a guide; the shop's checkout settings still decide what is actually charged. */
 export type Zone = { name: string; postcodes: string[]; price: number | null; freeOver: number | null };
-export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: { text: string; on: boolean } | null; blocked: Blocked[]; special: Special[]; zones: Zone[]; log: LogEntry[] };
+export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: { text: string; on: boolean } | null; blocked: Blocked[]; special: Special[]; zones: Zone[]; log: LogEntry[]; about: AboutCopy | null; menu: MenuContent | null; shelves: Shelf[] | null; offer: DeliveryOffer | null };
 export type LogEntry = { at: string; who: string; what: string };
 
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] }, taps: null, hours: null, delivery: null, banner: null, blocked: [], special: [], zones: [], log: [] });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] }, taps: null, hours: null, delivery: null, banner: null, blocked: [], special: [], zones: [], log: [], about: null, menu: null, shelves: null, offer: null });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
@@ -41,7 +42,7 @@ export function cleanTaps(raw: unknown): Tap[] | null {
     const name = text(t?.name, 80);
     if (!name) return [];
     const abv = typeof t.abv === "number" && Number.isFinite(t.abv) && t.abv >= 0 && t.abv <= 100 ? Math.round(t.abv * 10) / 10 : 0;
-    return [{ brewery: text(t.brewery, 80) ?? "", name, style: text(t.style, 80) ?? "", abv, p250: price(t.p250), p500: price(t.p500), p1000: price(t.p1000), desc: text(t.desc, 300) ?? "" }];
+    return [{ brewery: text(t.brewery, 80) ?? "", name, style: text(t.style, 80) ?? "", abv, p250: price(t.p250), p500: price(t.p500), p1000: price(t.p1000), desc: text(t.desc, 300) ?? "", deliver: t.deliver !== false, takeaway: t.takeaway !== false }];
   }).slice(0, 60);
 }
 
@@ -127,14 +128,31 @@ export async function getDeliveryPostcodes(): Promise<string[]> {
 /** The tap list: the owners' own list once they have saved one, otherwise the supplied tap guide. */
 export async function getTaps(): Promise<Tap[]> {
   const t = (await getSettings()).taps;
-  return t ?? (tapsJson as { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; desc: string }[]).map((x) => ({ ...x, p1000: null }));
+  return t ?? (tapsJson as { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; desc: string }[]).map((x) => ({ ...x, p1000: null, deliver: true, takeaway: true }));
+}
+
+/** About us wording. The original welcome until the owners save their own. */
+export async function getAbout(): Promise<AboutCopy> {
+  return (await getSettings()).about ?? DEFAULT_ABOUT;
+}
+/** The food menu, including the lunch deal. The printed menu until the owners save their own. */
+export async function getMenuContent(): Promise<MenuContent> {
+  return (await getSettings()).menu ?? defaultMenu();
+}
+/** Shop sections (deli, fridge, taps, takeaway, and any they add). The original four until they save their own. */
+export async function getShelves(): Promise<Shelf[]> {
+  return (await getSettings()).shelves ?? DEFAULT_SHELVES.map((s) => ({ ...s, categories: [...s.categories] }));
+}
+/** Whether delivery is offered, and the charge, minimum and hours shown to customers. */
+export async function getOffer(): Promise<DeliveryOffer> {
+  return (await getSettings()).offer ?? { ...DEFAULT_OFFER };
 }
 
 /** Accepts anything that came out of storage and returns only well-formed settings. */
 export function clean(raw: unknown): Settings {
   const d = defaults();
   if (!raw || typeof raw !== "object") return d;
-  const r = raw as { banner?: unknown; blocked?: unknown; special?: unknown; zones?: unknown; log?: unknown; hours?: unknown; delivery?: unknown; taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
+  const r = raw as { about?: unknown; menu?: unknown; shelves?: unknown; offer?: unknown; banner?: unknown; blocked?: unknown; special?: unknown; zones?: unknown; log?: unknown; hours?: unknown; delivery?: unknown; taps?: unknown; hire?: Partial<Record<keyof HirePrices, unknown>>; sponsors?: unknown; contact?: Partial<Record<keyof Contact, unknown>> };
   const c = r.contact || {};
   const mail = (v: unknown) => { const t = text(v, 120); return t && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(t) ? t : null; };
   const link = (v: unknown) => { const t = text(v, 200); return t && /^https:\/\//.test(t) ? t : null; };
@@ -148,7 +166,7 @@ export function clean(raw: unknown): Settings {
         return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined, logo: logo && /^\/api\/sponsor-logo\/[a-f0-9]{16}$/.test(logo) ? logo : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail), socials: cleanSocials(c.socials) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), blocked: cleanBlocked(r.blocked), special: cleanSpecial(r.special), zones: cleanZones(r.zones), log: cleanLog(r.log) };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail), socials: cleanSocials(c.socials) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), blocked: cleanBlocked(r.blocked), special: cleanSpecial(r.special), zones: cleanZones(r.zones), log: cleanLog(r.log), about: cleanAbout(r.about), menu: cleanMenu(r.menu), shelves: cleanShelves(r.shelves), offer: cleanOffer(r.offer) };
 }
 
 const TTL = 60_000;

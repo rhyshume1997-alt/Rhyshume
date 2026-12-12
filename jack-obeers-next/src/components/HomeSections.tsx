@@ -1,4 +1,4 @@
-import { LUNCH_DEAL } from "@/lib/menu";
+import { getMenuContent } from "@/lib/settings-store";
 import Image from "next/image";
 import { Mount } from "@/components/Photo";
 import { BgVideo } from "@/components/BgVideo";
@@ -19,7 +19,8 @@ const priceOf = (p: Product) => {
  * Until the shop has any there, the list is the six items the shop has confirmed. Nothing else is named.
  * "Goes with" shows beers whose profile suggests the item. Those pairings are suggestions until the shop confirms them.
  */
-export function DeliSection({ products }: { products: Product[] }) {
+export async function DeliSection({ products }: { products: Product[] }) {
+  const lunch = (await getMenuContent()).lunch;
   const deli = products.filter((p) => p.category === "deli");
   const goesWith = (name: string) =>
     products
@@ -43,7 +44,7 @@ export function DeliSection({ products }: { products: Product[] }) {
         <div className="deli-extra">
           <p className="lede">There's a small sit-in area next to the shop, so you can have your lunch and a drink here or take it away. The menu's the same either way.</p>
           <ul className="deli-offers">
-            <li>{LUNCH_DEAL.price} lunch deal, every day: {LUNCH_DEAL.what}.</li>
+            {lunch.on && <li>{lunch.price} lunch deal, every day: {lunch.what}.</li>}
             <li>Our Jarvis Pickle pies are £6.95 hot and £5.95 cold.</li>
             <li>We stock gin from Isle of Cumbrae Distillery, in the shop.</li>
           </ul>

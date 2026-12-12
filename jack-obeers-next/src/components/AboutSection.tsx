@@ -6,6 +6,7 @@ import { Hours } from "@/components/Hours";
 import { PhotoStrip } from "@/components/PhotoStrip";
 import { MEDIA } from "@/lib/media";
 import { MICHAEL_AND_TANYA } from "@/lib/photos";
+import { DEFAULT_ABOUT, type AboutCopy } from "@/lib/site-content";
 
 /**
  * About us, at the top of the home page. The words are Michael's welcome, from his transcript, as he said it.
@@ -13,7 +14,7 @@ import { MICHAEL_AND_TANYA } from "@/lib/photos";
  * them and must be checked with Michael before this goes live.
  * His welcome video goes in MEDIA.michael when the file arrives. The transcript below is its text version.
  */
-export function AboutSection({ standalone = false }: { standalone?: boolean } = {}) {
+export function AboutSection({ standalone = false, copy = DEFAULT_ABOUT }: { standalone?: boolean; copy?: AboutCopy } = {}) {
   return (
     <section className="about-home" id="about" aria-labelledby="ah-h">
       <div className="wrap">
@@ -32,14 +33,9 @@ export function AboutSection({ standalone = false }: { standalone?: boolean } = 
         </div>
         <div className="about-home-grid">
           <div className="about-copy">
-            <p className="lede">Hello, welcome to Jack O&rsquo;Beers. My name&rsquo;s Michael Blakely, and my wife and I run Jack O&rsquo;Beers.</p>
-            <p>We have 23 taps on the wall, with our custom transfer system to ensure keg-fresh beer and cider. And wine can be transferred into a 500ml bottle for you to take home and enjoy in the comfort of your own home, or at a friend&rsquo;s, or wherever you want to enjoy it.</p>
-            <p>In the fridge we focus on the best of British produce, as we do on the wall for the best of British beers.</p>
-            <p>At Jack O&rsquo;Beers, we&rsquo;re focused on ensuring that we can bring you the best quality at the best affordable prices.</p>
-            <p>We have many events that are running throughout the year, and we also offer a sit-in experience to try some of our beautiful soups and dumplings, or our wonderful pies that we have from Jarvis Pickle. They truly are amazing. It&rsquo;s matched in with our charcuterie from Hammond, and also our fish charcuterie that we do from Belhaven.</p>
-            <p>We look forward to seeing you at Jack O&rsquo;Beers soon.</p>
-            <h3 className="h3">Why we&rsquo;re here</h3>
-            <p>We opened Jack O&rsquo;Beers because we wanted good beer and good food in the same place, and we couldn&rsquo;t find that, especially around Glasgow. So we thought: we know good food and we know good beer, so why not turn it into a place that sells both? That&rsquo;s what we&rsquo;ve done, and that&rsquo;s why we&rsquo;re here. We built it and made it ourselves.</p>
+            <p className="lede">{copy.lede}</p>
+            {copy.paragraphs.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+            {copy.why && <><h3 className="h3">{copy.whyTitle}</h3><p>{copy.why}</p></>}
           </div>
           <div className="about-side">
             <Hours />

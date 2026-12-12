@@ -23,6 +23,8 @@ import { getWeeklyUpdates } from "@/lib/weekly";
 import { getPublicEvents } from "@/lib/events-store";
 import { addDays, londonDate } from "@/lib/london";
 import { XmasDecor, XmasKicker } from "@/components/XmasDecor";
+import { getAbout, getOffer } from "@/lib/settings-store";
+import { pounds } from "@/lib/site-content";
 
 export const metadata = pageMeta({
   title: "Craft beer shop in Milngavie | Jack O’Beers and Deli",
@@ -39,7 +41,7 @@ export default async function Page() {
   // (Behind the Counter) is a real h1 and the others are paragraphs that the look script promotes when they are the one in use (lib/look-script.ts).
   const Hero1 = preview ? "p" : "h1";
   // The two permanent sections (all year, not tied to Christmas). Dates are judged in the browser in London time, see HomeLive.tsx.
-  const [weekly, ev] = await Promise.all([getWeeklyUpdates(), getPublicEvents()]);
+  const [weekly, ev, about, offer] = await Promise.all([getWeeklyUpdates(), getPublicEvents(), getAbout(), getOffer()]);
   const serverToday = londonDate();
   const homeEvents: HomeEvent[] = ev.events
     .filter((e): e is typeof e & { date: string } => !e.sample && !!e.date && e.date >= addDays(serverToday, -1))
@@ -56,7 +58,7 @@ export default async function Page() {
   const DELI = <DeliSection products={catalogue.all} />;
   const HAMP = <HampersSection products={catalogue.all} checkoutOn={checkoutOn()} />;
   const SERV = (
-    <section className="services" id="services" aria-labelledby="s-h"><div className="wrap"><p className="mono">Getting your order</p><h2 className="h2" id="s-h">Collect it, or we'll deliver it.</h2><div className="svc"><details><summary><span className="no">01</span><span className="nm">Click &amp; collect</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Order online and pick it up from the shop at 13 Station Road, Wednesday to Monday, 11am to 7pm. The shop is closed on Tuesday.</p><p>Photo ID may be asked for when you collect alcohol.</p></div></details><details><summary><span className="no">02</span><span className="nm">Local delivery</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>We deliver locally to Milngavie, Baljaffray and Strathblane.</p><p>Delivery runs Wednesday to Monday, 2pm to 9pm, with last orders at 7pm, and costs £3.50. The minimum order is &pound;35.</p></div></details><details><summary><span className="no">03</span><span className="nm">Meal deal</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>A pie, charcuterie and any 3 drinks for &pound;35 each. We seat up to 8 inside, in two hour windows.</p><p><a href="/meal-deal">Book a table</a></p></div></details><details><summary><span className="no">04</span><span className="nm">Members</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Members have their own area, and there is a beer club if you want to join. <a href="/draught-club">See the Draught Club</a> or <a href="/members">go to the members&rsquo; area</a>.</p></div></details></div></div></section>
+    <section className="services" id="services" aria-labelledby="s-h"><div className="wrap"><p className="mono">Getting your order</p><h2 className="h2" id="s-h">Collect it, or we'll deliver it.</h2><div className="svc"><details><summary><span className="no">01</span><span className="nm">Click &amp; collect</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Order online and pick it up from the shop at 13 Station Road, Wednesday to Monday, 11am to 7pm. The shop is closed on Tuesday.</p><p>Photo ID may be asked for when you collect alcohol.</p></div></details><details><summary><span className="no">02</span><span className="nm">Local delivery</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body">{offer.on ? <><p>{offer.note}</p><p>Delivery runs Wednesday to Monday, {offer.window}, with last orders at {offer.lastOrder}{offer.fee === null ? "" : `, and costs ${pounds(offer.fee)}`}.{offer.minimum ? ` The minimum order is ${pounds(offer.minimum)}.` : ""} <a href="/order-food">Order for delivery</a></p></> : <p>Delivery is paused just now. You can still order and collect from the shop.</p>}</div></details><details><summary><span className="no">03</span><span className="nm">Meal deal</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>A pie, charcuterie and any 3 drinks for &pound;35 each. We seat up to 8 inside, in two hour windows.</p><p><a href="/meal-deal">Book a table</a></p></div></details><details><summary><span className="no">04</span><span className="nm">Members</span><span className="ar" aria-hidden="true">&rarr;</span></summary><div className="body"><p>Members have their own area, and there is a beer club if you want to join. <a href="/draught-club">See the Draught Club</a> or <a href="/members">go to the members&rsquo; area</a>.</p></div></details></div></div></section>
   );
   return (
     <>
@@ -74,7 +76,7 @@ export default async function Page() {
           {BEST}
           {EVENTS}
           <GoogleReviews />
-          <AboutSection />
+          <AboutSection copy={about} />
           {TAPS}
           {DELI}
           {HAMP}
@@ -85,7 +87,7 @@ export default async function Page() {
           {STAGE}
           {WEEK}
           <GoogleReviews />
-          <AboutSection />
+          <AboutSection copy={about} />
           {TILES}
           {BEST}
           {EVENTS}

@@ -16,11 +16,13 @@ import { SANTA, santaSlotLabel, santaTotal } from "@/lib/santa";
 import { slotLabel } from "@/lib/meal";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, TapsEmailForm, ContactForm, TapForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
+import { AboutForm, MenuEditor, OfferForm as DeliveryOfferForm, ProductStateButtons, ShelvesForm } from "./content-forms";
+import { OwnersDesk } from "./owners-desk";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
 import { mailRoute } from "@/lib/notify";
-import { getBlocked, getContact, getDeliveryPostcodes, getSpecial, getTaps, getWeeklyHours, getZones } from "@/lib/settings-store";
+import { getAbout, getBlocked, getContact, getDeliveryPostcodes, getMenuContent, getOffer, getShelves, getSpecial, getTaps, getWeeklyHours, getZones } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
-import { listProducts, priceEditorReady, PRODUCT_TYPES } from "@/lib/product-prices";
+import { listProducts, priceEditorReady, PRODUCT_TYPES, shelfTagOf, shopStateOf } from "@/lib/product-prices";
 import { audienceOf } from "@/lib/offers";
 import { customerReport, type Bucket, type CustomerReport } from "@/lib/customer-report";
 
@@ -73,6 +75,10 @@ export default async function Page() {
     { name: "Online checkout", ok: process.env.CHECKOUT_ENABLED === "true", note: process.env.CHECKOUT_ENABLED === "true" ? "On, customers can pay online" : "Off, customers pop in or call" },
   ];
   const tapList = await getTaps().catch(() => []);
+  const aboutCopy = owner && !mustChange ? await getAbout().catch(() => null) : null;
+  const menuCopy = owner && !mustChange ? await getMenuContent().catch(() => null) : null;
+  const shelfList = owner && !mustChange ? await getShelves().catch(() => []) : [];
+  const deliveryOffer = owner && !mustChange ? await getOffer().catch(() => null) : null;
   let subs: Subscriber[] = [];
   let members: MemberRow[] = [];
   let membersError = false;
@@ -123,16 +129,27 @@ export default async function Page() {
                 {backend === "mock" && (
                   <p className="own-warn"><b>Practice mode.</b> Events added here are not in Shopify and disappear when the site restarts. They do show on the Events page so you can see how it looks.</p>
                 )}
-                <nav className="own-jump" aria-label="Jump to a section">
-                  <p><b>Jump to</b></p>
-                  <ul>
-                    <li><a href="#add-an-event">Events</a></li><li><a href="#food-orders">Food orders</a></li><li><a href="#meal-deal">Meal deal</a></li><li><a href="#santa-lunch">Santa lunch</a></li><li><a href="#keezer-hire">Keezer hire</a></li><li><a href="#add-a-product">Products</a></li><li><a href="#sponsors">Sponsors</a></li>
-                    <li><a href="#message-across-the-top-of-the-site">Top banner</a></li><li><a href="#contact-details-and-links">Contact and links</a></li><li><a href="#opening-hours">Opening hours</a></li><li><a href="#delivery-areas">Delivery</a></li><li><a href="#what-is-on-tap">On tap</a></li>
-                    <li><a href="#newsletter">Newsletter</a></li><li><a href="#draught-club-members">Members</a></li><li><a href="#member-offers">Offers</a></li><li><a href="#where-your-customers-live">Customers</a></li>
-                    <li><a href="#ask-rhys-for-a-change">Ask Rhys</a></li><li><a href="#what-has-been-changed">Changes made</a></li><li><a href="#change-my-password">Password</a></li>
-                  </ul>
-                </nav>
-                <h2 className="h3 own-first" id="add-an-event">Add an event</h2>
+                <p className="lede">Pick a section from the menu. What you change is on the website straight away.</p>
+                <OwnersDesk>
+                {aboutCopy && menuCopy && deliveryOffer && (<>
+                <div className="own-pane" data-own="about-us">
+                <h2 className="h3 own-first" id="about-us">About us</h2>
+                <p className="note-s">This is the welcome on the home page and the About page. Write it in your own words.</p>
+                <AboutForm about={aboutCopy} />
+                </div>
+                <div className="own-pane" data-own="shop-sections">
+                <h2 className="h3" id="shop-sections">Shop sections</h2>
+                <p className="note-s">Deli, fridge, taps and takeaway are separate. Add another whenever you need one, for gin or anything else. Hide a section to take it off the website without deleting it. Tick delivery where customers can have it sent.</p>
+                <ShelvesForm shelves={shelfList} />
+                </div>
+                <div className="own-pane" data-own="the-menu">
+                <h2 className="h3" id="the-menu">The menu</h2>
+                <p className="note-s">Dishes, prices and the lunch deal. Tick “customers can order this” for anything that should be on the order form. Leave wine and warmers unticked. Press Save menu when you are done.</p>
+                <MenuEditor key={menuCopy.sections.map((s) => s.id + s.lines.length + s.title).join("|")} menu={menuCopy} shelves={shelfList} />
+                </div>
+                </>)}
+                <div className="own-pane" data-own="events">
+                <h2 className="h3" id="add-an-event">Add an event</h2>
                 <EventForm siteKey={turnstileSiteKey()} />
                 <h2 className="h3" id="events-now">Events now</h2>
                 {events.length === 0 ? (
@@ -162,12 +179,14 @@ export default async function Page() {
                     ))}
                   </ul>
                 )}
+                </div>
+                <div className="own-pane" data-own="food-orders">
                 <h2 className="h3" id="food-orders">Food orders</h2>
                 {foods.length === 0 ? <p className="note-s">No food orders coming up.</p> : (
                   <ul className="own-list">
                     {foods.map((f) => (
                       <li key={f.id}>
-                        <b>{prettyDate(f.date)}, {clock(f.time)}</b>, {f.mode === "sit-in" ? "SIT IN" : "COLLECT"}, {f.total}, {f.pay === "online" ? (f.paid ? "PAID ONLINE" : "ONLINE PAYMENT NOT YET MADE") : "PAYS ON ARRIVAL"}<br />
+                        <b>{prettyDate(f.date)}, {clock(f.time)}</b>, {f.mode === "sit-in" ? "SIT IN" : f.mode === "deliver" ? "DELIVERY" : "COLLECT"}, {f.total}, {f.pay === "online" ? (f.paid ? "PAID ONLINE" : "ONLINE PAYMENT NOT YET MADE") : "PAYS ON ARRIVAL"}{f.mode === "deliver" && f.address ? <><br />{f.address}{f.postcode ? `, ${f.postcode}` : ""}</> : null}<br />
                         {f.items}<br />
                         {f.name}, {f.email}, {f.phone}{f.notes ? <><br />Notes: {f.notes}</> : null}
                         {f.email ? (f.tags.includes("ready") ? <><br /><span className="note-s">Customer told it is ready.</span></> : (
@@ -177,6 +196,8 @@ export default async function Page() {
                     ))}
                   </ul>
                 )}
+                </div>
+                <div className="own-pane" data-own="meal-deal">
                 <h2 className="h3" id="meal-deal">Meal deal tables</h2>
                 {meals.length === 0 ? <p className="note-s">No meal deal tables booked yet.</p> : (
                   <ul className="own-list">
@@ -196,6 +217,8 @@ export default async function Page() {
                     ))}
                   </ul>
                 )}
+                </div>
+                <div className="own-pane" data-own="santa-lunch">
                 <h2 className="h3" id="santa-lunch">Santa lunch bookings</h2>
                 {santa.length === 0 ? <p className="note-s">No Santa lunch requests yet.</p> : (
                   <ul className="own-list">
@@ -216,6 +239,8 @@ export default async function Page() {
                     ))}
                   </ul>
                 )}
+                </div>
+                <div className="own-pane" data-own="keezer">
                 <h2 className="h3" id="keezer-hire">Keezer hire</h2>
                 {hireBackend() === "mock" && <p className="own-warn"><b>Practice mode.</b> Hire requests are kept in memory only and disappear when the site restarts. Nobody is told about a new request, so check here.</p>}
                 {!notifyReady() && <p className="own-warn"><b>Email alerts are off.</b> Nobody is emailed when a request comes in, so check this page.</p>}
@@ -307,6 +332,8 @@ export default async function Page() {
                     })}
                   </ul>
                 )}
+                </div>
+                <div className="own-pane" data-own="sponsors">
                 <h2 className="h3" id="sponsors">Sponsors</h2>
                 <p className="note-s">These show on the Sponsors page and the About page. Open one to change its wording, website or logo. Only add a logo once the sponsor has said yes.</p>
                 <ul className="own-list own-cards">
@@ -321,18 +348,26 @@ export default async function Page() {
                 </ul>
                 <h3 className="h3" style={{ marginTop: "1.5rem" }}>Add a sponsor</h3>
                 <SponsorForm />
+                </div>
+                <div className="own-pane" data-own="status">
                 <h2 className="h3" id="is-everything-working">Is everything working?</h2>
                 <ul className="own-list">
                   {lights.map((l) => (<li key={l.name}><div><b>{l.ok ? "OK" : "Needs attention"}: {l.name}</b><small>{l.note}</small></div></li>))}
                 </ul>
+                </div>
+                <div className="own-pane" data-own="banner">
                 <h2 className="h3" id="message-across-the-top-of-the-site">Message across the top of the site</h2>
                 <BannerForm banner={banner} />
+                </div>
+                <div className="own-pane" data-own="contact">
                 {contact && (<>
                 <h2 className="h3" id="contact-details-and-links">Contact details and links</h2>
                 <p className="note-s">Change the email, phone and social links shown on the website, and where the alerts go. Leave a box empty to use the original.</p>
                 <ContactForm values={{ email: contact.email, phone: contact.phone, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "", socials: contact.socials }} />
                 <ResetButton section="contact" />
                 </>)}
+                </div>
+                <div className="own-pane" data-own="hours">
                 <h2 className="h3" id="opening-hours">Opening hours</h2>
                 <p className="note-s">These show on the website and decide the &ldquo;Open now&rdquo; badge. Tick Closed for a day the shop is shut. Change them for Christmas or bank holidays, then change them back.</p>
                 <HoursForm hours={hoursList} />
@@ -353,12 +388,21 @@ export default async function Page() {
                   </ul>
                 )}
                 <SpecialForm />
+                </div>
+                <div className="own-pane" data-own="delivery">
                 <h2 className="h3" id="delivery-areas">Delivery areas</h2>
                 <p className="note-s">Customers can type their postcode in the basket to see if you deliver. Write G62 for a whole area, G62 8 for part of it, or a full postcode. This is a guide: Shopify&rsquo;s own delivery settings decide what checkout accepts, so keep them matching.</p>
                 <ZonesForm zones={zoneList} fallback={deliveryList} />
                 <ResetButton section="delivery" />
+                {deliveryOffer && (<>
+                <h3 className="h4">Delivery on or off</h3>
+                <p className="note-s">This is the delivery customers see, including tap beer and food. Switch it off to pause delivery. Collection stays on. The charge here is what the order form adds. Shopify still decides the charge on a normal basket checkout, so keep the two matching.</p>
+                <DeliveryOfferForm offer={deliveryOffer} />
+                </>)}
+                </div>
+                <div className="own-pane" data-own="taps">
                 <h2 className="h3" id="what-is-on-tap">What is on tap</h2>
-                <p className="note-s">This is the list on the On tap page. Change a name, price or description and press Save. Leave a price empty to hide it. Open a tap to change it. Use Delete for a keg that has finished.</p>
+                <p className="note-s">This is the list on the On tap page, and the beers customers can order to collect or have delivered. Tick those boxes on each tap. Leave a price empty to hide that size. Use Delete for a keg that has finished.</p>
                 <ul className="own-list own-cards">
                   {tapList.map((t, i) => (
                     <li key={`${i}-${t.name}`}>
@@ -374,6 +418,8 @@ export default async function Page() {
                   <TapForm />
                 </details>
                 <ResetButton section="taps" />
+                </div>
+                <div className="own-pane" data-own="newsletter">
                 <h2 className="h3" id="newsletter">Newsletter</h2>
                 {!newsletterLive() ? <p className="note-s">The newsletter works once the shop is connected.</p> : (
                   <>
@@ -384,6 +430,8 @@ export default async function Page() {
                     {subs.length > 0 && (<details><summary>Who is signed up</summary><ul className="own-list">{subs.map((s) => (<li key={s.id}><div><small>{s.email}</small></div></li>))}</ul></details>)}
                   </>
                 )}
+                </div>
+                <div className="own-pane" data-own="members">
                 <h2 className="h3" id="draught-club-members">Draught Club members</h2>
                 {!membersLive() ? <p className="note-s">Members work once the shop is connected.</p> : membersError ? <p className="note-s">Could not load the members just now. Try again in a minute.</p> : (
                   <>
@@ -408,21 +456,24 @@ export default async function Page() {
                     <OfferForm />
                   </>
                 )}
+                </div>
+                <div className="own-pane" data-own="products">
                 <h2 className="h3" id="add-a-product">Add a product</h2>
                 {priceEditorReady() ? <ProductForm siteKey={turnstileSiteKey()} types={PRODUCT_TYPES} /> : <p className="note-s">Adding products works once the shop is connected.</p>}
                 <h2 className="h3" id="your-products">Your products</h2>
-                <p className="note-s">Open a product to change its name, kind, price, stock, description or photo, hide it from the shop, or delete it. Hide is the safe choice: it comes back with one press. Delete is for good.</p>
+                <p className="note-s">Use the buttons on each product. <b>Live</b> means customers can buy it. <b>Coming soon</b> stays on the website and cannot be bought yet. <b>Out of stock</b> stays on the website as sold out. <b>Not live</b> takes it off the website. The old stock count is put back when you press Live. Open a product to change its name, price, photo or which section it sits in.</p>
                 {priceError ? <p className="note-s">Could not load the products just now. Try again in a minute, or use Shopify.</p> : !productRows.length ? <p className="note-s">Your products appear here once the shop is connected.</p> : (
                   <ul className="own-list own-cards">
                     {productRows.map((r) => (
                       <li key={r.id}>
+                        <ProductStateButtons id={r.id} title={r.title} state={shopStateOf(r.status, r.tags, r.stock)} />
                         <details>
                           <summary>
                             {r.image && <img src={r.image} alt="" width={40} height={40} style={{ objectFit: "cover", borderRadius: ".4rem" }} />}
                             {" "}{r.title}
-                            <small> {r.variants.length === 1 ? `£${r.variants[0].price}` : `${r.variants.length} sizes`} · {r.type || "No type"}{r.status !== "ACTIVE" ? ` · ${r.status.toLowerCase() === "archived" ? "hidden" : r.status.toLowerCase()}` : ""}</small>
+                            <small> {r.variants.length === 1 ? `£${r.variants[0].price}` : `${r.variants.length} sizes`} · {r.type || "No type"} · {shopStateOf(r.status, r.tags, r.stock) === "live" ? "Live" : shopStateOf(r.status, r.tags, r.stock) === "soon" ? "Coming soon" : shopStateOf(r.status, r.tags, r.stock) === "out" ? "Out of stock" : "Not live"}</small>
                           </summary>
-                          <ProductEditForm product={r} types={PRODUCT_TYPES} />
+                          <ProductEditForm product={r} types={PRODUCT_TYPES} shelves={shelfList} shelf={shelfTagOf(r.tags)} />
                           {r.variants.length > 1 && (
                             <div className="own-sizes">
                               <b>Prices for each size</b>
@@ -434,7 +485,9 @@ export default async function Page() {
                     ))}
                   </ul>
                 )}
-                <p className="note-s">Prices, names, descriptions, photos and stock are saved straight to Shopify. Orders and delivery settings are done in Shopify itself.</p>
+                <p className="note-s">Prices, names, photos and stock are saved straight to the shop. A change can take about 5 minutes to show. The delivery charge on a normal basket is still set in Shopify, so keep it the same as the delivery charge on this page.</p>
+                </div>
+                <div className="own-pane" data-own="customers">
                 <h2 className="h3" id="where-your-customers-live">Where your customers live</h2>
                 {reportError ? <p className="note-s">Could not load the customer report just now. Try again in a few minutes.</p> : report ? (
                   <>
@@ -449,6 +502,8 @@ export default async function Page() {
                     <p className="note-s">Counts only. No names, emails or street addresses are shown here.</p>
                   </>
                 ) : <p className="note-s">The customer report appears once the shop is connected.</p>}
+                </div>
+                <div className="own-pane" data-own="help">
                 <h2 className="h3" id="ask-rhys-for-a-change">Ask Rhys for a change</h2>
                 <p className="note-s">Want something changed that you cannot do here, like new wording, a new page or a fix? Write it here and it goes to Rhys by email.</p>
                 <AskRhysForm siteKey={turnstileSiteKey()} />
@@ -460,12 +515,16 @@ export default async function Page() {
                 )}
                 <h2 className="h3" id="where-to-change-things">Where to change things</h2>
                 <ul className="own-help">
-                  <li><b>On this page:</b> products (add, edit, hide, delete), events, keezer hire, sponsors and their logos, member offers, members, the newsletter, opening hours, delivery areas, what is on tap, the banner, contact details and social links, your password.</li>
-                  <li><b>In your Shopify admin:</b> orders, refunds, delivery settings, discounts, and fancy product formatting. <a href="https://admin.shopify.com/store/jack-o-beers/products" target="_blank" rel="noopener noreferrer">Open Shopify products<span className="vh"> (opens in a new tab)</span></a></li>
-                  <li><b>Changes to wording, layout or new pages:</b> ask Rhys.</li>
+                  <li><b>On this page:</b> whether each product is live, coming soon, out of stock or hidden, which section it sits in, the deli, fridge, taps and takeaway sections, the menu, about us, delivery, events, keezer hire, sponsors, members, the newsletter, opening hours, what is on tap, the banner, contact details and your password.</li>
+                  <li><b>In your Shopify admin:</b> orders, refunds and discounts. <a href="https://admin.shopify.com/store/jack-o-beers/products" target="_blank" rel="noopener noreferrer">Open Shopify<span className="vh"> (opens in a new tab)</span></a></li>
+                  <li><b>A brand new kind of page, or a change to the layout:</b> ask Rhys.</li>
                 </ul>
+                </div>
+                <div className="own-pane" data-own="password">
                 <h2 className="h3" id="change-my-password">Change my password</h2>
                 <PasswordForm />
+                </div>
+                </OwnersDesk>
                 </>
                 )}
               </>

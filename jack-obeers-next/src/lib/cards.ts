@@ -24,6 +24,7 @@ export type Card = {
   stock: number | null;
   /** The online sizes (500ml, 1 litre) Shopify offers for this product. Empty for every product today. */
   sizes: ReturnType<typeof sizesOf>;
+  shopState: "live" | "soon" | "out";
 };
 
 /** "Only N left" shows only when Shopify says so: at least 1 and at most 5. Nothing is ever invented. */
@@ -77,6 +78,7 @@ export function toCard(p: Product): Card {
     low: sizeManaged(p.variants) ? null : lowStock(v),
     stock: stockOf(p),
     sizes: sizesOf(p.variants),
+    shopState: p.shopState || (isAvailable(p.variants) ? "live" : "out"),
   };
 }
 

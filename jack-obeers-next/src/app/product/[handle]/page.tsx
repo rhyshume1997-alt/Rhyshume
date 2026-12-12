@@ -62,7 +62,7 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
                 {p.abvNum !== null && <span>{p.abvNum}% ABV</span>}
                 {p.style && <span>{p.style}</span>}
               </p>
-              <p className="prod-price">£{price.toFixed(2)} <small>{available ? (stockOf(p) !== null && (stockOf(p) as number) >= 1 ? "In stock" : "Available") : "Sold out"}</small>{low !== null && <span className="pg-low">Only {low} left</span>}</p>
+              <p className="prod-price">£{price.toFixed(2)} <small>{p.shopState === "soon" ? "Coming soon" : available ? (stockOf(p) !== null && (stockOf(p) as number) >= 1 ? "In stock" : "Available") : "Sold out"}</small>{low !== null && <span className="pg-low">Only {low} left</span>}</p>
               {p.blurb && <div className="lede"><Description text={p.blurb} /></div>}
               {p.profile && (
                 <ul className="pg-flav" aria-label="Flavours">
@@ -71,13 +71,13 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
               )}
               {pairs.length > 0 && <p className="pg-goes"><b>Suggested with</b> {pairs.join(", ")}</p>}
               <div className="pg-btns prod-btns">
-                {available ? (
+                {p.shopState !== "soon" && available ? (
                   <>
                     <AddToBasket handle={p.handle} name={p.name} stock={stockOf(p)} sizes={sizesOf(p.variants)} />
                     {checkoutOn() && buyNow ? <button type="button" className="pg-btn solid" data-buy={p.handle}>Buy now</button> : null}
                   </>
                 ) : (
-                  <button type="button" className="pg-btn solid" disabled>Sold out</button>
+                  <button type="button" className="pg-btn solid" disabled>{p.shopState === "soon" ? "Coming soon" : "Sold out"}</button>
                 )}
               </div>
                             <p className="note-s">18+ only, please drink responsibly.</p>
@@ -88,7 +88,7 @@ export default async function Page({ params }: { params: Promise<{ handle: strin
         {alts.length > 0 && (
           <section className="cream" style={{ background: "var(--cream)", paddingBottom: "3rem" }}>
             <div className="wrap">
-              <h2 className="h3">Sold out? Try one of these instead</h2>
+              <h2 className="h3">{p.shopState === "soon" ? "Not on sale yet. Try one of these instead" : "Sold out? Try one of these instead"}</h2>
               <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))" }}>
                 {alts.map((a) => (
                   <li key={a.handle}>

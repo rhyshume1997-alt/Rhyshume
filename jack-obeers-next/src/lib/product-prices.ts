@@ -143,13 +143,33 @@ export async function setProductActive(productId: string, active: boolean): Prom
 
 /* ---------- editing and deleting products ---------- */
 
+export type ShopState = "live" | "soon" | "out" | "off";
+
 export type ProductRow = {
   id: string; title: string; type: string; status: string; description: string;
-  stock: number | null; image: string | null;
+  stock: number | null; image: string | null; tags: string[];
   variants: { id: string; title: string; price: string }[];
 };
 
-type RawProduct = { id: string; title: string; productType: string; status: string; description: string; tracksInventory?: boolean; totalInventory?: number; featuredMedia?: { preview: { image: { url: string } | null } | null } | null; variants: { nodes: { id: string; title: string; price: string }[] } };
+const SOON = "jo:soon";
+const OUT = "jo:out";
+const HELD_KEY = "held_stock";
+
+/** What the four shop buttons mean, from the product's status, tags and stock count. */
+export function shopStateOf(status: string, tags: string[], stock: number | null): ShopState {
+  if (status !== "ACTIVE") return "off";
+  const t = tags.map((x) => x.toLowerCase());
+  if (t.includes(SOON) || t.includes("coming-soon")) return "soon";
+  if (t.includes(OUT) || stock === 0) return "out";
+  return "live";
+}
+
+export function shelfTagOf(tags: string[]): string {
+  const t = tags.find((x) => x.toLowerCase().startsWith("jo:shelf:"));
+  return t ? t.slice("jo:shelf:".length).toLowerCase() : "";
+}
+
+type RawProduct = { id: string; title: string; productType: string; status: string; description: string; tags?: string[]; tracksInventory?: boolean; totalInventory?: number; featuredMedia?: { preview: { image: { url: string } | null } | null } | null; variants: { nodes: { id: string; title: string; price: string }[] } };
 
 async function fetchProducts(rich: boolean): Promise<ProductRow[]> {
   const out: ProductRow[] = [];
@@ -157,10 +177,10 @@ async function fetchProducts(rich: boolean): Promise<ProductRow[]> {
   const extra = rich ? "tracksInventory totalInventory featuredMedia { preview { image { url(transform: { maxWidth: 120, maxHeight: 120 }) } } }" : "";
   for (let page = 0; page < 5; page++) {
     const d: { products: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: RawProduct[] } } =
-      await admin(`query($after: String) { products(first: 50, after: $after, sortKey: TITLE) { pageInfo { hasNextPage endCursor } nodes { id title productType status description ${extra} variants(first: 20) { nodes { id title price } } } } }`, { after });
+      await admin(`query($after: String) { products(first: 50, after: $after, sortKey: TITLE) { pageInfo { hasNextPage endCursor } nodes { id title productType status description tags ${extra} variants(first: 20) { nodes { id title price } } } } }`, { after });
     for (const p of d.products.nodes) {
       out.push({
-        id: p.id, title: p.title, type: p.productType, status: p.status, description: (p.description || "").slice(0, 1500),
+        id: p.id, title: p.title, type: p.productType, status: p.status, description: (p.description || "").slice(0, 1500), tags: p.tags || [],
         stock: p.tracksInventory && p.variants.nodes.length === 1 && typeof p.totalInventory === "number" ? p.totalInventory : null,
         image: p.featuredMedia?.preview?.image?.url ?? null,
         variants: p.variants.nodes.map((v) => ({ id: v.id, title: v.title === "Default Title" ? "" : v.title, price: v.price })),
@@ -177,7 +197,7 @@ export async function listProducts(): Promise<ProductRow[]> {
   try { return await fetchProducts(true); } catch (e) { console.error("rich product list failed, trying the plain one", e); return fetchProducts(false); }
 }
 
-export type ProductEdit = { id: string; title: string; type: string; description: string | null; variantId: string | null; price: string | null; stock: number | null; image: File | null };
+export type ProductEdit = { id: string; title: string; type: string; description: string | null; variantId: string | null; price: string | null; stock: number | null; image: File | null; shelf?: string };
 
 /** Saves the name, kind, description, price (single size products), stock and a replacement photo. Description is only sent when it changed so Shopify's own formatting is not flattened. */
 export async function updateShopProduct(p: ProductEdit): Promise<void> {
@@ -185,6 +205,12 @@ export async function updateShopProduct(p: ProductEdit): Promise<void> {
   if (p.type && !(PRODUCT_TYPES as readonly string[]).includes(p.type) && p.type !== "__keep") throw new Error("bad type");
   const product: Record<string, unknown> = { id: p.id, title: p.title };
   if (p.type && p.type !== "__keep") product.productType = p.type;
+  if (p.shelf !== undefined) {
+    const cur = await admin<{ product: { tags: string[] } | null }>(`query($id: ID!) { product(id: $id) { tags } }`, { id: p.id });
+    const tags = (cur.product?.tags || []).filter((t) => !t.toLowerCase().startsWith("jo:shelf:"));
+    if (/^[a-z0-9-]{1,40}$/.test(p.shelf)) tags.push(`jo:shelf:${p.shelf}`);
+    product.tags = tags;
+  }
   if (p.description !== null) product.descriptionHtml = p.description ? `<p>${esc(p.description).replace(/\n+/g, "</p><p>")}</p>` : "";
   const d = await admin<{ productUpdate: { userErrors: { message: string }[] } }>(
     `mutation($product: ProductUpdateInput!) { productUpdate(product: $product) { userErrors { message } } }`,
@@ -215,4 +241,93 @@ export async function deleteShopProduct(productId: string): Promise<void> {
     { input: { id: productId } },
   );
   if (d.productDelete.userErrors.length || !d.productDelete.deletedProductId) throw new Error(d.productDelete.userErrors.map((x) => x.message).join("; ") || "not deleted");
+}
+
+type Held = Record<string, number | null>;
+
+function parseHeld(raw: string | null | undefined): Held | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Record<string, unknown>;
+    const out: Held = {};
+    for (const [k, n] of Object.entries(v || {})) {
+      if (!k.startsWith("gid://shopify/InventoryItem/")) continue;
+      if (n === null) out[k] = null;
+      else if (typeof n === "number" && n >= 0 && n <= 100000) out[k] = Math.floor(n);
+    }
+    return Object.keys(out).length ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeHeld(productId: string, held: Held | null): Promise<void> {
+  if (!held) {
+    const d = await admin<{ metafieldsDelete: { userErrors: { message: string }[] } }>(
+      `mutation($m: [MetafieldIdentifierInput!]!) { metafieldsDelete(metafields: $m) { userErrors { message } } }`,
+      { m: [{ ownerId: productId, namespace: "$app:jackobeers", key: HELD_KEY }] },
+    );
+    if (d.metafieldsDelete.userErrors.length) throw new Error(d.metafieldsDelete.userErrors.map((x) => x.message).join("; "));
+    return;
+  }
+  const d = await admin<{ metafieldsSet: { userErrors: { message: string }[] } }>(
+    `mutation($m: [MetafieldsSetInput!]!) { metafieldsSet(metafields: $m) { userErrors { message } } }`,
+    { m: [{ ownerId: productId, namespace: "$app:jackobeers", key: HELD_KEY, type: "json", value: JSON.stringify(held) }] },
+  );
+  if (d.metafieldsSet.userErrors.length) throw new Error(d.metafieldsSet.userErrors.map((x) => x.message).join("; "));
+}
+
+async function setTracked(inventoryItemId: string, tracked: boolean): Promise<void> {
+  const d = await admin<{ inventoryItemUpdate: { userErrors: { message: string }[] } }>(
+    `mutation($id: ID!, $tracked: Boolean!) { inventoryItemUpdate(id: $id, input: { tracked: $tracked }) { userErrors { message } } }`,
+    { id: inventoryItemId, tracked },
+  );
+  if (d.inventoryItemUpdate.userErrors.length) throw new Error(d.inventoryItemUpdate.userErrors.map((x) => x.message).join("; "));
+}
+
+/**
+ * The four shop buttons. Live puts it on sale and puts the old stock count back. Coming soon and Out of stock stay on the
+ * website but cannot be bought, and the count is remembered. Not live takes it off the website.
+ */
+export async function setShopState(productId: string, state: ShopState): Promise<string> {
+  if (!productId.startsWith("gid://shopify/Product/")) throw new Error("bad id");
+  const d = await admin<{ product: { tags: string[]; metafield: { value: string } | null; variants: { nodes: { inventoryItem: { id: string; tracked: boolean }; inventoryQuantity: number | null }[] } } | null }>(
+    `query($id: ID!, $ns: String!, $k: String!) { product(id: $id) { tags metafield(namespace: $ns, key: $k) { value } variants(first: 20) { nodes { inventoryItem { id tracked } inventoryQuantity } } } }`,
+    { id: productId, ns: "$app:jackobeers", k: HELD_KEY },
+  );
+  const p = d.product;
+  if (!p) throw new Error("Shopify could not find that product");
+  const tags = p.tags.filter((t) => !/^jo:(soon|out)$/i.test(t) && t.trim().toLowerCase() !== "coming-soon");
+  if (state === "soon") tags.push(SOON);
+  if (state === "out") tags.push(OUT);
+  const status = state === "off" ? "DRAFT" : "ACTIVE";
+  let held = parseHeld(p.metafield?.value);
+  const variants = p.variants.nodes.filter((v) => v.inventoryItem?.id);
+  if (state === "soon" || state === "out") {
+    const next: Held = { ...(held || {}) };
+    for (const v of variants) if (next[v.inventoryItem.id] === undefined) next[v.inventoryItem.id] = v.inventoryItem.tracked ? (v.inventoryQuantity ?? 0) : null;
+    if (Object.keys(next).length) {
+      await writeHeld(productId, next);
+      held = next;
+    }
+    for (const v of variants) await setStock(v.inventoryItem.id, 0);
+  }
+  if (state === "live" && held) {
+    for (const [id, qty] of Object.entries(held)) {
+      if (qty === null) await setTracked(id, false);
+      else await setStock(id, qty);
+    }
+    await writeHeld(productId, null);
+  }
+  const saved = await admin<{ productUpdate: { userErrors: { message: string }[] } }>(
+    `mutation($product: ProductUpdateInput!) { productUpdate(product: $product) { userErrors { message } } }`,
+    { product: { id: productId, status, tags } },
+  );
+  if (saved.productUpdate.userErrors.length) throw new Error(saved.productUpdate.userErrors.map((x) => x.message).join("; "));
+  const wait = " It can take about 5 minutes to show on the website.";
+  if (state === "off") return "Taken off the shop. Press Live when you want it back." + wait;
+  if (state === "soon") return "On the shop as coming soon. Customers can see it, and they cannot buy it yet." + wait;
+  if (state === "out") return "On the shop as out of stock. Press Live when it is back, and the old count is put back." + wait;
+  const sellable = held ? Object.values(held).some((n) => n === null || (typeof n === "number" && n > 0)) : variants.some((v) => !v.inventoryItem.tracked || (v.inventoryQuantity ?? 0) > 0);
+  return (sellable ? "On the shop, and customers can buy it." : "On the shop, but the count is 0, so it shows as sold out. Type how many you have and press Save.") + wait;
 }

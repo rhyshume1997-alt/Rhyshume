@@ -67,6 +67,8 @@ export type Product = {
   variantNumericId: string | null;
   /** When the product was created in Shopify (ISO date), or null on sample data. */
   createdAt: string | null;
+  /** live = for sale, soon = on the site but not for sale yet, out = shown as sold out. */
+  shopState?: "live" | "soon" | "out";
 };
 
 export type Catalogue = {
@@ -197,6 +199,8 @@ function enrich(r: Raw, sample = false): Product {
   const vendor = OWN_NAMES.includes(r.vendor.trim().toLowerCase()) ? "" : r.vendor.trim();
   const style = profile ? profile.style : styles[0] || (category === "beer" ? "" : r.productType.trim());
   const buy = pickVariant(r.variants);
+  const flags = r.tags.map((t) => t.toLowerCase());
+  const shopState: Product["shopState"] = flags.includes("jo:soon") || flags.includes("coming-soon") ? "soon" : flags.includes("jo:out") || !r.variants.some((v) => v.available) ? "out" : "live";
   const blob = [profile ? profile.style : "", ...r.tags, r.title, r.productType].join(" ");
   const col: Record<Category, string> = { beer: "beers", cider: "ciders", wine: "wines", events: "events", subscriptions: "subscriptions", deli: "deli", hampers: "hampers", art: "art", merch: "merch", other: "other" };
   return {
@@ -226,6 +230,7 @@ function enrich(r: Raw, sample = false): Product {
     glass: { ...withColour(glassFor(blob), profile), shape: category === "wine" ? "wine" : "pint", foam: category === "beer" },
     variantNumericId: buy ? buy.id.split("/").pop() || null : null,
     createdAt: r.createdAt || null,
+    shopState,
   };
 }
 
@@ -334,7 +339,8 @@ async function fetchAll(domain: string, token: string): Promise<ShopifyProduct[]
 }
 
 function fromNode(n: ShopifyProduct, stock: Map<string, number> = new Map()): Product | null {
-  const variants = n.variants.nodes.map((v) => ({ id: v.id, title: v.title, price: Number(v.price.amount), available: v.availableForSale, stock: v.availableForSale && stock.has(v.id) && (stock.get(v.id) as number) >= 1 ? (stock.get(v.id) as number) : null }));
+  const heldBack = n.tags.some((t) => /^jo:(soon|out)$/i.test(t) || t.trim().toLowerCase() === "coming-soon");
+  const variants = n.variants.nodes.map((v) => ({ id: v.id, title: v.title, price: Number(v.price.amount), available: heldBack ? false : v.availableForSale, stock: !heldBack && v.availableForSale && stock.has(v.id) && (stock.get(v.id) as number) >= 1 ? (stock.get(v.id) as number) : null }));
   if (!variants.length) return null;
   return enrich({ handle: n.handle, title: n.title, description: n.description, productType: n.productType, vendor: n.vendor, tags: n.tags, image: n.featuredImage ? n.featuredImage.url : null, variants, createdAt: n.createdAt || null });
 }
