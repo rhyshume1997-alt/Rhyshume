@@ -85,9 +85,10 @@ test('the new page has all the sections, the seven from prices and no tier names
     assert.ok(html.includes(id), id + ' missing');
   });
   [
-    ['Websites', 'from £1,500'], ['Care plans', 'from £35 a month'], ['Filming', 'from £200'],
+    ['Starter one-page site', 'from £495'], ['Business site', 'from £995'], ['Website and automation', 'from £1,950'],
+    ['Website with quote workflow', 'from £3,800'], ['Care plans', 'from £35 a month'], ['Filming', 'from £200'],
     ['Google search set up', 'from £150'], ['Online listings and structured data', 'from £120'],
-    ['Automation and AI set up', 'from £200'], ['Domain and email set up', 'from £60']
+    ['Automation add-ons', 'from £150'], ['Domain and email set up', 'from £60']
   ].forEach(function (p) {
     assert.ok(new RegExp(p[0] + '<span class="status">' + p[1] + '</span>').test(html), p.join(' ') + ' missing');
   });
@@ -150,7 +151,7 @@ test('go-live fixes: no Marpet screenshot or coming soon note, button goes to th
 
 test('the engineering page keeps the old home page prices and does not say Google search is included', function () {
   const h = read('engineering.html');
-  assert.ok(h.includes('Quote-ready site <span class="status">from £1,500 one-off'));
+  assert.ok(h.includes('Quote-ready site <span class="status">from £995 one-off'));
   assert.ok(h.includes('Care plan <span class="status">from £35 a month'));
   assert.ok(!/2,200|£60 a month/.test(h));
   assert.ok(/A fast site on your own domain with a quote form that takes drawings\./.test(h));

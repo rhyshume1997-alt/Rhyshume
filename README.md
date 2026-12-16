@@ -27,3 +27,17 @@ Spam protection is described in `docs/anti-spam.md`. Names only are listed in `.
 ## Notes
 
 Images are listed in `images/README.md`. Slots still waiting on content are marked with `RHYS TO SUPPLY` or `RHYS TO CONFIRM` comments in the HTML.
+
+## Testimonials
+
+The homepage, `websites.html` and `personal-trainers.html` each have a `section.testimonials`. It renders nothing while it is empty. The slots are HTML comments: three `<figure class="testimonial">` blocks with `[QUOTE]`, `[NAME]`, `[BUSINESS]` and `[LOCATION]`. The stylesheet hides the section unless a real `figure.testimonial` is in the page (`:not(:has(.testimonial))`).
+
+To publish one:
+
+1. Use a quote the person has agreed you can put on rhyshume.co.uk. Do not draft a quote yourself.
+2. Uncomment one figure and replace the placeholders. Leave the unused figures commented out.
+3. Do not add Review or aggregateRating JSON-LD until that real review is on the page. A note in the same HTML comment says how a Review node would name the author and `https://www.rhyshume.co.uk/#service` once you have one. Do not invent a rating.
+
+## Tests
+
+`node --test test/*.js`

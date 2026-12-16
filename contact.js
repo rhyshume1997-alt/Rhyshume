@@ -33,6 +33,7 @@
   show(0, false);
 
   // Step 1: choosing a trade is the click that moves you on.
+  // Options include Personal trainer or coach and Café or shop. api/contact.js checks the posted value.
   form.addEventListener('change', function (e) {
     if (e.target && e.target.name === 'trade') show(1, true);
   });

@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const pages = ['index', 'about', 'automation', 'automation-demos/index', 'contact', 'csv', 'engineering', 'insights/index', 'insights/what-to-put-on-an-engineering-firms-website', 'local-business', 'privacy', 'seo-and-ai-visibility', 'tolra', 'upgrade', 'websites', 'work/jnr-engineering', 'council-digital-grants/index', 'website-concepts/index', '404'].map((p) => p + '.html');
+const pages = ['index', 'about', 'automation', 'automation-demos/index', 'contact', 'csv', 'engineering', 'insights/index', 'insights/what-to-put-on-an-engineering-firms-website', 'local-business', 'personal-trainers', 'privacy', 'seo-and-ai-visibility', 'tolra', 'upgrade', 'websites', 'work/jnr-engineering', 'council-digital-grants/index', 'website-concepts/index', '404'].map((p) => p + '.html');
 const L = '/local-business#enquiry';
 
 test('nothing links to or advertises an automated business review', () => {
@@ -60,7 +60,7 @@ test('the privacy page describes no review tool processing', () => {
 
 test('release 1: every public footer has the Client login link to the private workbook, marked nofollow', function () {
   const fs2 = require('node:fs');
-  const pages = ['index', 'about', 'contact', 'engineering', 'automation', 'websites', 'local-business', 'seo-and-ai-visibility', 'automation-demos', 'privacy', 'tolra', 'csv', '404'];
+  const pages = ['index', 'about', 'contact', 'engineering', 'automation', 'websites', 'local-business', 'personal-trainers', 'seo-and-ai-visibility', 'automation-demos', 'privacy', 'tolra', 'csv', '404'];
   pages.forEach(function (p) {
     const h = fs2.readFileSync(require('node:path').join(__dirname, '..', p === 'automation-demos' ? 'automation-demos/index.html' : p + '.html'), 'utf8');
     assert.ok(h.includes('<a href="/w-82503121e7fdf54e/" rel="nofollow">Client login</a>'), p + ' footer has the Client login link');

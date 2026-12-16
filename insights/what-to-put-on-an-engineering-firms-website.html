@@ -45,7 +45,8 @@
       "telephone": "+447908041480",
       "email": "rhys@rhyshume.co.uk",
       "sameAs": [
-        "https://www.linkedin.com/in/rhys-hume-701284171"
+        "https://www.linkedin.com/in/rhys-hume-701284171",
+        "https://www.rdhcoaching.com"
       ]
     },
     {
@@ -61,12 +62,125 @@
         "addressLocality": "Glasgow",
         "addressCountry": "GB"
       },
-      "areaServed": {
-        "@type": "City",
-        "name": "Glasgow"
-      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "Glasgow",
+          "containedInPlace": {
+            "@type": "AdministrativeArea",
+            "name": "Scotland",
+            "containedInPlace": {
+              "@type": "Country",
+              "name": "United Kingdom",
+              "identifier": "GB"
+            }
+          }
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "East Dunbartonshire",
+          "containedInPlace": {
+            "@type": "AdministrativeArea",
+            "name": "Scotland",
+            "containedInPlace": {
+              "@type": "Country",
+              "name": "United Kingdom",
+              "identifier": "GB"
+            }
+          }
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "North Lanarkshire",
+          "containedInPlace": {
+            "@type": "AdministrativeArea",
+            "name": "Scotland",
+            "containedInPlace": {
+              "@type": "Country",
+              "name": "United Kingdom",
+              "identifier": "GB"
+            }
+          }
+        }
+      ],
       "founder": {
         "@id": "https://www.rhyshume.co.uk/#rhys"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Websites and automation",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Starter one-page site",
+            "price": "495",
+            "priceCurrency": "GBP",
+            "description": "From £495. One page, an enquiry form, mobile-first, your domain, basic local SEO and Google Business Profile guidance."
+          },
+          {
+            "@type": "Offer",
+            "name": "Business site",
+            "price": "995",
+            "priceCurrency": "GBP",
+            "description": "From £995. Up to about 5 pages, a quote or enquiry form, local SEO set-up, and Google Business Profile set-up included."
+          },
+          {
+            "@type": "Offer",
+            "name": "Website and automation package",
+            "price": "1950",
+            "priceCurrency": "GBP",
+            "description": "From £1,950. The business site plus an automated enquiry-to-follow-up flow: instant reply, a notification to you, quote follow-up, and booking or invoice reminders as relevant. A person approves anything that goes out."
+          },
+          {
+            "@type": "Offer",
+            "name": "Website with quote workflow",
+            "price": "3800",
+            "priceCurrency": "GBP",
+            "description": "From £3,800. For engineering and job-based firms. Quotes drafted from your template and follow-ups scheduled for you. Nothing goes out until you approve it."
+          },
+          {
+            "@type": "Offer",
+            "name": "Automation add-on",
+            "price": "150",
+            "priceCurrency": "GBP",
+            "description": "From £150 each. Enquiry auto-reply and alert, quote follow-up, booking reminders, invoice reminders, or Google review requests."
+          },
+          {
+            "@type": "Offer",
+            "name": "Care plan",
+            "price": "35",
+            "priceCurrency": "GBP",
+            "description": "From £35 a month. Hosting, fixes and small edits."
+          },
+          {
+            "@type": "Offer",
+            "name": "Google Business Profile set-up",
+            "price": "150",
+            "priceCurrency": "GBP",
+            "description": "From £150. Set up and tidy a Google Business Profile."
+          },
+          {
+            "@type": "Offer",
+            "name": "Online listings and structured data",
+            "price": "120",
+            "priceCurrency": "GBP",
+            "description": "From £120. Business information set up so search tools can read it."
+          },
+          {
+            "@type": "Offer",
+            "name": "Domain and email set-up",
+            "price": "60",
+            "priceCurrency": "GBP",
+            "description": "From £60. Domain and business email, with the domain registered in your name."
+          },
+          {
+            "@type": "Offer",
+            "name": "Filming",
+            "price": "200",
+            "priceCurrency": "GBP",
+            "description": "From £200. Video filmed for the business."
+          }
+        ]
       }
     },
     {
@@ -121,6 +235,7 @@
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="nav" id="site-nav" aria-label="Main">
       <a href="/websites">Websites</a>
+      <a href="/personal-trainers">Personal trainers</a>
       <a href="/seo-and-ai-visibility">SEO and AI visibility</a>
       <a href="/automation">Automation</a>
       <a href="/engineering">Engineering</a>
@@ -232,12 +347,12 @@
       </div>
       <div>
         <h2>Contents</h2>
-        <ul><li><a href="/websites">Websites</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li></ul>
+        <ul><li><a href="/websites">Websites</a></li><li><a href="/personal-trainers">Personal trainers</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li></ul>
       </div>
       <div>
         <h2>Contact</h2>
         <ul>
-          <li><a href="tel:+447908041480">07908 041480</a></li>
+          <li><a href="tel:+447908041480">07908 041480</a></li><li><a href="https://wa.me/447908041480" target="_blank" rel="noopener">WhatsApp me<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <li><a href="mailto:rhys@rhyshume.co.uk">rhys@rhyshume.co.uk</a></li>
           <li><a href="https://www.linkedin.com/in/rhys-hume-701284171" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <li>Glasgow</li>
