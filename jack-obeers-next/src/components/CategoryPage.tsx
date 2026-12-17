@@ -6,11 +6,15 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { NewIn } from "@/components/NewIn";
 import { checkoutOn, getCatalogue, newIn, type Category } from "@/lib/catalogue";
 import { rangeOf } from "@/lib/cards";
+import { TapBeers, tapsNotInShop } from "@/components/TapBeers";
+import { getTaps } from "@/lib/settings-store";
 
 /** One range on one screen: a compact grid, style chips that filter in place, Buy now on every card. */
 export async function CategoryPage({ category, eyebrow, heading, noun }: { category: Category; eyebrow: string; heading: React.ReactNode; noun: string }) {
   const catalogue = await getCatalogue();
   const { cards, chips } = rangeOf(catalogue.all, category);
+  // The beer range also lists every beer on the owners' tap list that is not already one of the shop's own beers.
+  const taps = category === "beer" ? tapsNotInShop(await getTaps().catch(() => []), catalogue.all.filter((p) => p.category === "beer").map((p) => p.title)) : [];
   const crumb = { beer: ["Beer", "/beers"], cider: ["Cider", "/ciders"], wine: ["Wine", "/wines"] }[category as "beer" | "cider" | "wine"] || ["Drinks", "/drinks"];
   return (
     <>
@@ -26,6 +30,7 @@ export async function CategoryPage({ category, eyebrow, heading, noun }: { categ
           <div className="wrap pg-wrap">
             {category === "beer" && <NewIn products={newIn(catalogue.all, "beer")} />}
             {cards.length === 0 ? <p className="lede">Nothing here yet.</p> : <ProductGrid cards={cards} chips={chips} checkoutOn={checkoutOn()} noun={noun} intro={category === "beer" ? <KegBlurb /> : undefined} segmented={category === "beer"} />}
+            {category === "beer" && <TapBeers taps={taps} canOrder={taps.some((t) => t.takeaway || t.deliver)} />}
           </div>
         </section>
       </main>

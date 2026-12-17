@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import fs from "node:fs";
 
 /** Rhys's design feedback: photo mounts, sponsors list, Ilkley card, and Jack the bull on the beer cards. Preview build. */
 const seen = (page: Page) => page.addInitScript(() => sessionStorage.setItem("jo_opened", "1"));
@@ -127,7 +128,7 @@ test("a basket line for a product that is no longer on sale is dropped, not coun
   await page.evaluate(() => localStorage.setItem("jo5_cart", JSON.stringify([{ h: "gone-product-1", q: 5 }, { h: "gone-product-2", q: 3 }])));
   await page.goto("/beers");
   await expect(page.locator("[data-count]").first()).toHaveText("0");
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).toEqual([]);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).toEqual([]);
 });
 
 test("the round minus and plus buttons sit fully inside the quantity pill with equal room on both sides", async ({ page }) => {
@@ -145,4 +146,21 @@ test("the round minus and plus buttons sit fully inside the quantity pill with e
     }
     expect(Math.abs(a!.x - p.x - (p.x + p.width - (b!.x + b!.width))), url).toBeLessThanOrEqual(2);
   }
+});
+
+test("every beer on the tap list is also on the Beers page, and an owner's tap change refreshes both pages", async ({ page }) => {
+  await page.goto("/on-tap");
+  const onTap = (await page.locator(".ot-name").allTextContents()).map((s) => s.trim()).filter(Boolean);
+  expect(onTap.length).toBeGreaterThan(0);
+  await page.goto("/beers");
+  const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "");
+  const section = (await page.locator("#on-tap-beers .pg-name").allTextContents()).map(norm);
+  const everything = norm(await page.locator("main").innerText());
+  for (const n of onTap) expect(section.includes(norm(n)) || everything.includes(norm(n)), `${n} should be on the Beers page`).toBe(true);
+  await expect(page.locator("#on-tap-beers")).toContainText("On tap right now");
+  await expect(page.locator("#on-tap-beers [data-add], #on-tap-beers .atb")).toHaveCount(0); // information only, nothing to add to the basket
+  const actions = fs.readFileSync("src/app/owners/actions.ts", "utf8");
+  const saveTap = actions.slice(actions.indexOf("export async function saveTap"), actions.indexOf("export async function saveTap") + 3500);
+  expect(saveTap).toMatch(/revalidatePath\("\/on-tap"\)/);
+  expect(saveTap).toMatch(/revalidatePath\("\/beers"\)/);
 });

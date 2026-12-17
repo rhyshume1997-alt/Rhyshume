@@ -586,6 +586,7 @@ export async function saveTap(_prev: FormState, form: FormData): Promise<FormSta
   } catch (e) { console.error("save tap failed", e); return { error: "Could not save. Nothing changed." }; }
   await logChange(o.name, intent === "remove" ? "Removed a tap" : intent === "add" ? "Added a tap" : "Changed a tap");
   revalidatePath("/on-tap");
+  revalidatePath("/beers"); // every tap is also listed on the Beers page
   revalidatePath("/owners");
   return { ok: true, message: intent === "remove" ? "Removed." : intent === "add" ? "Added." : "Saved." };
 }

@@ -402,7 +402,7 @@ export default async function Page() {
                 </div>
                 <div className="own-pane" data-own="taps">
                 <h2 className="h3" id="what-is-on-tap">What is on tap</h2>
-                <p className="note-s">This is the list on the On tap page, and the beers customers can order to collect or have delivered. Tick those boxes on each tap. Leave a price empty to hide that size. Use Delete for a keg that has finished.</p>
+                <p className="note-s">This is the list on the On tap page and on the Beers page, so a tap you add, change or delete here changes on both. It also decides which beers customers can order to collect or have delivered: tick those boxes on each tap. Leave a price empty to hide that size. Use Delete for a keg that has finished.</p>
                 <ul className="own-list own-cards">
                   {tapList.map((t, i) => (
                     <li key={`${i}-${t.name}`}>
