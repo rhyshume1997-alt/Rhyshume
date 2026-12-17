@@ -17,7 +17,7 @@ import { cleanAbout, cleanMenu, cleanOffer, cleanShelves, DEFAULT_ABOUT, DEFAULT
  */
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
 export type Social = { label: string; url: string };
-export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null; socials: Social[] };
+export type Contact = { email: string | null; phone: string | null; street: string | null; town: string | null; postcode: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null; socials: Social[] };
 export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string; deliver: boolean; takeaway: boolean; /** Which range page it is also listed on. Older saved taps have none, and are sorted by their wording. */ kind?: TapKind };
 /** A run of days the keezer cannot be hired (holiday, away). The note is private to the owners. */
 export type Blocked = { from: string; to: string; note: string };
@@ -29,7 +29,7 @@ export type LogEntry = { at: string; who: string; what: string };
 const NS = "$app:jackobeers";
 const KEY = "settings";
 
-const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] }, taps: null, hours: null, delivery: null, banner: null, blocked: [], special: [], zones: [], log: [], about: null, menu: null, shelves: null, offer: null });
+const defaults = (): Settings => ({ hire: { pricePerDay: null, deposit: null, pricePerPint: null, deliveryFee: null, commissionNote: null }, sponsors: SPONSORS.map((s) => ({ ...s })), contact: { email: null, phone: null, street: null, town: null, postcode: null, instagram: null, facebook: null, alertEmail: null, socials: [] }, taps: null, hours: null, delivery: null, banner: null, blocked: [], special: [], zones: [], log: [], about: null, menu: null, shelves: null, offer: null });
 
 const g = globalThis as unknown as { __joSettings?: Settings };
 
@@ -167,7 +167,7 @@ export function clean(raw: unknown): Settings {
         return [{ name, note: text(s.note, 140), url: url && /^https:\/\//.test(url) ? url : undefined, logo: logo && /^\/api\/sponsor-logo\/[a-f0-9]{16}$/.test(logo) ? logo : undefined }];
       }).slice(0, 30)
     : d.sponsors;
-  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail), socials: cleanSocials(c.socials) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), blocked: cleanBlocked(r.blocked), special: cleanSpecial(r.special), zones: cleanZones(r.zones), log: cleanLog(r.log), about: cleanAbout(r.about), menu: cleanMenu(r.menu), shelves: cleanShelves(r.shelves), offer: cleanOffer(r.offer) };
+  return { hire: { pricePerDay: num(h.pricePerDay), deposit: num(h.deposit), pricePerPint: num(h.pricePerPint), deliveryFee: num(h.deliveryFee), commissionNote: text(h.commissionNote, 300) ?? null }, sponsors, contact: { email: mail(c.email), phone: text(c.phone, 20) && /^[0-9 +()]{6,20}$/.test(text(c.phone, 20) as string) ? (text(c.phone, 20) as string) : null, street: text(c.street, 80) ?? null, town: text(c.town, 60) ?? null, postcode: text(c.postcode, 10) && /^[A-Za-z0-9 ]{3,10}$/.test(text(c.postcode, 10) as string) ? (text(c.postcode, 10) as string).toUpperCase() : null, instagram: link(c.instagram), facebook: link(c.facebook), alertEmail: mail(c.alertEmail), socials: cleanSocials(c.socials) }, taps: cleanTaps(r.taps), hours: cleanHours(r.hours), delivery: cleanDelivery(r.delivery), banner: cleanBanner(r.banner), blocked: cleanBlocked(r.blocked), special: cleanSpecial(r.special), zones: cleanZones(r.zones), log: cleanLog(r.log), about: cleanAbout(r.about), menu: cleanMenu(r.menu), shelves: cleanShelves(r.shelves), offer: cleanOffer(r.offer) };
 }
 
 const TTL = 60_000;
@@ -218,8 +218,9 @@ export async function saveSettings(next: Settings): Promise<void> {
 }
 
 /** The contact details and links shown on the site, with the built-in ones used until the owners change them. */
-export async function getContact(): Promise<{ email: string; phone: string; instagram: string; facebook: string; alertEmail: string | null; socials: Social[] }> {
+export async function getContact(): Promise<{ email: string; phone: string; street: string; town: string; postcode: string; instagram: string; facebook: string; alertEmail: string | null; socials: Social[] }> {
   const { SHOP, LINKS } = await import("@/lib/brand");
+  const { ADDRESS } = await import("@/lib/site");
   const c = (await getSettings()).contact;
-  return { email: c.email || SHOP.email, phone: c.phone || SHOP.phone, instagram: c.instagram || LINKS.instagram, facebook: c.facebook || LINKS.facebook, alertEmail: c.alertEmail, socials: c.socials };
+  return { email: c.email || SHOP.email, phone: c.phone || SHOP.phone, street: c.street || ADDRESS.street, town: c.town || ADDRESS.town, postcode: c.postcode || ADDRESS.postcode, instagram: c.instagram || LINKS.instagram, facebook: c.facebook || LINKS.facebook, alertEmail: c.alertEmail, socials: c.socials };
 }

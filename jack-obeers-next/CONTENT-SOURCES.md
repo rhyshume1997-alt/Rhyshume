@@ -25,7 +25,7 @@ Shopify only gives the site Active products published to the Headless channel. D
 
 ## Still open
 
-1. Address is fixed in `src/lib/site.ts` (there is no address field in Owners > Contact).
+1. Address: Owners > Contact now has Street, Town and Postcode, and every page, the directions link, llms.txt, the FAQ and the schema follow it. Not covered: the written page titles and search descriptions (for example the bottle shop page) still say 13 Station Road, and the event schema's venue. The fixed map coordinates are left out of the schema once the address is changed, since they would point at the old place.
 2. The FAQ opening-hours answer is fixed text but is marked "confirm" and is not shown on the page. The hours shown to customers come from Owners > Hours.
 3. Product types with no page on the site (spirits, soft drinks, glassware, gift cards, kombucha and so on) are never shown. They need a page, or a type of their own.
 4. If the owners settings cannot be read from Shopify, the site falls back to the built-in tap list, menu and hours instead of failing. The failure is logged.

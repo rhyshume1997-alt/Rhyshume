@@ -8,7 +8,8 @@ import { ALLOWED_PAIRINGS, getCatalogue } from "@/lib/catalogue";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { MEDIA } from "@/lib/media";
-import { ADDRESS_LINE } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({
   title: "Bottle shop near West Highland Way",
@@ -18,6 +19,7 @@ export const metadata = pageMeta({
 
 /** For walkers. Only facts the shop has confirmed. */
 export default async function Page() {
+  const { addressLine: ADDRESS_LINE } = await getShopContact();
   const catalogue = await getCatalogue();
   return (
     <>

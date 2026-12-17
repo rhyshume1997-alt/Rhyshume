@@ -364,7 +364,7 @@ export default async function Page() {
                 {contact && (<>
                 <h2 className="h3" id="contact-details-and-links">Contact details and links</h2>
                 <p className="note-s">Change the email, phone and social links shown on the website, and where the alerts go. Leave a box empty to use the original.</p>
-                <ContactForm values={{ email: contact.email, phone: contact.phone, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "", socials: contact.socials }} />
+                <ContactForm values={{ email: contact.email, phone: contact.phone, street: contact.street, town: contact.town, postcode: contact.postcode, instagram: contact.instagram, facebook: contact.facebook, alertEmail: contact.alertEmail || "", socials: contact.socials }} />
                 <ResetButton section="contact" />
                 </>)}
                 </div>

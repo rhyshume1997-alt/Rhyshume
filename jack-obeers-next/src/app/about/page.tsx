@@ -8,7 +8,7 @@ import { forBasket, getCatalogue } from "@/lib/catalogue";
 import { MICHAEL_AT_THE_FRIDGES, MICHAEL_OUTSIDE } from "@/lib/photos";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
-import { DIRECTIONS_URL, ADDRESS_LINE } from "@/lib/site";
+
 import { SHOP } from "@/lib/brand";
 import { Sponsors } from "@/components/Sponsors";
 import { getAbout } from "@/lib/settings-store";
@@ -24,7 +24,7 @@ export const metadata = pageMeta({
 const HOLD_MICHAEL_PHOTOS = true;
 
 export default async function Page() {
-  const { email: EMAIL } = await getShopContact();
+  const { email: EMAIL, addressLine: ADDRESS_LINE, directionsUrl: DIRECTIONS_URL } = await getShopContact();
   const catalogue = await getCatalogue();
   const about = await getAbout();
   return (

@@ -1,7 +1,8 @@
 import { Landing } from "@/components/Landing";
 import { pageMeta } from "@/lib/seo";
 import { FRIDGES_WIDE } from "@/lib/photos";
-import { ADDRESS_LINE } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({
   title: "Bottle shop in Milngavie",
@@ -9,7 +10,8 @@ export const metadata = pageMeta({
   path: "/bottle-shop-milngavie",
 });
 
-export default function Page() {
+export default async function Page() {
+  const { addressLine: ADDRESS_LINE } = await getShopContact();
   return (
     <Landing
       path="/bottle-shop-milngavie"

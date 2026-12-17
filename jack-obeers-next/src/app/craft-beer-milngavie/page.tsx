@@ -1,7 +1,8 @@
 import { Landing } from "@/components/Landing";
 import { pageMeta } from "@/lib/seo";
 import { TAPS_NUMBERED_CLOSE } from "@/lib/photos";
-import { ADDRESS_LINE } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({
   title: "Craft beer in Milngavie",
@@ -9,7 +10,8 @@ export const metadata = pageMeta({
   path: "/craft-beer-milngavie",
 });
 
-export default function Page() {
+export default async function Page() {
+  const { addressLine: ADDRESS_LINE } = await getShopContact();
   return (
     <Landing
       path="/craft-beer-milngavie"

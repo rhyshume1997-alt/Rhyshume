@@ -1,4 +1,4 @@
-import { ADDRESS_LINE, PHONE } from "@/lib/site";
+import { ADDRESS_LINE as BUILT_IN_ADDRESS_LINE, PHONE } from "@/lib/site";
 
 /**
  * Plain answers for people and for AI answer engines. Short, one fact each, in Michael's plain tone.
@@ -7,7 +7,7 @@ import { ADDRESS_LINE, PHONE } from "@/lib/site";
 export type Faq = { q: string; a: string; confirm?: boolean };
 
 /** The answers, with the shop phone number as the owners last set it (Owners > Contact). */
-export function faqFor(PHONE: string): Faq[] {
+export function faqFor(PHONE: string, ADDRESS_LINE: string = BUILT_IN_ADDRESS_LINE): Faq[] {
   return [
   { q: "Where is Jack O’Beers and Deli?", a: `You'll find us at ${ADDRESS_LINE}. We're only a stone's throw from the start of the West Highland Way.` },
   { q: "How far are you from the start of the West Highland Way?", a: "About 200 metres, according to the West Highland Way listing.", confirm: true },

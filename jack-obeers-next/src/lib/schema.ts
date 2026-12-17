@@ -6,7 +6,7 @@ import { isAvailable, pickVariant } from "@/lib/variants";
 
 /** Structured data, built on the server and written into the page as JSON-LD. Only facts the shop has confirmed. */
 
-export function storeSchema(hours?: DayHours[], contact?: { phone: string; email: string; instagram?: string; facebook?: string; socials?: { url: string }[] }) {
+export function storeSchema(hours?: DayHours[], contact?: { phone: string; email: string; street?: string; town?: string; postcode?: string; instagram?: string; facebook?: string; socials?: { url: string }[] }) {
   return {
     "@context": "https://schema.org",
     "@type": ["LiquorStore", "Store"],
@@ -20,9 +20,9 @@ export function storeSchema(hours?: DayHours[], contact?: { phone: string; email
     email: contact?.email ?? EMAIL,
     address: {
       "@type": "PostalAddress",
-      streetAddress: ADDRESS.street,
-      addressLocality: ADDRESS.town,
-      postalCode: ADDRESS.postcode,
+      streetAddress: contact?.street ?? ADDRESS.street,
+      addressLocality: contact?.town ?? ADDRESS.town,
+      postalCode: contact?.postcode ?? ADDRESS.postcode,
       addressCountry: ADDRESS.country,
     },
     openingHoursSpecification: hours
@@ -30,7 +30,8 @@ export function storeSchema(hours?: DayHours[], contact?: { phone: string; email
       : [{ "@type": "OpeningHoursSpecification", dayOfWeek: OPENING.days, opens: OPENING.opens, closes: OPENING.closes }],
     hasMap: LINKS.google,
     sameAs: contact ? [...new Set([contact.instagram, contact.facebook, ...SAME_AS, ...(contact.socials || []).map((x) => x.url)].filter((x): x is string => !!x))] : SAME_AS,
-    ...(GEO ? { geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng } } : {}),
+    // the fixed map coordinates are only right for the built-in address, so they are left out once the owners change it
+    ...(GEO && (!contact?.street || (contact.street === ADDRESS.street && contact.postcode === ADDRESS.postcode)) ? { geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng } } : {}),
   };
 }
 

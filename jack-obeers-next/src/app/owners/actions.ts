@@ -542,9 +542,9 @@ export async function saveContact(_prev: FormState, form: FormData): Promise<For
   if ("error" in o) return o;
   const cur = await getSettings();
   const g = (k: string) => String(form.get(k) || "").trim();
-  const simple = { email: g("email") || null, phone: g("phone") || null, instagram: g("instagram") || null, facebook: g("facebook") || null, alertEmail: g("alertEmail") || null };
+  const simple = { email: g("email") || null, phone: g("phone") || null, street: g("street") || null, town: g("town") || null, postcode: g("postcode") || null, instagram: g("instagram") || null, facebook: g("facebook") || null, alertEmail: g("alertEmail") || null };
   const bad = (Object.keys(simple) as (keyof typeof simple)[]).find((k) => simple[k] && !clean({ contact: { [k]: simple[k] } }).contact[k]);
-  if (bad) return { error: bad === "instagram" || bad === "facebook" ? "Links must start with https://" : bad === "phone" ? "Phone numbers can only have digits and spaces." : "That email address does not look right." };
+  if (bad) return { error: bad === "instagram" || bad === "facebook" ? "Links must start with https://" : bad === "phone" ? "Phone numbers can only have digits and spaces." : bad === "postcode" ? "The postcode can only have letters, numbers and a space." : "That email address does not look right." };
   const socials: { label: string; url: string }[] = [];
   for (let i = 1; i <= 8; i++) {
     const url = g(`socialUrl${i}`);
@@ -671,7 +671,7 @@ export async function resetSection(_prev: FormState, form: FormData): Promise<Fo
   if (!(section in SECTIONS)) return { error: "Unknown section." };
   try {
     const cur = await getSettings();
-    const blank = { email: null, phone: null, instagram: null, facebook: null, alertEmail: null, socials: [] };
+    const blank = { email: null, phone: null, street: null, town: null, postcode: null, instagram: null, facebook: null, alertEmail: null, socials: [] };
     await saveSettings({ ...cur, ...(section === "contact" ? { contact: blank } : section === "delivery" ? { delivery: null, zones: [] } : { [section]: null }) });
     await logChange(o.name, `Put ${SECTIONS[section]} back to the original`);
   } catch (e) { console.error("reset failed", e); return { error: "Could not reset. Nothing changed." }; }

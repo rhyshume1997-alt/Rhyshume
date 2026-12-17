@@ -1,13 +1,14 @@
 import { BgVideo } from "@/components/BgVideo";
 import { MEDIA } from "@/lib/media";
-import { ADDRESS_LINE, DIRECTIONS_URL } from "@/lib/site";
+
 import { getShopContact } from "@/lib/contact";
 
 /**
  * Preview looks for the owner to compare (see LookPicker). Both are hidden unless the page has data-look set,
  * so the normal site is unchanged. The facts are the ones already on the site; nothing new is claimed.
  */
-export function BackBarHero() {
+export async function BackBarHero() {
+  const { addressLine: ADDRESS_LINE, directionsUrl: DIRECTIONS_URL } = await getShopContact();
   return (
     <section className="look-bb" aria-label="Welcome">
       <img className="bb-photo" src="/media/photos/tap-wall-wide-1200.webp" alt="" width={1200} height={800} loading="lazy" decoding="async" />
@@ -30,7 +31,7 @@ const SCENES = [
 ] as const;
 
 export async function CinematicScenes() {
-  const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
+  const { phone: PHONE, phoneHref: PHONE_HREF, directionsUrl: DIRECTIONS_URL } = await getShopContact();
   return (
     <div className="look-cin">
       <section className="cin-scene" id="cin-1" aria-label="Welcome"><BgVideo loop={SCENES[0].loop} priority /><div className="cin-slate">{SCENES[0].slate}</div>

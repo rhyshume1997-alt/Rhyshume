@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import { tapKind } from "../src/lib/tap-kind";
+import { addressLineOf, directionsUrlOf, isBuiltInAddress } from "../src/lib/contact";
 import { chipsFromText } from "../src/lib/find-chips";
 import { tapsNotInShop } from "../src/components/TapBeers";
 
@@ -205,10 +206,10 @@ test("the owners product list warns when a live product has a type the website d
   expect(page).toContain("Not shown on the website");
 });
 
-test("no page or component uses the fixed phone number or email, so an owners Contact change shows everywhere", () => {
+test("no page or component uses the fixed phone, email or address, so an owners Contact change shows everywhere", () => {
   const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : /\.(ts|tsx)$/.test(e.name) ? [`${d}/${e.name}`] : []));
-  const allowed = ["src/lib/site.ts", "src/lib/brand.ts", "src/lib/contact.ts", "src/lib/faq.ts", "src/lib/schema.ts"];
-  const bad = walk("src").filter((f) => !allowed.includes(f)).filter((f) => /import \{[^}]*\b(PHONE|PHONE_HREF|EMAIL)\b[^}]*\} from "@\/lib\/site"/.test(fs.readFileSync(f, "utf8")));
+  const allowed = ["src/lib/site.ts", "src/lib/brand.ts", "src/lib/contact.ts", "src/lib/faq.ts", "src/lib/schema.ts", "src/lib/settings-store.ts"];
+  const bad = walk("src").filter((f) => !allowed.includes(f)).filter((f) => /import \{[^}]*\b(PHONE|PHONE_HREF|EMAIL|ADDRESS|ADDRESS_LINE|DIRECTIONS_URL)\b[^}]*\} from "@\/lib\/site"/.test(fs.readFileSync(f, "utf8")));
   expect(bad).toEqual([]);
 });
 
@@ -237,4 +238,16 @@ test("tap lists survive whatever the owners enter: duplicate names, no ABV, noth
   const dup = { name: "Same", brewery: "", style: "", abv: 4, p250: null, p500: null, p1000: null, desc: "", deliver: true, takeaway: true };
   expect(tapsNotInShop([dup, dup], [])).toHaveLength(2);
   expect(tapsNotInShop([dup], ["Same Name Lager"])).toHaveLength(0); // already sold in Shopify, listed once
+});
+
+test("the owners Contact form has the shop address, it is saved and cleaned, and the directions link follows it", () => {
+  const forms = fs.readFileSync("src/app/owners/forms.tsx", "utf8");
+  for (const n of ["street", "town", "postcode"]) expect(forms).toContain(`name="${n}"`);
+  const actions = fs.readFileSync("src/app/owners/actions.ts", "utf8");
+  expect(actions).toContain('street: g("street") || null');
+  expect(actions).toContain("street: null, town: null, postcode: null"); // Reset puts the original address back
+  const a = { street: "1 High Street", town: "Glasgow", postcode: "G1 1AA" };
+  expect(addressLineOf(a)).toBe("1 High Street, Glasgow, G1 1AA");
+  expect(directionsUrlOf(a)).toContain(encodeURIComponent("1 High Street, Glasgow, G1 1AA"));
+  expect(isBuiltInAddress(a)).toBe(false);
 });

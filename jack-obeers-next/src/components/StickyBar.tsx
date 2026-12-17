@@ -1,4 +1,4 @@
-import { DIRECTIONS_URL } from "@/lib/site";
+
 import { getShopContact } from "@/lib/contact";
 
 /**
@@ -6,7 +6,7 @@ import { getShopContact } from "@/lib/contact";
  * covers the basket button (top right) or the basket panel (which opens above everything).
  */
 export async function StickyBar() {
-  const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
+  const { phone: PHONE, phoneHref: PHONE_HREF, directionsUrl: DIRECTIONS_URL } = await getShopContact();
   return (
     <nav className="sticky-bar" aria-label="Quick actions">
       <a href={PHONE_HREF}>Call<span className="vh"> {PHONE}</span></a>

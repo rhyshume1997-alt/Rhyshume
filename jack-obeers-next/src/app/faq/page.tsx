@@ -14,7 +14,8 @@ export const metadata = pageMeta({
 
 export default async function Page() {
   const catalogue = await getCatalogue();
-  const FAQ = faqFor((await getShopContact()).phone);
+  const shop = await getShopContact();
+  const FAQ = faqFor(shop.phone, shop.addressLine);
   return (
     <>
       <JsonLd data={[faqSchema(FAQ), breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Questions and answers", path: "/faq" }])]} />

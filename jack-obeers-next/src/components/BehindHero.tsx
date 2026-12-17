@@ -1,6 +1,7 @@
 import { OpenNow } from "@/components/OpenNow";
-import { ADDRESS } from "@/lib/site";
+
 import { XmasDecor, XmasKicker } from "@/components/XmasDecor";
+import { getShopContact } from "@/lib/contact";
 
 /**
  * "Behind the Counter" opening. The real tap wall is the picture. The headline sits to the left on dark mahogany and
@@ -9,7 +10,8 @@ import { XmasDecor, XmasKicker } from "@/components/XmasDecor";
  * and the headline sits over the lower part of the picture, so nothing is empty and Shop drinks is in the first screen.
  * Only rendered on previews.
  */
-export function BehindHero() {
+export async function BehindHero() {
+  const { address: ADDRESS } = await getShopContact();
   return (
     <section className="bh-hero" aria-label="Welcome">
       <div className="bh-photo" aria-hidden="true">

@@ -282,7 +282,7 @@ export function TapsEmailForm() {
   );
 }
 
-export function ContactForm({ values }: { values: { email: string; phone: string; instagram: string; facebook: string; alertEmail: string; socials: { label: string; url: string }[] } }) {
+export function ContactForm({ values }: { values: { email: string; phone: string; street: string; town: string; postcode: string; instagram: string; facebook: string; alertEmail: string; socials: { label: string; url: string }[] } }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveContact, undefined);
   const [links, setLinks] = useState<{ k: number; label: string; url: string }[]>(() => values.socials.map((r, i) => ({ k: i, ...r })));
   const [nextKey, setNextKey] = useState(values.socials.length);
@@ -295,6 +295,15 @@ export function ContactForm({ values }: { values: { email: string; phone: string
       <input id="ct-alert" name="alertEmail" type="email" defaultValue={values.alertEmail} />
       <label htmlFor="ct-phone">Phone number</label>
       <input id="ct-phone" name="phone" type="tel" defaultValue={values.phone} />
+      <fieldset className="own-ticks">
+        <legend>Shop address (shown on the website, in directions and to search engines)</legend>
+        <label htmlFor="ct-street">Street</label>
+        <input id="ct-street" name="street" defaultValue={values.street} maxLength={80} />
+        <label htmlFor="ct-town">Town</label>
+        <input id="ct-town" name="town" defaultValue={values.town} maxLength={60} />
+        <label htmlFor="ct-pc">Postcode</label>
+        <input id="ct-pc" name="postcode" defaultValue={values.postcode} maxLength={10} />
+      </fieldset>
       <label htmlFor="ct-ig">Instagram link, starting https://</label>
       <input id="ct-ig" name="instagram" type="url" defaultValue={values.instagram} />
       <label htmlFor="ct-fb">Facebook link, starting https://</label>
