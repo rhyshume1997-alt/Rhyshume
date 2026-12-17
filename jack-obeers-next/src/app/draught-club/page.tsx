@@ -2,11 +2,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
-import { PHONE_HREF } from "@/lib/site";
+
 import { JoinButton } from "@/components/JoinButton";
 import { getCatalogue } from "@/lib/catalogue";
 import { getOffers } from "@/lib/member-store";
 import { audienceOf } from "@/lib/offers";
+import { getShopContact } from "@/lib/contact";
 
 export const metadata = pageMeta({ title: "Draught Club beer membership, Milngavie", description: "The Draught Club at Jack O’Beers and Deli, Milngavie: The Regular at £24.99 a month and The Legend at £39.99 a month, with 10% off all fills and members-only beers.", path: "/draught-club" });
 
@@ -48,6 +49,7 @@ const TIERS: { name: string; price: string; perks: Perk[] }[] = [
 ];
 
 export default async function Page() {
+  const { phoneHref: PHONE_HREF } = await getShopContact();
   const extra = (await getOffers()).filter((o) => o.on && audienceOf(o).includes("site"));
   const catalogue = await getCatalogue();
   return (

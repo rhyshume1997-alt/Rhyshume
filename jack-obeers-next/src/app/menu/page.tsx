@@ -4,13 +4,15 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { getMenuContent } from "@/lib/settings-store";
-import { PHONE, PHONE_HREF } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({ title: "Food and drinks menu, sit in or take away, Milngavie", description: "The Jack O’Beers and Deli food and drinks menu in Milngavie: hot food, a £10 lunch deal, pies, sharing boards, wine and winter warmers. Sit in or take away.", path: "/menu" });
 
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
+  const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
   const menu = await getMenuContent();
   return (
     <>

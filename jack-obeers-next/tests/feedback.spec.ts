@@ -1,6 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import { tapKind } from "../src/lib/tap-kind";
+import { chipsFromText } from "../src/lib/find-chips";
+import { tapsNotInShop } from "../src/components/TapBeers";
 
 /** Rhys's design feedback: photo mounts, sponsors list, Ilkley card, and Jack the bull on the beer cards. Preview build. */
 const seen = (page: Page) => page.addInitScript(() => sessionStorage.setItem("jo_opened", "1"));
@@ -201,4 +203,38 @@ test("the owners product list warns when a live product has a type the website d
   const page = fs.readFileSync("src/app/owners/page.tsx", "utf8");
   expect(page).toMatch(/categoryOf\(r\.type\) === "other"/);
   expect(page).toContain("Not shown on the website");
+});
+
+test("no page or component uses the fixed phone number or email, so an owners Contact change shows everywhere", () => {
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : /\.(ts|tsx)$/.test(e.name) ? [`${d}/${e.name}`] : []));
+  const allowed = ["src/lib/site.ts", "src/lib/brand.ts", "src/lib/contact.ts", "src/lib/faq.ts", "src/lib/schema.ts"];
+  const bad = walk("src").filter((f) => !allowed.includes(f)).filter((f) => /import \{[^}]*\b(PHONE|PHONE_HREF|EMAIL)\b[^}]*\} from "@\/lib\/site"/.test(fs.readFileSync(f, "utf8")));
+  expect(bad).toEqual([]);
+});
+
+test("Find me a beer also points at beers on the tap list, using only words from their own description", async ({ page }) => {
+  expect(chipsFromText("Smooth, creamy dark stout with roasted malt, coffee and cocoa notes.")).toEqual(["dark"]);
+  expect(chipsFromText("Smooth and creamy.")).toEqual([]); // nothing is made up
+  expect(chipsFromText("Darkroom lager")).toEqual([]); // whole words only
+  await page.goto("/beers");
+  await page.locator(".find > summary").click();
+  await page.locator(".find-q button", { hasText: "Dark" }).click();
+  const tapPick = page.locator(".find-pick", { hasText: "On tap" }).first();
+  await expect(tapPick).toBeVisible();
+  await expect(tapPick.locator(".atb")).toHaveCount(0); // a tap is not bought with the basket
+  await expect(tapPick).toContainText("Why");
+});
+
+test("tap lists survive whatever the owners enter: duplicate names, no ABV, nothing at all", () => {
+  const read = (f: string) => fs.readFileSync(f, "utf8");
+  const tapBeers = read("src/components/TapBeers.tsx"), onTap = read("src/app/on-tap/page.tsx");
+  expect(tapBeers).not.toMatch(/key=\{t\.name\}/); // two taps with the same name must not collide
+  expect(onTap).not.toMatch(/key=\{t\.name\}/);
+  expect(tapBeers).toMatch(/t\.abv > 0/); // an unknown ABV is hidden, never shown as 0%
+  expect(onTap).toMatch(/t\.abv > 0/);
+  expect(onTap).toContain("list.length === 0"); // an empty tap list says so
+  expect(tapsNotInShop([], ["Anything"])).toEqual([]);
+  const dup = { name: "Same", brewery: "", style: "", abv: 4, p250: null, p500: null, p1000: null, desc: "", deliver: true, takeaway: true };
+  expect(tapsNotInShop([dup, dup], [])).toHaveLength(2);
+  expect(tapsNotInShop([dup], ["Same Name Lager"])).toHaveLength(0); // already sold in Shopify, listed once
 });

@@ -8,7 +8,8 @@ import { getCatalogue } from "@/lib/catalogue";
 import { stockOf } from "@/lib/cards";
 import { pageMeta } from "@/lib/seo";
 import { DELI_CABINET } from "@/lib/photos";
-import { PHONE, PHONE_HREF } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({
   title: "Beer gift hampers in Milngavie",
@@ -23,6 +24,7 @@ const money = (n: number) => `£${n.toFixed(2)}`;
 
 /** Hampers come from Shopify products typed as hampers. Nothing about what is in a box is written here: it comes from the product. */
 export default async function Page() {
+  const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
   const catalogue = await getCatalogue();
   const allHampers = catalogue.all.filter((p) => p.category === "hampers");
   const hampers = allHampers.filter((p) => { const u = untilDate(p.tags); return !u || u >= londonDate(); });

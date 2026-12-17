@@ -1,6 +1,7 @@
 import { BgVideo } from "@/components/BgVideo";
 import { MEDIA } from "@/lib/media";
-import { ADDRESS_LINE, DIRECTIONS_URL, PHONE, PHONE_HREF } from "@/lib/site";
+import { ADDRESS_LINE, DIRECTIONS_URL } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
 
 /**
  * Preview looks for the owner to compare (see LookPicker). Both are hidden unless the page has data-look set,
@@ -28,7 +29,8 @@ const SCENES = [
   { id: "c4", slate: "Final scene · Find us", loop: MEDIA.storefront },
 ] as const;
 
-export function CinematicScenes() {
+export async function CinematicScenes() {
+  const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
   return (
     <div className="look-cin">
       <section className="cin-scene" id="cin-1" aria-label="Welcome"><BgVideo loop={SCENES[0].loop} priority /><div className="cin-slate">{SCENES[0].slate}</div>

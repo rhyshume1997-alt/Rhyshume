@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Description } from "@/components/Description";
 import { FindABeer } from "@/components/FindABeer";
+import type { FindTap } from "@/lib/find-chips";
 import { Glass } from "@/components/Glass";
 import type { Card } from "@/lib/cards";
 import { AddToBasket } from "@/components/AddToBasket";
@@ -11,7 +12,7 @@ import { AddToBasket } from "@/components/AddToBasket";
 /** The styles in the segmented filter on the beer range. Cider and wine are their own ranges, so those two are links. */
 const SEGMENT_STYLES = ["Lager", "Pale Ale", "IPA", "Stout", "Sour"];
 
-export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented = false }: { cards: Card[]; chips: string[]; checkoutOn: boolean; noun: string; intro?: React.ReactNode; segmented?: boolean }) {
+export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented = false, tapPicks = [] }: { cards: Card[]; chips: string[]; checkoutOn: boolean; noun: string; intro?: React.ReactNode; segmented?: boolean; tapPicks?: FindTap[] }) {
   const [active, setActive] = useState<string>("All");
   const [open, setOpen] = useState<string | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
   return (
     <div className="pg">
       {intro}
-      {segmented && <FindABeer cards={cards} />}
+      {segmented && <FindABeer cards={cards} taps={tapPicks} />}
       {segmented && (
         <div className="seg" role="group" aria-label={`Filter the ${noun} by style`}>
           {["All", ...SEGMENT_STYLES.filter((s) => chips.some((c) => c.toLowerCase() === s.toLowerCase()))].map((c) => (

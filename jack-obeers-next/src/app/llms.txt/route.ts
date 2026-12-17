@@ -1,10 +1,12 @@
 import { SHOP } from "@/lib/brand";
-import { ADDRESS_LINE, EMAIL, NAME, PHONE, abs } from "@/lib/site";
+import { ADDRESS_LINE, NAME, abs } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
 
 export const dynamic = "force-static";
 
 /** A short plain summary for AI answer engines. Same name, address and phone as the footer and the page schema. */
-export function GET() {
+export async function GET() {
+  const { phone: PHONE, email: EMAIL } = await getShopContact();
   const text = `# ${NAME}
 
 > Independent craft beer, cider and wine shop and deli in Milngavie, near the start of the West Highland Way. Fresh draught beer to take away in 500ml bottles.

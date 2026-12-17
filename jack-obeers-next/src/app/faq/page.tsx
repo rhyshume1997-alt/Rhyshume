@@ -1,6 +1,7 @@
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { JsonLd } from "@/components/JsonLd";
-import { FAQ } from "@/lib/faq";
+import { faqFor } from "@/lib/faq";
+import { getShopContact } from "@/lib/contact";
 import { getCatalogue } from "@/lib/catalogue";
 import { breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
@@ -13,6 +14,7 @@ export const metadata = pageMeta({
 
 export default async function Page() {
   const catalogue = await getCatalogue();
+  const FAQ = faqFor((await getShopContact()).phone);
   return (
     <>
       <JsonLd data={[faqSchema(FAQ), breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Questions and answers", path: "/faq" }])]} />

@@ -15,11 +15,17 @@ Audit of 17 December 2026. The rule: whichever place Michael edits, the site mus
 
 Shopify only gives the site Active products published to the Headless channel. Draft and Archived never reach it. An Active product also needs a type the site knows (Beer, Cider, Wine, Deli, Hamper, Artwork, Merchandise, Event, with some variants such as Draught, Perry, Rosé). The Owners product list now warns on any product whose type is not recognised.
 
-## Not joined up (decisions needed, nothing changed yet)
+## Joined up on 17 December 2026 (after the audit)
 
-1. Phone, email and address are fixed in `src/lib/brand.ts` and used on many pages (sticky bar, heroes, menu, order page, hampers, privacy, llms.txt, schema). Owners > Contact only changes the footer and notification emails.
-2. "23 taps" is written in about ten places (home, menu, bottle shop, draught club, West Highland Way, llms.txt, page descriptions). The tap list can hold any number, so these can disagree with it.
-3. The FAQ answer on opening hours is fixed text (Wednesday to Monday, 11am to 7pm), while the hours shown in the footer come from Owners > Hours.
-4. Product types with no page on the site (spirits, soft drinks, glassware, gift cards, kombucha and so on) are never shown. They need a page, or a type of their own.
-5. Tap beers are not in "Find me a beer" or the site search, which only read Shopify products.
-6. If the owners settings cannot be read from Shopify, the site falls back to the built-in tap list, menu and hours instead of failing. The failure is logged.
+- Phone and email: every page, the FAQ, llms.txt and the schema now read Owners > Contact (`getShopContact` in `src/lib/contact.ts`). A test fails if any file goes back to the fixed numbers.
+- "Find me a beer" also points at beers on the tap list, using a tap's flavour profile where the site has one, otherwise only the flavour words in its own description. Taps show "On tap right now" and an Order a bottle link, never an Add button.
+- Tap lists cope with duplicate names, an unknown ABV (hidden, not shown as 0%) and an empty list.
+- "23 taps" is correct and is kept. It is a selling point for the shop, not a count of what is pouring.
+- Products that are in the shop but not sold online sit in Shopify as Draft, or are not published to the Headless channel. That is expected and they stay off the website.
+
+## Still open
+
+1. Address is fixed in `src/lib/site.ts` (there is no address field in Owners > Contact).
+2. The FAQ opening-hours answer is fixed text but is marked "confirm" and is not shown on the page. The hours shown to customers come from Owners > Hours.
+3. Product types with no page on the site (spirits, soft drinks, glassware, gift cards, kombucha and so on) are never shown. They need a page, or a type of their own.
+4. If the owners settings cannot be read from Shopify, the site falls back to the built-in tap list, menu and hours instead of failing. The failure is logged.

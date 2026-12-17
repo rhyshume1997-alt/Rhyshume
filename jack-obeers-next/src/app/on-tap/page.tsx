@@ -31,9 +31,10 @@ export default async function Page() {
           <div className="wrap pg-wrap">
             <p className="lede">Taps change, so this is what is pouring now. Please ask a member of the team about allergens before you order.</p>
             {canOrder && <p><a className="btn" href="/order-food#drinks">{offer.on ? "Order a bottle to collect or have it delivered" : "Order a bottle to collect"}</a></p>}
+            {list.length === 0 && <p className="lede">Nothing is listed on tap right now. Ask at the shop.</p>}
             <ul className="ot-list">
-              {list.map((t) => (
-                <li key={t.name} className="ot-item">
+              {list.map((t, i) => (
+                <li key={`${i}-${t.name}`} className="ot-item">
                   <div className="ot-head">
                     <h2 className="ot-name">{t.name}</h2>
                     <p className="ot-price">
@@ -43,7 +44,7 @@ export default async function Page() {
                   </div>
                   <p className="ot-meta">
                     {t.brewery && <span>{t.brewery}</span>}
-                    <span>{t.abv}% ABV</span>
+                    {t.abv > 0 && <span>{t.abv}% ABV</span>}
                     {t.style && <span>{t.style}</span>}
                   </p>
                   <p className="ot-desc">{t.desc}</p>

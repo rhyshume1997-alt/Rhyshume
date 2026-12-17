@@ -5,7 +5,8 @@ import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { MerchCard } from "@/components/MerchCard";
 import { getCatalogue, type Product } from "@/lib/catalogue";
 import { sizeLabel } from "@/lib/variants";
-import { PHONE, PHONE_HREF } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({ title: "Artwork and merchandise, Milngavie", description: "Artwork and Jack O’Beers merchandise from the shop in Milngavie. Prints, clothing and more, with the price of every item.", path: "/art-and-merch" });
 export const revalidate = 300;
@@ -26,6 +27,7 @@ function cardOf(p: Product) {
 }
 
 export default async function Page() {
+  const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
   const catalogue = await getCatalogue();
   const art = catalogue.all.filter((p) => p.category === "art" && !p.sample);
   const merch = catalogue.all.filter((p) => p.category === "merch" && !p.sample);

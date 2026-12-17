@@ -6,7 +6,9 @@ import { ADDRESS_LINE, PHONE } from "@/lib/site";
  */
 export type Faq = { q: string; a: string; confirm?: boolean };
 
-export const FAQ: Faq[] = [
+/** The answers, with the shop phone number as the owners last set it (Owners > Contact). */
+export function faqFor(PHONE: string): Faq[] {
+  return [
   { q: "Where is Jack O’Beers and Deli?", a: `You'll find us at ${ADDRESS_LINE}. We're only a stone's throw from the start of the West Highland Way.` },
   { q: "How far are you from the start of the West Highland Way?", a: "About 200 metres, according to the West Highland Way listing.", confirm: true },
   {
@@ -41,4 +43,8 @@ export const FAQ: Faq[] = [
     q: "What is the Draught Club?",
     a: "The Draught Club is our monthly membership. The Regular is £24.99 a month and The Legend is £39.99 a month. Members get 10% off all fills, members-only beers and priority access to events. Ask in the shop or call to join.",
   },
-];
+  ];
+}
+
+/** With the built-in phone number, for anything that has no owner settings to read. */
+export const FAQ: Faq[] = faqFor(PHONE);

@@ -8,12 +8,14 @@ import { MEAL, slotLabel, slotsFor } from "@/lib/meal";
 import { getWeeklyHours } from "@/lib/settings-store";
 import { addDays, londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { PHONE, PHONE_HREF } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({ title: "Christmas functions in Milngavie, £35 a head", description: "Christmas functions at Jack O’Beers and Deli, Milngavie: £35 per person, including a charcuterie board, a Christmas pie and three drinks. Book online.", path: "/christmas-functions" });
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
+  const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
   const today = londonDate();
   const weekly = await getWeeklyHours().catch(() => []);
   const slotsByDay: Record<string, { slot: string; label: string }[]> = {};

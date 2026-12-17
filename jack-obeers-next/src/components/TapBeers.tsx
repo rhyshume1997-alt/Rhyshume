@@ -30,17 +30,17 @@ export function TapBeers({ taps, canOrder, category = "beer" }: { taps: Tap[]; c
       <h2 className="h3" id={`on-tap-${category}-h`}>{HEADING[category]}</h2>
       <p className="lede">These are on the taps at the shop. <a href="/on-tap">See the full On tap list</a>.{canOrder && <> <a href="/order-food#drinks">Order a bottle to collect</a>.</>}</p>
       <ul className="pg-grid">
-        {taps.map((t) => {
+        {taps.map((t, i) => {
           // The same flavour profile the shop's own products use, only where the site already has one for this drink. Nothing is made up.
           const profile = profileFor(`${t.brewery} ${t.name}`, category as Category);
           const flavours = profile?.flavour ?? [];
           const text = t.desc || profile?.blurb || "";
           return (
-          <li key={t.name} className="pg-card tap-card">
+          <li key={`${i}-${t.name}`} className="pg-card tap-card">
             <h3 className="pg-name">{t.name}</h3>
             <dl className="pg-facts">
               {t.brewery && <div><dt>Brewery</dt><dd className="pg-brew">{t.brewery}</dd></div>}
-              <div><dt>ABV</dt><dd>{t.abv}%</dd></div>
+              {t.abv > 0 && <div><dt>ABV</dt><dd>{t.abv}%</dd></div>}
               {t.style && <div><dt>Style</dt><dd>{t.style}</dd></div>}
               {t.p250 !== null && <div><dt>250ml</dt><dd>{money(t.p250)}</dd></div>}
               {t.p500 !== null && <div><dt>500ml</dt><dd>{money(t.p500)}</dd></div>}

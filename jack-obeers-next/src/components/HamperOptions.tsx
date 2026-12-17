@@ -3,11 +3,13 @@ import { Mount } from "@/components/Photo";
 import { CHRISTMAS_HAMPERS, CHRISTMAS_HAMPERS_UNTIL } from "@/lib/christmas-hampers";
 import { HAMPER_OPTIONS } from "@/lib/hamper-options";
 import { londonDate } from "@/lib/london";
-import { EMAIL, PHONE, PHONE_HREF } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 /** The set hampers and the Christmas hampers, as plain cards. Ordering is by phone or email until they are Shopify products (see src/lib/hamper-options.ts). */
 /** `shopTitles` are the titles of hampers already in Shopify. A card whose title matches one is left out, because the real product is shown instead. */
-export function HamperOptions({ shopTitles = [] }: { shopTitles?: string[] }) {
+export async function HamperOptions({ shopTitles = [] }: { shopTitles?: string[] }) {
+  const { phone: PHONE, phoneHref: PHONE_HREF, email: EMAIL } = await getShopContact();
   const have = new Set(shopTitles.map((t) => t.trim().toLowerCase()));
   const xCards = CHRISTMAS_HAMPERS.filter((h) => !have.has(h.title.toLowerCase()));
   const setCards = HAMPER_OPTIONS.filter((o) => !have.has(o.title.toLowerCase()));

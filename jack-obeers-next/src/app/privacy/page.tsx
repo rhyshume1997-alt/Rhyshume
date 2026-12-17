@@ -2,11 +2,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
-import { ADDRESS, EMAIL, NAME, PHONE } from "@/lib/site";
+import { ADDRESS, NAME } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
 
 export const metadata = pageMeta({ title: "Privacy notice", description: "What personal information Jack O’Beers and Deli collects on this website, why, who we share it with, how long we keep it and your rights.", path: "/privacy" });
 
-export default function Page() {
+export default async function Page() {
+  const { phone: PHONE, email: EMAIL } = await getShopContact();
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Privacy notice", path: "/privacy" }])} />

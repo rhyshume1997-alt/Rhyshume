@@ -3,17 +3,13 @@
 import { useMemo, useState } from "react";
 import type { Card } from "@/lib/cards";
 import { AddToBasket } from "@/components/AddToBasket";
+import { BITTER, DARK, FRUITY, SWEET, type FindTap } from "@/lib/find-chips";
 
 /**
  * "Find me a beer": three tap questions, no sign-up. It matches the answers to the flavour chips in src/data/profiles.json,
  * so it only ever points at beers that have a profile, and only says what the profile says. The chip lists below are the
  * words that appear in profiles.json. A new chip that is in no list simply counts for nothing.
  */
-const DARK = ["dark", "rich", "barrel aged", "chocolate", "toasted malt", "oak"];
-const BITTER = ["bitter", "hoppy", "resinous", "pine", "piney", "dry", "dry finish", "spicy"];
-const SWEET = ["sweet", "mild sweetness", "caramel", "honey", "vanilla", "bubblegum", "orange soda"];
-const FRUITY = ["fruity", "cherry", "citrus", "grapefruit", "lemon", "lime", "mango", "orange", "papaya", "passionfruit", "pineapple", "raspberry", "stone fruit", "tropical", "juicy", "tart", "orange soda"];
-
 type A = { shade?: "light" | "dark"; taste?: "bitter" | "sweet"; fruit?: "fruity" | "not" };
 const has = (chips: string[], list: string[]) => chips.filter((c) => list.includes(c.toLowerCase()));
 
@@ -37,18 +33,21 @@ const Q: { key: keyof A; q: string; opts: [string, string, string, string][] }[]
   { key: "fruit", q: "Fruity or not?", opts: [["fruity", "Fruity", "not", "Not fruity"]] as never },
 ];
 
-export function FindABeer({ cards }: { cards: Card[] }) {
+export function FindABeer({ cards, taps = [] }: { cards: Card[]; taps?: FindTap[] }) {
   const [a, setA] = useState<A>({});
   const answered = Object.keys(a).length;
   const picks = useMemo(() => {
     if (!answered) return [];
-    return cards
+    const shop = cards
       .filter((c) => c.profile && c.profile.flavour.length > 0 && c.available)
-      .map((c) => ({ c, ...scoreBeer(c.profile!.flavour, a) }))
+      .map((c) => ({ key: c.handle, c, tap: null as FindTap | null, ...scoreBeer(c.profile!.flavour, a) }));
+    // Beers on the tap list are offered too, from their profile or the flavour words in their own description.
+    const onTap = taps.filter((t) => t.chips.length > 0).map((t) => ({ key: `tap:${t.name}`, c: null as Card | null, tap: t, ...scoreBeer(t.chips, a) }));
+    return [...shop.map((r) => ({ ...r, c: r.c as Card | null })), ...onTap]
       .filter((r) => r.score >= Math.min(answered, 2))
-      .sort((x, y) => y.score - x.score || x.c.name.localeCompare(y.c.name))
+      .sort((x, y) => y.score - x.score || (x.c?.name ?? x.tap!.name).localeCompare(y.c?.name ?? y.tap!.name))
       .slice(0, 3);
-  }, [cards, a, answered]);
+  }, [cards, taps, a, answered]);
   const set = (k: keyof A, v: string) => setA((p) => ({ ...p, [k]: p[k] === v ? undefined : v }) as A);
   return (
     <details className="find">
@@ -70,8 +69,22 @@ export function FindABeer({ cards }: { cards: Card[] }) {
         <div className="find-out" role="status" aria-live="polite">
           {answered === 0 && <p className="find-hint">Tap an answer or two and we will point you at a beer.</p>}
           {answered > 0 && picks.length === 0 && <p className="find-hint">Nothing matches those yet. Try a different answer, or have a look through all the beers.</p>}
-          {picks.map(({ c, why }) => (
-            <div key={c.handle} className="find-pick">
+          {picks.map(({ key, c, tap, why }) => tap ? (
+            <div key={key} className="find-pick">
+              <div>
+                <a href="#on-tap-beers"><b>{tap.name}</b></a>
+                <small className="find-facts">
+                  {tap.brewery && <span><i>Brewery</i> {tap.brewery}</span>}
+                  {tap.abv > 0 && <span><i>ABV</i> {tap.abv}%</span>}
+                  {tap.p500 !== null && <span><i>500ml</i> £{tap.p500.toFixed(2)}</span>}
+                  <span><i>On tap</i> right now</span>
+                  {why.length > 0 && <span><i>Why</i> {why.join(", ")}</span>}
+                </small>
+              </div>
+              {tap.takeaway && <a className="pg-btn soft" href="/order-food#drinks">Order a bottle</a>}
+            </div>
+          ) : c && (
+            <div key={key} className="find-pick">
               <div>
                 <a href={`/product/${c.handle}`}><b>{c.name}</b></a>
                 <small className="find-facts">

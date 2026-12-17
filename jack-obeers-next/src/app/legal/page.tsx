@@ -3,11 +3,13 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { copyrightLine, LEGAL, TM, TRADEMARK_LINE } from "@/lib/legal";
-import { EMAIL } from "@/lib/site";
+import { getShopContact } from "@/lib/contact";
+
 
 export const metadata = pageMeta({ title: "Trademark and copyright", description: "Who owns the Jack O’Beers name, the Jack the bull logo and the words and design of this website, and what the trade mark sign means.", path: "/legal" });
 
-export default function Page() {
+export default async function Page() {
+  const { email: EMAIL } = await getShopContact();
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Trademark and copyright", path: "/legal" }])} />

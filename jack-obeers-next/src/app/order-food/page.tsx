@@ -6,14 +6,16 @@ import { FoodOrder } from "@/components/FoodOrder";
 import { FOOD, buildOrderItems } from "@/lib/food";
 import { addDays, londonDate } from "@/lib/london";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { PHONE } from "@/lib/site";
+
 import { onlinePaymentOn } from "@/lib/food-store";
 import { getMenuContent, getOffer, getTaps } from "@/lib/settings-store";
+import { getShopContact } from "@/lib/contact";
 
 export const metadata = pageMeta({ title: "Order hot food to collect or sit in, Milngavie", description: "Order hot food, dumplings, pies and sharing boards from Jack O’Beers and Deli in Milngavie. Collect and take away, or sit in. Pay when you arrive.", path: "/order-food" });
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
+  const { phone: PHONE } = await getShopContact();
   const today = londonDate();
   const offer = await getOffer();
   const items = buildOrderItems(await getMenuContent(), await getTaps().catch(() => []));

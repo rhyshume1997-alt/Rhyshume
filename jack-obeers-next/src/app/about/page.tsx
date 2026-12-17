@@ -8,10 +8,11 @@ import { forBasket, getCatalogue } from "@/lib/catalogue";
 import { MICHAEL_AT_THE_FRIDGES, MICHAEL_OUTSIDE } from "@/lib/photos";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
-import { DIRECTIONS_URL, EMAIL, ADDRESS_LINE } from "@/lib/site";
+import { DIRECTIONS_URL, ADDRESS_LINE } from "@/lib/site";
 import { SHOP } from "@/lib/brand";
 import { Sponsors } from "@/components/Sponsors";
 import { getAbout } from "@/lib/settings-store";
+import { getShopContact } from "@/lib/contact";
 
 export const metadata = pageMeta({
   title: "About us, Michael and Tanya",
@@ -23,6 +24,7 @@ export const metadata = pageMeta({
 const HOLD_MICHAEL_PHOTOS = true;
 
 export default async function Page() {
+  const { email: EMAIL } = await getShopContact();
   const catalogue = await getCatalogue();
   const about = await getAbout();
   return (
