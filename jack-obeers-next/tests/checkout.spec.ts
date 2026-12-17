@@ -211,6 +211,7 @@ test("a refusal with a reason is explained in the basket, not hidden behind the 
   await page.locator("#hampers [data-buy]").first().click();
   await page.locator("#age-dob").fill("1990-01-01");
   await page.locator("#age-ok").check();
+  await page.locator("#cart-when").fill("Saturday 19 December, around 2pm");
   for (const [status, reason, text] of [[409, "unavailable", /no longer available/], [400, "quantity", /over the limit of 24/], [429, "slow", /Too many tries/]] as const) {
     await page.route("**/api/checkout", (route) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify({ ok: false, reason }) }));
     await page.locator("#cart-ck").click();

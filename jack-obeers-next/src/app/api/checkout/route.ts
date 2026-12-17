@@ -1,4 +1,5 @@
 import { parsePicks } from "@/lib/hamper-picks";
+import { notifyOwners } from "@/lib/notify";
 import { NextResponse } from "next/server";
 import { clientIp, rateLimit, sameOrigin } from "@/lib/antispam";
 import { endpoint, forBasket, getCatalogue, memberProductsFor } from "@/lib/catalogue";
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
   let subtotal = 0;
   let allHampers = true;
   let realHamper = false;
+  const summary: string[] = []; // what is in the basket, for the email to the shop
   let physical = false; // something the shop hands over or delivers, so the shop needs to know the day
   let restricted = false;
   if ((body.lines || []).length > 50) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
@@ -104,6 +106,7 @@ export async function POST(req: Request) {
     }
     lines.push(attributes ? { merchandiseId: picked.id, quantity: q, attributes } : { merchandiseId: picked.id, quantity: q });
     subtotal += picked.price * q;
+    summary.push(`${q} x ${p.title}${attributes ? ` (${attributes.map((a) => `${a.key}: ${a.value}`).join("; ")})` : ""}`);
     if (needsAgeCheck(p.category, p.handle, p.tags)) restricted = true;
     // Hampers, and anything Michael tags "no-minimum" in Shopify, do not need the £35 minimum (see src/lib/limits.ts).
     if (hasNoMinTag(p.tags)) realHamper = true;
@@ -132,5 +135,18 @@ export async function POST(req: Request) {
   const url = json.data?.cartCreate?.cart?.checkoutUrl;
   // The customer is sent to this address, so it must be a secure web address.
   if (!res.ok || !url || !/^https:\/\//i.test(url)) return NextResponse.json({ ok: false, reason: "shopify" }, { status: 502 });
+  // Tell the shop straight away, by email, that a customer is on their way to pay, with what they want and the day. It is NOT a paid order: the paid
+  // order, with the customer's name and phone, is in Shopify under Orders. Best effort and quick, so it never holds up or breaks a checkout.
+  if (physical) {
+    try {
+      await Promise.race([
+        notifyOwners(
+          `Basket sent to payment: ${when}`,
+          ["A customer has been sent to Shopify to pay. This is NOT a paid order yet.", "", `Wanted: ${when}`, "", ...summary, "", `Basket total: £${subtotal.toFixed(2)}`, "", "The paid order, with their name and phone, will be in Shopify under Orders. If it never shows there, they did not finish paying."].join("\n"),
+        ),
+        new Promise((r) => setTimeout(r, 3000)),
+      ]);
+    } catch (e) { console.error("shop email failed", e); }
+  }
   return NextResponse.json({ ok: true, url });
 }

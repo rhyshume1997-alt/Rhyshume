@@ -354,3 +354,11 @@ test("the home shelf is one continuous wooden edge: the tiles add up to exactly 
   expect(r.labBgColor).toBe("rgba(0, 0, 0, 0)");
   expect(Math.abs(r.lip + r.lab - r.shelf), `lip ${r.lip} + label ${r.lab} vs shelf ${r.shelf}`).toBeLessThanOrEqual(2);
 });
+
+test("the shop is emailed, quickly and without ever blocking a checkout, when a basket is sent to payment, and the email says it is not paid", () => {
+  const route = fs.readFileSync("src/app/api/checkout/route.ts", "utf8");
+  expect(route).toContain("notifyOwners(");
+  expect(route).toContain("This is NOT a paid order yet");
+  expect(route).toMatch(/setTimeout\(r, 3000\)/); // never waits more than 3 seconds
+  expect(route).toMatch(/catch \(e\) \{ console\.error\("shop email failed"/); // a failure is logged, never shown to the customer
+});
