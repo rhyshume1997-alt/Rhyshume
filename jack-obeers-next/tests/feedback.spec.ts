@@ -196,3 +196,9 @@ test("the owners tap form makes the owner pick Beer, Cider or Wine, and that cho
   const pf = forms.slice(forms.indexOf("export function ProductForm"), forms.indexOf("export function ProductForm") + 1500);
   expect(pf).toMatch(/name="type" required/);
 });
+
+test("the owners product list warns when a live product has a type the website does not list", () => {
+  const page = fs.readFileSync("src/app/owners/page.tsx", "utf8");
+  expect(page).toMatch(/categoryOf\(r\.type\) === "other"/);
+  expect(page).toContain("Not shown on the website");
+});

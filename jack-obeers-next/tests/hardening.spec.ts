@@ -49,6 +49,12 @@ test.describe("what the website hides, and why", () => {
     expect(categoryOf("IPA")).toBe("beer");
     expect(categoryOf("Hard Cider")).toBe("cider");
     expect(categoryOf("Wine")).toBe("wine");
+    // types Michael might plausibly use: each one must land on a page, not vanish
+    for (const t of ["Draught", "Draught Beer", "Keg"]) expect(categoryOf(t), t).toBe("beer");
+    expect(categoryOf("Perry")).toBe("cider");
+    for (const t of ["Rosé", "Rose", "Champagne", "Cava"]) expect(categoryOf(t), t).toBe("wine");
+    expect(categoryOf("Draught Club Subscription")).toBe("subscriptions"); // a membership is still not a beer
+    expect(categoryOf("Draught Cider")).toBe("cider");
     expect(categoryOf("Event Tickets")).toBe("events");
     expect(categoryOf("Subscription Services")).toBe("subscriptions");
     expect(categoryOf("Hamper")).toBe("hampers");

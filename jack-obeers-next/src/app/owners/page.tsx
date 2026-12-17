@@ -1,4 +1,5 @@
 import { BasketBehaviour } from "@/components/BasketBehaviour";
+import { categoryOf } from "@/lib/categories";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
@@ -473,6 +474,7 @@ export default async function Page() {
                             {" "}{r.title}
                             <small> {r.variants.length === 1 ? `£${r.variants[0].price}` : `${r.variants.length} sizes`} · {r.type || "No type"} · {shopStateOf(r.status, r.tags, r.stock) === "live" ? "Live" : shopStateOf(r.status, r.tags, r.stock) === "soon" ? "Coming soon" : shopStateOf(r.status, r.tags, r.stock) === "out" ? "Out of stock" : "Not live"}</small>
                           </summary>
+                          {categoryOf(r.type) === "other" && <p className="own-err" role="alert">Not shown on the website: {r.type ? `the type "${r.type}" is not one the website lists` : "it has no type"}. Pick Beer, Cider, Wine, Deli, Hamper, Artwork or Merchandise below and save, and it appears on the right page.</p>}
                           <ProductEditForm product={r} types={PRODUCT_TYPES} shelves={shelfList} shelf={shelfTagOf(r.tags)} />
                           {r.variants.length > 1 && (
                             <div className="own-sizes">

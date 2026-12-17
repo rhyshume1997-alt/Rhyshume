@@ -18,12 +18,12 @@ export function categoryOf(productType: string): Category {
   if (/\b(art|artwork|artworks|art prints?|prints?|posters?|paintings?|illustrations?)\b/.test(t)) return "art";
   if (/\b(merch|merchandise|clothing|apparel|t-?shirts?|hoodies?|tote bags?|mugs?|coasters?|stickers?|badges?)\b/.test(t)) return "merch";
   if (t.includes("deli") || t.includes("food") || t.includes("snack") || t.includes("cheese") || t.includes("pie") || t.includes("chutney") || t.includes("preserve")) return "deli";
-  if (t.includes("cider")) return "cider";
-  if (t.includes("wine") || t.includes("prosecco") || t.includes("sparkling")) return "wine";
+  if (t.includes("cider") || /\bperry\b/.test(t)) return "cider";
+  if (t.includes("wine") || t.includes("prosecco") || t.includes("sparkling") || /(?<![a-z0-9])(ros[eé]|champagne|cava)(?![a-z0-9])/.test(t)) return "wine";
   if (t.includes("beer") || t.includes("lager") || t.includes("ale") || t.includes("stout") || t.includes("ipa") || t.includes("porter") || t.includes("sour")) return "beer";
   // Beer styles whose names contain none of the words above: a product typed Pilsner, Blonde or Bitter is a beer, not "other".
   // Whole words only, so "Cocktail Bitters" (a mixer) and anything else that merely contains these letters stays excluded.
-  if (/\b(pilsner|pilsener|pils|blonde|bitter)\b/.test(t)) return "beer";
+  if (/\b(pilsner|pilsener|pils|blonde|bitter|draught|draft|keg|kegs)\b/.test(t)) return "beer";
   return "other";
 }
 
