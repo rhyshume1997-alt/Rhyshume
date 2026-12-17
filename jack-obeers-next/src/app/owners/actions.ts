@@ -175,6 +175,7 @@ export async function logPints(form: FormData): Promise<void> {
 
 import { cleanDelivery, cleanZones, logChange } from "@/lib/settings-store";
 import { cleanHours } from "@/lib/hours";
+import { isTapKind } from "@/lib/tap-kind";
 import { clean, cleanTaps, getSettings, getTaps, saveSettings, type Tap } from "@/lib/settings-store";
 
 const money = (v: FormDataEntryValue | null): number | null => {
@@ -577,7 +578,9 @@ export async function saveTap(_prev: FormState, form: FormData): Promise<FormSta
       if (name.length < 2) return { error: "Type the name." };
       const abv = Number(String(form.get("abv") || "0").replace("%", ""));
       const prev = Number.isInteger(idx) && idx >= 0 && idx < list.length ? list[idx] : undefined;
-      const tap: Tap = { name, brewery: oneLine(form.get("brewery"), 80), style: oneLine(form.get("style"), 80), abv: Number.isFinite(abv) ? abv : 0, p250: priceOrNull(form.get("p250")), p500: priceOrNull(form.get("p500")), p1000: priceOrNull(form.get("p1000")) ?? prev?.p1000 ?? null, desc: oneLine(form.get("desc"), 300), deliver: form.get("deliver") === "on", takeaway: form.get("takeaway") === "on" };
+      const kindRaw = String(form.get("kind") || "");
+      if (!isTapKind(kindRaw)) return { error: "Pick the type: beer, cider or wine." };
+      const tap: Tap = { name, brewery: oneLine(form.get("brewery"), 80), style: oneLine(form.get("style"), 80), abv: Number.isFinite(abv) ? abv : 0, p250: priceOrNull(form.get("p250")), p500: priceOrNull(form.get("p500")), p1000: priceOrNull(form.get("p1000")) ?? prev?.p1000 ?? null, kind: kindRaw, desc: oneLine(form.get("desc"), 300), deliver: form.get("deliver") === "on", takeaway: form.get("takeaway") === "on" };
       if (intent === "add") list.push(tap);
       else { if (!Number.isInteger(idx) || idx < 0 || idx >= list.length) return { error: "Could not find that tap." }; list[idx] = tap; }
     }

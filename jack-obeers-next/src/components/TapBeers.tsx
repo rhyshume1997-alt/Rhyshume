@@ -1,19 +1,11 @@
 import type { Tap } from "@/lib/settings-store";
+import { tapKind } from "@/lib/tap-kind";
+
+export { tapKind };
 import { profileFor, type Category } from "@/lib/catalogue";
 
 const money = (n: number) => `£${n.toFixed(2)}`;
 const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "");
-
-/**
- * Which range a tap belongs to. The tap list has no category of its own, so it is read from the words in the name and style: a cider or
- * perry goes to Ciders, a wine (or a named wine grape or sparkling wine) to Wines, and everything else is a beer.
- */
-export function tapKind(t: Pick<Tap, "name" | "style">): "beer" | "cider" | "wine" {
-  const s = `${t.style} ${t.name}`.toLowerCase();
-  if (/\b(cider|perry)\b/.test(s)) return "cider";
-  if (/\b(wine|prosecco|frizzante|cava|champagne|rosé|rose|merlot|malbec|pinot|sauvignon|chardonnay|shiraz|rioja|riesling|spritz)\b/.test(s)) return "wine";
-  return "beer";
-}
 
 /** A tap whose name already appears in a beer the shop sells in Shopify is the same beer, so it is not listed twice. */
 export function tapsNotInShop(taps: Tap[], shopTitles: string[]): Tap[] {

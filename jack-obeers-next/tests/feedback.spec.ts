@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
+import { tapKind } from "../src/lib/tap-kind";
 
 /** Rhys's design feedback: photo mounts, sponsors list, Ilkley card, and Jack the bull on the beer cards. Preview build. */
 const seen = (page: Page) => page.addInitScript(() => sessionStorage.setItem("jo_opened", "1"));
@@ -171,4 +172,27 @@ test("every drink on the tap list is also on its own range page (Beers, Ciders o
   const saveTap = actions.slice(actions.indexOf("export async function saveTap"), actions.indexOf("export async function saveTap") + 3500);
   expect(saveTap).toContain('revalidatePath("/on-tap")');
   expect(saveTap).toContain('["/beers", "/ciders", "/wines"]');
+});
+
+test("the owners tap form makes the owner pick Beer, Cider or Wine, and that choice decides the range page", () => {
+  // the choice always wins over the wording; older taps with none are sorted by their words
+  expect(tapKind({ name: "Rosé Pale Ale", style: "", kind: "beer" })).toBe("beer");
+  expect(tapKind({ name: "House Red", style: "", kind: "wine" })).toBe("wine");
+  expect(tapKind({ name: "Dry One", style: "", kind: "cider" })).toBe("cider");
+  expect(tapKind({ name: "Cider with Raspberry", style: "" })).toBe("cider");
+  expect(tapKind({ name: "Waterpistol", style: "Juicy Pale Ale" })).toBe("beer");
+  expect(tapKind({ name: "Anything", style: "", kind: "nonsense" })).toBe("beer");
+  const forms = fs.readFileSync("src/app/owners/forms.tsx", "utf8");
+  const tapForm = forms.slice(forms.indexOf("export function TapForm"), forms.indexOf("export function TapForm") + 4000);
+  expect(tapForm).toMatch(/<select[^>]*name="kind"[^>]*required/);
+  for (const v of ["beer", "cider", "wine"]) expect(tapForm).toContain(`value="${v}"`);
+  const actions = fs.readFileSync("src/app/owners/actions.ts", "utf8");
+  const saveTap = actions.slice(actions.indexOf("export async function saveTap"), actions.indexOf("export async function saveTap") + 3500);
+  expect(saveTap).toContain("isTapKind(kindRaw)"); // a tap cannot be saved without a type
+  expect(saveTap).toMatch(/kind: kindRaw/); // and the type is stored
+  const store = fs.readFileSync("src/lib/settings-store.ts", "utf8");
+  expect(store).toMatch(/isTapKind\(t\.kind\)/); // and survives cleaning
+  // a fridge product is added with a required type that also decides its page
+  const pf = forms.slice(forms.indexOf("export function ProductForm"), forms.indexOf("export function ProductForm") + 1500);
+  expect(pf).toMatch(/name="type" required/);
 });

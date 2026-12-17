@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
+import { tapKind } from "@/lib/tap-kind";
 import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, sendTapsEmail, type FormState } from "./actions";
 
 /**
@@ -150,7 +151,7 @@ export function ProductForm({ siteKey, types }: { siteKey: string | null; types:
       <input id="p-title" name="title" type="text" maxLength={140} required />
       <div className="own-row">
         <div>
-          <label htmlFor="p-type">What is it?</label>
+          <label htmlFor="p-type">What is it? (Beer, Cider and Wine decide which page it is listed on)</label>
           <select id="p-type" name="type" required defaultValue="">
             <option value="" disabled>Pick one</option>
             {types.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -319,7 +320,7 @@ export function ContactForm({ values }: { values: { email: string; phone: string
   );
 }
 
-type TapRow = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string; deliver?: boolean; takeaway?: boolean };
+type TapRow = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string; deliver?: boolean; takeaway?: boolean; kind?: "beer" | "cider" | "wine" };
 export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveTap, undefined);
   const id = `tp-${index ?? "new"}`;
@@ -331,6 +332,15 @@ export function TapForm({ tap, index }: { tap?: TapRow; index?: number }) {
         <div><label htmlFor={`${id}-n`}>Name</label><input id={`${id}-n`} name="name" defaultValue={tap?.name} maxLength={80} required /></div>
         <div><label htmlFor={`${id}-b`}>Brewery</label><input id={`${id}-b`} name="brewery" defaultValue={tap?.brewery} maxLength={80} /></div>
         <div><label htmlFor={`${id}-s`}>Style</label><input id={`${id}-s`} name="style" defaultValue={tap?.style} maxLength={80} /></div>
+        <div>
+          <label htmlFor={`${id}-k`}>Type (decides which page it is listed on)</label>
+          <select id={`${id}-k`} name="kind" required defaultValue={tap ? tapKind(tap) : ""}>
+            <option value="" disabled>Pick one</option>
+            <option value="beer">Beer (Beers page)</option>
+            <option value="cider">Cider (Ciders page)</option>
+            <option value="wine">Wine (Wines page)</option>
+          </select>
+        </div>
         <div><label htmlFor={`${id}-a`}>ABV %</label><input id={`${id}-a`} name="abv" inputMode="decimal" defaultValue={tap?.abv ?? ""} /></div>
       </div>
       <div className="own-row">

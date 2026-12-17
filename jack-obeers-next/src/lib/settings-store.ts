@@ -1,4 +1,5 @@
 import { admin, hireBackend } from "@/lib/hire-store";
+import { isTapKind, type TapKind } from "@/lib/tap-kind";
 import { SPONSORS, type Sponsor } from "@/lib/sponsors";
 import { applySpecial, cleanHours, cleanSpecial, DEFAULT_HOURS, type DayHours, type Special } from "@/lib/hours";
 import { londonDate } from "@/lib/london";
@@ -17,7 +18,7 @@ import { cleanAbout, cleanMenu, cleanOffer, cleanShelves, DEFAULT_ABOUT, DEFAULT
 export type HirePrices = { pricePerDay: number | null; deposit: number | null; pricePerPint: number | null; deliveryFee: number | null; commissionNote: string | null };
 export type Social = { label: string; url: string };
 export type Contact = { email: string | null; phone: string | null; instagram: string | null; facebook: string | null; alertEmail: string | null; socials: Social[] };
-export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string; deliver: boolean; takeaway: boolean };
+export type Tap = { brewery: string; name: string; style: string; abv: number; p250: number | null; p500: number | null; p1000: number | null; desc: string; deliver: boolean; takeaway: boolean; /** Which range page it is also listed on. Older saved taps have none, and are sorted by their wording. */ kind?: TapKind };
 /** A run of days the keezer cannot be hired (holiday, away). The note is private to the owners. */
 export type Blocked = { from: string; to: string; note: string };
 /** A delivery area with its own charge. The website shows the charge as a guide; the shop's checkout settings still decide what is actually charged. */
@@ -42,7 +43,7 @@ export function cleanTaps(raw: unknown): Tap[] | null {
     const name = text(t?.name, 80);
     if (!name) return [];
     const abv = typeof t.abv === "number" && Number.isFinite(t.abv) && t.abv >= 0 && t.abv <= 100 ? Math.round(t.abv * 10) / 10 : 0;
-    return [{ brewery: text(t.brewery, 80) ?? "", name, style: text(t.style, 80) ?? "", abv, p250: price(t.p250), p500: price(t.p500), p1000: price(t.p1000), desc: text(t.desc, 300) ?? "", deliver: t.deliver !== false, takeaway: t.takeaway !== false }];
+    return [{ brewery: text(t.brewery, 80) ?? "", name, style: text(t.style, 80) ?? "", abv, p250: price(t.p250), p500: price(t.p500), p1000: price(t.p1000), desc: text(t.desc, 300) ?? "", deliver: t.deliver !== false, takeaway: t.takeaway !== false, ...(isTapKind(t.kind) ? { kind: t.kind } : {}) }];
   }).slice(0, 60);
 }
 
