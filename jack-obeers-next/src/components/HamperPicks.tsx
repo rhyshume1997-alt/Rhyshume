@@ -16,16 +16,18 @@ export function HamperPicks({ handle, name, stock, spec, beers, wines, showBuy }
   const [chips, setChips] = useState(PICK_FOR_ME);
   const [notes, setNotes] = useState("");
   const [diet, setDiet] = useState("");
+  const [hasDiet, setHasDiet] = useState(false);
 
   const picks = useMemo(() => {
     const pairs: [string, string][] = [];
     beer.forEach((v, i) => pairs.push([`Beer ${i + 1}`, v]));
     wine.forEach((v, i) => pairs.push([wine.length > 1 ? `Wine ${i + 1}` : "Wine", v]));
     if (spec.chips) pairs.push(["Long chips flavour", chips]);
-    if (diet.trim()) pairs.push(["Dietary requirements", diet.trim()]);
+    // Ticked with nothing typed still tells the shop to check with the customer.
+    if (hasDiet) pairs.push(["Dietary requirements", diet.trim() || "Yes, please ask the customer"]);
     if (notes.trim()) pairs.push(["Notes", notes.trim()]);
     return pairs.length ? JSON.stringify(pairs) : "";
-  }, [beer, wine, chips, notes, diet, spec.chips]);
+  }, [beer, wine, chips, notes, diet, hasDiet, spec.chips]);
 
   const setAt = (arr: string[], set: (a: string[]) => void, i: number, v: string) => set(arr.map((x, j) => (j === i ? v : x)));
 
@@ -74,8 +76,14 @@ export function HamperPicks({ handle, name, stock, spec, beers, wines, showBuy }
         </fieldset>
       )}
       {spec.notes && (
+        <label className="picks-tick" htmlFor={`${id}-hasdiet`} style={{ display: "flex", gap: ".6rem", alignItems: "center", marginTop: ".8rem" }}>
+          <input type="checkbox" id={`${id}-hasdiet`} checked={hasDiet} onChange={(e) => setHasDiet(e.target.checked)} style={{ width: "1.2rem", height: "1.2rem" }} />
+          <span>Any allergies or dietary requirements?</span>
+        </label>
+      )}
+      {spec.notes && hasDiet && (
         <label className="picks-notes" htmlFor={`${id}-diet`}>
-          <span>Any allergies or dietary requirements? (optional)</span>
+          <span>Tell us what they are</span>
           <textarea id={`${id}-diet`} rows={2} maxLength={200} value={diet} onChange={(e) => setDiet(e.target.value)} />
         </label>
       )}

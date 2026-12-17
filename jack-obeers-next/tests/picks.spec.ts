@@ -104,12 +104,14 @@ test("the Christmas hampers have beer lists too: 4, 6 and 8", async ({ page }) =
   await expect(page.getByLabel("Anything else we should know? (optional)")).toBeVisible();
 });
 
-test("every hamper page asks for allergies or dietary requirements, and the answer goes on the order", async ({ page }) => {
+test("every hamper page has an allergies or dietary requirements tick box; ticking it opens a note, and it goes on the order", async ({ page }) => {
   await seen(page);
   await page.goto("/product/little-christmas-treat");
-  const box = page.getByLabel("Any allergies or dietary requirements? (optional)");
-  await expect(box).toBeVisible();
-  await box.fill("No pork, nut allergy");
+  const tick = page.getByLabel("Any allergies or dietary requirements?");
+  await expect(tick).toBeVisible();
+  await expect(page.getByLabel("Tell us what they are")).toHaveCount(0); // the note only appears once ticked
+  await tick.check();
+  await page.getByLabel("Tell us what they are").fill("No pork, nut allergy");
   await page.locator(".picks .atb-add").click();
   await expect.poll(async () => {
     const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { n?: string } | undefined;
