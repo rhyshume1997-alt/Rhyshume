@@ -31,7 +31,7 @@ test.beforeAll(async ({}, testInfo) => {
 test.afterAll(() => { server?.kill(); });
 
 const post = (body: unknown, origin: string | null = BASE) =>
-  fetch(BASE + "/api/checkout", { method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.0.0.${++visitor}`, ...(origin ? { Origin: origin } : {}) }, body: JSON.stringify(body) }); // a new visitor each time, so the 8-a-minute limit does not interfere
+  fetch(BASE + "/api/checkout", { method: "POST", headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.0.0.${++visitor}`, ...(origin ? { Origin: origin } : {}) }, body: JSON.stringify({ when: "Saturday afternoon", ...(body as object) }) }); // every order carries the day it is wanted unless a test says otherwise; a new visitor each time, so the 8-a-minute limit does not interfere
 const adult = { dob: "1990-01-01", ageConfirmed: true };
 const lastCart = async () => (await fetch(FAKE + "/__last-cart")).json() as Promise<{ lines: { merchandiseId: string; quantity: number }[]; attributes: { key: string; value: string }[] } | null>;
 
@@ -170,13 +170,16 @@ test("Buy now puts one in the website basket and opens it, and the minimum order
   await expect(page.locator("#cart-ck")).toBeDisabled();
   await page.locator("#age-dob").fill("1990-01-01");
   await page.locator("#age-ok").check();
+  await expect(page.locator("#cart-ck")).toBeDisabled(); // and it waits for the day it is wanted
+  await page.locator("#cart-when").fill("Saturday 19 December, around 2pm");
   await expect(page.locator("#cart-ck")).toBeEnabled();
-  const sent: { lines: { h: string; q: number }[]; dob: string; ageConfirmed: boolean }[] = [];
+  const sent: { lines: { h: string; q: number }[]; dob: string; ageConfirmed: boolean; when: string }[] = [];
   await page.route("**/api/checkout", async (route) => { sent.push(route.request().postDataJSON()); await route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ ok: false, reason: "shopify" }) }); });
   await page.locator("#cart-ck").click();
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0].dob).toBe("1990-01-01");
   expect(sent[0].ageConfirmed).toBe(true);
+  expect(sent[0].when).toBe("Saturday 19 December, around 2pm");
   expect(sent[0].lines.some((l) => l.q === 1)).toBe(true);
 });
 
@@ -345,4 +348,15 @@ test("the age box is hidden for an empty basket and shown once a drink is in it"
   await page.locator("[data-buy]").click();
   await expect(page.locator("#cart")).toHaveAttribute("open", "");
   await expect(page.locator(".agebox")).toBeVisible();
+});
+
+test("any basket with something to collect or deliver needs a day, not only hampers", async () => {
+  const all = (await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle title variants productType } } }" }) })).json()).data.products.nodes as { handle: string; title: string; productType: string }[];
+  const beer = all.find((n) => n.productType === "Beer")!;
+  const r = await post({ lines: [{ h: beer.handle, q: 10 }], when: undefined, ...adult });
+  expect(r.status).toBe(400);
+  expect((await r.json()).reason).toBe("when");
+  const ok = await post({ lines: [{ h: beer.handle, q: 10 }], when: "Sunday 20 December, 3pm", ...adult });
+  expect(ok.status).toBe(200);
+  expect((await lastCart())!.attributes.find((a) => a.key.startsWith("Collection or delivery day"))?.value).toBe("Sunday 20 December, 3pm");
 });

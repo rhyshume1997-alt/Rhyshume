@@ -76,6 +76,7 @@ export async function POST(req: Request) {
   let subtotal = 0;
   let allHampers = true;
   let realHamper = false;
+  let physical = false; // something the shop hands over or delivers, so the shop needs to know the day
   let restricted = false;
   if ((body.lines || []).length > 50) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
   const wanted = body.lines || [];
@@ -83,6 +84,7 @@ export async function POST(req: Request) {
     const q = Number(l.q);
     if (!Number.isInteger(q) || q < 1 || q > MAX_PER_LINE) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
     const p = pool.find((x) => x.handle === l.h);
+    if (p && ["beer", "cider", "wine", "deli", "hampers", "art", "merch"].includes(p.category)) physical = true;
     // The size comes from the basket line when it names one of this product's online sizes that is on sale, otherwise the default.
     // A line that names a size we do not offer (or that is sold out) is refused, never swapped for another size.
     const named = typeof l.v === "string" && l.v ? l.v : null;
@@ -112,10 +114,10 @@ export async function POST(req: Request) {
   // The age check only applies when something in the basket is age restricted (food, art and merch need none).
   if (restricted && !ageOk) return NextResponse.json({ ok: false, reason: "age" }, { status: 400 });
 
-  // A hamper is ordered for a day, and the shop needs to see which. It goes on the cart as a note the shop reads on the order in Shopify.
+  // Anything collected or delivered is ordered for a day, and the shop needs to see which. It goes on the cart as a note the shop reads on the order in Shopify.
   const when = typeof body.when === "string" ? body.when.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) : "";
-  if (realHamper && when.length < 3) return NextResponse.json({ ok: false, reason: "when" }, { status: 400 });
-  const whenAttributes = realHamper ? [{ key: "Collection or delivery day (customer's request)", value: when }] : [];
+  if (physical && when.length < 3) return NextResponse.json({ ok: false, reason: "when" }, { status: 400 });
+  const whenAttributes = physical ? [{ key: "Collection or delivery day (customer's request)", value: when }] : [];
 
   // A basket of hampers is not held to the minimum, because hampers are collected for free (see src/lib/limits.ts).
   if (subtotal < MIN_ORDER_GBP && !(allHampers && realHamper)) return NextResponse.json({ ok: false, reason: "min" }, { status: 400 });
