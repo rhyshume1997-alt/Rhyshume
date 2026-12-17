@@ -269,6 +269,7 @@ test("privacy: the browser keeps no date of birth after checkout is pressed (no 
   await page.locator("#hampers [data-buy]").first().click();
   await page.locator("#age-dob").fill("1985-03-04");
   await page.locator("#age-ok").check();
+  await page.locator("#cart-when").fill("Saturday afternoon");
   await page.route("**/api/checkout", (route) => route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ ok: false, reason: "shopify" }) }));
   await page.locator("#cart-ck").click();
   await expect(page.locator("#demo-ck")).toHaveAttribute("open", "");
