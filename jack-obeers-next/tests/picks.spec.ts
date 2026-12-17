@@ -106,7 +106,7 @@ test("the Christmas hampers have beer lists too: 4, 6 and 8", async ({ page }) =
 
 test("every hamper page asks for allergies or dietary requirements, and the answer goes on the order", async ({ page }) => {
   await seen(page);
-  await page.goto("/product/luxury-christmas-hamper");
+  await page.goto("/product/little-christmas-treat");
   const box = page.getByLabel("Any allergies or dietary requirements? (optional)");
   await expect(box).toBeVisible();
   await box.fill("No pork, nut allergy");
