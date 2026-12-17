@@ -252,7 +252,7 @@ test("privacy: no date of birth, and no part of one, is saved on the Shopify car
   const everything = JSON.stringify(cart);
   expect(everything).not.toContain(dob);
   expect(everything).not.toMatch(/1985|03-04|dob|birth/i);
-  expect(cart.attributes.map((a) => a.key).sort()).toEqual(["age_declaration", "id_check"]);
+  expect(cart.attributes.map((a) => a.key).sort()).toEqual(["Collection or delivery day (customer's request)", "age_declaration", "id_check"]); // the day wanted is the only other note
   const decl = cart.attributes.find((a) => a.key === "age_declaration")!.value;
   expect(decl).toMatch(/declared online on \d{4}-\d{2}-\d{2} that they are 18 or over/);
   expect(decl).toMatch(/not verified/i); // it does not claim proof of age
