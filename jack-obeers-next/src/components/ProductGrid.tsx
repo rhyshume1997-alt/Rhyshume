@@ -12,7 +12,7 @@ import { AddToBasket } from "@/components/AddToBasket";
 /** The styles in the segmented filter on the beer range. Cider and wine are their own ranges, so those two are links. */
 const SEGMENT_STYLES = ["Lager", "Pale Ale", "IPA", "Stout", "Sour"];
 
-export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented = false, tapPicks = [] }: { cards: Card[]; chips: string[]; checkoutOn: boolean; noun: string; intro?: React.ReactNode; segmented?: boolean; tapPicks?: FindTap[] }) {
+export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented = false, tapPicks = [], tapCount = 0, tapHref = "" }: { cards: Card[]; chips: string[]; checkoutOn: boolean; noun: string; intro?: React.ReactNode; segmented?: boolean; tapPicks?: FindTap[]; tapCount?: number; tapHref?: string }) {
   const [active, setActive] = useState<string>("All");
   const [open, setOpen] = useState<string | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
@@ -49,7 +49,9 @@ export function ProductGrid({ cards, chips, checkoutOn, noun, intro, segmented =
           ))}
         </div>
       )}
-      <p className="pg-count" role="status">{shown.length} {shown.length === 1 ? noun.replace(/s$/, "") : noun}{active !== "All" ? `, ${active}` : ""}</p>
+      <p className="pg-count" role="status">{active === "All" && tapCount > 0
+        ? <>{shown.length + tapCount} {noun}: {shown.length} in the shop, <a href={tapHref}>{tapCount} on tap</a></>
+        : <>{shown.length} {shown.length === 1 ? noun.replace(/s$/, "") : noun}{active !== "All" ? `, ${active}` : ""}</>}</p>
       <ul className="pg-grid">
         {shown.map((c) => {
           const isOpen = open === c.handle;

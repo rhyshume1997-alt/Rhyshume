@@ -251,3 +251,45 @@ test("the owners Contact form has the shop address, it is saved and cleaned, and
   expect(directionsUrlOf(a)).toContain(encodeURIComponent("1 High Street, Glasgow, G1 1AA"));
   expect(isBuiltInAddress(a)).toBe(false);
 });
+
+test("the count on each range and on the home tile counts the shop's own products plus the taps", async ({ page }) => {
+  for (const [url, id, word] of [["/beers", "on-tap-beers", "beers"], ["/ciders", "on-tap-ciders", "ciders"], ["/wines", "on-tap-wines", "wines"]]) {
+    await page.goto(url);
+    const count = page.locator(".pg-count");
+    const t = (await count.innerText()).trim();
+    const m = /^(\d+) \w+: (\d+) in the shop, (\d+) on tap/.exec(t);
+    if (!m) { await expect(page.locator(`#${id}`), `${url}: no taps, so no on-tap count`).toHaveCount(0); continue; }
+    expect(Number(m[1]), `${url} total`).toBe(Number(m[2]) + Number(m[3]));
+    await expect(count.locator("a")).toHaveAttribute("href", `#${id}`);
+    expect(await page.locator(`#${id} li.tap-card`).count(), `${url} tap cards`).toBe(Number(m[3]));
+    // the home page tile shows the same total
+    await page.goto("/");
+    await expect(page.locator(".tile-n", { hasText: word }).first(), `home tile for ${word}`).toContainText(`${m[1]} ${word}`);
+  }
+});
+
+test("the home page range panels list the taps too, for beer, cider and wine", async ({ page }) => {
+  await page.goto("/");
+  for (const [kind, id] of [["beer", "on-tap-beers"], ["cider", "on-tap-ciders"], ["wine", "on-tap-wines"]]) {
+    await page.locator(`.sh-item[data-kind="${kind}"]`).first().click();
+    const panel = page.locator("#range-panel");
+    await expect(panel).toBeVisible();
+    const n = await panel.locator(`#${id} li.tap-card`).count();
+    const count = (await panel.locator(".pg-count").innerText()).trim();
+    const m = /on tap/.test(count) ? /(\d+) on tap/.exec(count) : null;
+    expect(m ? Number(m[1]) : 0, `${kind}: the count says as many on tap as the panel lists`).toBe(n);
+  }
+});
+
+test("tapping a link in the phone menu closes the menu and the button goes back to Menu", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the Menu button only exists on a phone");
+  await page.goto("/");
+  const btn = page.locator("#menubtn");
+  await btn.click();
+  await expect(btn).toContainText("Close");
+  await page.locator('button[data-drop]').first().click();
+  await page.locator("#d-shop a", { hasText: "Click & collect" }).click();
+  await expect(btn).toContainText("Menu");
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#tabs")).not.toHaveClass(/open/);
+});

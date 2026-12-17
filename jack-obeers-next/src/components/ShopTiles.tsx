@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { KegBlurb } from "@/components/KegBlurb";
 import { ShelfArt } from "@/components/ShelfArt";
 import { ProductGrid } from "@/components/ProductGrid";
+import { TapBeers, type TapCard } from "@/components/TapBeers";
+import { chipsFromText } from "@/lib/find-chips";
 import type { Card } from "@/lib/cards";
 
 /** Remember which half of the item the pointer is on, so the glass can lean toward it and Jack can push from the other side. */
@@ -12,7 +14,7 @@ const trackSide = (e: React.PointerEvent<HTMLElement>) => {
   e.currentTarget.dataset.side = e.clientX < r.left + r.width / 2 ? "l" : "r";
 };
 
-type Range = { cards: Card[]; chips: string[] };
+type Range = { cards: Card[]; chips: string[]; /** Beers, ciders or wines on the tap list that are not in the shop's own products. They count towards the total and are listed under the range. */ tapList?: TapCard[] };
 type Key = "beer" | "cider" | "wine";
 
 const DRINKS: { key: Key; title: string; unit: string; blurb: string; href: string }[] = [
@@ -60,7 +62,7 @@ export function ShopTiles({ ranges, events, subs, checkoutOn, fancy = false }: {
         <p className="shelf-hint">Tap beer, cider or wine and have a look at what we have.</p>
         <div className="bar" ref={bar}><ul className="shelf-row">
           {DRINKS.map((d) => {
-            const n = ranges[d.key].cards.length;
+            const n = ranges[d.key].cards.length + (ranges[d.key].tapList?.length ?? 0);
             return (
               <li key={d.key}>
                 <button type="button" className={"sh-item" + (demo && d.key === "beer" ? " is-demo" : "")} data-kind={d.key} aria-expanded={open === d.key} aria-controls="range-panel" onPointerMove={trackSide} onPointerEnter={trackSide} onClick={() => choose(d.key)}>
@@ -93,7 +95,11 @@ export function ShopTiles({ ranges, events, subs, checkoutOn, fancy = false }: {
                 noun={cur.unit}
                 intro={cur.key === "beer" ? <KegBlurb /> : undefined}
                 segmented={cur.key === "beer"}
+                tapCount={ranges[cur.key].tapList?.length ?? 0}
+                tapHref={`#on-tap-${cur.key}s`}
+                tapPicks={cur.key === "beer" ? (ranges.beer.tapList ?? []).map((t) => ({ name: t.name, brewery: t.brewery, abv: t.abv, p500: t.p500, takeaway: t.takeaway, chips: t.flavours.length ? t.flavours : chipsFromText(t.desc) })) : []}
               />
+              <TapBeers taps={ranges[cur.key].tapList ?? []} category={cur.key} canOrder={(ranges[cur.key].tapList ?? []).some((t) => t.takeaway || t.deliver)} />
             </>
           )}
         </div>

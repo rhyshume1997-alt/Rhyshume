@@ -33,7 +33,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
     b.addEventListener('click', function (e) { e.stopPropagation(); set(p.hidden); });
     on(document, 'click', function (e) { if (!p.hidden && !p.contains(e.target)) set(false); });
     on(document, 'keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { set(false); b.focus(); } });
-    $$('a', p).forEach(function (a) { a.addEventListener('click', function () { set(false); if (tabs) tabs.classList.remove('open'); }); });
+    $$('a', p).forEach(function (a) { a.addEventListener('click', function () { set(false); if (tabs) tabs.classList.remove('open'); if (mb) { mb.setAttribute('aria-expanded', 'false'); mb.firstElementChild.textContent = 'Menu'; } }); });
   });
 
   /* ---- reveals ---- */

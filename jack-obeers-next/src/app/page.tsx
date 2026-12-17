@@ -1,4 +1,5 @@
 import { pageMeta } from "@/lib/seo";
+import { tapsFor } from "@/lib/taps-for";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { OpenNow } from "@/components/OpenNow";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
@@ -52,7 +53,9 @@ export default async function Page() {
   const STAGE = (
     <section className="stage" aria-label="Opening"><div className="stage-in"><XmasDecor /><div className="arch logo-arch" aria-hidden="true"><div className="interior"><BgVideo loop={MEDIA.landing} className="enter" priority /><div className="interior-shade" /></div><div className="arch-logo"><div className="jack-charge" /></div><div className="doors"><div className="door l"><span /></div><div className="door r"><span /></div></div></div><div className="hero-copy"><XmasKicker /><p className="mono">Craft beer &middot; cider &middot; wine &middot; deli &middot; gifts</p><Hero1 className="big"><span className="w">Welcome,</span>{" "}<span className="acc"><span className="w">come</span>{" "}<span className="w">on</span>{" "}<span className="w">in.</span></span></Hero1><p className="lede">We're an independent British beer shop and Deli.<br />Options to sit in or take away.</p><div className="btns"><a className="btn" href="#shelf" data-come-in="">Come in</a><a className="btn ghost" href="/drinks?c=beers">Shop beers</a><a className="btn ghost" href="/menu">View menu</a></div><OpenNow variant="hero" /></div><aside className="hero-card" aria-label="Where we are"><OpenNow variant="card" /><p className="hc-addr"><b>13 Station Road</b>, Milngavie</p><ul><li>2 minutes from Milngavie station</li><li>200 m from the West Highland Way start</li></ul></aside><div className="counter" aria-hidden="true"></div><button type="button" className="open-skip">Skip</button><p className="scrollcue" aria-hidden="true">Scroll</p></div></section>
   );
-  const TILES = <ShopTiles ranges={{ beer: rangeOf(catalogue.all, "beer"), cider: rangeOf(catalogue.all, "cider"), wine: rangeOf(catalogue.all, "wine") }} events={catalogue.all.filter((p) => p.category === "events").length} subs={catalogue.all.filter((p) => p.category === "subscriptions").length} checkoutOn={checkoutOn()} fancy={preview} />;
+  const tapTitles = (r: "beer" | "cider" | "wine") => catalogue.all.filter((p) => p.category === r).map((p) => p.title);
+  const [tapBeer, tapCider, tapWine] = await Promise.all((["beer", "cider", "wine"] as const).map((r) => tapsFor(r, tapTitles(r))));
+  const TILES = <ShopTiles ranges={{ beer: { ...rangeOf(catalogue.all, "beer"), tapList: tapBeer }, cider: { ...rangeOf(catalogue.all, "cider"), tapList: tapCider }, wine: { ...rangeOf(catalogue.all, "wine"), tapList: tapWine } }} events={catalogue.all.filter((p) => p.category === "events").length} subs={catalogue.all.filter((p) => p.category === "subscriptions").length} checkoutOn={checkoutOn()} fancy={preview} />;
   const BEST = <BestSellers products={best} />;
   const TAPS = <TapsSection />;
   const DELI = <DeliSection products={catalogue.all} />;

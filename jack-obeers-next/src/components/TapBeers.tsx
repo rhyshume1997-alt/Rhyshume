@@ -2,13 +2,15 @@ import type { Tap } from "@/lib/settings-store";
 import { tapKind } from "@/lib/tap-kind";
 
 export { tapKind };
-import { profileFor, type Category } from "@/lib/catalogue";
+
+/** A tap with the flavour profile and blurb the site already has for it, worked out on the server. */
+export type TapCard = Tap & { flavours: string[]; blurb: string };
 
 const money = (n: number) => `£${n.toFixed(2)}`;
 const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "");
 
 /** A tap whose name already appears in a beer the shop sells in Shopify is the same beer, so it is not listed twice. */
-export function tapsNotInShop(taps: Tap[], shopTitles: string[]): Tap[] {
+export function tapsNotInShop<T extends { name: string }>(taps: T[], shopTitles: string[]): T[] {
   const titles = shopTitles.map(norm);
   return taps.filter((t) => {
     const n = norm(t.name);
@@ -23,7 +25,7 @@ export function tapsNotInShop(taps: Tap[], shopTitles: string[]): Tap[] {
  */
 const HEADING = { beer: "Beer on tap right now", cider: "Cider on tap right now", wine: "Wine on tap right now" } as const;
 
-export function TapBeers({ taps, canOrder, category = "beer" }: { taps: Tap[]; canOrder: boolean; category?: "beer" | "cider" | "wine" }) {
+export function TapBeers({ taps, canOrder, category = "beer" }: { taps: TapCard[]; canOrder: boolean; category?: "beer" | "cider" | "wine" }) {
   if (taps.length === 0) return null;
   return (
     <section id={`on-tap-${category}s`} className="tap-beers" aria-labelledby={`on-tap-${category}-h`}>
@@ -32,9 +34,8 @@ export function TapBeers({ taps, canOrder, category = "beer" }: { taps: Tap[]; c
       <ul className="pg-grid">
         {taps.map((t, i) => {
           // The same flavour profile the shop's own products use, only where the site already has one for this drink. Nothing is made up.
-          const profile = profileFor(`${t.brewery} ${t.name}`, category as Category);
-          const flavours = profile?.flavour ?? [];
-          const text = t.desc || profile?.blurb || "";
+          const flavours = t.flavours;
+          const text = t.desc || t.blurb || "";
           return (
           <li key={`${i}-${t.name}`} className="pg-card tap-card">
             <h3 className="pg-name">{t.name}</h3>
@@ -56,3 +57,4 @@ export function TapBeers({ taps, canOrder, category = "beer" }: { taps: Tap[]; c
     </section>
   );
 }
+
