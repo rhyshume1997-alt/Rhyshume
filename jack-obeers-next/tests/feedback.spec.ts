@@ -148,19 +148,27 @@ test("the round minus and plus buttons sit fully inside the quantity pill with e
   }
 });
 
-test("every beer on the tap list is also on the Beers page, and an owner's tap change refreshes both pages", async ({ page }) => {
+test("every drink on the tap list is also on its own range page (Beers, Ciders or Wines), and an owner's tap change refreshes them", async ({ page }) => {
   await page.goto("/on-tap");
   const onTap = (await page.locator(".ot-name").allTextContents()).map((s) => s.trim()).filter(Boolean);
   expect(onTap.length).toBeGreaterThan(0);
-  await page.goto("/beers");
   const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "");
-  const section = (await page.locator("#on-tap-beers .pg-name").allTextContents()).map(norm);
-  const everything = norm(await page.locator("main").innerText());
-  for (const n of onTap) expect(section.includes(norm(n)) || everything.includes(norm(n)), `${n} should be on the Beers page`).toBe(true);
-  await expect(page.locator("#on-tap-beers")).toContainText("On tap right now");
-  await expect(page.locator("#on-tap-beers [data-add], #on-tap-beers .atb")).toHaveCount(0); // information only, nothing to add to the basket
+  let everything = "";
+  for (const url of ["/beers", "/ciders", "/wines"]) {
+    await page.goto(url);
+    everything += norm(await page.locator("main").innerText());
+    await expect(page.locator("#on-tap-beers [data-add], #on-tap-beers .atb, #on-tap-ciders .atb, #on-tap-wines .atb")).toHaveCount(0); // information only
+  }
+  for (const n of onTap) expect(everything.includes(norm(n)), `${n} should be on its range page`).toBe(true);
+  await page.goto("/beers");
+  await expect(page.locator("#on-tap-beers")).toContainText("Beer on tap right now");
+  await page.goto("/ciders");
+  await expect(page.locator("#on-tap-ciders")).toContainText("Cider on tap right now"); // the raspberry cider tap is a cider, not a beer
+  await expect(page.locator("#on-tap-ciders")).toContainText("Cider with Raspberry");
+  await page.goto("/beers");
+  await expect(page.locator("#on-tap-beers")).not.toContainText("Cider with Raspberry");
   const actions = fs.readFileSync("src/app/owners/actions.ts", "utf8");
   const saveTap = actions.slice(actions.indexOf("export async function saveTap"), actions.indexOf("export async function saveTap") + 3500);
-  expect(saveTap).toMatch(/revalidatePath\("\/on-tap"\)/);
-  expect(saveTap).toMatch(/revalidatePath\("\/beers"\)/);
+  expect(saveTap).toContain('revalidatePath("/on-tap")');
+  expect(saveTap).toContain('["/beers", "/ciders", "/wines"]');
 });
