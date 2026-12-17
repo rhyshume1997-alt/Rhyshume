@@ -2435,3 +2435,15 @@ html[data-look] .pg-buy .atb-q { justify-self: start; width: auto; }
 @media (min-width: 66.01rem) {
   .drop { max-height: calc(100dvh - 6rem); overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* Every shelf tile keeps its count line, even when there is nothing to count (no events right now), so the labels and the wooden edge above them line up across the row. */
+.sh-item .tile-n:empty::before { content: "\00a0"; }
+.sh-item .tile-n { min-height: 1.2em; }
+
+/* The shelf is one continuous wooden edge and dark band across the whole width (the ::after above). The tiles no longer paint their own copies, which were
+   a different thickness and ended at slightly different heights, so the ends of the shelf, left of Beer and right of Subscription Services, looked out of step. */
+@media (min-width: 40.01rem) {
+  html[data-look="behind"] .tiles-sec .sh-item::before { height: .95rem; background: none; box-shadow: none; }
+  html[data-look="behind"] .tiles-sec .bar .sh-label { background: none; min-height: 5.3rem; }
+  html[data-look="behind"] .tiles-sec .bar::after { height: 6.25rem; }
+}

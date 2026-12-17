@@ -327,3 +327,30 @@ test("on a wide screen the Shop dropdown stays inside the window and scrolls", a
   expect(d.y + d.height).toBeLessThanOrEqual(640);
   expect(await page.locator("#d-shop").evaluate((e) => getComputedStyle(e).overflowY)).toBe("auto");
 });
+
+test("the home shelf tiles line up: same label height and same wooden edge, with or without a count", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const tops = await page.locator(".shelf-row .sh-item .sh-label").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  const heights = await page.locator(".shelf-row .sh-item .sh-label").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect(new Set(tops).size, `label tops ${tops}`).toBe(1);
+  expect(new Set(heights).size, `label heights ${heights}`).toBe(1);
+});
+
+test("the home shelf is one continuous wooden edge: the tiles add up to exactly the height of the full-width shelf and paint nothing of their own", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const r = await page.evaluate(() => {
+    const bar = document.querySelector(".tiles-sec .bar") as HTMLElement;
+    const after = getComputedStyle(bar, "::after");
+    const item = document.querySelector(".tiles-sec .sh-item") as HTMLElement;
+    const before = getComputedStyle(item, "::before");
+    const label = getComputedStyle(item.querySelector(".sh-label") as HTMLElement);
+    const lab = (item.querySelector(".sh-label") as HTMLElement).getBoundingClientRect().height;
+    return { shelf: parseFloat(after.height), border: parseFloat(after.borderBottomWidth), lip: parseFloat(before.height), lab, lipBg: before.backgroundImage, labBg: label.backgroundImage, labBgColor: label.backgroundColor };
+  });
+  expect(r.lipBg).toBe("none");
+  expect(r.labBg).toBe("none");
+  expect(r.labBgColor).toBe("rgba(0, 0, 0, 0)");
+  expect(Math.abs(r.lip + r.lab - r.shelf), `lip ${r.lip} + label ${r.lab} vs shelf ${r.shelf}`).toBeLessThanOrEqual(2);
+});
