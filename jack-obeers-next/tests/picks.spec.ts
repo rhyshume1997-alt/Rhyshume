@@ -11,7 +11,7 @@ test("the £30 hamper page has four beer lists, a chips flavour and a notes box,
   for (let i = 0; i < 4; i++) await expect(beers.nth(i)).toHaveValue("Pick for me");
   expect((await beers.first().locator("option").allInnerTexts()).length).toBeGreaterThan(5); // real beers are listed
   await expect(page.locator(".picks-set", { hasText: "Long chips flavour" }).locator("select option")).toHaveText(["Pick for me", "Truffle", "Cheese", "Rosemary onion"]);
-  await expect(page.locator(".picks-notes textarea")).toBeVisible();
+  await expect(page.getByLabel("Anything else we should know? (optional)")).toBeVisible();
   await expect(page.locator(".picks .atb-add")).toBeVisible();
 });
 
@@ -22,7 +22,7 @@ test("choices go into the basket line, show in the basket, and different choices
   const first = (await beers.first().locator("option").allInnerTexts())[1];
   await beers.first().selectOption(first);
   await page.locator(".picks-set", { hasText: "Long chips flavour" }).locator("select").selectOption("Truffle");
-  await page.locator(".picks-notes textarea").fill("No hops please");
+  await page.getByLabel("Anything else we should know? (optional)").fill("No hops please");
   await page.locator(".picks .atb-add").click();
   await expect(page.locator(".cartbtn .n").first()).toHaveText("1");
   await page.locator(".picks .atb-add").click(); // the same choices again: the same line, two of them
@@ -51,7 +51,7 @@ test("the wine hamper has one wine list, and a hamper with no listed choices has
   expect((await page.locator(".picks-set").first().locator("option").allInnerTexts()).length).toBeGreaterThan(2);
   await page.goto("/product/test-christmas-hamper");
   await expect(page.locator(".picks-set")).toHaveCount(0);
-  await expect(page.locator(".picks-notes textarea")).toBeVisible();
+  await expect(page.getByLabel("Anything else we should know? (optional)")).toBeVisible();
 });
 
 test("the wrapping service has no choices; the hamper cards send people to the page with the choices", async ({ page }) => {
@@ -101,5 +101,16 @@ test("the Christmas hampers have beer lists too: 4, 6 and 8", async ({ page }) =
   await seen(page);
   await page.goto("/product/little-christmas-treat");
   await expect(page.locator(".picks-set").first().locator("select")).toHaveCount(4);
-  await expect(page.locator(".picks-notes textarea")).toBeVisible();
+  await expect(page.getByLabel("Anything else we should know? (optional)")).toBeVisible();
+});
+
+test("every hamper page asks for allergies or dietary requirements, and the answer goes on the order", async ({ page }) => {
+  await seen(page);
+  await page.goto("/product/luxury-christmas-hamper");
+  const box = page.getByLabel("Any allergies or dietary requirements? (optional)");
+  await expect(box).toBeVisible();
+  await box.fill("No pork, nut allergy");
+  await page.locator(".picks .atb-add").click();
+  const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { n: string };
+  expect(JSON.parse(line.n)).toContainEqual(["Dietary requirements", "No pork, nut allergy"]);
 });

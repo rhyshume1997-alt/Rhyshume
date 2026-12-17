@@ -15,15 +15,17 @@ export function HamperPicks({ handle, name, stock, spec, beers, wines, showBuy }
   const [wine, setWine] = useState<string[]>(() => Array.from({ length: spec.wines || 0 }, () => PICK_FOR_ME));
   const [chips, setChips] = useState(PICK_FOR_ME);
   const [notes, setNotes] = useState("");
+  const [diet, setDiet] = useState("");
 
   const picks = useMemo(() => {
     const pairs: [string, string][] = [];
     beer.forEach((v, i) => pairs.push([`Beer ${i + 1}`, v]));
     wine.forEach((v, i) => pairs.push([wine.length > 1 ? `Wine ${i + 1}` : "Wine", v]));
     if (spec.chips) pairs.push(["Long chips flavour", chips]);
+    if (diet.trim()) pairs.push(["Dietary requirements", diet.trim()]);
     if (notes.trim()) pairs.push(["Notes", notes.trim()]);
     return pairs.length ? JSON.stringify(pairs) : "";
-  }, [beer, wine, chips, notes, spec.chips]);
+  }, [beer, wine, chips, notes, diet, spec.chips]);
 
   const setAt = (arr: string[], set: (a: string[]) => void, i: number, v: string) => set(arr.map((x, j) => (j === i ? v : x)));
 
@@ -70,6 +72,12 @@ export function HamperPicks({ handle, name, stock, spec, beers, wines, showBuy }
             </select>
           </label>
         </fieldset>
+      )}
+      {spec.notes && (
+        <label className="picks-notes" htmlFor={`${id}-diet`}>
+          <span>Any allergies or dietary requirements? (optional)</span>
+          <textarea id={`${id}-diet`} rows={2} maxLength={200} value={diet} onChange={(e) => setDiet(e.target.value)} />
+        </label>
       )}
       {spec.notes && (
         <label className="picks-notes" htmlFor={`${id}-notes`}>
