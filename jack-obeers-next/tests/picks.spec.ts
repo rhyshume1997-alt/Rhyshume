@@ -111,6 +111,8 @@ test("every hamper page asks for allergies or dietary requirements, and the answ
   await expect(box).toBeVisible();
   await box.fill("No pork, nut allergy");
   await page.locator(".picks .atb-add").click();
-  const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { n: string };
-  expect(JSON.parse(line.n)).toContainEqual(["Dietary requirements", "No pork, nut allergy"]);
+  await expect.poll(async () => {
+    const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { n?: string } | undefined;
+    return line?.n ? JSON.parse(line.n) : [];
+  }).toContainEqual(["Dietary requirements", "No pork, nut allergy"]);
 });
