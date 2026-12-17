@@ -293,3 +293,37 @@ test("tapping a link in the phone menu closes the menu and the button goes back 
   await expect(btn).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator("#tabs")).not.toHaveClass(/open/);
 });
+
+test("the narrow-window menu shows its first item and every item can be scrolled into view", async ({ page }) => {
+  for (const [w, h] of [[353, 930], [390, 700], [421, 640]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo(0, 1400));
+    await page.locator("#menubtn").click();
+    await page.locator("button[data-drop]").first().click();
+    const tabs = page.locator("#tabs");
+    const tb = (await tabs.boundingBox())!;
+    // the Shop button and the first item are inside the menu box, not pushed above it
+    const shop = (await page.locator("button[data-drop]").first().boundingBox())!;
+    const first = (await page.locator("#d-shop a").first().boundingBox())!;
+    expect(shop.y, `${w}x${h} Shop button`).toBeGreaterThanOrEqual(tb.y - 1);
+    expect(first.y, `${w}x${h} first item`).toBeGreaterThanOrEqual(tb.y - 1);
+    expect(tb.y + tb.height, `${w}x${h} menu stays on screen`).toBeLessThanOrEqual(h);
+    // every item can be reached by scrolling the menu
+    for (const a of await page.locator("#d-shop a").all()) {
+      await a.scrollIntoViewIfNeeded();
+      const b = (await a.boundingBox())!;
+      expect(b.y, `${w}x${h} item top`).toBeGreaterThanOrEqual(tb.y - 1);
+      expect(b.y + b.height, `${w}x${h} item bottom`).toBeLessThanOrEqual(tb.y + tb.height + 1);
+    }
+  }
+});
+
+test("on a wide screen the Shop dropdown stays inside the window and scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 640 });
+  await page.goto("/");
+  await page.locator("button[data-drop]").first().click();
+  const d = (await page.locator("#d-shop").boundingBox())!;
+  expect(d.y + d.height).toBeLessThanOrEqual(640);
+  expect(await page.locator("#d-shop").evaluate((e) => getComputedStyle(e).overflowY)).toBe("auto");
+});

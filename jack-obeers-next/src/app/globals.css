@@ -2426,3 +2426,12 @@ html[data-look] .pg-buy .atb-q { justify-self: start; width: auto; }
 @media (max-width: 66rem) {
   .tabs { max-height: calc(100dvh - 10.5rem); overscroll-behavior: contain; padding-bottom: 1.2rem; -webkit-overflow-scrolling: touch; }
 }
+
+/* The menu list was centred inside a box shorter than the list, so the top (the Shop button, Beer, Hard cider) was pushed above the box where nothing could scroll to it.
+   It now starts at the top and scrolls down. On a wide screen the Shop dropdown also stops at the bottom of the window and scrolls. */
+@media (max-width: 66rem) {
+  .tabs { justify-content: flex-start; }
+}
+@media (min-width: 66.01rem) {
+  .drop { max-height: calc(100dvh - 6rem); overflow-y: auto; overscroll-behavior: contain; }
+}
