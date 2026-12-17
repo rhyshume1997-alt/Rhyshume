@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   const limit = rateLimit(`checkout:${clientIp(req.headers)}`, 8, 60_000);
   if (!limit.ok) return NextResponse.json({ ok: false, reason: "slow" }, { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } });
 
-  let body: { lines?: { h?: string; q?: number; v?: string; n?: string }[]; dob?: string; ageConfirmed?: boolean };
+  let body: { lines?: { h?: string; q?: number; v?: string; n?: string }[]; dob?: string; ageConfirmed?: boolean; when?: string };
   try {
     body = await req.json();
   } catch {
@@ -112,13 +112,18 @@ export async function POST(req: Request) {
   // The age check only applies when something in the basket is age restricted (food, art and merch need none).
   if (restricted && !ageOk) return NextResponse.json({ ok: false, reason: "age" }, { status: 400 });
 
+  // A hamper is ordered for a day, and the shop needs to see which. It goes on the cart as a note the shop reads on the order in Shopify.
+  const when = typeof body.when === "string" ? body.when.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) : "";
+  if (realHamper && when.length < 3) return NextResponse.json({ ok: false, reason: "when" }, { status: 400 });
+  const whenAttributes = realHamper ? [{ key: "Collection or delivery day (customer's request)", value: when }] : [];
+
   // A basket of hampers is not held to the minimum, because hampers are collected for free (see src/lib/limits.ts).
   if (subtotal < MIN_ORDER_GBP && !(allHampers && realHamper)) return NextResponse.json({ ok: false, reason: "min" }, { status: 400 });
 
   const res = await fetch(endpoint(domain), {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": token },
-    body: JSON.stringify({ query: CART_CREATE, variables: { lines, attributes: restricted ? ageAttributes(now) : [] } }),
+    body: JSON.stringify({ query: CART_CREATE, variables: { lines, attributes: [...(restricted ? ageAttributes(now) : []), ...whenAttributes] } }),
     cache: "no-store",
   });
   const json: { data?: { cartCreate?: { cart?: { checkoutUrl?: string }; userErrors?: unknown[] } } } = await res.json();

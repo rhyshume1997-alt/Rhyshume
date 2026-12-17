@@ -80,10 +80,15 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   function ageOf(v) { if (!v) return -1; var d = new Date(v + 'T00:00:00'); if (isNaN(d)) return -1; var n = new Date(), a = n.getFullYear() - d.getFullYear(), m = n.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && n.getDate() < d.getDate())) a--; return a; }
   /* Only drink-type baskets are asked for a date of birth; food, art and merch are not (needsAgeCheck in src/lib/limits.ts). */
   function needAge() { return cart.some(function (l) { var p = by(l.h); return !p || p.restricted; }); }
+  /* A hamper is ordered for a day. The shop needs to see that day on the order, so a basket with a hamper in it asks for it. */
+  function needWhen() { return cart.some(function (l) { var p = by(l.h); return !!p && /hamper/i.test(p.productType || '') && l.h !== HAMPER_WRAP_HANDLE; }); }
+  function whenVal() { var w = $('#cart-when'); return w ? String(w.value || '').replace(/\s+/g, ' ').trim() : ''; }
+  function whenOk() { return !needWhen() || whenVal().length >= 3; }
+  function whenNote() { var b = document.querySelector('.whenbox'); if (b) b.hidden = !needWhen(); var m = $('#when-msg'); if (m) m.textContent = (needWhen() && !whenOk()) ? 'Please tell us the day and time you will collect, or the day you want it delivered, so the shop can have your hamper ready.' : ''; }
   function ageBox() { var b = document.querySelector('.agebox'); if (b) b.hidden = !needAge(); }
   function ageOk() { if (!needAge()) return true; var d = $('#age-dob'), c = $('#age-ok'); return !!(d && c && c.checked && ageOf(d.value) >= 18); }
-  function ageNote() { ageBox(); var d = $('#age-dob'), c = $('#age-ok'), m = $('#age-msg'); if (!m || !d || !c) return; var a = ageOf(d.value); m.textContent = (d.value && a < 18) ? 'You need to be 18 or over to order drinks.' : ((d.value && a >= 18 && !c.checked) ? 'Please tick the box to confirm.' : ((needAge() && cart.length && !(d.value && c.checked)) ? 'To check out, add your date of birth and tick the box above. Drinks are 18+ only.' : ((ls('jo_t', '1') === null && cart.length) ? 'Your browser is blocking storage, so keep this page open while you check out.' : ''))); ageBox(); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk(); minNote(); }
-  document.addEventListener('input', function (e) { if (e.target && (e.target.id === 'age-dob' || e.target.id === 'age-ok')) ageNote(); });
+  function ageNote() { ageBox(); var d = $('#age-dob'), c = $('#age-ok'), m = $('#age-msg'); if (!m || !d || !c) return; var a = ageOf(d.value); m.textContent = (d.value && a < 18) ? 'You need to be 18 or over to order drinks.' : ((d.value && a >= 18 && !c.checked) ? 'Please tick the box to confirm.' : ((needAge() && cart.length && !(d.value && c.checked)) ? 'To check out, add your date of birth and tick the box above. Drinks are 18+ only.' : ((ls('jo_t', '1') === null && cart.length) ? 'Your browser is blocking storage, so keep this page open while you check out.' : ''))); ageBox(); var ck = $('#cart-ck'); if (ck) ck.disabled = !cart.length || !ageOk() || !minOk() || !whenOk(); whenNote(); minNote(); }
+  document.addEventListener('input', function (e) { if (e.target && (e.target.id === 'age-dob' || e.target.id === 'age-ok' || e.target.id === 'cart-when')) ageNote(); });
 
   var cart = []; try { cart = JSON.parse(ls('jo5_cart') || '[]'); } catch (e) { cart = []; }
   /* a basket saved before the 24-per-line limit may hold more: bring it in line, so the basket never shows more than checkout will take */
@@ -186,9 +191,9 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   });
   var ckb = $('#cart-ck'); if (ckb) ckb.addEventListener('click', function () {
     var off = function () { $('#cart').close(); $('#demo-ck').showModal(); };
-    if (cart.some(function (l) { var p = by(l.h); return !p || p.sample; })) { off(); return; } if (!ageOk()) { ageNote(); return; }
+    if (cart.some(function (l) { var p = by(l.h); return !p || p.sample; })) { off(); return; } if (!ageOk()) { ageNote(); return; } if (!whenOk()) { whenNote(); var cw = $('#cart-when'); if (cw) cw.focus(); return; }
     ckb.disabled = true;
-    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines: cart, dob: $('#age-dob').value, ageConfirmed: $('#age-ok').checked }) })
+    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines: cart, dob: $('#age-dob').value, ageConfirmed: $('#age-ok').checked, when: whenVal() }) })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) {
         ckb.disabled = !cart.length;
@@ -198,6 +203,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
         if (say) { var mm = $('#min-msg'); if (mm) mm.textContent = say; return; }
         if (j && j.reason === 'min') { minNote(); return; }
         if (j && j.reason === 'age') { ageNote(); return; }
+        if (j && j.reason === 'when') { whenNote(); return; }
         off();
       })
       .catch(function () { ckb.disabled = !cart.length; off(); });

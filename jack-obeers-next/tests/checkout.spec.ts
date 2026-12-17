@@ -46,7 +46,7 @@ test("handoff: a valid basket becomes a Shopify cart and the customer is sent to
   const hamper = await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle title variants } } }" }) })).json();
   const nodes = hamper.data.products.nodes as { handle: string; title: string; variants: { nodes: { id: string }[] } }[];
   const beer = nodes.find((n) => /BEER HAMPER|Beer hamper/i.test(n.title))!;
-  const r = await post({ lines: [{ h: beer.handle, q: 2 }], ...adult });
+  const r = await post({ lines: [{ h: beer.handle, q: 2 }], when: "Saturday 19 December, around 2pm", ...adult });
   expect(r.status).toBe(200);
   const j = await r.json();
   expect(j.ok).toBe(true);
@@ -55,6 +55,24 @@ test("handoff: a valid basket becomes a Shopify cart and the customer is sent to
   // the variant and quantity come from the site's own catalogue (Shopify's), the browser only names the product and a quantity
   expect(cart!.lines).toEqual([{ merchandiseId: beer.variants.nodes[0].id, quantity: 2 }]);
   expect(cart!.attributes.map((a) => a.key)).toContain("age_declaration"); // a record that the declaration was made, never the date of birth
+  // the day the customer wants the hamper is on the cart, so the shop can read it on the order
+  expect(cart!.attributes.find((a) => a.key.startsWith("Collection or delivery day"))?.value).toBe("Saturday 19 December, around 2pm");
+});
+
+test("a hamper cannot be checked out without the day it is wanted; other baskets are not asked", async () => {
+  const all = (await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle title variants } } }" }) })).json()).data.products.nodes as { handle: string; title: string }[];
+  const beer = all.find((n) => /BEER HAMPER|Beer hamper/i.test(n.title))!;
+  for (const when of [undefined, "", "  ", "a"]) {
+    const r = await post({ lines: [{ h: beer.handle, q: 1 }], when, ...adult });
+    expect(r.status, `when=${JSON.stringify(when)}`).toBe(400);
+    expect((await r.json()).reason).toBe("when");
+  }
+  // control characters and tags are cleaned before the text reaches Shopify, and it is cut to 80 characters
+  const ok = await post({ lines: [{ h: beer.handle, q: 1 }], when: "Friday <b>at</b>\n3pm " + "x".repeat(200), ...adult });
+  expect(ok.status).toBe(200);
+  const v = (await lastCart())!.attributes.find((a) => a.key.startsWith("Collection or delivery day"))!.value;
+  expect(v.length).toBeLessThanOrEqual(80);
+  expect(v).not.toMatch(/[<>\n]/);
 });
 
 test("handoff refuses: under the £35 minimum, no age declaration, under 18, foreign origin, sold out, empty", async () => {
@@ -100,7 +118,7 @@ test("quantity: more than 24 of one item is refused (not cut), counted across li
   const r = await post({ lines: [{ h: beer.handle, q: 13 }, { h: beer.handle, q: 12 }], ...adult });
   expect((await r.json()).reason).toBe("quantity");
   // exactly 24 is fine
-  expect((await (await post({ lines: [{ h: beer.handle, q: 24 }], ...adult })).json()).ok).toBe(true);
+  expect((await (await post({ lines: [{ h: beer.handle, q: 24 }], when: "Saturday afternoon", ...adult })).json()).ok).toBe(true);
   expect((await lastCart())!.lines).toEqual([expect.objectContaining({ quantity: 24 })]);
   // more than 50 lines is refused, not trimmed
   const many = Array.from({ length: 51 }, () => ({ h: beer.handle, q: 1 }));
