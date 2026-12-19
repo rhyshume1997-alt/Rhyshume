@@ -430,3 +430,14 @@ test("the owners' top banner shows below the header, is not covered by it, and t
   const stillThere = await page.evaluate(() => { const b = document.querySelector(".site-banner")!.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
   expect(stillThere).toBe(true); // and it stays in view while scrolling
 });
+
+test("on a phone the lower shelf is level with five tiles too, even when Event Tickets has no count", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  // the live shop can have no events: hide the voucher tile and blank the events count to match it
+  await page.evaluate(() => { document.querySelector('.sh-item[data-kind="vouchers"]')?.closest("li")?.remove(); const n = document.querySelector('.sh-item[data-kind="events"] .tile-n'); if (n) n.textContent = ""; });
+  const r = await page.locator(".shelf-row > li:nth-child(n+4) .sh-label").evaluateAll((els) => els.map((e) => [Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().height)]));
+  expect(r.length).toBe(2);
+  expect(r[0][0], JSON.stringify(r)).toBe(r[1][0]);
+  expect(r[0][1], JSON.stringify(r)).toBe(r[1][1]);
+});

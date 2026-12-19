@@ -2502,3 +2502,9 @@ html:has(.site-banner) { scroll-padding-top: calc(var(--hdr) + 3.4rem); }
 /* The banner sits a little lower, as a rounded amber pill centred under the header, so it reads as a notice on the page. */
 .site-banner { top: calc(var(--hdr) + .7rem); left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); border-radius: 999px; padding: .55rem 1.3rem; box-shadow: 0 .5rem 1rem -.4rem rgba(20, 8, 4, .55); }
 body:has(.site-banner) main { padding-top: 3.6rem; }
+/* On a phone the lower shelf (tickets, card and, when set up, vouchers) always gives every title the same two-line height and every count line
+   the same height, whether or not a tile has a count, so the lower shelf is level with five tiles or six. */
+@media (max-width: 40rem) {
+  html[data-look="behind"] .shelf-row > li:nth-child(n+4) .sh-label b { display: flex; align-items: flex-end; justify-content: center; min-height: 2.25em; }
+  html[data-look="behind"] .shelf-row > li:nth-child(n+4) .tile-n { display: block; min-height: 1.3em; }
+}
