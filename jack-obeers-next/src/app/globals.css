@@ -2499,3 +2499,6 @@ html[data-look] .pg-buy .atb-q { justify-self: start; width: auto; }
 .site-banner { position: fixed; top: var(--hdr); left: 0; right: 0; z-index: 89; background: var(--amber, #d9992b); color: #1c1a17; text-align: center; padding: .5rem 1rem; font: 700 .95rem/1.3 var(--ui); box-shadow: 0 .3rem .6rem -.3rem rgba(20, 8, 4, .5); }
 body:has(.site-banner) main { padding-top: 2.4rem; }
 html:has(.site-banner) { scroll-padding-top: calc(var(--hdr) + 3.4rem); }
+/* The banner sits a little lower, as a rounded amber pill centred under the header, so it reads as a notice on the page. */
+.site-banner { top: calc(var(--hdr) + .7rem); left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); border-radius: 999px; padding: .55rem 1.3rem; box-shadow: 0 .5rem 1rem -.4rem rgba(20, 8, 4, .55); }
+body:has(.site-banner) main { padding-top: 3.6rem; }
