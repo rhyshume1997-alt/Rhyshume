@@ -78,8 +78,8 @@ test("the illustrated shelf is back: wooden shelf, bottles, glass, Jack, and the
   await page.goto("/");
   await page.getByRole("link", { name: "Shop drinks" }).first().click();
   await page.waitForTimeout(1200);
-  // five shelf items, the drawn art is shown (not hidden behind photographs), and there is no photo or video in the tiles
-  await expect(page.locator(".shelf-row .sh-item")).toHaveCount(5);
+  // six shelf items (gift vouchers joined), the drawn art is shown (not hidden behind photographs), and there is no photo or video in the tiles
+  await expect(page.locator(".shelf-row .sh-item")).toHaveCount(6);
   expect(await page.locator(".sh-item[data-kind=beer] .art").evaluate((e) => getComputedStyle(e).display)).not.toBe("none");
   await expect(page.locator(".sh-item[data-kind=beer] .sh-bottle")).toHaveCount(1);
   await expect(page.locator(".sh-item[data-kind=beer] .sh-glass")).toHaveCount(1);

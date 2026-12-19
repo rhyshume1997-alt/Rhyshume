@@ -31,6 +31,12 @@ add('Beer hamper', 'Hamper', 'Jack O’Beers', [], 40);
 add('Deli hamper', 'Hamper', 'Jack O’Beers', [], 35);
 for (let i = 0; i < 3; i++) add(`Tasting Night ${i + 1}`, 'Event Tickets', 'Jack O’Beers', ['date:2031-0' + (1 + i) + '-14', 'time:19:00'], 12.5, { desc: 'An evening of beer.' });
 add('Draught Club: The Regular', 'Subscription Services', 'Jack O’Beers', [], 24.99);
+// A gift voucher: a Shopify gift card, one variant per amount (the owners start it at £16, £32, £48, £64 and £80).
+P.push({
+  handle: 'gift-voucher', title: 'Gift Voucher', description: '', productType: 'Gift Voucher', vendor: 'Jack O’Beers', tags: [], featuredImage: null,
+  createdAt: new Date(Date.now() - 400 * day).toISOString(),
+  variants: { nodes: [16, 32, 48, 64, 80].map((a) => ({ id: 'gid://shopify/ProductVariant/' + (vid++), title: '£' + a, availableForSale: true, price: { amount: a.toFixed(2) }, quantityAvailable: null })) },
+});
 // Draught products with size variants, only when FAKE_SIZES=1 (the test run sets it), so the default fake and the screenshots stay as they were.
 // The first has 250ml, 500ml and 1 litre (the 250ml must never be offered online). The second has its 500ml sold out.
 if (process.env.FAKE_SIZES) {

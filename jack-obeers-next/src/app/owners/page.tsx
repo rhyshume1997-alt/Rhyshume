@@ -16,7 +16,7 @@ import { listSanta } from "@/lib/santa-store";
 import { SANTA, santaSlotLabel, santaTotal } from "@/lib/santa";
 import { slotLabel } from "@/lib/meal";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, TapsEmailForm, ContactForm, TapForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, TapsEmailForm, ContactForm, TapForm, VoucherSetupForm, VoucherAmountForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
 import { AboutForm, MenuEditor, OfferForm as DeliveryOfferForm, ProductStateButtons, ShelvesForm } from "./content-forms";
 import { OwnersDesk } from "./owners-desk";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
@@ -457,6 +457,25 @@ export default async function Page() {
                     <OfferForm />
                   </>
                 )}
+                </div>
+                <div className="own-pane" data-own="gift-vouchers">
+                <h2 className="h3" id="gift-vouchers">Gift vouchers</h2>
+                <p className="note-s">Gift vouchers are Shopify gift cards. Each amount below is one you sell. Customers pick one on the Gift vouchers page, and once they have paid Shopify emails them a code to spend at the checkout. Change an amount and the website updates within a few minutes.</p>
+                {!priceEditorReady() ? <p className="note-s">This works once the shop is connected.</p> : priceError ? <p className="note-s">Could not load the vouchers just now. Try again in a minute.</p> : (() => {
+                  const voucher = productRows.find((r) => categoryOf(r.type) === "vouchers");
+                  if (!voucher) return <VoucherSetupForm />;
+                  return (
+                    <>
+                      <ul className="own-list own-cards">
+                        {[...voucher.variants].sort((a, b) => Number(a.price) - Number(b.price)).map((v) => (
+                          <li key={v.id}><VoucherAmountForm productId={voucher.id} variantId={v.id} price={v.price} /></li>
+                        ))}
+                      </ul>
+                      <VoucherAmountForm productId={voucher.id} />
+                      <p className="note-s">To stop selling vouchers for a while, set the Gift Voucher to <b>Not live</b> in Products.</p>
+                    </>
+                  );
+                })()}
                 </div>
                 <div className="own-pane" data-own="products">
                 <h2 className="h3" id="add-a-product">Add a product</h2>

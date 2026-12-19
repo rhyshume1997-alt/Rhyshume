@@ -27,7 +27,7 @@ const DRINKS: { key: Key; title: string; unit: string; blurb: string; href: stri
  * Beer, Cider and Wine open their range in a panel under the tile row, on the same page. Event Tickets and
  * Subscription Services are links. The pages /beers, /ciders and /wines still work as direct links.
  */
-export function ShopTiles({ ranges, events, subs, checkoutOn, fancy = false }: { ranges: Record<Key, Range>; events: number; subs: number; checkoutOn: boolean; fancy?: boolean }) {
+export function ShopTiles({ ranges, events, subs, vouchers = 0, checkoutOn, fancy = false }: { ranges: Record<Key, Range>; events: number; subs: number; vouchers?: number; checkoutOn: boolean; fancy?: boolean }) {
   const [open, setOpen] = useState<Key | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -78,6 +78,11 @@ export function ShopTiles({ ranges, events, subs, checkoutOn, fancy = false }: {
           <li>
             <a className="sh-item" data-kind="subs" href="/draught-club"><ShelfArt kind="subs" /><span className="sh-label"><b>Subscription Services</b><span className="tile-n">{count(subs, "plan", "plans")}</span></span></a>
           </li>
+          {vouchers > 0 && (
+            <li>
+              <a className="sh-item" data-kind="vouchers" href="/gift-vouchers"><ShelfArt kind="vouchers" /><span className="sh-label"><b>Gift Vouchers</b><span className="tile-n">{count(vouchers, "amount", "amounts")}</span></span></a>
+            </li>
+          )}
         </ul></div>
         <div ref={panel} id="range-panel" className="range-panel" role="region" aria-label={cur ? `${cur.title} range` : "Range"} hidden={!cur}>
           {cur && (

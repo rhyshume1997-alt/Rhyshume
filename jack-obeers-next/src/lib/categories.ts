@@ -5,7 +5,7 @@
  * A product type that matches nothing is "other": no shelf, page, basket or search shows it. That is by design (there is no page for
  * it), but it means a product with an unrecognised or blank type is silently invisible, so hiddenReason() below exists to say so.
  */
-export type Category = "beer" | "cider" | "wine" | "events" | "subscriptions" | "deli" | "hampers" | "art" | "merch" | "other";
+export type Category = "beer" | "cider" | "wine" | "events" | "subscriptions" | "deli" | "hampers" | "art" | "merch" | "vouchers" | "other";
 
 export function categoryOf(productType: string): Category {
   const t = productType.trim().toLowerCase();
@@ -13,6 +13,8 @@ export function categoryOf(productType: string): Category {
   if (t.includes("event") || t.includes("ticket")) return "events";
   if (t.includes("subscription") || t.includes("membership")) return "subscriptions";
   if (t.includes("hamper")) return "hampers";
+  // Gift vouchers: Shopify gift cards, product type "Gift Voucher" (also "Gift Card" or "Voucher").
+  if (/\b(gift ?cards?|gift ?vouchers?|vouchers?)\b/.test(t)) return "vouchers";
   // Artwork and merchandise. Michael sets the Shopify product type to "Artwork" or "Merchandise" (these words are the safe ones). Strong words
   // only, whole words, so a beer style or a wine "Bag in Box" is never taken for merchandise.
   if (/\b(art|artwork|artworks|art prints?|prints?|posters?|paintings?|illustrations?)\b/.test(t)) return "art";

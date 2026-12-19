@@ -362,3 +362,46 @@ test("the shop is emailed, quickly and without ever blocking a checkout, when a 
   expect(route).toMatch(/setTimeout\(r, 3000\)/); // never waits more than 3 seconds
   expect(route).toMatch(/catch \(e\) \{ console\.error\("shop email failed"/); // a failure is logged, never shown to the customer
 });
+
+test("gift vouchers: a home tile, a page of amounts, the Shop menu, and a basket that needs no day, age check or minimum", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.locator('.sh-item[data-kind="vouchers"]');
+  await expect(tile).toHaveAttribute("href", "/gift-vouchers");
+  await expect(tile).toContainText("Gift Vouchers");
+  await expect(tile).toContainText("5 amounts");
+  expect(await page.locator('#d-shop a[href="/gift-vouchers"]').count()).toBe(1);
+  await page.goto("/gift-vouchers");
+  await expect(page.locator(".voucher-card")).toHaveCount(5);
+  await expect(page.locator(".voucher-card").first()).toContainText("£16 gift voucher");
+  await expect(page.locator(".voucher-card").last()).toContainText("£80 gift voucher");
+  await page.locator(".voucher-card").first().locator(".atb-add").click();
+  await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).length).toBe(1);
+  const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { h: string; v?: string };
+  expect(line.h).toBe("gift-voucher");
+  expect(line.v).toBeTruthy();
+  await page.locator(".cartbtn").first().click();
+  await expect(page.locator("#cart-body")).toContainText("£16");
+  await expect(page.locator(".whenbox")).toBeHidden(); // emailed, so no collection day
+  await expect(page.locator(".agebox")).toBeHidden(); // not alcohol
+  await expect(page.locator("#min-msg")).toContainText("Gift vouchers are emailed");
+  await expect(page.locator("#cart-ck")).toBeEnabled(); // £16 is under the £35 minimum, but vouchers are not held to it
+});
+
+test("the owners can set up gift vouchers at £16 to £80 and change, add or remove amounts; a changed price changes its label too", () => {
+  const lib = fs.readFileSync("src/lib/product-prices.ts", "utf8");
+  expect(lib).toContain('STARTER_VOUCHER_AMOUNTS = ["16.00", "32.00", "48.00", "64.00", "80.00"]');
+  expect(lib).toMatch(/giftCard: true/); // a real Shopify gift card, so Shopify emails the code
+  expect(lib).toMatch(/setVoucherAmount[\s\S]*optionValues: \[\{ optionName: OPTION, name: voucherLabel\(price\) \}\]/);
+  const page = fs.readFileSync("src/app/owners/page.tsx", "utf8");
+  expect(page).toContain('data-own="gift-vouchers"');
+  expect(page).toContain("<VoucherSetupForm />");
+  expect(fs.readFileSync("src/app/owners/owners-desk.tsx", "utf8")).toContain('{ id: "gift-vouchers", label: "Gift vouchers" }');
+});
+
+test("on a phone, the lower shelf (tickets, card, vouchers) lines up even though one title needs two lines", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const tops = await page.locator(".shelf-row > li:nth-child(n+4) .sh-label").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(tops.length).toBe(3);
+  expect(new Set(tops).size, `label tops ${tops}`).toBe(1);
+});

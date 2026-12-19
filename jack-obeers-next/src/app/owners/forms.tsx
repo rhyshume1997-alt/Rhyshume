@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
 import { tapKind } from "@/lib/tap-kind";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, sendTapsEmail, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveVoucher, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, sendTapsEmail, type FormState } from "./actions";
 
 /**
  * Sends a form to its server action without React wiping the boxes afterwards. (React clears every box after a form action finishes, even
@@ -657,6 +657,35 @@ export function ZonesForm({ zones, fallback }: { zones: { name: string; postcode
       })}
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save delivery zones"}</button>
       <p role="status" className={state?.error ? "own-err" : "own-ok"}>{state?.error || state?.message}</p>
+    </form>
+  );
+}
+
+/** Gift vouchers: one row per amount (change or remove it), a row to add an amount, or a button to set them up. */
+export function VoucherSetupForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveVoucher, undefined);
+  return (
+    <form onSubmit={keep(action)} className="own-form">
+      <button className="btn dk sm" name="intent" value="setup" type="submit" disabled={pending}>Set up gift vouchers (£16, £32, £48, £64, £80)</button>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+export function VoucherAmountForm({ productId, variantId, price }: { productId: string; variantId?: string; price?: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveVoucher, undefined);
+  const id = `gv-${variantId ? variantId.split("/").pop() : "new"}`;
+  const ref = useResetOnOk(state, !variantId);
+  return (
+    <form ref={ref} onSubmit={keep(action)} className="own-form" style={{ display: "flex", gap: ".5rem", alignItems: "end", flexWrap: "wrap" }}>
+      <input type="hidden" name="productId" value={productId} />
+      {variantId && <input type="hidden" name="variantId" value={variantId} />}
+      <div><label htmlFor={`${id}-p`}>{variantId ? "Amount £" : "New amount £"}</label><input id={`${id}-p`} name="price" inputMode="decimal" defaultValue={price ? String(Number(price)) : ""} style={{ maxWidth: "7rem" }} /></div>
+      <button className="btn dk sm" name="intent" value={variantId ? "save" : "add"} type="submit" disabled={pending}>{variantId ? "Save" : "Add amount"}</button>
+      {variantId && <button className="btn del sm" name="intent" value="remove" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm("Remove this gift voucher amount?")) e.preventDefault(); }}>Remove</button>}
+      <p role="alert" className="own-err" style={{ flexBasis: "100%" }}>{state?.error}</p>
+      {state?.message && <p role="status" style={{ flexBasis: "100%" }}><b>{state.message}</b></p>}
     </form>
   );
 }

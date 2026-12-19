@@ -55,7 +55,7 @@ export default async function Page() {
   );
   const tapTitles = (r: "beer" | "cider" | "wine") => catalogue.all.filter((p) => p.category === r).map((p) => p.title);
   const [tapBeer, tapCider, tapWine] = await Promise.all((["beer", "cider", "wine"] as const).map((r) => tapsFor(r, tapTitles(r))));
-  const TILES = <ShopTiles ranges={{ beer: { ...rangeOf(catalogue.all, "beer"), tapList: tapBeer }, cider: { ...rangeOf(catalogue.all, "cider"), tapList: tapCider }, wine: { ...rangeOf(catalogue.all, "wine"), tapList: tapWine } }} events={catalogue.all.filter((p) => p.category === "events").length} subs={catalogue.all.filter((p) => p.category === "subscriptions").length} checkoutOn={checkoutOn()} fancy={preview} />;
+  const TILES = <ShopTiles ranges={{ beer: { ...rangeOf(catalogue.all, "beer"), tapList: tapBeer }, cider: { ...rangeOf(catalogue.all, "cider"), tapList: tapCider }, wine: { ...rangeOf(catalogue.all, "wine"), tapList: tapWine } }} vouchers={catalogue.all.filter((p) => p.category === "vouchers").reduce((n, p) => n + p.variants.filter((v) => v.available).length, 0)} events={catalogue.all.filter((p) => p.category === "events").length} subs={catalogue.all.filter((p) => p.category === "subscriptions").length} checkoutOn={checkoutOn()} fancy={preview} />;
   const BEST = <BestSellers products={best} />;
   const TAPS = <TapsSection />;
   const DELI = <DeliSection products={catalogue.all} />;

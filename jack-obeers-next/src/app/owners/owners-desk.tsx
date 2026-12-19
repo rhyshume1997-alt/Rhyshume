@@ -7,6 +7,7 @@ const SECTIONS: { id: string; label: string }[] = [
   { id: "shop-sections", label: "Shop sections" },
   { id: "the-menu", label: "Menu" },
   { id: "products", label: "Products" },
+  { id: "gift-vouchers", label: "Gift vouchers" },
   { id: "taps", label: "On tap" },
   { id: "delivery", label: "Delivery" },
   { id: "food-orders", label: "Food orders" },

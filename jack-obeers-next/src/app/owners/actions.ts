@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, ownerExists, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
 import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
+import { addVoucherAmount, createVoucherProduct, removeVoucherAmount, setVoucherAmount, voucherLabel } from "@/lib/product-prices";
 import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setShopState, setVariantPrice, updateShopProduct, type ShopState } from "@/lib/product-prices";
 import { deleteLogo, logoFromWebsite, makeLogo, OwnerError, saveLogo } from "@/lib/logo-store";
 import { guardForm, minutes, rateLimit, visitorIp } from "@/lib/antispam";
@@ -930,4 +931,35 @@ export async function sendTapsEmail(_prev: FormState, form: FormData): Promise<F
     console.error("taps email failed", e);
     return { error: "Could not send. Nothing may have gone out, check before trying again." };
   }
+}
+
+/** Gift vouchers: set them up (starting at £16, £32, £48, £64 and £80), or add, change or remove an amount. Writes to Shopify. */
+export async function saveVoucher(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  const intent = String(form.get("intent") || "");
+  const productId = String(form.get("productId") || "");
+  const variantId = String(form.get("variantId") || "");
+  try {
+    if (intent === "setup") {
+      await createVoucherProduct();
+      await logChange(o.name, "Set up gift vouchers");
+    } else if (intent === "remove") {
+      await removeVoucherAmount(productId, variantId);
+      await logChange(o.name, "Removed a gift voucher amount");
+    } else {
+      const price = cleanPrice(form.get("price"));
+      if (!price) return { error: "Type an amount in pounds, for example 16 or 25.50." };
+      if (intent === "add") await addVoucherAmount(productId, price);
+      else await setVoucherAmount(productId, variantId, price);
+      await logChange(o.name, `${intent === "add" ? "Added" : "Changed"} a gift voucher amount: ${voucherLabel(price)}`);
+    }
+  } catch (e) {
+    console.error("gift voucher save failed", e);
+    const why = e instanceof Error ? e.message : "";
+    return { error: /gift ?card/i.test(why) ? `Shopify said: ${why.slice(0, 160)}` : "Could not save. Nothing changed. Try again, or use Shopify." };
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/owners");
+  return { ok: true, message: intent === "setup" ? "Gift vouchers are set up." : intent === "remove" ? "Removed." : intent === "add" ? "Added." : "Saved." };
 }

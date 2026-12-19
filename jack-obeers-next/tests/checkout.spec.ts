@@ -362,3 +362,14 @@ test("any basket with something to collect or deliver needs a day, not only hamp
   expect(ok.status).toBe(200);
   expect((await lastCart())!.attributes.find((a) => a.key.startsWith("Collection or delivery day"))?.value).toBe("Sunday 20 December, 3pm");
 });
+
+test("gift vouchers check out on their own with the chosen amount: no minimum, no age check, no collection day", async () => {
+  const nodes = (await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle variants } } }" }) })).json()).data.products.nodes as { handle: string; variants: { nodes: { id: string }[] } }[];
+  const gv = nodes.find((n) => n.handle === "gift-voucher")!;
+  const v32 = gv.variants.nodes[1].id;
+  const r = await post({ lines: [{ h: "gift-voucher", q: 1, v: v32 }], when: undefined }); // £32 is under the £35 minimum, and no day or date of birth is given
+  expect(r.status).toBe(200);
+  const cart = (await lastCart())!;
+  expect(cart.lines).toEqual([{ merchandiseId: v32, quantity: 1 }]);
+  expect(cart.attributes).toEqual([]);
+});

@@ -67,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <JsonLd data={[storeSchema(hoursNow, { phone: contactNow.phone, email: contactNow.email, street: contactNow.street, town: contactNow.town, postcode: contactNow.postcode, instagram: contactNow.instagram, facebook: contactNow.facebook, socials: contactNow.socials }), websiteSchema()]} />
         <a className="skip" href="#main">Skip to the content</a>
         {banner?.on && banner.text && <div role="status" style={{ background: "#1c1a17", color: "#f5ecd7", textAlign: "center", padding: ".55rem 1rem", fontSize: ".95rem", position: "relative", zIndex: 60 }}>{banner.text}</div>}
-        <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} sections={sections} />
+        <SiteHeader hampers={shop.all.some((p) => p.category === "hampers")} merch={shop.all.some((p) => p.category === "art" || p.category === "merch")} vouchers={shop.all.some((p) => p.category === "vouchers")} sections={sections} />
         {children}
         <SiteFooter />
         <CartFallback />

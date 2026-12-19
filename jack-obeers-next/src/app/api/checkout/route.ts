@@ -109,7 +109,7 @@ export async function POST(req: Request) {
     summary.push(`${q} x ${p.title}${attributes ? ` (${attributes.map((a) => `${a.key}: ${a.value}`).join("; ")})` : ""}`);
     if (needsAgeCheck(p.category, p.handle, p.tags)) restricted = true;
     // Hampers, and anything Michael tags "no-minimum" in Shopify, do not need the £35 minimum (see src/lib/limits.ts).
-    if (hasNoMinTag(p.tags)) realHamper = true;
+    if (hasNoMinTag(p.tags) || p.category === "vouchers") realHamper = true; // gift vouchers are emailed, so they are not held to the minimum
     else if (p.category !== "hampers") allHampers = false;
     else if (p.handle !== HAMPER_WRAP_HANDLE) realHamper = true;
   }

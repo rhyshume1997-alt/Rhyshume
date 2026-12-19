@@ -719,7 +719,7 @@ html[data-tr="1"] .tr[data-state="idle"] .tr-wipe { transform: none; transition:
 .pg-price { font: 600 1.25rem var(--serif); }
 
 /* ---- shelf: photo items, new bottles, cursors ---- */
-.art-tickets .sh-photo, .art-subs .sh-photo { position: absolute; left: 50%; bottom: .2rem; width: 7.8rem; height: auto; transform: translateX(-50%) rotate(-4deg); transition: transform .3s ease-out;  }
+.art-tickets .sh-photo, .art-subs .sh-photo, .art-vouchers .sh-photo { position: absolute; left: 50%; bottom: .2rem; width: 7.8rem; height: auto; transform: translateX(-50%) rotate(-4deg); transition: transform .3s ease-out;  }
 .art-subs .sh-photo { width: 7.4rem; }
 .art-cider .sh-bottle, .art-wine .sh-bottle { height: 8rem; width: auto;  }
 .sh-bottle {  }
@@ -2447,3 +2447,49 @@ html[data-look] .pg-buy .atb-q { justify-self: start; width: auto; }
   html[data-look="behind"] .tiles-sec .bar .sh-label { background: none; min-height: 5.3rem; }
   html[data-look="behind"] .tiles-sec .bar::after { height: 6.25rem; }
 }
+
+/* Gift Vouchers makes six shelf tiles: on a phone they sit as two rows of three (drinks, then tickets, card and vouchers). */
+@media (max-width: 40rem) {
+  html[data-look="behind"] .shelf-row:has(> li:nth-child(6)) > li:nth-child(n+4) { grid-column: span 2; }
+  html[data-look="behind"] .shelf-row:has(> li:nth-child(6)) > li:nth-child(n+4) .art { zoom: .72; }
+}
+.art-vouchers .sh-photo { height: auto; }
+
+/* Six shelf tiles on a wide screen: each title stays on one line, sized to fit its tile, so every label is the same height and the shelf stays level. */
+@media (min-width: 40.01rem) {
+  html[data-look="behind"] .tiles-sec .sh-label b { white-space: nowrap; font-size: clamp(.95rem, 1.25vw, 1.35rem); }
+}
+/* On a phone the lower shelf has three narrow tiles and "Subscription Services" needs two lines, so every title on that shelf is given the
+   same two-line height (short ones sit on the bottom line). The three tiles then line up, and so does the wooden edge above them. */
+@media (max-width: 40rem) {
+  html[data-look="behind"] .shelf-row:has(> li:nth-child(6)) > li:nth-child(n+4) .sh-label b { display: flex; align-items: flex-end; justify-content: center; min-height: 2.25em; }
+}
+
+/* ---- gift vouchers: each amount drawn as a real gift card (credit-card shape, wood and brass, a red ribbon, the amount large) ---- */
+.voucher-grid { list-style: none; margin: 1.6rem 0 1.2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr)); gap: 2.2rem 1.6rem; }
+.voucher-card { display: grid; gap: .9rem; }
+.gv-card { position: relative; aspect-ratio: 1.586; border-radius: 1rem; overflow: hidden; padding: 1rem 1.15rem; display: grid; grid-template-rows: auto 1fr auto; color: #f6ead2;
+  background: radial-gradient(130% 100% at 0% 0%, #6a3520 0%, #3a1c11 55%, #24110a 100%); border: 1px solid rgba(201, 160, 90, .75);
+  box-shadow: inset 0 1px 0 rgba(255, 225, 160, .18), inset 0 0 0 .35rem rgba(201, 160, 90, .14), 0 1.1rem 1.6rem -1rem rgba(20, 8, 4, .7), 0 .15rem .35rem rgba(20, 8, 4, .25);
+  transition: transform .3s ease-out, box-shadow .3s ease-out; }
+.gv-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 210, .12) 48%, transparent 60%); pointer-events: none; }
+.gv-ribbon { position: absolute; top: 0; bottom: 0; right: 18%; width: 11%; background: linear-gradient(90deg, #7d1a20, #b8343b 45%, #8e1f26); box-shadow: 0 0 .4rem rgba(0, 0, 0, .35); }
+.gv-ribbon::before { content: ""; position: absolute; left: 50%; top: 18%; width: 3.2rem; height: 2rem; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 25% 50%, #c43d44 0 38%, transparent 40%), radial-gradient(ellipse at 75% 50%, #c43d44 0 38%, transparent 40%), radial-gradient(circle at 50% 50%, #7d1a20 0 16%, transparent 18%); }
+.gv-top { position: relative; display: flex; align-items: center; gap: .55rem; }
+.gv-logo { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #f6ead2; padding: .1rem; }
+.gv-brand { display: grid; font: 600 1.05rem/1.05 var(--serif); letter-spacing: .01em; }
+.gv-brand small { font: 600 .7rem var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #d9b874; }
+.gv-amount { position: relative; align-self: center; font: 400 clamp(2.6rem, 9vw, 3.4rem)/1 var(--serif); color: #f3d28a; text-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+.gv-label { position: relative; font: 700 .72rem var(--ui); letter-spacing: .16em; text-transform: uppercase; color: #d9b874; }
+.gv-buy .atb { justify-content: flex-start; }
+@media (hover: hover) and (pointer: fine) { .voucher-card:hover .gv-card { transform: translateY(-4px) rotate(-.6deg); box-shadow: inset 0 1px 0 rgba(255, 225, 160, .18), inset 0 0 0 .35rem rgba(201, 160, 90, .14), 0 1.6rem 2rem -1.1rem rgba(20, 8, 4, .75), 0 .2rem .45rem rgba(20, 8, 4, .25); } }
+@media (prefers-reduced-motion: reduce) { .gv-card { transition: none; } .voucher-card:hover .gv-card { transform: none; } }
+/* the bow: two loops and a knot on the ribbon */
+.gv-ribbon::before, .gv-ribbon::after { content: ""; position: absolute; top: 16%; width: 1.7rem; height: 1.15rem; border: .32rem solid #c43d44; border-radius: 50%; background: none; box-shadow: 0 .1rem .2rem rgba(0, 0, 0, .35); }
+.gv-ribbon::before { right: 50%; transform: rotate(-22deg); transform-origin: right center; }
+.gv-ribbon::after { left: 50%; transform: rotate(22deg); transform-origin: left center; }
+.gv-ribbon { background-image: radial-gradient(circle at 50% calc(16% + .55rem), #7d1a20 0 .38rem, transparent .42rem), linear-gradient(90deg, #7d1a20, #b8343b 45%, #8e1f26); }
+/* a clean ribbon band reads better than a drawn bow at this size */
+.gv-ribbon::before, .gv-ribbon::after { display: none; }
+.gv-ribbon { background-image: linear-gradient(90deg, #7d1a20, #b8343b 45%, #8e1f26); }

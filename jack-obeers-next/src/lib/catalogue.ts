@@ -202,7 +202,7 @@ function enrich(r: Raw, sample = false): Product {
   const flags = r.tags.map((t) => t.toLowerCase());
   const shopState: Product["shopState"] = flags.includes("jo:soon") || flags.includes("coming-soon") ? "soon" : flags.includes("jo:out") || !r.variants.some((v) => v.available) ? "out" : "live";
   const blob = [profile ? profile.style : "", ...r.tags, r.title, r.productType].join(" ");
-  const col: Record<Category, string> = { beer: "beers", cider: "ciders", wine: "wines", events: "events", subscriptions: "subscriptions", deli: "deli", hampers: "hampers", art: "art", merch: "merch", other: "other" };
+  const col: Record<Category, string> = { beer: "beers", cider: "ciders", wine: "wines", events: "events", subscriptions: "subscriptions", deli: "deli", hampers: "hampers", art: "art", merch: "merch", vouchers: "vouchers", other: "other" };
   return {
     handle: r.handle,
     title: r.title.trim(),
@@ -396,7 +396,7 @@ export async function getCatalogue(): Promise<Catalogue> {
 }
 
 /** Everything that can go in the basket: drinks, deli, hampers and event tickets. Subscriptions are joined in another way. */
-export const BASKET_CATEGORIES: Category[] = ["beer", "cider", "wine", "deli", "hampers", "events", "art", "merch"];
+export const BASKET_CATEGORIES: Category[] = ["beer", "cider", "wine", "deli", "hampers", "events", "art", "merch", "vouchers"];
 export const forBasket = (all: Product[]): Product[] => all.filter((p) => BASKET_CATEGORIES.includes(p.category));
 
 /**

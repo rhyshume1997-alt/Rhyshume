@@ -331,3 +331,75 @@ export async function setShopState(productId: string, state: ShopState): Promise
   const sellable = held ? Object.values(held).some((n) => n === null || (typeof n === "number" && n > 0)) : variants.some((v) => !v.inventoryItem.tracked || (v.inventoryQuantity ?? 0) > 0);
   return (sellable ? "On the shop, and customers can buy it." : "On the shop, but the count is 0, so it shows as sold out. Type how many you have and press Save.") + wait;
 }
+
+/* ---------- gift vouchers (a Shopify gift card product, one variant per amount) ---------- */
+
+export const VOUCHER_TYPE = "Gift Voucher";
+/** The amounts the vouchers start with. The owners change, add and remove amounts after that. */
+export const STARTER_VOUCHER_AMOUNTS = ["16.00", "32.00", "48.00", "64.00", "80.00"];
+const OPTION = "Amount";
+export const voucherLabel = (price: string): string => { const n = Number(price); return `£${n % 1 ? n.toFixed(2) : n.toFixed(0)}`; };
+
+/**
+ * Creates the gift voucher product: a Shopify gift card (so Shopify emails the buyer a code once they have paid), with one amount per variant,
+ * published to the website's sales channel. Throws with Shopify's own message if the shop cannot sell gift cards.
+ */
+export async function createVoucherProduct(amounts: string[] = STARTER_VOUCHER_AMOUNTS): Promise<string> {
+  const made = await admin<{ productCreate: { product: { id: string } | null; userErrors: { message: string }[] } }>(
+    `mutation($product: ProductCreateInput!) { productCreate(product: $product) { product { id } userErrors { message } } }`,
+    { product: { title: "Gift Voucher", productType: VOUCHER_TYPE, giftCard: true, status: "ACTIVE", descriptionHtml: "<p>A Jack O'Beers and Deli gift voucher. Shopify emails the gift card code once it is paid for.</p>" } },
+  );
+  const prod = made.productCreate.product;
+  if (!prod || made.productCreate.userErrors.length) throw new Error(made.productCreate.userErrors.map((e) => e.message).join("; ") || "Shopify would not create the gift voucher");
+  const opt = await admin<{ productOptionsCreate: { product: { variants: { nodes: { id: string; selectedOptions: { name: string; value: string }[] }[] } } | null; userErrors: { message: string }[] } }>(
+    `mutation($productId: ID!, $options: [OptionCreateInput!]!) { productOptionsCreate(productId: $productId, options: $options, variantStrategy: CREATE) { product { variants(first: 50) { nodes { id selectedOptions { name value } } } } userErrors { message } } }`,
+    { productId: prod.id, options: [{ name: OPTION, values: amounts.map((a) => ({ name: voucherLabel(a) })) }] },
+  );
+  if (!opt.productOptionsCreate.product || opt.productOptionsCreate.userErrors.length) throw new Error(opt.productOptionsCreate.userErrors.map((e) => e.message).join("; ") || "Shopify would not add the amounts");
+  const byLabel = new Map(amounts.map((a) => [voucherLabel(a), a]));
+  const variants = opt.productOptionsCreate.product.variants.nodes
+    .map((v) => ({ id: v.id, price: byLabel.get(v.selectedOptions.find((o) => o.name === OPTION)?.value || "") }))
+    .filter((v): v is { id: string; price: string } => !!v.price);
+  if (variants.length) {
+    const up = await admin<{ productVariantsBulkUpdate: { userErrors: { message: string }[] } }>(
+      `mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $productId, variants: $variants) { userErrors { message } } }`,
+      { productId: prod.id, variants },
+    );
+    if (up.productVariantsBulkUpdate.userErrors.length) throw new Error(up.productVariantsBulkUpdate.userErrors.map((e) => e.message).join("; "));
+  }
+  const pubs = await publicationIds();
+  if (pubs.length) {
+    await admin(`mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) { userErrors { message } } }`, { id: prod.id, input: pubs.map((publicationId) => ({ publicationId })) });
+  }
+  return prod.id;
+}
+
+/** Adds an amount to the gift voucher. */
+export async function addVoucherAmount(productId: string, price: string): Promise<void> {
+  if (!productId.startsWith("gid://shopify/Product/")) throw new Error("bad id");
+  const d = await admin<{ productVariantsBulkCreate: { userErrors: { message: string }[] } }>(
+    `mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) { productVariantsBulkCreate(productId: $productId, variants: $variants) { userErrors { message } } }`,
+    { productId, variants: [{ price, optionValues: [{ optionName: OPTION, name: voucherLabel(price) }] }] },
+  );
+  if (d.productVariantsBulkCreate.userErrors.length) throw new Error(d.productVariantsBulkCreate.userErrors.map((e) => e.message).join("; "));
+}
+
+/** Changes an amount: the price and its label move together, so a £16 voucher never shows as £20. */
+export async function setVoucherAmount(productId: string, variantId: string, price: string): Promise<void> {
+  if (!productId.startsWith("gid://shopify/Product/") || !variantId.startsWith("gid://shopify/ProductVariant/")) throw new Error("bad id");
+  const d = await admin<{ productVariantsBulkUpdate: { userErrors: { message: string }[] } }>(
+    `mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $productId, variants: $variants) { userErrors { message } } }`,
+    { productId, variants: [{ id: variantId, price, optionValues: [{ optionName: OPTION, name: voucherLabel(price) }] }] },
+  );
+  if (d.productVariantsBulkUpdate.userErrors.length) throw new Error(d.productVariantsBulkUpdate.userErrors.map((e) => e.message).join("; "));
+}
+
+/** Removes an amount. Shopify will not remove the last one, so take the whole voucher off with Not live instead. */
+export async function removeVoucherAmount(productId: string, variantId: string): Promise<void> {
+  if (!productId.startsWith("gid://shopify/Product/") || !variantId.startsWith("gid://shopify/ProductVariant/")) throw new Error("bad id");
+  const d = await admin<{ productVariantsBulkDelete: { userErrors: { message: string }[] } }>(
+    `mutation($productId: ID!, $variantsIds: [ID!]!) { productVariantsBulkDelete(productId: $productId, variantsIds: $variantsIds) { userErrors { message } } }`,
+    { productId, variantsIds: [variantId] },
+  );
+  if (d.productVariantsBulkDelete.userErrors.length) throw new Error(d.productVariantsBulkDelete.userErrors.map((e) => e.message).join("; "));
+}
