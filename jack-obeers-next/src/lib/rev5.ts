@@ -193,11 +193,12 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
     var off = function () { $('#cart').close(); $('#demo-ck').showModal(); };
     if (cart.some(function (l) { var p = by(l.h); return !p || p.sample; })) { off(); return; } if (!ageOk()) { ageNote(); return; } if (!whenOk()) { whenNote(); var cw = $('#cart-when'); if (cw) cw.focus(); return; }
     ckb.disabled = true;
-    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines: cart, dob: $('#age-dob').value, ageConfirmed: $('#age-ok').checked, when: whenVal() }) })
+    fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines: cart, dob: $('#age-dob').value, ageConfirmed: $('#age-ok').checked, when: whenVal(), code: (($('#cart-code') || {}).value || '').trim() }) })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) {
         ckb.disabled = !cart.length;
-        if (j && j.ok && j.url) { location.href = j.url; return; }
+        if (j && j.ok && j.url) { if (j.codeLater) { try { sessionStorage.setItem('jo_code_later', '1'); } catch (e) {} } location.href = j.url; return; }
+        if (j && j.reason === 'code') { var cm = $('#code-msg'); if (cm) cm.textContent = 'That code has characters a code cannot have. Please check it, or leave it empty and add it on the payment page.'; return; }
         /* A refusal that has a reason is explained in the basket. Only a real failure (off, Shopify, origin) shows the pop in or call box. */
         var say = j && ({ quantity: 'An item is over the limit of ' + MAX_PER_LINE + ' per order. Please lower the quantity and try again.', unavailable: 'Something in your basket is no longer available. Please remove it and try again.', picks: 'Something about your hamper choices could not be sent. Please remove the hamper and add it again.', slow: 'Too many tries. Please wait a minute and try again.' })[j.reason];
         if (say) { var mm = $('#min-msg'); if (mm) mm.textContent = say; return; }

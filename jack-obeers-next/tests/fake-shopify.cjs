@@ -97,7 +97,7 @@ http.createServer((req, res) => {
     let q = {}; try { q = JSON.parse(body); } catch (e) {}
     // Shopify's cartCreate, as the site's checkout route calls it. The lines are kept so a test can read back what was handed over.
     if (/cartCreate/.test(q.query || '')) {
-      lastCart = { lines: (q.variables && q.variables.lines) || [], attributes: (q.variables && q.variables.attributes) || [] };
+      lastCart = { lines: (q.variables && q.variables.lines) || [], attributes: (q.variables && q.variables.attributes) || [], discountCodes: (q.variables && q.variables.discountCodes) || [], giftCardCodes: (q.variables && q.variables.giftCardCodes) || [] };
       res.setHeader('Content-Type', 'application/json');
       // a quantity of 17 makes this fake answer with an insecure address, to prove the route will not send a customer to one
       const insecure = lastCart.lines.some((l) => l.quantity === 17);

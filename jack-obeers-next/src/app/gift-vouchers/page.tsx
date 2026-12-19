@@ -37,7 +37,7 @@ export default async function Page() {
               <p className="lede">Gift vouchers are not on sale online right now. Call <a href={PHONE_HREF}>{PHONE}</a> or ask in the shop.</p>
             ) : (
               <>
-                <p className="lede">Pick an amount and pay as normal. Once you have paid, Shopify emails you a gift card code that can be spent at the checkout on this website.</p>
+                <p className="lede">Pick an amount and pay as normal. Once you have paid, Shopify emails you a gift card code. Spend it on this website (type it in the basket, or on the payment page) or at the till in the shop.</p>
                 <ul className="voucher-grid">
                   {amounts.map(({ p, v }) => (
                     <li key={v.id} className="voucher-card">
@@ -59,7 +59,7 @@ export default async function Page() {
                     </li>
                   ))}
                 </ul>
-                <p className="note-s">No collection or delivery needed: the code arrives by email.</p>
+                <p className="note-s">No collection or delivery needed: the code arrives by email. Anything left on it stays on the code for next time.</p>
               </>
             )}
           </div>

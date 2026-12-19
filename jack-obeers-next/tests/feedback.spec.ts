@@ -405,3 +405,11 @@ test("on a phone, the lower shelf (tickets, card, vouchers) lines up even though
   expect(tops.length).toBe(3);
   expect(new Set(tops).size, `label tops ${tops}`).toBe(1);
 });
+
+test("the basket has a gift card or discount code box, and the gift voucher page says where codes can be spent", async ({ page }) => {
+  await page.goto("/gift-vouchers");
+  await expect(page.locator("main")).toContainText("type it in the basket, or on the payment page");
+  await page.locator(".voucher-card").first().locator(".atb-add").click();
+  await page.locator(".cartbtn").first().click();
+  await expect(page.getByLabel("Gift card or discount code (optional)")).toBeVisible();
+});

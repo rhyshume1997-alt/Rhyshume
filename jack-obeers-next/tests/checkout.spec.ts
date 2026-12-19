@@ -373,3 +373,22 @@ test("gift vouchers check out on their own with the chosen amount: no minimum, n
   expect(cart.lines).toEqual([{ merchandiseId: v32, quantity: 1 }]);
   expect(cart.attributes).toEqual([]);
 });
+
+test("a gift card or discount code typed in the basket goes to Shopify's cart; a bad one is refused with a reason", async () => {
+  const nodes = (await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle variants } } }" }) })).json()).data.products.nodes as { handle: string; variants: { nodes: { id: string }[] } }[];
+  const v = nodes.find((n) => n.handle === "gift-voucher")!.variants.nodes[0].id;
+  const read = async () => (await (await fetch(FAKE + "/__last-cart")).json()) as { discountCodes: string[]; giftCardCodes: string[] };
+  // a Shopify gift card code (16 letters and numbers, often written in groups of four) goes in as a gift card
+  expect((await post({ lines: [{ h: "gift-voucher", q: 1, v }], code: "abcd efgh jkmn pqrs" })).status).toBe(200);
+  expect(await read()).toMatchObject({ giftCardCodes: ["abcdefghjkmnpqrs"], discountCodes: [] });
+  // anything else goes in as a discount code
+  expect((await post({ lines: [{ h: "gift-voucher", q: 1, v }], code: "XMAS10" })).status).toBe(200);
+  expect(await read()).toMatchObject({ discountCodes: ["XMAS10"], giftCardCodes: [] });
+  // no code, no codes
+  expect((await post({ lines: [{ h: "gift-voucher", q: 1, v }] })).status).toBe(200);
+  expect(await read()).toMatchObject({ discountCodes: [], giftCardCodes: [] });
+  // anything that is not plain letters, numbers, spaces or dashes is refused before it reaches Shopify
+  const bad = await post({ lines: [{ h: "gift-voucher", q: 1, v }], code: "<script>x</script>" });
+  expect(bad.status).toBe(400);
+  expect((await bad.json()).reason).toBe("code");
+});

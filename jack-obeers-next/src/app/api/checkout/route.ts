@@ -11,8 +11,8 @@ import { HAMPER_WRAP_HANDLE, MAX_PER_LINE, MIN_ORDER_GBP, hasNoMinTag, needsAgeC
 // Do not turn it on until the licence and age-check for selling alcohol are confirmed.
 
 const CART_CREATE = `
-mutation CartCreate($lines: [CartLineInput!]!, $attributes: [AttributeInput!]) {
-  cartCreate(input: { lines: $lines, attributes: $attributes }) {
+mutation CartCreate($lines: [CartLineInput!]!, $attributes: [AttributeInput!], $discountCodes: [String!], $giftCardCodes: [String!]) {
+  cartCreate(input: { lines: $lines, attributes: $attributes, discountCodes: $discountCodes, giftCardCodes: $giftCardCodes }) {
     cart { checkoutUrl }
     userErrors { message }
   }
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   const limit = rateLimit(`checkout:${clientIp(req.headers)}`, 8, 60_000);
   if (!limit.ok) return NextResponse.json({ ok: false, reason: "slow" }, { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } });
 
-  let body: { lines?: { h?: string; q?: number; v?: string; n?: string }[]; dob?: string; ageConfirmed?: boolean; when?: string };
+  let body: { lines?: { h?: string; q?: number; v?: string; n?: string }[]; dob?: string; ageConfirmed?: boolean; when?: string; code?: string };
   try {
     body = await req.json();
   } catch {
@@ -122,18 +122,35 @@ export async function POST(req: Request) {
   if (physical && when.length < 3) return NextResponse.json({ ok: false, reason: "when" }, { status: 400 });
   const whenAttributes = physical ? [{ key: "Collection or delivery day (customer's request)", value: when }] : [];
 
+  // A gift card or discount code typed in the basket. Shopify checks it; this only makes sure it is plain text. A Shopify gift card code is 16 letters
+  // and numbers (often shown in groups of four), so that shape goes in as a gift card; anything else goes in as a discount code.
+  const codeRaw = typeof body.code === "string" ? body.code.trim() : "";
+  if (codeRaw && !/^[A-Za-z0-9 _-]{3,40}$/.test(codeRaw)) return NextResponse.json({ ok: false, reason: "code" }, { status: 400 });
+  const compact = codeRaw.replace(/[\s-]/g, "");
+  const giftCardCodes = /^[A-Za-z0-9]{16}$/.test(compact) ? [compact] : [];
+  const discountCodes = codeRaw && !giftCardCodes.length ? [codeRaw] : [];
+
   // A basket of hampers is not held to the minimum, because hampers are collected for free (see src/lib/limits.ts).
   if (subtotal < MIN_ORDER_GBP && !(allHampers && realHamper)) return NextResponse.json({ ok: false, reason: "min" }, { status: 400 });
 
-  const res = await fetch(endpoint(domain), {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": token },
-    body: JSON.stringify({ query: CART_CREATE, variables: { lines, attributes: [...(restricted ? ageAttributes(now) : []), ...whenAttributes] } }),
-    cache: "no-store",
-  });
-  const json: { data?: { cartCreate?: { cart?: { checkoutUrl?: string }; userErrors?: unknown[] } } } = await res.json();
-  const url = json.data?.cartCreate?.cart?.checkoutUrl;
-  // The customer is sent to this address, so it must be a secure web address.
+  const attributes = [...(restricted ? ageAttributes(now) : []), ...whenAttributes];
+  const make = async (withCodes: boolean) => {
+    const r = await fetch(endpoint(domain), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": token },
+      body: JSON.stringify({ query: CART_CREATE, variables: { lines, attributes, ...(withCodes ? { discountCodes, giftCardCodes } : {}) } }),
+      cache: "no-store",
+    });
+    const j: { data?: { cartCreate?: { cart?: { checkoutUrl?: string }; userErrors?: unknown[] } } } = await r.json().catch(() => ({}));
+    return { ok: r.ok, url: j.data?.cartCreate?.cart?.checkoutUrl };
+  };
+  const hasCode = discountCodes.length > 0 || giftCardCodes.length > 0;
+  let made = await make(hasCode);
+  // If Shopify will not take the code on the cart, the customer still goes through to pay, and can type it on Shopify's payment page.
+  let codeLater = false;
+  if (hasCode && (!made.ok || !made.url)) { made = await make(false); codeLater = true; }
+  const res = { ok: made.ok };
+  const url = made.url;
   if (!res.ok || !url || !/^https:\/\//i.test(url)) return NextResponse.json({ ok: false, reason: "shopify" }, { status: 502 });
   // Tell the shop straight away, by email, that a customer is on their way to pay, with what they want and the day. It is NOT a paid order: the paid
   // order, with the customer's name and phone, is in Shopify under Orders. Best effort and quick, so it never holds up or breaks a checkout.
@@ -148,5 +165,5 @@ export async function POST(req: Request) {
       ]);
     } catch (e) { console.error("shop email failed", e); }
   }
-  return NextResponse.json({ ok: true, url });
+  return NextResponse.json({ ok: true, url, ...(codeLater ? { codeLater: true } : {}) });
 }
