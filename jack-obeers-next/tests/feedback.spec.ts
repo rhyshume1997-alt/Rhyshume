@@ -413,3 +413,20 @@ test("the basket has a gift card or discount code box, and the gift voucher page
   await page.locator(".cartbtn").first().click();
   await expect(page.getByLabel("Gift card or discount code (optional)")).toBeVisible();
 });
+
+test("the owners' top banner shows below the header, is not covered by it, and the page makes room for it", async ({ page }) => {
+  await page.goto("/beers");
+  await page.evaluate(() => { const d = document.createElement("div"); d.className = "site-banner"; d.setAttribute("role", "status"); d.textContent = "Open Christmas Day"; document.body.prepend(d); });
+  const r = await page.evaluate(() => {
+    const b = document.querySelector(".site-banner")!.getBoundingClientRect();
+    const h = document.querySelector("header.hdr")!.getBoundingClientRect();
+    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    return { bTop: b.top, bBottom: b.bottom, hBottom: h.bottom, onTop: !!hit && hit.classList.contains("site-banner"), mainPad: parseFloat(getComputedStyle(document.querySelector("main")!).paddingTop) };
+  });
+  expect(r.bTop).toBeGreaterThanOrEqual(r.hBottom - 2); // starts where the header ends
+  expect(r.onTop).toBe(true); // nothing is drawn over it
+  expect(r.mainPad).toBeGreaterThan(30); // the page moved down to make room
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  const stillThere = await page.evaluate(() => { const b = document.querySelector(".site-banner")!.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
+  expect(stillThere).toBe(true); // and it stays in view while scrolling
+});
