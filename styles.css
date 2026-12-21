@@ -1105,3 +1105,13 @@ h1 { line-height: 1.05; letter-spacing: -0.025em; }
 code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 pre.install { background: var(--paper-2); border: 1px solid var(--rule); padding: 1rem 1.25rem; overflow-x: auto; max-width: 100%; }
 pre.install code { font-size: 0.875rem; overflow-wrap: normal; white-space: pre; }
+
+
+/* Testimonials. Hidden in the HTML until a real quote and written permission exist. */
+.testimonials { padding-block: var(--space); border-top: 1px solid var(--rule); }
+.testimonials[hidden] { display: none; }
+.testimonials h2 { font: 700 clamp(1.5rem, 3vw, 2rem)/1.15 var(--serif); letter-spacing: -0.015em; }
+.testimonial-grid { display: grid; gap: var(--gap); margin-top: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.testimonial { margin: 0; padding: 1.5rem; background: var(--paper-2); border-left: 3px solid var(--accent); }
+.testimonial blockquote { margin: 0; font: 400 1.1rem/1.5 var(--sans); color: var(--ink); }
+.testimonial figcaption { margin-top: 1rem; font: 500 0.9rem/1.4 var(--sans); color: var(--ink-2); }

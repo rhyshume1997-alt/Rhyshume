@@ -27,6 +27,84 @@
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="/styles.css">
 <script src="/nav.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://www.rhyshume.co.uk/#rhys",
+      "name": "Rhys Hume",
+      "url": "https://www.rhyshume.co.uk/",
+      "jobTitle": "Web and software developer",
+      "image": "https://www.rhyshume.co.uk/images/rhys.jpg",
+      "description": "Glasgow developer who builds websites, improves search visibility and creates custom business systems and automations for engineering firms and small businesses, and provides computer system validation for regulated manufacturers.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Glasgow",
+        "addressCountry": "GB"
+      },
+      "telephone": "+447908041480",
+      "email": "rhys@rhyshume.co.uk",
+      "sameAs": [
+        "https://www.linkedin.com/in/rhys-hume-701284171"
+      ]
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://www.rhyshume.co.uk/#service",
+      "name": "Rhys Hume",
+      "url": "https://www.rhyshume.co.uk/",
+      "image": "https://www.rhyshume.co.uk/images/og-image.png",
+      "telephone": "+447908041480",
+      "email": "rhys@rhyshume.co.uk",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Glasgow",
+        "addressCountry": "GB"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Glasgow"
+      },
+      "founder": {
+        "@id": "https://www.rhyshume.co.uk/#rhys"
+      }
+    },
+    {
+      "@type": "Service",
+      "name": "Business systems for engineering firms",
+      "description": "Websites, quote workflows and job systems for engineering firms, built around how work moves through the company, with testing, access control and documentation in mind.",
+      "url": "https://www.rhyshume.co.uk/engineering",
+      "serviceType": "Websites, quote workflows and job systems for engineering firms",
+      "provider": {
+        "@id": "https://www.rhyshume.co.uk/#service"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Glasgow"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.rhyshume.co.uk/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Engineering systems",
+          "item": "https://www.rhyshume.co.uk/engineering"
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
