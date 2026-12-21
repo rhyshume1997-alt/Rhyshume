@@ -19,5 +19,5 @@ Each has Article and BreadcrumbList schema, a sitemap entry and a line in the In
 
 ## Freshness rules before the January 2027 core update
 
-- `/insights/council-grants-for-websites-and-automation-near-glasgow` and `/council-digital-grants` quote dates checked on 1 Nov 2026. East Dunbartonshire applications closed on 31 Dec 2026 when last checked, and two North Lanarkshire dates (13 Nov and 4 Dec 2026) have already passed. [NEEDS: Rhys to re-check both council pages and give the current dates, then update both pages and their `dateModified`.]
+- `/council-digital-grants` and `/insights/council-grants-for-websites-and-automation-near-glasgow` carry the grant details Rhys verified on 21 Dec 2026. East Dunbartonshire closes 31 Dec 2026; North Lanarkshire's next deadlines are 5pm Fri 15 Jan 2027 and 5pm Fri 12 Feb 2027. Re-check both council pages after 12 Feb 2027, and again before any later deadline, then update both pages and set `dateModified`.
 - Each article needs a real "last reviewed" date when it is next edited. Set `dateModified` only when the content changes.

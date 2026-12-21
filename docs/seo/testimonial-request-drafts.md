@@ -24,7 +24,7 @@ Each message is split into short bubbles.
 >
 > No pressure at all if you'd rather not
 
-[NEEDS: confirm Rhys is happy to ask JNR, since it is the family firm and the page already says so. Also confirm the wording about what was built, check against the JNR case study.]
+Check before sending: JNR is the family firm and the case study already says so. Make sure the line about what was built matches the JNR case study.
 
 ## 2. Jack O'Beers and Deli
 
@@ -38,9 +38,23 @@ Each message is split into short bubbles.
 >
 > Totally fine to say no, thanks either way
 
-[NEEDS: confirm the contact at Jack O'Beers and that Rhys is still the person who deals with them. Jackobeers.com is Rhys's client site, so check before using the shop's name.]
+Check before sending: use the right contact at the shop, and agree the shop name can be used next to the quote.
 
-## 3. Any other client
+## 3. Marpet Fabrications
+
+> [Name], hope work's busy
+>
+> I'm putting a few client comments on my website and I'd love one from you if you're happy to
+>
+> Just a couple of lines on what it's been like working with me on the website so far, in your own words, whatever's true for you
+>
+> Can I use your name and Marpet's name with it, or would you rather it was kept general
+>
+> No problem at all if you'd rather not, and I'll show you the exact wording before it goes up
+
+Check before sending: the new Marpet site is not live yet and the site says so, so ask about the experience so far, not about results.
+
+## 4. Any other client
 
 > [Name], just a wee follow up on the [website / automation] we did
 >
@@ -52,4 +66,4 @@ Each message is split into short bubbles.
 >
 > I'll send you exactly what I plan to put up before it goes live
 
-[NEEDS: Rhys to pick which other clients to ask, if any.]
+Use for any other client you choose to ask.
