@@ -714,6 +714,8 @@ export function KeezerSaleForm({ values, onSale }: { values: { name: string; pri
       <textarea id="kz-membership" name="membership" rows={2} maxLength={300} defaultValue={values.membership} />
       <label htmlFor="kz-delivery">Delivery</label>
       <textarea id="kz-delivery" name="delivery" rows={2} maxLength={300} defaultValue={values.delivery} />
+      <label htmlFor="kz-photo">Photo (JPG, PNG or WebP, under 4 MB; a new one replaces the old)</label>
+      <input id="kz-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
       <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap", marginTop: ".6rem" }}>
         <button className="btn dk sm" name="intent" value="save" type="submit" disabled={pending}>Save</button>
         {!onSale && <button className="btn sm" name="intent" value="setup" type="submit" disabled={pending}>Save and put it on sale</button>}

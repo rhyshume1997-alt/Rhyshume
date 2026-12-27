@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import Image from "next/image";
 import { JsonLd } from "@/components/JsonLd";
 import { ensureOnSale } from "@/lib/auto-setup";
 import { breadcrumbSchema } from "@/lib/schema";
@@ -37,6 +38,7 @@ export default async function Page() {
         </section>
         <section className="cream pg-sec" style={{ background: "var(--cream)" }}>
           <div className="wrap pg-wrap keezer-sale">
+            {product?.image && <Image className="kz-img" src={product.image} alt={s.name} width={900} height={900} sizes="(max-width: 760px) 100vw, 40rem" priority />}
             <p className="lede">{s.description}</p>
             <p className="kz-price"><b>{pounds(s.price)}</b> <span className="note-s">Pay {pounds(deposit)} ({s.depositPercent}%) now to order. The rest is due before delivery.</span></p>
             <dl className="pg-facts kz-facts">

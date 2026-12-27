@@ -7,7 +7,7 @@ import { hasOwnPassword, checkLogin, ownerExists, endSession, getOwner, makeRese
 import { headers } from "next/headers";
 import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
 import { cleanKeezerSale, depositOf } from "@/lib/keezer-sale";
-import { listProducts } from "@/lib/product-prices";
+import { listProducts, replaceProductPhoto } from "@/lib/product-prices";
 import { categoryOf } from "@/lib/categories";
 import { addVoucherAmount, createVoucherProduct, removeVoucherAmount, setVoucherAmount, voucherLabel } from "@/lib/product-prices";
 import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setShopState, setVariantPrice, updateShopProduct, type ShopState } from "@/lib/product-prices";
@@ -980,12 +980,17 @@ export async function saveKeezerSale(_prev: FormState, form: FormData): Promise<
   if (!next || !(n("price") > 0)) return { error: "Type the full price in pounds, for example 1495." };
   if (!(n("depositPercent") >= 1 && n("depositPercent") <= 100)) return { error: "The deposit is a percentage from 1 to 100, for example 50." };
   const deposit = depositOf(next).toFixed(2);
+  const photo = form.get("photo") instanceof File ? (form.get("photo") as File) : null;
+  const bad = checkImage(photo);
+  if (bad) return { error: bad };
   try {
     await saveSettings({ ...(await getSettings()), keezerSale: next });
     const existing = (await listProducts().catch(() => [])).find((r) => categoryOf(r.type) === "keezers");
-    if (existing && existing.variants[0]) await setVariantPrice(existing.id, existing.variants[0].id, deposit);
-    else if (String(form.get("intent")) === "setup") {
-      await createShopProduct({ title: `${next.name} (deposit)`, type: "Keezer", price: deposit, description: `${next.depositPercent}% deposit on a ${next.name}. The rest, and delivery, are due before delivery.`, image: null, stock: null });
+    if (existing && existing.variants[0]) {
+      await setVariantPrice(existing.id, existing.variants[0].id, deposit);
+      if (photo && photo.size > 0) await replaceProductPhoto(existing.id, photo, next.name);
+    } else if (String(form.get("intent")) === "setup") {
+      await createShopProduct({ title: `${next.name} (deposit)`, type: "Keezer", price: deposit, description: `${next.depositPercent}% deposit on a ${next.name}. The rest, and delivery, are due before delivery.`, image: photo && photo.size > 0 ? photo : null, stock: null });
     }
   } catch (e) { console.error("keezer sale save failed", e); return { error: "Could not save. Nothing changed. Try again, or use Shopify." }; }
   await logChange(o.name, "Changed the keezer sale details");

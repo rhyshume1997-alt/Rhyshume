@@ -403,3 +403,13 @@ export async function removeVoucherAmount(productId: string, variantId: string):
   );
   if (d.productVariantsBulkDelete.userErrors.length) throw new Error(d.productVariantsBulkDelete.userErrors.map((e) => e.message).join("; "));
 }
+
+/** Replaces a product's photo (the new one goes on, then the old ones come off). */
+export async function replaceProductPhoto(productId: string, f: File, alt: string): Promise<void> {
+  const before = await admin<{ product: { media: { nodes: { id: string }[] } } | null }>(`query($id: ID!) { product(id: $id) { media(first: 20) { nodes { id } } } }`, { id: productId });
+  await attachImage(productId, f, alt);
+  const old = before.product?.media.nodes.map((m) => m.id) ?? [];
+  if (old.length) {
+    try { await admin(`mutation($id: ID!, $m: [ID!]!) { productDeleteMedia(productId: $id, mediaIds: $m) { mediaUserErrors { message } } }`, { id: productId, m: old }); } catch (e) { console.error("old photo remove failed", e); }
+  }
+}
