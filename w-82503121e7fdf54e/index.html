@@ -2146,19 +2146,20 @@ const PB_RULES = [['', 'Never, I add it'], ['always', 'Always'], ['pages', 'Per 
 const PLAIN = [[/e-?commerce/gi, m => m[0] === 'E' ? 'Online shop' : 'online shop'], [/\bSEO\b/g, 'Google search set up'], [/\bDNS records\b/gi, 'email delivery settings'], [/\bDNS\b/g, 'domain settings'], [/landing page/gi, m => m[0] === 'L' ? 'Single page' : 'single page'], [/workflow/gi, 'process'], [/\bintegration\b/gi, 'connection'], [/catalogue import/gi, 'Product list upload'], [/copywriting/gi, m => m[0] === 'C' ? 'Writing the words' : 'writing the words'], [/local search and AI visibility/gi, m => m[0] === 'L' ? 'Being found on Google and AI tools' : 'being found on Google and AI tools'], [/\bCMS\b/g, 'editing area'], [/\btiers?\b/gi, 'option']];
 const plainTxt = t => PLAIN.reduce((s, r) => String(s).replace(r[0], r[1]), t == null ? '' : t);
 const SUG = 'Suggested by advisers 10 Nov 2026, not verified market averages, my choice: ';
-const pbl = (id, name, desc, unit, tag, freq, cat, when, price, hint) => ({ id, name, desc, unit, price: price || '', tag, freq, cat, when, hint: hint ? SUG + hint : '', allow: id === 'care' ? '' : undefined });
+const pbl = (id, name, desc, unit, tag, freq, cat, when, price, hint) => ({ id, name, desc, unit, price: price || '', tag, freq, cat, when, hint: hint ? SUG + hint : '', allow: id === 'tcare' ? '' : undefined });
 /* A tiered group: three lines sharing a Group name. Names are the item then the tier in brackets: Basic, Essential, Plus. Prices are left empty for Rhys to type */
 const PB_TIERS = ['Basic', 'Essential', 'Plus'];
 const pbSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '');
 const pbTiers = (name, descs) => PB_TIERS.map((t, i) => Object.assign(pbl(pbSlug(name) + t.toLowerCase(), name + ' (' + t + ')', descs[i], 'fixed', 'addon', 'once', '', ''), { group: name }));
 function defaultPB() {
   return [
-    pbl('tsite', 'Website for a local trade', 'A mobile-friendly website built around how your customers get in touch. From price, the final price depends on the pages and what you need', 'fixed', 'base', 'once', 'web', '', '1500'),
+    pbl('rescue', 'Site Rescue', 'Fixing the website you already have: broken HTTPS and "Not Secure" warnings, broken contact forms, slow loading and messy mobile layouts. From price', 'fixed', 'base', 'once', 'web', '', '350'),
+    pbl('tradesite', 'Trade & Business Website', 'A fast, clean, mobile-ready website built to bring in quote enquiries. You own the domain and the site outright. From price, the final price depends on the pages and what you need', 'fixed', 'base', 'once', 'web', '', '1200'),
+    pbl('leadsite', 'Website + Lead Automation', 'Full website plus automated quote request routing, missed-call text-back, or enquiries passed to your email or CRM', 'fixed', 'base', 'once', 'web', '', '2500'),
+    pbl('bespoke', 'Bespoke build', 'Custom internal software, job tracking, or SharePoint and business automation, including quotes drafted from your own template for you to approve. From price', 'fixed', 'base', 'once', 'web', '', '3800'),
     pbl('tcare', 'Website care plan', 'Ongoing care for your website, so you have one person to ring when something needs changing. From price', 'fixed', 'addon', 'month', '', '', '35'),
     pbl('tgoogle', 'Google profile set up', 'I set up and tidy your Google Business Profile so people nearby can find accurate details and ring you. Online listings are from £120. I can\'t promise rankings. From price', 'fixed', 'addon', 'once', '', '', '150'),
     pbl('tauto', 'Automatic replies and review requests', 'Instant replies to enquiries, booking reminders and Google review requests, set up around the apps you already use. From price', 'fixed', 'addon', 'once', '', '', '200'),
-    pbl('site1', 'Quote-ready site', 'Description to confirm', 'fixed', 'base', 'once', 'web', '', '2200'),
-    pbl('site2', 'Site plus quote process', 'Description to confirm', 'fixed', 'base', 'once', 'web', '', '3800'),
     pbl('tolra', 'Tolra half price site deal', 'Basis to confirm', 'fixed', 'base', 'once', 'web', '', ''),
     pbl('design', 'Design', 'Visual design of the pages, to the agreed direction', 'fixed', 'base', 'once', 'web', ''),
     pbl('build', 'Build', 'Building the site from the agreed design', 'fixed', 'base', 'once', 'web', ''),
@@ -2192,14 +2193,27 @@ function defaultPB() {
       'One automatic task set up for you, like an email sent to you when someone fills in your form',
       'Automatic tasks for new enquiries: an email to you and a confirmation email to the customer',
       'Automatic tasks for new enquiries and bookings or orders: emails to you and to the customer, reminders, and everything tested from start to finish']),
-    pbl('care', 'Care plan', 'Hosting, fixes and small edits', 'fixed', 'addon', 'month', '', '', '60'),
     pbl('carePlus', 'Enhanced website care', 'A fuller monthly care plan', 'fixed', 'addon', 'month', '', '', '', '£90 to £150 a month'),
     pbl('seocare', 'Being found online, monthly care', 'A monthly routine to keep it going after the first 90 days', 'fixed', 'addon', 'month', '', '', '', '£100 to £250 a month'),
     pbl('hourly', 'Changes outside a plan', 'Small changes, charged by the hour', 'hour', 'addon', 'once', '', '', '', '£50 to £100 per hour')
   ];
 }
-const PB_NEW = ['tsite', 'tcare', 'tgoogle', 'tauto']; /* lines added with the trades homepage, offered once to a price book saved before them */
-function pbLoad() { try { const r = JSON.parse(localStorage.getItem(PBKEY)); if (Array.isArray(r) && r.length) { const d = defaultPB(); PB_NEW.forEach((id, i) => { if (!r.some(x => x.id === id)) { const l = d.find(x => x.id === id); if (l) r.splice(i, 0, l); } }); return r; } } catch (e) { } return defaultPB(); }
+const PB_NEW = ['rescue', 'tradesite', 'leadsite', 'bespoke', 'tcare', 'tgoogle', 'tauto']; /* lines added with the trades homepage, offered once to a price book saved before them */
+/* December 2026 prices: old line id, its old name and price, and the line that replaces it. A line Rhys has renamed or repriced is left alone.
+   The new lines have new ids on purpose: a quote already drafted keeps the name and price it was given */
+const PB_OLD = { tsite: ['Website for a local trade', '1500', 'tradesite'], site1: ['Quote-ready site', '2200', 'tradesite'], site2: ['Site plus quote process', '3800', 'bespoke'], care: ['Care plan', '60', 'tcare'] };
+const pbNow = id => PB_OLD[id] ? PB_OLD[id][2] : id;
+const pkOf = (pk, id) => pk[id] || Object.keys(PB_OLD).filter(k => pbNow(k) === id).map(k => pk[k]).find(Boolean);
+function pbRetire(r, d) {
+  Object.keys(PB_OLD).forEach(k => {
+    const [name, price, to] = PB_OLD[k], i = r.findIndex(x => x.id === k && x.name === name && String(x.price) === price); if (i < 0) return;
+    const was = r[i], has = r.find(x => x.id === to), l = has || d.find(x => x.id === to);
+    if (was.offer !== undefined && l.offer === undefined) l.offer = was.offer;
+    if (was.allow && !l.allow) l.allow = was.allow; else if (to === 'tcare' && l.allow === undefined) l.allow = '';
+    if (has) r.splice(i, 1); else r[i] = l;
+  });
+}
+function pbLoad() { try { const r = JSON.parse(localStorage.getItem(PBKEY)); if (Array.isArray(r) && r.length) { const d = defaultPB(); pbRetire(r, d); PB_NEW.forEach((id, i) => { if (!r.some(x => x.id === id)) { const l = d.find(x => x.id === id); if (l) r.splice(i, 0, l); } }); return r; } } catch (e) { } return defaultPB(); }
 const ASSUME_DEFAULT = ['The client supplies the words, photos and logos by the dates agreed', 'Anything not listed under included is not part of this quote', 'Changes after sign off are quoted separately, as a change request', 'Fees paid to other providers, like payment fees, hosting and domain renewals, go from the client to the provider and are not part of this quote'];
 const isoToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const money = n => (n < 0 ? '-' : '') + fmt(Math.abs(n));
@@ -3500,7 +3514,7 @@ const PS = () => { if (!S.portal) S.portal = { sections: { needs: true, discover
 const pSections = () => { const p = PS(); return PSECS.map(x => x[0]).filter(k => p.sections[k] && (fund() || (k !== 'eligibility' && k !== 'evidence'))); };
 function pOptions() {
   const sp = !!PS().showPrices;
-  const one = p => { const o = { id: p.id, label: p.name || 'Item', help: /^(Description to confirm|Basis to confirm)$/.test(p.desc || '') ? '' : (p.desc || ''), unit: p.unit, freq: p.freq }; const n = num(p.price); if (sp && p.price !== '' && p.price != null && n > 0) o.from = String(n); return o; };
+  const one = p => { const o = { id: p.id, label: p.name || 'Item', help: /^(Description to confirm|Basis to confirm)$/.test(p.desc || '') ? '' : (p.desc || ''), unit: p.unit, freq: p.freq }; const n = num(p.price); if (sp && p.price !== '' && p.price != null && n > 0) { if (p.id === 'leadsite') o.help = (o.help + '. Up to ' + fmt(n) + ' max').replace(/^\. /, ''); else o.from = String(n); } return o; };
   const gs = pbGroups().filter(g => g.tiers.some(pbOffer)).map(g => ({ id: g.id, label: g.name, help: '', unit: 'fixed', freq: 'once', tiers: g.tiers.map(one), dflt: grpDefault(g).id }));
   return gs.concat(S.pb.filter(p => pbOffer(p) && !grpOf(p)).map(one));
 }
@@ -3575,7 +3589,7 @@ function pItems() {
   const add = (key, group, label, mine, theirs, apply, show) => { theirs = pStr(theirs); mine = pStr(mine); if (!theirs.trim() || theirs === mine) return; out.push({ key, group, label, mine, theirs, show: show || (v => v), apply }); };
   if (has('needs') && A.discovery && A.discovery._req && typeof A.discovery._req === 'object') {
     const r = A.discovery._req, pk = r.picks || {}, W = { need: 'Needs it', unsure: 'Not sure' }, R = REQ();
-    S.pb.filter(p => pbOffer(p) && !grpOf(p)).forEach(p => { if (pk[p.id] === 'need' || pk[p.id] === 'unsure') add('req.' + p.id, 'Quote request', p.name, W[R.picks[p.id]] || '', W[pk[p.id]], () => { R.picks[p.id] = pk[p.id]; R.fromClient[p.id] = pk[p.id] === 'need'; }); });
+    S.pb.filter(p => pbOffer(p) && !grpOf(p)).forEach(p => { const v = pkOf(pk, p.id); if (v === 'need' || v === 'unsure') add('req.' + p.id, 'Quote request', p.name, W[R.picks[p.id]] || '', W[v], () => { R.picks[p.id] = v; R.fromClient[p.id] = v === 'need'; }); });
     const tn = (g, id) => { const t = g.tiers.find(x => x.id === id) || grpDefault(g); return t ? ', ' + (t.name || 'Tier') : ''; };
     pbGroups().forEach(g => { const v = pk[g.id]; if (v === 'need' || v === 'unsure') { const tid = r.tiers && r.tiers[g.id]; add('req.' + g.id, 'Quote request', g.name + ' (pick one)', R.picks[g.id] ? (W[R.picks[g.id]] + (R.picks[g.id] === 'need' ? tn(g, R.tier[g.id]) : '')) : '', W[v] + (v === 'need' ? tn(g, tid) : ''), () => { R.picks[g.id] = v; R.fromClient[g.id] = v === 'need'; if (tid && g.tiers.some(x => x.id === tid)) R.tier[g.id] = tid; }); } });
     add('req.note', 'Quote request', 'Their note about what they need', R.note, r.note, v => { R.note = v; });
@@ -3726,7 +3740,7 @@ Object.assign(ACTS2, {
   },
   psp: () => { PS().showPrices = !PS().showPrices; save(); if (pOnline() && PT.portal) ACTS2.psync(); else render(); },
   psync: async () => { if (!pOnline() || PT.busy) return; PT.busy = 'Updating'; PT.err = ''; render(); try { await pSeedCfg(); PT.msg = 'Their page now shows the current list' + (PS().showPrices ? ', with starting prices' : ', with no prices'); } catch (e) { PT.err = e instanceof TypeError ? 'No connection, try again' : 'Could not update. ' + String(e.message).slice(0, 120); } PT.busy = ''; await pLoad(); render(); },
-  preq: () => { const A = PT.row && PT.row.answers, r = A && A.discovery && A.discovery._req; if (!r || !r.picks) return; const R = REQ(); let n = 0, u = 0; S.pb.filter(p => pbOffer(p) && !grpOf(p)).forEach(p => { const v = r.picks[p.id]; if (v === 'need' || v === 'unsure') { R.picks[p.id] = v; R.fromClient[p.id] = v === 'need'; if (v === 'need') n++; else u++; } }); pbGroups().forEach(g => { const v = r.picks[g.id], tid = r.tiers && r.tiers[g.id]; if (v === 'need' || v === 'unsure') { R.picks[g.id] = v; R.fromClient[g.id] = v === 'need'; if (tid && g.tiers.some(x => x.id === tid)) R.tier[g.id] = tid; if (v === 'need') n++; else u++; } }); if (r.note && !R.note) R.note = String(r.note).slice(0, 2000); if (!u && n && ['', 'enquiry', 'discovery'].includes(S.client.status || '')) S.client.status = 'quote_drafted'; else if (u && !S.client.status) S.client.status = 'enquiry'; save(); render(); },
+  preq: () => { const A = PT.row && PT.row.answers, r = A && A.discovery && A.discovery._req; if (!r || !r.picks) return; const R = REQ(); let n = 0, u = 0; S.pb.filter(p => pbOffer(p) && !grpOf(p)).forEach(p => { const v = pkOf(r.picks, p.id); if (v === 'need' || v === 'unsure') { R.picks[p.id] = v; R.fromClient[p.id] = v === 'need'; if (v === 'need') n++; else u++; } }); pbGroups().forEach(g => { const v = r.picks[g.id], tid = r.tiers && r.tiers[g.id]; if (v === 'need' || v === 'unsure') { R.picks[g.id] = v; R.fromClient[g.id] = v === 'need'; if (tid && g.tiers.some(x => x.id === tid)) R.tier[g.id] = tid; if (v === 'need') n++; else u++; } }); if (r.note && !R.note) R.note = String(r.note).slice(0, 2000); if (!u && n && ['', 'enquiry', 'discovery'].includes(S.client.status || '')) S.client.status = 'quote_drafted'; else if (u && !S.client.status) S.client.status = 'enquiry'; save(); render(); },
   poff: async () => {
     if (!pOnline() || PT.busy) return; if (!confirm('Switch the link off? The client will no longer be able to open or save anything')) return;
     PT.busy = 'Switching off'; PT.err = ''; PT.token = ''; render();
@@ -3742,11 +3756,11 @@ Object.assign(ACTS2, {
 <script>/* ---------- what they need, statuses, live quote ---------- */
 const STATUSES = [['enquiry', 'Enquiry'], ['discovery', 'Discovery'], ['quote_drafted', 'Quote drafted'], ['quote_sent', 'Quote sent'], ['accepted', 'Accepted'], ['building', 'Building']];
 const statusLabel = k => (STATUSES.find(x => x[0] === k) || [0, 'Not set'])[1];
-const OFFER_DEF = ['site1', 'site2', 'qform', 'booking', 'shop', 'catalogue', 'copy', 'seo', 'care', 'carePlus', 'seocare', 'landing', 'xpages'];
+const OFFER_DEF = ['rescue', 'tradesite', 'leadsite', 'bespoke', 'tcare', 'site1', 'site2', 'qform', 'booking', 'shop', 'catalogue', 'copy', 'seo', 'care', 'carePlus', 'seocare', 'landing', 'xpages'];
 const pbOffer = p => p.offer === undefined ? (OFFER_DEF.includes(p.id) || !!String(p.group || '').trim()) : !!p.offer;
 /* services on offer that are not on this quote, listed with no prices and never counted */
 function alsoOffered() {
-  const onQ = id => (S.quote2.lines || []).some(l => l.plId === id), out = [], R = REQ();
+  const onQ = id => (S.quote2.lines || []).some(l => l.plId === id || pbNow(l.plId) === id), out = [], R = REQ();
   pbGroups().forEach(g => { if (g.tiers.some(pbOffer) && !g.tiers.some(t => onQ(t.id)) && R.picks[g.id] !== 'need') out.push([g.name, 'Choose from ' + g.tiers.map(t => t.name || 'Tier').join(', ')]); });
   (S.pb || []).forEach(p => { if (grpOf(p) || !pbOffer(p) || p.tag === 'not' || onQ(p.id) || R.picks[p.id] === 'need') return; const d = /^(Description to confirm|Basis to confirm)$/.test(p.desc || '') ? '' : (p.desc || ''); out.push([p.name || 'Item', d]); });
   return out;
