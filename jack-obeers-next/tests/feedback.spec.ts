@@ -285,8 +285,8 @@ test("tapping a link in the phone menu closes the menu and the button goes back 
   test.skip(!isMobile, "the Menu button only exists on a phone");
   await page.goto("/");
   const btn = page.locator("#menubtn");
-  await btn.click();
-  await expect(btn).toContainText("Close");
+  // the page script must be running before the button responds, so keep pressing until it opens
+  await expect(async () => { if (!/Close/.test((await btn.innerText()) || "")) await btn.click(); await expect(btn).toContainText("Close", { timeout: 1000 }); }).toPass({ timeout: 15000 });
   await page.locator('button[data-drop]').first().click();
   await page.locator("#d-shop a", { hasText: "Click & collect" }).click();
   await expect(btn).toContainText("Menu");
@@ -434,10 +434,45 @@ test("the owners' top banner shows below the header, is not covered by it, and t
 test("on a phone the lower shelf is level with five tiles too, even when Event Tickets has no count", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
   // the live shop can have no events: hide the voucher tile and blank the events count to match it
   await page.evaluate(() => { document.querySelector('.sh-item[data-kind="vouchers"]')?.closest("li")?.remove(); const n = document.querySelector('.sh-item[data-kind="events"] .tile-n'); if (n) n.textContent = ""; });
-  const r = await page.locator(".shelf-row > li:nth-child(n+4) .sh-label").evaluateAll((els) => els.map((e) => [Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().height)]));
-  expect(r.length).toBe(2);
-  expect(r[0][0], JSON.stringify(r)).toBe(r[1][0]);
-  expect(r[0][1], JSON.stringify(r)).toBe(r[1][1]);
+  await expect(page.locator('.sh-item[data-kind="vouchers"]')).toHaveCount(0);
+  const box = async (k: string) => page.locator(`.sh-item[data-kind="${k}"] .sh-label`).evaluate((e) => [Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().height)]);
+  const [ev, sub] = [await box("events"), await box("subs")];
+  expect(ev, JSON.stringify({ ev, sub })).toEqual(sub);
+});
+
+test("keezers for sale: the page shows Michael's details, a deposit needs a postcode, and the basket asks no collection day or age", async ({ page }) => {
+  await page.goto("/keezers");
+  const main = page.locator("main");
+  await expect(main).toContainText("Two-tap keezer");
+  await expect(main).toContainText("£1,495");
+  await expect(main).toContainText("Pay £747.50 (50%) now to order. The rest is due before delivery.");
+  await expect(main).toContainText("In about 6 weeks");
+  await expect(main).toContainText("5 years");
+  await expect(main).toContainText("free year of base membership");
+  await expect(main).toContainText("Available from £4.99 a month");
+  await expect(page.locator(".keezer-order .atb-add")).toHaveCount(0); // no postcode, no order button
+  await page.getByLabel("Delivery postcode").fill("g62 8pg");
+  await page.getByLabel(/I would like the service plan/).check();
+  await page.locator(".keezer-order .atb-add").click();
+  await expect.poll(async () => {
+    const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { h?: string; n?: string } | undefined;
+    return line?.n ? { h: line.h, n: JSON.parse(line.n) } : null;
+  }).toEqual({ h: "two-tap-keezer", n: [["Delivery postcode", "G62 8PG"], ["Full price", "£1,495, the rest due before delivery"], ["Service plan", "Yes, please get in touch"]] });
+  await page.locator(".cartbtn").first().click();
+  await expect(page.locator(".whenbox")).toBeHidden(); // delivered in weeks, so no collection day
+  await expect(page.locator(".agebox")).toBeHidden(); // equipment, not alcohol
+  await expect(page.locator("#cart-ck")).toBeEnabled();
+  expect(await page.locator('#d-shop a[href="/keezers"]').count()).toBe(1); // in the Shop menu
+});
+
+test("the owners can edit every keezer sale detail, and saving keeps the Shopify deposit price in step", () => {
+  const form = fs.readFileSync("src/app/owners/forms.tsx", "utf8");
+  for (const n of ["name", "price", "depositPercent", "leadWeeks", "warrantyYears", "servicePlanFrom", "description", "membership", "delivery"]) expect(form).toContain(`"${n}"`);
+  const actions = fs.readFileSync("src/app/owners/actions.ts", "utf8");
+  expect(actions).toMatch(/saveKeezerSale[\s\S]*setVariantPrice\(existing\.id, existing\.variants\[0\]\.id, deposit\)/);
+  expect(fs.readFileSync("src/app/owners/page.tsx", "utf8")).toContain('data-own="keezer-sales"');
+  expect(fs.readFileSync("src/app/owners/owners-desk.tsx", "utf8")).toContain('{ id: "keezer-sales", label: "Keezer sales" }');
 });

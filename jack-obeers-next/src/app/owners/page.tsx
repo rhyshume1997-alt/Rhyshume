@@ -1,5 +1,6 @@
 import { BasketBehaviour } from "@/components/BasketBehaviour";
 import { categoryOf } from "@/lib/categories";
+import { depositOf } from "@/lib/keezer-sale";
 import { getCatalogue } from "@/lib/catalogue";
 import { authStatus, getOwner, hasOwnPassword } from "@/lib/auth";
 import { eventsBackend, listOwnerEvents } from "@/lib/events-store";
@@ -16,12 +17,12 @@ import { listSanta } from "@/lib/santa-store";
 import { SANTA, santaSlotLabel, santaTotal } from "@/lib/santa";
 import { slotLabel } from "@/lib/meal";
 import { turnstileSiteKey } from "@/lib/turnstile";
-import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, TapsEmailForm, ContactForm, TapForm, VoucherSetupForm, VoucherAmountForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
+import { EventForm, LoginForm, MemberForm, MemberRowActions, OfferForm, PasswordForm, PriceRowForm, ProductForm, ProductEditForm, SponsorForm, NewsletterSendForm, TapsEmailForm, ContactForm, TapForm, VoucherSetupForm, VoucherAmountForm, KeezerSaleForm, HoursForm, ZonesForm, ResetButton, BannerForm, AskRhysForm, EventEditForm, BlockedForm, SpecialForm, ChangeDatesForm, PhoneBookingForm } from "./forms";
 import { AboutForm, MenuEditor, OfferForm as DeliveryOfferForm, ProductStateButtons, ShelvesForm } from "./content-forms";
 import { OwnersDesk } from "./owners-desk";
 import { listSubscribers, newsletterLive, type Subscriber } from "@/lib/newsletter-store";
 import { mailRoute } from "@/lib/notify";
-import { getAbout, getBlocked, getContact, getDeliveryPostcodes, getMenuContent, getOffer, getShelves, getSpecial, getTaps, getWeeklyHours, getZones } from "@/lib/settings-store";
+import { getAbout, getBlocked, getContact, getKeezerSale, getDeliveryPostcodes, getMenuContent, getOffer, getShelves, getSpecial, getTaps, getWeeklyHours, getZones } from "@/lib/settings-store";
 import { getOffers, listMembers, membersLive, type LiveOffer, type MemberRow } from "@/lib/member-store";
 import { listProducts, priceEditorReady, PRODUCT_TYPES, shelfTagOf, shopStateOf } from "@/lib/product-prices";
 import { audienceOf } from "@/lib/offers";
@@ -76,6 +77,7 @@ export default async function Page() {
     { name: "Online checkout", ok: process.env.CHECKOUT_ENABLED === "true", note: process.env.CHECKOUT_ENABLED === "true" ? "On, customers can pay online" : "Off, customers pop in or call" },
   ];
   const tapList = await getTaps().catch(() => []);
+  const keezerSale = await getKeezerSale();
   const aboutCopy = owner && !mustChange ? await getAbout().catch(() => null) : null;
   const menuCopy = owner && !mustChange ? await getMenuContent().catch(() => null) : null;
   const shelfList = owner && !mustChange ? await getShelves().catch(() => []) : [];
@@ -457,6 +459,19 @@ export default async function Page() {
                     <OfferForm />
                   </>
                 )}
+                </div>
+                <div className="own-pane" data-own="keezer-sales">
+                <h2 className="h3" id="keezer-sales">Keezer sales</h2>
+                <p className="note-s">Everything customers see on the <a href="/keezers">Buy a keezer</a> page. Customers pay the deposit online with their delivery postcode; the rest, and delivery, you invoice before delivery from Shopify. Change the full price or the deposit and the price in Shopify follows.</p>
+                {(() => {
+                  const onSale = productRows.some((r) => categoryOf(r.type) === "keezers");
+                  return (
+                    <>
+                      <p className="note-s"><b>{onSale ? `On sale: customers pay £${depositOf(keezerSale).toFixed(2)} now.` : "Not on sale online yet. Check the details, then press Save and put it on sale."}</b></p>
+                      <KeezerSaleForm values={keezerSale} onSale={onSale} />
+                    </>
+                  );
+                })()}
                 </div>
                 <div className="own-pane" data-own="gift-vouchers">
                 <h2 className="h3" id="gift-vouchers">Gift vouchers</h2>

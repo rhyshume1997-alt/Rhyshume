@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { SpamGuard } from "@/components/SpamGuard";
 import { tapKind } from "@/lib/tap-kind";
-import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveVoucher, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, sendTapsEmail, type FormState } from "./actions";
+import { changePassword, createEvent, login, requestReset, resetPassword, saveProductPrice, addProduct, saveProduct, saveSponsor, addMember, changeMember, saveOffer, sendNewsletter, saveContact, saveTap, saveVoucher, saveKeezerSale, saveHours, saveDelivery, saveZones, resetSection, saveBanner, askRhys, updateEvent, addBlocked, addSpecial, changeHireDates, addPhoneBooking, sendTapsEmail, type FormState } from "./actions";
 
 /**
  * Sends a form to its server action without React wiping the boxes afterwards. (React clears every box after a form action finishes, even
@@ -686,6 +686,40 @@ export function VoucherAmountForm({ productId, variantId, price }: { productId: 
       {variantId && <button className="btn del sm" name="intent" value="remove" type="submit" disabled={pending} onClick={(e) => { if (!window.confirm("Remove this gift voucher amount?")) e.preventDefault(); }}>Remove</button>}
       <p role="alert" className="own-err" style={{ flexBasis: "100%" }}>{state?.error}</p>
       {state?.message && <p role="status" style={{ flexBasis: "100%" }}><b>{state.message}</b></p>}
+    </form>
+  );
+}
+
+/** Keezer sales: every detail customers see on the Buy a keezer page. */
+export function KeezerSaleForm({ values, onSale }: { values: { name: string; price: number; depositPercent: number; leadWeeks: number; warrantyYears: number; servicePlanFrom: number | null; membership: string; delivery: string; description: string }; onSale: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveKeezerSale, undefined);
+  const f = (k: string, label: string, v: string | number, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div><label htmlFor={`kz-${k}`}>{label}</label><input id={`kz-${k}`} name={k} defaultValue={String(v)} {...extra} /></div>
+  );
+  return (
+    <form onSubmit={keep(action)} className="own-form" key={JSON.stringify(values)}>
+      <div className="own-row">
+        {f("name", "Name", values.name, { maxLength: 60 })}
+        {f("price", "Full price £", values.price, { inputMode: "decimal" })}
+        {f("depositPercent", "Deposit paid online %", values.depositPercent, { inputMode: "decimal" })}
+      </div>
+      <div className="own-row">
+        {f("leadWeeks", "Delivery in about (weeks)", values.leadWeeks, { inputMode: "numeric" })}
+        {f("warrantyYears", "Warranty (years)", values.warrantyYears, { inputMode: "numeric" })}
+        {f("servicePlanFrom", "Service plan from £ a month (leave empty to hide)", values.servicePlanFrom ?? "", { inputMode: "decimal" })}
+      </div>
+      <label htmlFor="kz-description">What it is</label>
+      <textarea id="kz-description" name="description" rows={2} maxLength={600} defaultValue={values.description} />
+      <label htmlFor="kz-membership">Beer club membership</label>
+      <textarea id="kz-membership" name="membership" rows={2} maxLength={300} defaultValue={values.membership} />
+      <label htmlFor="kz-delivery">Delivery</label>
+      <textarea id="kz-delivery" name="delivery" rows={2} maxLength={300} defaultValue={values.delivery} />
+      <div style={{ display: "flex", gap: ".4rem", flexWrap: "wrap", marginTop: ".6rem" }}>
+        <button className="btn dk sm" name="intent" value="save" type="submit" disabled={pending}>Save</button>
+        {!onSale && <button className="btn sm" name="intent" value="setup" type="submit" disabled={pending}>Save and put it on sale</button>}
+      </div>
+      <p role="alert" className="own-err">{state?.error}</p>
+      {state?.message && <p role="status"><b>{state.message}</b></p>}
     </form>
   );
 }

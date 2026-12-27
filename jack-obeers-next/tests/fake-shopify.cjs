@@ -31,6 +31,8 @@ add('Beer hamper', 'Hamper', 'Jack O’Beers', [], 40);
 add('Deli hamper', 'Hamper', 'Jack O’Beers', [], 35);
 for (let i = 0; i < 3; i++) add(`Tasting Night ${i + 1}`, 'Event Tickets', 'Jack O’Beers', ['date:2031-0' + (1 + i) + '-14', 'time:19:00'], 12.5, { desc: 'An evening of beer.' });
 add('Draught Club: The Regular', 'Subscription Services', 'Jack O’Beers', [], 24.99);
+// A keezer deposit: product type "Keezer", priced at the 50% deposit on £1,495 (the owners set it up from Owners > Keezer sales).
+add('Two-tap keezer (deposit)', 'Keezer', 'Jack O’Beers', [], 747.5, { handle: 'two-tap-keezer', qty: null });
 // A gift voucher: a Shopify gift card, one variant per amount (the owners start it at £16, £32, £48, £64 and £80).
 P.push({
   handle: 'gift-voucher', title: 'Gift Voucher', description: '', productType: 'Gift Voucher', vendor: 'Jack O’Beers', tags: [], featuredImage: null,

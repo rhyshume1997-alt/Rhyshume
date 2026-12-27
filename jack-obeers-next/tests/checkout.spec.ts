@@ -392,3 +392,14 @@ test("a gift card or discount code typed in the basket goes to Shopify's cart; a
   expect(bad.status).toBe(400);
   expect((await bad.json()).reason).toBe("code");
 });
+
+test("a keezer deposit goes to Shopify with its postcode and choices, with no collection day and no age note", async () => {
+  const nodes = (await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle variants } } }" }) })).json()).data.products.nodes as { handle: string; variants: { nodes: { id: string }[] } }[];
+  const kz = nodes.find((n) => n.handle === "two-tap-keezer")!;
+  const n = JSON.stringify([["Delivery postcode", "G62 8PG"], ["Service plan", "No"]]);
+  const r = await post({ lines: [{ h: "two-tap-keezer", q: 1, n }], when: undefined });
+  expect(r.status).toBe(200);
+  const cart = (await lastCart())!;
+  expect(cart.lines).toEqual([{ merchandiseId: kz.variants.nodes[0].id, quantity: 1, attributes: [{ key: "Delivery postcode", value: "G62 8PG" }, { key: "Service plan", value: "No" }] }]);
+  expect(cart.attributes).toEqual([]);
+});

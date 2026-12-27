@@ -81,7 +81,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   /* Only drink-type baskets are asked for a date of birth; food, art and merch are not (needsAgeCheck in src/lib/limits.ts). */
   function needAge() { return cart.some(function (l) { var p = by(l.h); return !p || p.restricted; }); }
   /* Anything collected or delivered is ordered for a day. The shop needs to see that day on the order, so a basket with something to hand over asks for it. */
-  function needWhen() { return cart.some(function (l) { var p = by(l.h); return !!p && !/event|ticket|subscription|membership|santa|gift ?card|voucher/i.test(p.productType || ''); }); }
+  function needWhen() { return cart.some(function (l) { var p = by(l.h); return !!p && !/event|ticket|subscription|membership|santa|gift ?card|voucher|keezer/i.test(p.productType || ''); }); }
   function whenVal() { var w = $('#cart-when'); return w ? String(w.value || '').replace(/\s+/g, ' ').trim() : ''; }
   function whenOk() { return !needWhen() || whenVal().length >= 3; }
   function whenNote() { var b = document.querySelector('.whenbox'); if (b) b.hidden = !needWhen(); var m = $('#when-msg'); if (m) m.textContent = (needWhen() && !whenOk()) ? 'Please tell us the day and time you will collect, or the day you want it delivered, so the shop can have your order ready.' : ''; }

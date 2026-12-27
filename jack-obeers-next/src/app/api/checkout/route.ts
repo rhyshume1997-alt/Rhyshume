@@ -78,7 +78,8 @@ export async function POST(req: Request) {
   let allHampers = true;
   let realHamper = false;
   const summary: string[] = []; // what is in the basket, for the email to the shop
-  let physical = false; // something the shop hands over or delivers, so the shop needs to know the day
+  let physical = false;
+  let keezer = false; // a keezer deposit: delivered in some weeks, so no collection day, but the shop is told // something the shop hands over or delivers, so the shop needs to know the day
   let restricted = false;
   if ((body.lines || []).length > 50) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
   const wanted = body.lines || [];
@@ -87,6 +88,7 @@ export async function POST(req: Request) {
     if (!Number.isInteger(q) || q < 1 || q > MAX_PER_LINE) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
     const p = pool.find((x) => x.handle === l.h);
     if (p && ["beer", "cider", "wine", "deli", "hampers", "art", "merch"].includes(p.category)) physical = true;
+    if (p && p.category === "keezers") keezer = true;
     // The size comes from the basket line when it names one of this product's online sizes that is on sale, otherwise the default.
     // A line that names a size we do not offer (or that is sold out) is refused, never swapped for another size.
     const named = typeof l.v === "string" && l.v ? l.v : null;
@@ -100,7 +102,7 @@ export async function POST(req: Request) {
     // and a line whose choices are not in the expected shape is refused rather than sent without them.
     let attributes: { key: string; value: string }[] | undefined;
     if (l.n !== undefined && l.n !== "") {
-      const pairs = p.category === "hampers" ? parsePicks(l.n) : null;
+      const pairs = p.category === "hampers" || p.category === "keezers" ? parsePicks(l.n) : null;
       if (!pairs) return NextResponse.json({ ok: false, reason: "picks" }, { status: 400 });
       if (pairs.length) attributes = pairs.map(([key, value]) => ({ key, value }));
     }
@@ -154,12 +156,12 @@ export async function POST(req: Request) {
   if (!res.ok || !url || !/^https:\/\//i.test(url)) return NextResponse.json({ ok: false, reason: "shopify" }, { status: 502 });
   // Tell the shop straight away, by email, that a customer is on their way to pay, with what they want and the day. It is NOT a paid order: the paid
   // order, with the customer's name and phone, is in Shopify under Orders. Best effort and quick, so it never holds up or breaks a checkout.
-  if (physical) {
+  if (physical || keezer) {
     try {
       await Promise.race([
         notifyOwners(
-          `Basket sent to payment: ${when}`,
-          ["A customer has been sent to Shopify to pay. This is NOT a paid order yet.", "", `Wanted: ${when}`, "", ...summary, "", `Basket total: £${subtotal.toFixed(2)}`, "", "The paid order, with their name and phone, will be in Shopify under Orders. If it never shows there, they did not finish paying."].join("\n"),
+          `Basket sent to payment${when ? `: ${when}` : keezer ? ": keezer deposit" : ""}`,
+          ["A customer has been sent to Shopify to pay. This is NOT a paid order yet.", "", ...(when ? [`Wanted: ${when}`, ""] : []), ...summary, "", `Basket total: £${subtotal.toFixed(2)}`, "", "The paid order, with their name and phone, will be in Shopify under Orders. If it never shows there, they did not finish paying."].join("\n"),
         ),
         new Promise((r) => setTimeout(r, 3000)),
       ]);

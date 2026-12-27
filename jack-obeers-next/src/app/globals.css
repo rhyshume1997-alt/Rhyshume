@@ -2508,3 +2508,10 @@ body:has(.site-banner) main { padding-top: 3.6rem; }
   html[data-look="behind"] .shelf-row > li:nth-child(n+4) .sh-label b { display: flex; align-items: flex-end; justify-content: center; min-height: 2.25em; }
   html[data-look="behind"] .shelf-row > li:nth-child(n+4) .tile-n { display: block; min-height: 1.3em; }
 }
+
+/* ---- keezers for sale ---- */
+.keezer-sale .kz-price { margin: 1rem 0 .4rem; display: grid; gap: .3rem; }
+.keezer-sale .kz-price b { font: 400 clamp(2.2rem, 6vw, 3rem)/1 var(--serif); }
+.keezer-sale .kz-facts { margin: 1.4rem 0 1.6rem; max-width: 44rem; }
+.keezer-sale .kz-facts > div { grid-template-columns: 7.5rem 1fr; }
+.keezer-order { max-width: 34rem; display: grid; gap: .4rem; }

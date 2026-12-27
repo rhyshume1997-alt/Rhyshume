@@ -6,6 +6,9 @@ import { revalidatePath } from "next/cache";
 import { hasOwnPassword, checkLogin, ownerExists, endSession, getOwner, makeResetToken, ownerEmail, readResetToken, setOwnPassword, startSession } from "@/lib/auth";
 import { headers } from "next/headers";
 import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
+import { cleanKeezerSale, depositOf } from "@/lib/keezer-sale";
+import { listProducts } from "@/lib/product-prices";
+import { categoryOf } from "@/lib/categories";
 import { addVoucherAmount, createVoucherProduct, removeVoucherAmount, setVoucherAmount, voucherLabel } from "@/lib/product-prices";
 import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setShopState, setVariantPrice, updateShopProduct, type ShopState } from "@/lib/product-prices";
 import { deleteLogo, logoFromWebsite, makeLogo, OwnerError, saveLogo } from "@/lib/logo-store";
@@ -962,4 +965,31 @@ export async function saveVoucher(_prev: FormState, form: FormData): Promise<For
   revalidatePath("/", "layout");
   revalidatePath("/owners");
   return { ok: true, message: intent === "setup" ? "Gift vouchers are set up." : intent === "remove" ? "Removed." : intent === "add" ? "Added." : "Saved." };
+}
+
+/** Keezer sales: the details customers see, and the Shopify deposit product kept at the right price. "setup" also puts the deposit on sale. */
+export async function saveKeezerSale(_prev: FormState, form: FormData): Promise<FormState> {
+  const o = await liveOwner();
+  if ("error" in o) return o;
+  const n = (k: string) => { const t = String(form.get(k) ?? "").trim().replace(/^£/, ""); return t === "" ? NaN : Number(t); };
+  const planRaw = String(form.get("servicePlanFrom") ?? "").trim();
+  const next = cleanKeezerSale({
+    name: oneLine(form.get("name"), 60), price: n("price"), depositPercent: n("depositPercent"), leadWeeks: n("leadWeeks"), warrantyYears: n("warrantyYears"),
+    servicePlanFrom: planRaw === "" ? null : n("servicePlanFrom"), membership: oneLine(form.get("membership"), 300), delivery: oneLine(form.get("delivery"), 300), description: oneLine(form.get("description"), 600),
+  });
+  if (!next || !(n("price") > 0)) return { error: "Type the full price in pounds, for example 1495." };
+  if (!(n("depositPercent") >= 1 && n("depositPercent") <= 100)) return { error: "The deposit is a percentage from 1 to 100, for example 50." };
+  const deposit = depositOf(next).toFixed(2);
+  try {
+    await saveSettings({ ...(await getSettings()), keezerSale: next });
+    const existing = (await listProducts().catch(() => [])).find((r) => categoryOf(r.type) === "keezers");
+    if (existing && existing.variants[0]) await setVariantPrice(existing.id, existing.variants[0].id, deposit);
+    else if (String(form.get("intent")) === "setup") {
+      await createShopProduct({ title: `${next.name} (deposit)`, type: "Keezer", price: deposit, description: `${next.depositPercent}% deposit on a ${next.name}. The rest, and delivery, are due before delivery.`, image: null, stock: null });
+    }
+  } catch (e) { console.error("keezer sale save failed", e); return { error: "Could not save. Nothing changed. Try again, or use Shopify." }; }
+  await logChange(o.name, "Changed the keezer sale details");
+  revalidatePath("/", "layout");
+  revalidatePath("/owners");
+  return { ok: true, message: String(form.get("intent")) === "setup" ? "Saved, and the keezer is on sale on the website." : "Saved. The website shows these within a few minutes." };
 }

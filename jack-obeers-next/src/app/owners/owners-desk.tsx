@@ -8,6 +8,7 @@ const SECTIONS: { id: string; label: string }[] = [
   { id: "the-menu", label: "Menu" },
   { id: "products", label: "Products" },
   { id: "gift-vouchers", label: "Gift vouchers" },
+  { id: "keezer-sales", label: "Keezer sales" },
   { id: "taps", label: "On tap" },
   { id: "delivery", label: "Delivery" },
   { id: "food-orders", label: "Food orders" },

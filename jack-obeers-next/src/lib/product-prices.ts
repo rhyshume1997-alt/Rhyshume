@@ -60,7 +60,7 @@ export async function publicationIds(): Promise<string[]> {
   return ids;
 }
 
-export const PRODUCT_TYPES = ["Beer", "Cider", "Wine", "Deli", "Hamper", "Artwork", "Merchandise"] as const;
+export const PRODUCT_TYPES = ["Beer", "Cider", "Wine", "Deli", "Hamper", "Artwork", "Merchandise", "Keezer"] as const;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE = 4 * 1024 * 1024;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
