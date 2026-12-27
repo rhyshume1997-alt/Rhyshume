@@ -79,13 +79,13 @@ test('the home page links to the engineering page and the grants page, and the g
   assert.ok(read('council-digital-grants/index.html').includes('href="/local-business"'));
 });
 
-test('the new page has all the sections, the seven from prices and no tier names', function () {
+test('the new page has all the sections, the listed prices and no good, better, best names', function () {
   const html = read(PAGE);
   ['id="proof"', 'id="services"', 'id="how"', 'id="grants"', 'id="about"', 'id="faq"', 'id="enquiry"'].forEach(function (id) {
     assert.ok(html.includes(id), id + ' missing');
   });
   [
-    ['Websites', 'from £1,500'], ['Care plans', 'from £35 a month'], ['Filming', 'from £200'],
+    ['Site Rescue', 'from £350'], ['Trade &amp; Business Website', 'from £1,200'], ['Website \\+ Lead Automation', 'up to £2,500 max'], ['Bespoke builds', 'from £3,800'], ['Care plans', 'from £35 a month'], ['Filming', 'from £200'],
     ['Google search set up', 'from £150'], ['Online listings and structured data', 'from £120'],
     ['Automation and AI set up', 'from £200'], ['Domain and email set up', 'from £60']
   ].forEach(function (p) {
@@ -148,13 +148,14 @@ test('go-live fixes: no Marpet screenshot or coming soon note, button goes to th
   });
 });
 
-test('the engineering page keeps the old home page prices and does not say Google search is included', function () {
+test('the engineering page matches the home page prices and does not say Google search is included', function () {
   const h = read('engineering.html');
-  assert.ok(h.includes('Quote-ready site <span class="status">from £1,500 one-off'));
+  assert.ok(h.includes('Trade &amp; Business Website <span class="status">from £1,200'));
+  assert.ok(h.includes('Website + Lead Automation <span class="status">up to £2,500 max'));
   assert.ok(h.includes('Care plan <span class="status">from £35 a month'));
   assert.ok(!/2,200|£60 a month/.test(h));
   assert.ok(/A fast site on your own domain with a quote form that takes drawings\./.test(h));
-  assert.ok(!/Quote-ready site[\s\S]{0,400}Google search set up/.test(h.replace(/<[^>]*>/g, ' ')));
+  assert.ok(!/Trade &amp; Business Website[\s\S]{0,400}Google search set up/.test(h.replace(/<[^>]*>/g, ' ')));
 });
 
 test('no public page or llms.txt shows the old Gmail address', function () {

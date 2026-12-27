@@ -53,11 +53,15 @@ test('home page: the before and after slider is a native range input and says wh
   assert.ok(!/coming soon/i.test(home), 'no coming soon wording next to the launching soon label');
 });
 
-test('home page: three services with their existing from prices, and the three automation add-ons in plain words', function () {
-  [['Website', 'From £1,500 one-off'], ['Google profile and SEO', 'From £150'], ['Automatic replies and review requests', 'From £200']].forEach(function (p) {
+test('home page: three price tiers, the extras with their from prices, and the three automation add-ons in plain words', function () {
+  [['Site Rescue', 'From £350'], ['Trade &amp; Business Website', 'From £1,200'], ['Website \\+ Lead Automation', 'Up to £2,500 max'], ['Google profile and SEO', 'From £150'], ['Automatic replies and review requests', 'From £200']].forEach(function (p) {
     assert.ok(new RegExp(p[1] + '</p>\\s*<h3>' + p[0] + '</h3>').test(home), p.join(' ') + ' missing');
   });
-  assert.ok(home.includes('Care plan from £35 a month'));
+  assert.ok(home.includes('<p class="price">From £35 a month</p><h3>Care plan</h3>'));
+  const pricing = home.match(/<section class="scope pricing"[\s\S]*?<\/section>/)[0];
+  assert.strictEqual((pricing.match(/class="btn/g) || []).length, 1, 'one button under the pricing');
+  assert.ok(pricing.includes('<a class="btn" href="/contact#preview">Get a free homepage preview</a>'));
+  ['JNR Engineering, Hamilton', 'Marpet Fabrications, Glasgow', 'Tolra'].forEach(function (n) { assert.ok(pricing.includes('<p class="who">' + n + '</p>'), n + ' missing from the pricing proof'); });
   assert.ok(home.includes('Instant replies to enquiries, booking reminders and Google review requests'));
   assert.ok(home.includes('online listings') || home.includes('Online listings'));
   assert.ok(home.includes('are from £120'));
@@ -67,7 +71,7 @@ test('home page: three services with their existing from prices, and the three a
 
 test('home page: the prices match the local business page', function () {
   const lb = read('local-business.html');
-  ['from £1,500', 'from £35 a month', 'from £150', 'from £120', 'from £200'].forEach(function (p) {
+  ['from £350', 'from £1,200', 'up to £2,500 max', 'from £3,800', 'from £35 a month', 'from £150', 'from £120', 'from £200'].forEach(function (p) {
     assert.ok(lb.includes(p), p + ' not on the local business page');
     assert.ok(home.toLowerCase().includes(p.toLowerCase()), p + ' not on the home page');
   });

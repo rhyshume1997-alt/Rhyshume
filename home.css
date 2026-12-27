@@ -425,3 +425,12 @@ html:not(.js) .ba input { display: none; }
 
 /* site additions: the footer Contents list is long, so it runs in two columns when there is room */
 @media (min-width: 48rem) { .colophon .ctrl > div:nth-child(2) ul { columns: 2; column-gap: 2rem; } .colophon .ctrl > div:nth-child(2) li { break-inside: avoid; } }
+
+/* site additions: the three price tiers, the bespoke line, one button and the local proof under them */
+.tiers li { display: flex; flex-direction: column; }
+.tiers .price { font-size: 0.95rem; color: var(--accent-ink); }
+.scope-list.tiers .more { margin-top: auto; padding-top: 0.8rem; font-weight: 600; color: var(--ink); }
+.bespoke { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--ink-2); }
+.price-cta { margin-top: 1.5rem; }
+.local-proof { margin-top: 2.6rem; }
+.caps-list .who { font: 700 1.1rem/1.25 var(--head); letter-spacing: -0.012em; color: var(--ink); margin-bottom: 0.35rem; }
