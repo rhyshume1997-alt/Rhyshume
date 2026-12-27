@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { JsonLd } from "@/components/JsonLd";
+import { ensureOnSale } from "@/lib/auto-setup";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
@@ -21,6 +23,8 @@ export default async function Page() {
   const product = catalogue.all.find((p) => p.category === "keezers" && !p.sample);
   const v = product ? pickVariant(product.variants) : undefined;
   const deposit = v ? v.price : depositOf(s);
+  // Not in Shopify yet: put it on sale by itself, once, after this page is sent.
+  if (!product) after(() => ensureOnSale("keezers"));
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Buy a keezer", path: "/keezers" }])} />

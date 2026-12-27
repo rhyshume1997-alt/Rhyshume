@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { JsonLd } from "@/components/JsonLd";
+import { ensureOnSale } from "@/lib/auto-setup";
 import { breadcrumbSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { BasketBehaviour } from "@/components/BasketBehaviour";
@@ -20,6 +22,8 @@ export default async function Page() {
   const { phone: PHONE, phoneHref: PHONE_HREF } = await getShopContact();
   const catalogue = await getCatalogue();
   const vouchers = catalogue.all.filter((p) => p.category === "vouchers" && !p.sample);
+  // Not in Shopify yet: put gift vouchers on sale by themselves, once, after this page is sent.
+  if (!vouchers.length) after(() => ensureOnSale("vouchers"));
   const amounts = vouchers.flatMap((p) => p.variants.filter((v) => v.available).map((v) => ({ p, v }))).sort((a, b) => a.v.price - b.v.price);
   return (
     <>
