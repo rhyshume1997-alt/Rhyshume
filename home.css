@@ -434,3 +434,4 @@ html:not(.js) .ba input { display: none; }
 .price-cta { margin-top: 1.5rem; }
 .local-proof { margin-top: 2.6rem; }
 .caps-list .who { font: 700 1.1rem/1.25 var(--head); letter-spacing: -0.012em; color: var(--ink); margin-bottom: 0.35rem; }
+.nb { white-space: nowrap; }
