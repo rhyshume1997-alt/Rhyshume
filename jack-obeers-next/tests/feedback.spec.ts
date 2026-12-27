@@ -476,3 +476,20 @@ test("the owners can edit every keezer sale detail, and saving keeps the Shopify
   expect(fs.readFileSync("src/app/owners/page.tsx", "utf8")).toContain('data-own="keezer-sales"');
   expect(fs.readFileSync("src/app/owners/owners-desk.tsx", "utf8")).toContain('{ id: "keezer-sales", label: "Keezer sales" }');
 });
+
+test("the basket's delivery note fits what is in it: none for gift vouchers, a UK quote note for a keezer", async ({ page }) => {
+  await page.goto("/gift-vouchers");
+  await page.locator(".voucher-card").first().locator(".atb-add").click();
+  await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).length).toBe(1);
+  await page.locator(".cartbtn").first().click();
+  await expect(page.locator("#cart")).not.toContainText("to deliver locally");
+  await expect(page.locator("#cart")).not.toContainText("Local delivery is");
+  await page.evaluate(() => localStorage.removeItem("jo5_cart"));
+  await page.goto("/keezers");
+  await page.getByLabel("Delivery postcode").fill("G62 8PG");
+  await page.locator(".keezer-order .atb-add").click();
+  await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).length).toBe(1);
+  await page.locator(".cartbtn").first().click();
+  await expect(page.locator("#cart")).toContainText("Keezer delivery is UK wide");
+  await expect(page.locator("#cart")).not.toContainText("Local delivery is");
+});

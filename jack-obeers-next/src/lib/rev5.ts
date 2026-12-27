@@ -123,6 +123,10 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
   window.joBasket = { room: room, info: limitInfo };
   /* the delivery bottle: it fills as the basket grows toward the local delivery minimum (numbers in src/lib/shipping.ts) */
   function freeDelivery(tot) {
+    /* gift vouchers are emailed and keezers are delivered UK wide on a quote, so the local delivery bottle is not for them */
+    var kinds = cart.map(function (l) { var p = by(l.h); var t = p ? (p.productType || '') : ''; return /gift ?card|voucher/i.test(t) ? 'voucher' : /keezer/i.test(t) ? 'keezer' : 'other'; });
+    if (kinds.length && kinds.every(function (k) { return k === 'voucher'; })) return '';
+    if (kinds.length && kinds.every(function (k) { return k !== 'other'; })) return '<p class="note-s">Keezer delivery is UK wide. We quote it for your postcode, and it is paid with the rest before delivery.</p>';
     var left = SHIPPING.minimum - tot, fill = Math.max(0, Math.min(1, tot / SHIPPING.minimum));
     var hb = hamperBasket() && left > 0;
     var msg = hb ? 'A £30 hamper is ' + money(SHIPPING.hamper) + ' to deliver locally, or collect it free from the shop.' : left > 0 ? 'Add ' + money(Math.ceil(left * 100) / 100) + ' to reach the ' + money(SHIPPING.minimum) + ' minimum for local delivery' : 'You have reached the ' + money(SHIPPING.minimum) + ' minimum. Local delivery is ' + money(SHIPPING.standard) + '.';
