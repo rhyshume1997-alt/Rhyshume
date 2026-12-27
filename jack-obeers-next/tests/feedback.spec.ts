@@ -1,3 +1,4 @@
+import { bannerShowing, holidayEnd } from "../src/lib/banner";
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import { tapKind } from "../src/lib/tap-kind";
@@ -492,4 +493,18 @@ test("the basket's delivery note fits what is in it: none for gift vouchers, a U
   await page.locator(".cartbtn").first().click();
   await expect(page.locator("#cart")).toContainText("Keezer delivery is UK wide");
   await expect(page.locator("#cart")).not.toContainText("Local delivery is");
+});
+
+test("site banner end dates: Christmas Day banners stop after the day, owner dates win, plain ones stay", () => {
+  const xmas = { text: "Open Christmas Day", on: true };
+  expect(bannerShowing(xmas, "2026-12-25")).toBe(true);
+  expect(bannerShowing(xmas, "2026-12-26")).toBe(false);
+  expect(bannerShowing(xmas, "2027-03-01")).toBe(false);
+  expect(holidayEnd("Open Christmas Day", "2027-11-20")).toBe("2027-12-25");
+  expect(holidayEnd("Closed Boxing Day and New Year's Day", "2027-12-10")).toBe("2028-01-01");
+  expect(holidayEnd("New beers in", "2027-12-10")).toBeNull();
+  expect(bannerShowing({ text: "Open Christmas Day", on: true, until: "2026-12-31", saved: "2026-12-01" }, "2026-12-27")).toBe(true);
+  expect(bannerShowing({ text: "Tap takeover Friday", on: true, until: "2027-01-08", saved: "2027-01-01" }, "2027-01-09")).toBe(false);
+  expect(bannerShowing({ text: "New beers in", on: true }, "2030-01-01")).toBe(true);
+  expect(bannerShowing({ text: "New beers in", on: false }, "2026-12-01")).toBe(false);
 });

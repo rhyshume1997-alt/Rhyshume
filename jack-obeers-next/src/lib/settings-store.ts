@@ -5,6 +5,7 @@ import { applySpecial, cleanHours, cleanSpecial, DEFAULT_HOURS, type DayHours, t
 import { londonDate } from "@/lib/london";
 import { DELIVERY_POSTCODES } from "@/lib/delivery-areas";
 import tapsJson from "@/data/taps.json";
+import type { Banner } from "@/lib/banner";
 import { cleanKeezerSale, DEFAULT_KEEZER_SALE, type KeezerSale } from "@/lib/keezer-sale";
 import { cleanAbout, cleanMenu, cleanOffer, cleanShelves, DEFAULT_ABOUT, DEFAULT_OFFER, defaultMenu, DEFAULT_SHELVES, type AboutCopy, type DeliveryOffer, type MenuContent, type Shelf } from "@/lib/site-content";
 
@@ -24,7 +25,7 @@ export type Tap = { brewery: string; name: string; style: string; abv: number; p
 export type Blocked = { from: string; to: string; note: string };
 /** A delivery area with its own charge. The website shows the charge as a guide; the shop's checkout settings still decide what is actually charged. */
 export type Zone = { name: string; postcodes: string[]; price: number | null; freeOver: number | null };
-export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: { text: string; on: boolean } | null; blocked: Blocked[]; special: Special[]; zones: Zone[]; log: LogEntry[]; about: AboutCopy | null; menu: MenuContent | null; shelves: Shelf[] | null; offer: DeliveryOffer | null; keezerSale: KeezerSale | null };
+export type Settings = { hire: HirePrices; sponsors: Sponsor[]; contact: Contact; taps: Tap[] | null; hours: DayHours[] | null; delivery: string[] | null; banner: Banner | null; blocked: Blocked[]; special: Special[]; zones: Zone[]; log: LogEntry[]; about: AboutCopy | null; menu: MenuContent | null; shelves: Shelf[] | null; offer: DeliveryOffer | null; keezerSale: KeezerSale | null };
 export type LogEntry = { at: string; who: string; what: string };
 
 const NS = "$app:jackobeers";
@@ -61,11 +62,12 @@ export function cleanDelivery(raw: unknown): string[] | null {
   if (!Array.isArray(raw)) return null;
   return (raw as unknown[]).flatMap((v) => { const t = typeof v === "string" ? v.trim().toUpperCase().replace(/\s+/g, " ").slice(0, 10) : ""; return /^[A-Z]{1,2}\d[A-Z\d]?( \d([A-Z]{2})?)?$|^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(t) ? [t] : []; }).slice(0, 80);
 }
-export function cleanBanner(raw: unknown): { text: string; on: boolean } | null {
+export function cleanBanner(raw: unknown): Banner | null {
   if (!raw || typeof raw !== "object") return null;
-  const b = raw as { text?: unknown; on?: unknown };
+  const b = raw as { text?: unknown; on?: unknown; until?: unknown; saved?: unknown };
   const t = text(b.text, 160);
-  return t ? { text: t, on: b.on === true } : null;
+  const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  return t ? { text: t, on: b.on === true, until: day(b.until), saved: day(b.saved) } : null;
 }
 export function cleanBlocked(raw: unknown): Blocked[] {
   if (!Array.isArray(raw)) return [];
@@ -86,7 +88,7 @@ export function cleanLog(raw: unknown): LogEntry[] {
   if (!Array.isArray(raw)) return [];
   return (raw as Record<string, unknown>[]).flatMap((e) => (typeof e?.at === "string" && typeof e?.who === "string" && typeof e?.what === "string" ? [{ at: e.at.slice(0, 30), who: e.who.slice(0, 40), what: e.what.slice(0, 160) }] : [])).slice(0, 100);
 }
-export async function getBanner(): Promise<{ text: string; on: boolean } | null> {
+export async function getBanner(): Promise<Banner | null> {
   return (await getSettings()).banner;
 }
 /** Adds one line to the change log (newest first, last 100 kept). Never throws: a log problem must not stop a change. */

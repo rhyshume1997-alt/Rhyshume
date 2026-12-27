@@ -688,8 +688,10 @@ export async function saveBanner(_prev: FormState, form: FormData): Promise<Form
   if ("error" in o) return o;
   const text = oneLine(form.get("text"), 160);
   const on = !!form.get("on") && !!text;
+  const untilRaw = String(form.get("until") || "");
+  const until = /^\d{4}-\d{2}-\d{2}$/.test(untilRaw) ? untilRaw : null;
   try {
-    await saveSettings({ ...(await getSettings()), banner: text ? { text, on } : null });
+    await saveSettings({ ...(await getSettings()), banner: text ? { text, on, until, saved: londonDate() } : null });
     await logChange(o.name, on ? "Switched the banner on" : "Switched the banner off");
   } catch (e) { console.error("save banner failed", e); return { error: "Could not save. Nothing changed." }; }
   revalidatePath("/", "layout");

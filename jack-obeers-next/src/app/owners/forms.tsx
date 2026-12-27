@@ -414,13 +414,16 @@ export function ResetButton({ section }: { section: "taps" | "hours" | "delivery
   );
 }
 
-export function BannerForm({ banner }: { banner: { text: string; on: boolean } | null }) {
+export function BannerForm({ banner }: { banner: { text: string; on: boolean; until?: string | null } | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveBanner, undefined);
   return (
     <form onSubmit={keep(action)} className="own-form">
       <label htmlFor="bn-t">What it says</label>
       <input id="bn-t" name="text" maxLength={160} defaultValue={banner?.text || ""} placeholder="For example: Closed Boxing Day, back 27 December" />
       <label className="own-check"><input type="checkbox" name="on" defaultChecked={banner?.on ?? false} /> Show the message on the website now</label>
+      <label htmlFor="bn-u">Hide it after (optional)</label>
+      <input id="bn-u" name="until" type="date" defaultValue={banner?.until || ""} style={{ maxWidth: "12rem" }} />
+      <small>The banner stops showing after this day. Leave it empty and a banner that names Christmas Eve, Christmas Day, Boxing Day, Hogmanay or New Year’s Day stops after that day by itself.</small>
       <small>The message is always saved. This tick decides whether visitors can see it, so you can untick it to hide the banner without losing your wording.</small>
       <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save banner"}</button>
       <p role="alert" className="own-err">{state?.error}</p>
