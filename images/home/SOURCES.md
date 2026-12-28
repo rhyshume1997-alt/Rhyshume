@@ -17,3 +17,5 @@ The number is the Pexels ID.
 | barber | photo 9703068 |
 | joiner | photo 5711880 |
 | milling | photo 10406128 |
+
+`rhys-desk` is not from Pexels. It is a photo of Rhys, cropped, in black and white.

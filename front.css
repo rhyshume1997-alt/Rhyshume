@@ -344,6 +344,7 @@ html:not(.js) .try { display: none; }
 .stack .rows { margin-top: 1.75rem; }
 .stack .btn { margin-top: 1.5rem; }
 .pair li { display: grid; gap: 0.3rem var(--gap); }
+.me img { display: block; width: 100%; max-width: 32rem; height: auto; aspect-ratio: 1; object-fit: cover; margin-top: clamp(1.25rem, 3vw, 2rem); }
 .steps { display: grid; gap: 1.75rem var(--gap); counter-reset: step; }
 .steps li { border-top: 1px solid var(--ink); padding-top: 1rem; counter-increment: step; }
 .steps h3::before { content: counter(step) ". "; }
