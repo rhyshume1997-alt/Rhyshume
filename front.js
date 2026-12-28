@@ -22,7 +22,21 @@
   if (main && !calm.matches) {
     var entry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     var pics = [main].concat($$('.open-flick img', open));
-    var begin = function (how) { if (!/\b(go|still)\b/.test(open.className)) open.classList.add(how); };
+    var line = navigator.connection || {}, thrifty = line.saveData || /2g|3g/.test(line.effectiveType || '');
+    /* the film is fetched after the picture, starts as the picture opens out, plays through once and rests on its last frame */
+    var roll = function () {
+      var film = $('#film'), size = window.matchMedia('(min-width: 62rem)').matches ? 'wide' : 'narrow', from = performance.now();
+      if (!film || thrifty) return;
+      film.muted = true;
+      film.addEventListener('playing', function () { open.classList.add('film'); });
+      film.addEventListener('canplaythrough', function () {
+        setTimeout(function () { if (window.scrollY < open.offsetHeight) film.play().catch(function () {}); }, Math.max(0, 1150 - (performance.now() - from)));
+      }, { once: true });
+      ['mp4', 'webm'].forEach(function (t) { var s = document.createElement('source'); s.src = '/images/home/sparks-' + size + '.' + t; s.type = 'video/' + t; film.appendChild(s); });
+      film.preload = 'auto';
+      film.load();
+    };
+    var begin = function (how) { if (/\b(go|still)\b/.test(open.className)) return; open.classList.add(how); if (how === 'go') roll(); };
     Promise.all(pics.map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; })).then(function () {
       begin(window.scrollY > 200 || (entry && entry.type === 'back_forward') ? 'still' : 'go');
     });

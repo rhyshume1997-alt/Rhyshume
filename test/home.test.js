@@ -183,7 +183,7 @@ test('home page: three colours only, black, polar white and one poppy red accent
 
 test('home page: the name box and the red line are extras, and nothing typed is sent or stored', function () {
   assert.ok(/<label for="who">/.test(home) && /<input id="who" type="text" maxlength="34"/.test(home));
-  assert.ok(home.includes('What you type stays on this page.') && home.includes('The pictures are from made-up businesses, not clients.'));
+  assert.ok(home.includes('What you type stays on this page.') && home.includes('The businesses are made up and the pictures are stock photos.'));
   assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML/.test(js + read('line.js')), 'the page sends, stores or writes markup');
   assert.strictEqual((home.match(/<p class="stop">/g) || []).length, 6);
   const line = read('line.js');
@@ -194,7 +194,10 @@ test('home page: the name box and the red line are extras, and nothing typed is 
 test('home page: the opening never hides the words, plays once the pictures are in, and stands still for reduced motion', function () {
   const hero = home.slice(home.indexOf('<section class="hero"'), home.indexOf('<section class="build-band"'));
   assert.ok(/<div class="open" id="open" aria-hidden="true">/.test(hero), 'the pictures are decoration');
-  assert.ok(hero.includes('The electrician&rsquo;s made up'), 'the picture is owned up to');
+  assert.ok(hero.includes('The pictures up here are stock photos.'), 'the pictures are owned up to');
+  assert.ok(!/images\/concepts\/|website-concepts\/video/.test(home), 'only real photos and footage on the home page');
+  ['wide', 'narrow'].forEach(function (s) { ['mp4', 'webm'].forEach(function (e) { assert.ok(fs.statSync(path.join(ROOT, 'images/home/sparks-' + s + '.' + e)).size < 1.5e6, s + e); }); });
+  assert.ok(/<video id="film" muted playsinline preload="none"/.test(hero) && !/<video[^>]* (loop|autoplay)/.test(hero), 'the film waits for the script and plays through once');
   (hero.match(/(?:src|srcset)="\/[^"]+"/g) || []).forEach(function (m) { const f = m.split('"')[1].slice(1); assert.ok(fs.existsSync(path.join(ROOT, f)), f); });
   const calmOff = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference) {\n  html.js .open-main'));
   assert.ok(calmOff.length > 100 && !/html\.js \.open-main \{ opacity: 0/.test(css.slice(0, css.length - calmOff.length)), 'the picture is only held back when motion is welcome');

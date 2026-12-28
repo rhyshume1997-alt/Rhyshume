@@ -8,7 +8,7 @@
 
   /* ---- moving previews: play in view, pause out of view, the button always wins ---- */
   function load(v) { if (v.dataset.loaded) return; v.dataset.loaded = '1'; ['webm', 'mp4'].forEach(function (t) { var s = document.createElement('source'); s.src = v.getAttribute('data-' + t); s.type = 'video/' + t; v.appendChild(s); }); v.load(); }
-  function label(btn, name, playing) { btn.setAttribute('aria-pressed', playing ? 'true' : 'false'); btn.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' the moving preview of ' + name); btn.firstElementChild.textContent = playing ? 'Pause' : 'Play'; }
+  function label(btn, name, playing) { btn.setAttribute('aria-pressed', playing ? 'true' : 'false'); btn.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' the clip for ' + name); btn.firstElementChild.textContent = playing ? 'Pause' : 'Play'; }
   $$('.ft').forEach(function (ft) {
     var v = $('.mv', ft), btn = $('.mv-btn', ft), name = ($('h3', ft) || {}).textContent || 'this concept'; if (!v || !btn) return;
     var chosen = null;

@@ -75,12 +75,14 @@ test('home page: four featured concepts, editorial and interactive, with the two
     assert.ok(m[0].includes('href="/contact">Want something like this for your business?<'), s + ' enquiry');
     assert.ok(/<p class="ft-note">A fictional /.test(m[0]), s + ' says it is fictional');
     assert.ok(/class="ft-demo"/.test(m[0]) && /<video class="mv"/.test(m[0]) && /class="mv-btn"/.test(m[0]), s + ' demo and footage');
-    assert.ok(/data-webm="\/website-concepts\/video\//.test(m[0]), s + ' uses the shared footage');
+    assert.ok(/<figcaption>Stock (footage|photo), made-up business<\/figcaption>/.test(m[0]), s + ' says the footage is stock');
+    const files = m[0].match(/(?:poster|data-webm|data-mp4)="\/images\/home\/[^"]+"/g) || []; assert.equal(files.length, 3, s + ' has its poster and both films');
+    files.forEach(function (f) { assert.ok(exists(f.split('"')[1].slice(1)), f); });
   });
   assert.equal((home.match(/<article class="ft /g) || []).length, 4);
   const order = FEATURED.map(s => home.indexOf('id="ft-' + s + '"')); assert.deepEqual(order.slice().sort((a, b) => a - b), order, 'order: the trade first');
   assert.ok(home.indexOf('id="proof"') < home.indexOf('id="concepts"'), 'real work comes first');
-  const intro = home.slice(home.indexOf('id="concepts"'), home.indexOf('<article')); assert.ok(intro.includes('Made-up concepts and demonstrations, not clients') && intro.includes('Four made-up websites') && intro.includes('Concept by Rhys Hume, not live sites.'), 'the made-up section says so before the first concept');
+  const intro = home.slice(home.indexOf('id="concepts"'), home.indexOf('<article')); assert.ok(intro.includes('Made-up concepts and demonstrations, not clients') && intro.includes('Four made-up websites') && intro.includes('Concept by Rhys Hume, not live sites.') && intro.includes('stock from Pexels') && intro.includes('still generated'), 'the made-up section says so before the first concept');
   assert.equal((home.match(/<ol class="cc-strip">[\s\S]*?<\/ol>/)[0].match(/<li/g) || []).length, 8, 'all eight in the strip');
 });
 
