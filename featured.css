@@ -7,19 +7,20 @@
 .ft a:focus-visible, .ft button:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }
 .ft-sun { --bg: #fff6df; --fg: #1d2947; --ac: #e5432a; --hi: #ffc830; --teal: #12907f; }
 .ft-kettle { --bg: #fbf3e4; --fg: #3a2418; --ac: #e0674a; --sage: #4f7a5a; }
+.ft-circuit .ft-head h3 { font: 700 clamp(1.9rem, 4.4vw, 3.3rem)/1.02 var(--sans); }
 .ft-circuit { --bg: var(--charcoal); --fg: var(--polar); --ac: var(--signal); }
 .ft-shelf { --bg: #f2eee6; --fg: #1d1c19; --ac: #c4442b; }
 .ft-grid { display: grid; gap: 1.4rem 2.2rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "film" "copy" "demo" "act" "note"; }
 .ft-head { grid-area: head; display: flex; gap: 1rem; align-items: flex-start; }
 .ft-kind { font: 400 1.0625rem/1.3 var(--sans); color: color-mix(in srgb, var(--fg) 75%, var(--bg)); }
-.ft-head h3 { font: 700 clamp(1.9rem, 4.4vw, 3.4rem)/1 var(--head); letter-spacing: -0.03em; margin-top: 0.3rem; }
+.ft-head h3 { font: 500 clamp(2.2rem, 5vw, 3.9rem)/1 var(--head); letter-spacing: -0.028em; margin-top: 0.65rem; }
 .ft-film { grid-area: film; position: relative; margin: 0; max-inline-size: 46rem; }
 .ft-film video { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 736 / 400; object-fit: cover; background: color-mix(in srgb, var(--fg) 14%, var(--bg)); border: 3px solid var(--fg); }
 .ft-film figcaption { font: 400 1rem/1.3 var(--sans); padding-top: 0.45rem; color: color-mix(in srgb, var(--fg) 75%, var(--bg)); }
 .mv-btn { position: absolute; inset: auto auto 2.2rem 0.8rem; min-block-size: 2.75rem; min-inline-size: 4.4rem; padding: 0.5rem 0.9rem; border: 2px solid var(--fg); background: var(--bg); color: var(--fg); font: 600 1rem/1 var(--sans); cursor: pointer; border-radius: 2px; transition: transform 120ms var(--ease-out); }
 .mv-btn:active { transform: scale(0.97); }
 .ft-copy { grid-area: copy; display: grid; gap: 0.7rem; align-content: start; }
-.ft-lead { font: 600 clamp(1.15rem, 2vw, 1.45rem)/1.3 var(--head); letter-spacing: -0.012em; max-width: 30rem; }
+.ft-lead { font: 600 clamp(1.15rem, 1.8vw, 1.35rem)/1.35 var(--sans); letter-spacing: -0.012em; max-width: 30rem; }
 .ft-copy p:not(.ft-lead) { max-width: 32rem; }
 .ft-demo { grid-area: demo; border: 2px solid var(--fg); padding: 1rem 1.1rem 1.2rem; background: color-mix(in srgb, var(--fg) 6%, var(--bg)); display: grid; gap: 0.7rem; align-content: start; }
 .ft-actions { grid-area: act; display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; align-items: center; }
@@ -57,7 +58,7 @@
 /* Little Kettle: a window-shaped film and flip tiles */
 .ft-kettle .ft-film video { border-radius: 2px 2px 12rem 12rem; border-color: var(--ac); }
 .kt-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-.kt-tile { min-block-size: 5.2rem; border: 2px solid var(--fg); background: #eea48f; color: #3a2418; font: 600 1.15rem/1.15 var(--head); cursor: pointer; padding: 0.5rem; border-radius: 2px; display: grid; place-items: center; text-align: center; }
+.kt-tile { min-block-size: 5.2rem; border: 2px solid var(--fg); background: #eea48f; color: #3a2418; font: 600 1.1rem/1.15 var(--sans); cursor: pointer; padding: 0.5rem; border-radius: 2px; display: grid; place-items: center; text-align: center; }
 .kt-tile:nth-child(3n+2) { background: #3b5f46; color: #fbf3e4; }
 .kt-tile .kt-b { display: none; font-size: 0.95rem; }
 .kt-tile[aria-pressed="true"] { background: var(--bg); color: var(--fg); }

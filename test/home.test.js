@@ -67,7 +67,7 @@ test('home page: real work names each business, in the words Rhys chose', functi
 test('home page: three price tiers, monthly growth and the extras', function () {
   ['Site Rescue From £350', 'Trade & Business Website From £1,200', 'Website + Lead Automation Up to £2,500 max', 'Bespoke builds start from £3,800.', "I'm not VAT registered, so no VAT is added.",
     'Ongoing Marketing & Content £400 to £750 a month', 'Care plan From £35 a month', 'Google profile and SEO From £150', 'Automatic replies and review requests From £200', 'are from £120'].forEach(function (p) { assert.ok(flat.includes(p), p); });
-  const pricing = home.match(/<section class="band pricing"[\s\S]*?<\/section>/)[0];
+  const pricing = home.match(/<section class="band pricing paper"[\s\S]*?<\/section>/)[0];
   assert.strictEqual((pricing.match(/class="btn/g) || []).length, 1, 'one button in the pricing');
   assert.ok(home.includes('<a class="btn" href="/local-business#enquiry">Ask about monthly growth</a>') && read('local-business.html').includes('<option>Ongoing marketing and content</option>'));
   assert.ok(!/2,200|£60 a month/.test(home));
@@ -128,7 +128,7 @@ test('home page: the design rules hold in the stylesheet', function () {
   css.match(/transition:[^;]+;/g).forEach(function (t) {
     t.replace(/^transition:/, '').split(/,(?![^(]*\))/).forEach(function (part) { assert.ok(/^\s*(transform|opacity|visibility|background-color|color|--p)\b/.test(part), 'transition that moves the layout: ' + part.trim()); });
   });
-  ['Schibsted Grotesk', 'Source Sans 3'].forEach(function (f) { assert.ok(css.includes('font-family: "' + f + '"'), f); });
+  ['Newsreader', 'Hanken Grotesk'].forEach(function (f) { assert.ok(css.includes('font-family: "' + f + '"'), f); });
   assert.ok(/prefers-reduced-motion/.test(css) && /prefers-reduced-motion/.test(js));
   assert.ok(/@media \(hover: hover\) and \(pointer: fine\)/.test(css));
 });
@@ -143,7 +143,7 @@ test('home page: the sticky call bar is there for phones and the page is not hid
 });
 
 test('the fonts the home page asks for exist', function () {
-  ['fonts/schibsted-grotesk-latin.woff2', 'fonts/source-sans-3-latin.woff2', 'fonts/SCHIBSTED-GROTESK-OFL.txt', 'fonts/SOURCE-SANS-3-OFL.txt'].forEach(function (f) {
+  ['fonts/newsreader-display-latin.woff2', 'fonts/hanken-grotesk-latin.woff2', 'fonts/NEWSREADER-OFL.txt', 'fonts/HANKEN-GROTESK-OFL.txt'].forEach(function (f) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   });
 });
@@ -173,10 +173,10 @@ test('pages that speak as Rhys use contractions, not the stiff forms', function 
   });
 });
 
-test('home page: three colours only, polar white, soft black and one poppy red accent', function () {
-  assert.ok(/--polar: #eef3f5;/.test(css) && /--charcoal: #1d1f22;/.test(css) && /--signal: #cb3a37;/.test(css));
+test('home page: three colours only, black, polar white and one poppy red accent', function () {
+  assert.ok(/--polar: #eef3f5;/.test(css) && /--charcoal: #131416;/.test(css) && /--signal: #cb3a37;/.test(css));
   assert.ok(!/yellow handle|orange handle|#ffc21c|#ff5a1f/i.test(home.replace(/aria-label="[^"]*"/g, '') + css), 'an old accent');
   const lum = function (h) { const c = [1, 3, 5].map(function (i) { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = function (a, b) { const x = [lum(a), lum(b)].sort(function (m, n) { return n - m; }); return (x[0] + 0.05) / (x[1] + 0.05); };
-  [['#fafcfc', '#cb3a37'], ['#40464d', '#eef3f5'], ['#cfd6da', '#1d1f22'], ['#cfd6da', '#2b2e32']].forEach(function (p) { assert.ok(ratio(p[0], p[1]) >= 4.5, p.join(' on ') + ' is hard to read'); });
+  [['#fafcfc', '#cb3a37'], ['#40464d', '#eef3f5'], ['#c6cdd1', '#131416'], ['#c6cdd1', '#202225']].forEach(function (p) { assert.ok(ratio(p[0], p[1]) >= 4.5, p.join(' on ') + ' is hard to read'); });
 });
