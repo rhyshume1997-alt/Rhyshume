@@ -121,3 +121,6 @@ body { --bg: #1f1612; --fg: #f2e7d6; --acc: #dd6b40; --acc-ink: #1f1612; --bg2: 
   .js .warm .w { color: var(--unlit); transition: color 900ms var(--ease) calc(var(--i, 0) * 70ms); }
   .js .warm.in .w { color: var(--lit); }
 }
+
+/* a soft shade behind the name and the line under it, so they read over the film on narrow laptops */
+@media (min-width: 56rem) { .stage.wide .plate::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, rgb(15 9 7 / 0.86) 0, rgb(15 9 7 / 0.78) 26rem, transparent 46rem); } }

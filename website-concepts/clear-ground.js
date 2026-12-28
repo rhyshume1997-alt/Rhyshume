@@ -9,12 +9,7 @@
   if (calm) doc.classList.add('calm');
 
   /* the window: footage if it exists, the poster if not */
-  var slot = window.Footage ? window.Footage.mount($('#hero-plate')) : null;
-  if (slot) slot.listeners.push(function (what) {
-    var t = $('#hero-tag'); if (!t) return;
-    if (what === 'live') t.textContent = 'Generated concept footage';
-    if (what === 'poster') t.textContent = 'Generated concept image';
-  });
+  if (window.Footage) window.Footage.mount($('#hero-plate'));
 
   /* gentle reveals: opacity and a short rise, only for things below the first screen */
   if (!calm && 'IntersectionObserver' in window) {

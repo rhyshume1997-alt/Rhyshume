@@ -23,8 +23,8 @@ test('cinematic: each page shows the concept notice and is hidden from search', 
   });
   PROOFS.forEach(function (f) {
     const h = read(DIR + '/' + f);
-    assert.ok(/generated concept images/i.test(h), f + ' says the photographs are generated');
-    assert.ok(/not photographs of a real business/i.test(h), f + ' says they are not real');
+    assert.ok(/Sample business\./.test(h) && /fictional|made-up|sample/i.test(h.split('<footer')[1] || h), f + ' says the business is made up');
+    assert.ok(!/generated concept/i.test(h), f + ' has no generated picture wording left');
   });
 });
 
@@ -131,7 +131,7 @@ test('cinematic: every image exists, is in the register, is never enlarged, and 
   });
   const data = JSON.parse(read(DIR + '/data/olive-ivory.json'));
   (data.frames || []).forEach(function (fr) { assert.ok(fr.alt && fr.alt.length > 10, fr.id + ' has alt text'); });
-  assert.ok(/generated concept images/i.test(reg) && /not photographs of a real business/i.test(reg));
+  assert.ok(/Pexels/.test(reg) && /not photographs of a real business/i.test(reg));
 });
 
 test('cinematic: the asset manifest is complete and matches its JSON', function () {

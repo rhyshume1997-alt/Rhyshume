@@ -46,7 +46,7 @@ h2 i, h1 i { font-style: italic; }
 .window { order: 3; position: relative; --aw: min(calc(100vw - 2 * var(--gut)), 22rem); inline-size: var(--aw); margin: 3.4rem auto 0.4rem 0; }
 .arch { padding: 0.65rem; background: var(--terra); border-radius: calc(var(--aw) / 2) calc(var(--aw) / 2) 1.7rem 1.7rem; }
 .arch .plate { aspect-ratio: 0.86; block-size: auto; border-radius: calc(var(--aw) / 2 - 0.65rem) calc(var(--aw) / 2 - 0.65rem) 1.1rem 1.1rem; --ph: #7a4a30; }
-.arch .plate img, .arch .plate video { object-position: 100% 50%; }
+.arch .plate img, .arch .plate video { object-position: 88% 50%; }
 .arch .plate .tag { inset: auto 0.6rem 0.6rem auto; background: var(--ink); color: var(--cream); padding: 0.28rem 0.6rem; border-radius: 999px; font-size: 0.64rem; }
 .sill { block-size: 0.9rem; margin: 0.45rem -0.9rem 0; background: var(--ink); border-radius: 0.5rem; }
 

@@ -12,7 +12,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   /* ---------- 1. hero wordmark: letters answer scroll, pointer, and the clip ---------- */
-  var stage = $('#stage'), plate = $('#hero-plate'), tag = $('#hero-tag');
+  var stage = $('#stage'), plate = $('#hero-plate');
   var lines = $$('.name .ln'), letters = [], total = 0;
   lines.forEach(function (ln, li) {
     var t = ln.textContent.trim(); ln.textContent = '';
@@ -29,8 +29,8 @@
   var lamp = 0.6, live = false;
   if (slot) {
     slot.listeners.push(function (what) {
-      if (what === 'live') { live = true; if (tag) tag.textContent = 'Generated concept footage'; kick(); }
-      if (what === 'poster') { live = false; if (tag) tag.textContent = 'Generated concept image'; paintStatic(); }
+      if (what === 'live') { live = true; kick(); }
+      if (what === 'poster') { live = false; paintStatic(); }
     });
     /* the brass lamps sit top right of the frame: their brightness modulates the brass on the type */
     window.Footage.light(slot, function (v) { lamp = clamp((v - 0.06) / 0.3, 0, 1); stage.style.setProperty('--lamp', lamp.toFixed(3)); }, { x: 0.72, y: 0.03, w: 0.18, h: 0.2 });

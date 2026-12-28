@@ -261,3 +261,6 @@ h2[data-kin] { font: 900 clamp(2.4rem, 13vw, 12rem)/0.84 var(--disp); text-trans
   .js .r-p, .js .row.on .r-p { transition: none; }
   .js .row .r-pi > :not(.pin) { transition: none !important; }
 }
+
+/* a soft shade behind the lettering, so the gold reads over the chair */
+@media (min-width: 48rem) { .stage .plate::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, rgb(16 17 19 / 0.72) 48%, transparent 76%); } }

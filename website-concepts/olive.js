@@ -33,8 +33,8 @@
      tablet and desktop: a landscape scene sits behind the opening (its own slot) and the plate stays the portrait photograph. */
   var slot = window.Footage ? window.Footage.mount(plate) : null;
   if (slot) slot.listeners.push(function (what) {
-    if (what === 'live') { open.classList.add('footage'); $('#hero-cap').textContent = 'Frame 01. Concept footage.'; measure(); }
-    if (what === 'poster') { open.classList.remove('footage'); $('#hero-cap').textContent = 'Frame 01. Generated concept image.'; measure(); }
+    if (what === 'live') { open.classList.add('footage'); measure(); }
+    if (what === 'poster') { open.classList.remove('footage'); measure(); }
   });
   var bgSlot = bg && window.Footage ? window.Footage.mount(bg) : null;
   if (bgSlot) bgSlot.listeners.push(function (what) {
@@ -177,7 +177,7 @@
     function active(k) {
       lis.forEach(function (l, j) { l.classList.toggle('on', j === k); }); pics.forEach(function (p, j) { p.classList.toggle('on', j === k); });
       var f = FR.filter(function (x) { return x.id === lis[k].dataset.f; })[0], idx = FR.indexOf(f);
-      lab.textContent = 'Frame ' + num(idx) + '. Generated concept image.'; tp2.style.setProperty('--tp', ((k + 1) / lis.length).toFixed(2));
+      lab.textContent = 'Frame ' + num(idx); tp2.style.setProperty('--tp', ((k + 1) / lis.length).toFixed(2));
     }
     active(0);
     var mo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) active(+e.target.dataset.i); }); }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });

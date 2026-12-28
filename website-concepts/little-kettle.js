@@ -8,12 +8,7 @@
   var EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 
   /* opening: the pour, if the clip plays; the poster if not */
-  var plate = $('#hero-plate'), slot = window.Footage && plate ? window.Footage.mount(plate) : null;
-  if (slot) slot.listeners.push(function (what) {
-    var t = $('#hero-tag'); if (!t) return;
-    if (what === 'live') t.textContent = 'Generated concept footage';
-    if (what === 'poster') t.textContent = 'Generated concept image';
-  });
+  var plate = $('#hero-plate'); if (window.Footage && plate) window.Footage.mount(plate);
 
   /* scroll reveals */
   if ('IntersectionObserver' in window && !calm) {

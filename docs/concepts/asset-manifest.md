@@ -2,7 +2,7 @@
 
 Everything the two productions need, exactly. **Exists** means a file is already in the repository. **Needs production** means it does not exist and must be made.
 
-**All generated visuals are for fictional concept demonstrations only. They do not depict a real business, customers or completed client work, and every page says so.** Check the generating tool's terms for commercial use before relying on any generated asset. Do not enlarge the current low resolution photographs and present them as originals: replace them.
+**Note: the generated visuals this plan was written for have been replaced with real Pexels stock (see `image-register.md` and `asset-register.md`). The pictures are for fictional concept demonstrations only, and every page says so.**
 
 ## How to add an asset
 

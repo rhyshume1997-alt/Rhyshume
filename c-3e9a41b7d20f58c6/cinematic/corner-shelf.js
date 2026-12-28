@@ -11,12 +11,7 @@
 
   /* ---- the opening: footage when it plays, the still when it does not ---- */
   var hero = $('#top'), plate = $('#hero-plate');
-  var slot = window.Footage ? window.Footage.mount(plate) : null;
-  if (slot) slot.listeners.push(function (what) {
-    var t = $('#hero-tag');
-    if (what === 'live' && t) t.textContent = 'Generated concept footage';
-    if (what === 'poster' && t) t.textContent = 'Generated concept image';
-  });
+  if (window.Footage) window.Footage.mount(plate);
   if (!calm && hero) {
     hero.classList.add('scrolly');
     var hh = hero.offsetHeight, tick = false;

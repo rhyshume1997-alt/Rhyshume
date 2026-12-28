@@ -13,4 +13,4 @@ A `poster` field in the manifest names a still of the same composition, as `img/
 
 Specifications and generation prompts: `docs/concepts/asset-manifest.md`. File sizes there are starting targets, not hard limits.
 
-No clip is in this folder yet.
+The clips here are made from Pexels stock. See `docs/concepts/asset-register.md`.

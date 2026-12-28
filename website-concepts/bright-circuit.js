@@ -12,9 +12,9 @@
   var slot = window.Footage ? window.Footage.mount($('#hero-plate')) : null;
   if (slot) {
     slot.listeners.push(function (what) {
-      var t = $('#hero-tag'), m = $('#mode');
-      if (what === 'live') { if (t) t.textContent = 'Generated concept footage'; if (m) m.textContent = 'Live view'; }
-      if (what === 'poster') { if (t) t.textContent = 'Generated concept image'; if (m) m.textContent = 'Still'; }
+      var m = $('#mode');
+      if (what === 'live' && m) m.textContent = 'Live view';
+      if (what === 'poster' && m) m.textContent = 'Still';
     });
     window.Footage.light(slot, function (v) { var w = $('#win'); if (w) w.style.setProperty('--lux', clamp((v - 0.04) / 0.3, 0.04, 1).toFixed(2)); });
   }

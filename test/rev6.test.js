@@ -115,5 +115,5 @@ test('rev6: reduced motion rules exist on every page and the page works without 
 test('rev6: the asset register lists every clip and poster', function () {
   const reg = read('docs/concepts/asset-register.md');
   Object.keys(KEYS).forEach(function (s) { assert.ok(reg.includes(KEYS[s]), KEYS[s] + ' in the asset register'); });
-  assert.ok(/736 x 400/.test(reg) && /not upscaled|never upscaled|not enlarged/i.test(reg), 'register states the clip size and no upscaling');
+  assert.ok(/1280 x 720/.test(reg) && /not upscaled|never upscaled|not enlarged/i.test(reg), 'register states the clip size and no upscaling');
 });

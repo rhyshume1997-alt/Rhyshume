@@ -9,49 +9,49 @@ C = [
   treat='The name writes itself in handwriting beside a film window. Scrolling slides a photograph into a proof sheet, where visitors mark favourite frames Keep or Pass before they get in touch.',
   demo=['Photo gallery with a big-photo viewer', 'Favourites that carry into the enquiry', 'A calm film opening'],
   pal=['#f6f0e7', '#2c2a25', '#5b6f55'], fonts='Newsreader and a handwriting script', bg='#f6f0e7', fg='#2c2a25', ac='#5b6f55',
-  alt='Sheer curtains moving beside a tall window with a wedding dress hanging in it.'),
+  alt='A wedding dress hanging in a bright window between heavy curtains.'),
  dict(id='bright-circuit', n='02', name='Bright Circuit Electrical', kind='Electrician', lay='b', tags='enquiry',
   pitch='A bold, technical site for an electrician, built like a drawing.',
   treat='One circuit line runs down the page and powers up each section as you scroll. Services are switches you can flip, and an emergency call button never leaves the screen.',
   demo=['Service switches that open details', 'Step-by-step service enquiry', 'An always-visible urgent call button'],
   pal=['#f1f1ec', '#17212d', '#f1b400'], fonts='Archivo and IBM Plex Sans', bg='#17212d', fg='#f1f1ec', ac='#f1b400',
-  alt='An electrician in yellow gloves working at a consumer unit, with tools on a shelf beside it.'),
+  alt='Two hands wiring a row of open sockets on a dark wall with orange-handled cutters.'),
  dict(id='salt-ember', n='03', name='Salt & Ember', kind='Restaurant', lay='c', tags='menu booking',
   pitch='A dark, warm restaurant site built around real fire.',
   treat='The name lights up letter by letter beside the film. Scrolling carries you from the fire into the menu, where each course you pick changes the photograph.',
   demo=['Menu with photographs', 'Table booking request', 'Film in the opening'],
   pal=['#1f1612', '#f2e7d6', '#dd6b40'], fonts='Newsreader and IBM Plex Sans', bg='#1f1612', fg='#f2e7d6', ac='#dd6b40',
-  alt='A steak searing on a charcoal grill with flames rising behind it.'),
+  alt='A steak searing on a charcoal grill with flames behind it.'),
  dict(id='sunny-hours', n='04', name='Sunny Hours Club', kind='After school club', lay='d', tags='planner enquiry',
   pitch='A playful activity board for an after school club.',
   treat='Flat, bright shapes and big tilted type. Parents build a week by dragging, tapping or using the keyboard to place activities on days, then ask about places.',
   demo=['Interactive weekly planner', 'Clear practical information for parents', 'Parent enquiry'],
   pal=['#fff6df', '#1d2947', '#e5432a', '#12907f', '#ffc830'], fonts='Archivo and IBM Plex Sans', bg='#fff6df', fg='#1d2947', ac='#e5432a',
-  alt='Children playing a board game at a table with coloured pens and paper, bunting behind.'),
+  alt='A child’s hand picking up crayons scattered on a wooden floor.'),
  dict(id='clear-ground', n='05', name='Clear Ground Coaching', kind='Coach', lay='a', tags='enquiry',
   pitch='A calm, spacious site for a coach.',
   treat='One hand-drawn line follows the reader down the page. A few gentle questions become an enquiry that feels like a conversation rather than a form.',
   demo=['Guided enquiry', 'A scrolling story with one drawn line', 'A calm film window'],
   pal=['#ebe8df', '#1d2a24', '#2f5d4b'], fonts='Newsreader and IBM Plex Sans', bg='#ebe8df', fg='#1d2a24', ac='#2f5d4b',
-  alt='A green wall with leaf shadows, an armchair with a throw and a stone coffee table.'),
+  alt='A person reading in a yellow armchair between big green plants.'),
  dict(id='little-kettle', n='06', name='Little Kettle Café', kind='Café', lay='b', tags='menu booking',
   pitch='A warm café site with a specials board you can play with.',
   treat='Coffee is poured inside a café-window shape. Specials tiles flip over, and the menu turns into an order for the table.',
   demo=['Flip-tile specials board', 'Tabbed menu and table order', 'Booking request'],
   pal=['#fbf3e4', '#3a2418', '#e0674a', '#4f7a5a'], fonts='Newsreader and IBM Plex Sans', bg='#fbf3e4', fg='#3a2418', ac='#e0674a',
-  alt='Coffee being poured into a speckled mug from a copper espresso machine, steam rising.'),
+  alt='Espresso pouring from a coffee machine into a black cup.'),
  dict(id='corner-shelf', n='07', name='The Corner Shelf', kind='Gift and home shop', lay='c', tags='shop gallery',
   pitch='A catalogue-style site for a gift and home shop.',
   treat='Drawn products sit on staggered shelves. Filter by category, turn a product over to look closely, and add things to a basket. The basket is a demonstration with no payment.',
   demo=['Category filters', 'Product viewer', 'Basket (demonstration only)'],
   pal=['#f2eee6', '#1d1c19', '#c4442b'], fonts='Archivo and IBM Plex Sans', bg='#f2eee6', fg='#1d1c19', ac='#c4442b',
-  alt='A wooden shelf with a jug of red berry branches, cards, bowls and candles against a terracotta wall.'),
+  alt='A bright studio with a wooden table and open shelves of candles, jars and plants.'),
  dict(id='oak-razor', n='08', name='Oak & Razor', kind='Barber', lay='d', tags='booking menu',
   pitch='A dark, confident site for a barber.',
   treat='Huge lettering that moves with the film. Services open as you tap them, then a step-by-step appointment request asks for a day and a time. The times are examples only.',
   demo=['Expanding services list', 'Appointment picker with example times', 'Lettering tied to the film'],
   pal=['#1a1a1d', '#ece6d8', '#c9a05a'], fonts='Archivo and IBM Plex Sans', bg='#1a1a1d', fg='#ece6d8', ac='#c9a05a',
-  alt='A leather barber chair beside a wooden counter and mirror, lit by brass lamps.'),
+  alt='The back of a red leather barber chair in front of a dark wooden counter.'),
 ]
 FEATURED = ('sunny-hours', 'little-kettle', 'bright-circuit', 'corner-shelf')
 C.sort(key=lambda c: (c['id'] not in FEATURED, FEATURED.index(c['id']) if c['id'] in FEATURED else 0))
@@ -66,7 +66,6 @@ def ex(c):
   <figure class="ex-film">
     <video muted loop playsinline preload="none" poster="/images/concepts/{c['id']}-poster.webp" data-webm="/website-concepts/video/{KEYS[c['id']]}.webm" data-mp4="/website-concepts/video/{KEYS[c['id']]}.mp4" aria-label="Moving preview of the {e(c['name'])} concept. {e(c['alt'])}" width="736" height="400"></video>
     <button class="ex-play" type="button" aria-pressed="false" aria-label="Play the moving preview of {e(c['name'])}"><span aria-hidden="true">Play</span></button>
-    <figcaption>Generated concept footage</figcaption>
   </figure>
   <img class="ex-phone" src="/images/concepts/{c['id']}-phone.webp" width="234" height="506" loading="lazy" decoding="async" alt="The {e(c['name'])} concept on a phone.">
   <div class="ex-copy">
@@ -137,7 +136,7 @@ page = f'''<!DOCTYPE html>
     </div>
     <aside class="dc-notice fade" style="--d:240ms" aria-labelledby="dc-n">
       <h2 id="dc-n" class="label">Read this first</h2>
-      <p><b>{NOTICE}</b> These are fictional demonstrations, not client projects or real businesses. The films and pictures are generated concept material, so they are not photographs of any real place or work. Start with the first four. The other four follow.</p>
+      <p><b>{NOTICE}</b> These are fictional demonstrations, not client projects or real businesses. Start with the first four. The other four follow.</p>
       <p>These show what is possible. Advanced film openings, custom interactions and integrations are quoted for your own project and are not part of the starting prices. My real work is on the <a href="/#proof">home page</a> and in the <a href="/work/jnr-engineering">JNR Engineering case study</a>.</p>
     </aside>
   </div>

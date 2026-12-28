@@ -19,7 +19,7 @@ test('public portfolio: eight exhibits, each labelled as a concept, each linking
   assert.equal((port.match(/<article class="ex /g) || []).length, 8);
   SLUGS.forEach(function (s) {
     const m = port.match(new RegExp('<article class="ex[^"]*" id="' + s + '"[\\s\\S]*?</article>')); assert.ok(m, s);
-    assert.ok(m[0].includes('a made-up business') && m[0].includes('Generated concept footage'), s + ' is labelled as made up with generated footage beside it');
+    assert.ok(m[0].includes('a made-up business'), s + ' is labelled as a made-up business');
     assert.ok(m[0].includes('href="/website-concepts/' + s + '">Explore this concept<'), s + ' explore link');
     assert.ok(m[0].includes('href="/contact">Want something like this for your business?<'), s + ' enquiry link uses the existing contact process');
     assert.ok(/<video[^>]*muted[^>]*loop[^>]*playsinline[^>]*preload="none"/.test(m[0]), s + ' video');
@@ -82,7 +82,7 @@ test('home page: four featured concepts, editorial and interactive, with the two
   assert.equal((home.match(/<article class="ft /g) || []).length, 4);
   const order = FEATURED.map(s => home.indexOf('id="ft-' + s + '"')); assert.deepEqual(order.slice().sort((a, b) => a - b), order, 'order: the trade first');
   assert.ok(home.indexOf('id="proof"') < home.indexOf('id="concepts"'), 'real work comes first');
-  const intro = home.slice(home.indexOf('id="concepts"'), home.indexOf('<article')); assert.ok(intro.includes('Made-up concepts and demonstrations, not clients') && intro.includes('Four made-up websites') && intro.includes('Concept by Rhys Hume, not live sites.') && intro.includes('stock from Pexels') && intro.includes('still generated'), 'the made-up section says so before the first concept');
+  const intro = home.slice(home.indexOf('id="concepts"'), home.indexOf('<article')); assert.ok(intro.includes('Made-up concepts and demonstrations, not clients') && intro.includes('Four made-up websites') && intro.includes('Concept by Rhys Hume, not live sites.') && intro.includes('The businesses are fictional.'), 'the made-up section says so before the first concept');
   assert.equal((home.match(/<ol class="cc-strip">[\s\S]*?<\/ol>/)[0].match(/<li/g) || []).length, 8, 'all eight in the strip');
 });
 

@@ -10,7 +10,7 @@ The eight supplied concept images are about 360 x 540 px (0.2 megapixels). That 
 
 - They are **portrait plates**. Used as full width landscape heroes they would be enlarged more than 3x and look soft, so I did not do that.
 - Layouts are built around the imagery: a tall plate beside oversized type, a contact sheet of mixed crops, a sticky plate that follows the story, a menu plate that changes with the course.
-- They are generated concept images and are labelled so on every page. They are not photographs of a real business, customers or work.
+- Superseded: the generated pictures were replaced with real Pexels stock. See `image-register.md`.
 - For production, images need **at least 2400 px on the long edge**.
 
 ## 1. Olive & Ivory: revised cinematic direction

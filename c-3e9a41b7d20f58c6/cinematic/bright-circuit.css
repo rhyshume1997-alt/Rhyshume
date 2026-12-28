@@ -138,7 +138,7 @@ h1, h2, h3 { font-family: "Archivo", sans-serif; text-transform: uppercase; }
 .svc-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; margin-block-start: 0.4rem; }
 .detail { margin-block-start: 2rem; max-inline-size: 26rem; }
 .crop { position: relative; aspect-ratio: 8 / 7; overflow: hidden; background: #10161d; outline: 3px solid var(--ink); }
-.crop img { position: absolute; inline-size: 312%; max-inline-size: none; block-size: auto; inset-inline-start: -178%; inset-block-start: -6%; }
+.crop img { position: absolute; inline-size: 312%; max-inline-size: none; block-size: auto; inset-inline-start: -108%; inset-block-start: -100%; }
 .detail figcaption { margin-block-start: 0.7rem; color: var(--soft); } .detail figcaption b { color: var(--ink); background: var(--yel); padding: 0.05rem 0.4rem; margin-inline-end: 0.3rem; font-weight: 400; }
 .board, .dboard { padding: clamp(1rem, 2.4vw, 1.8rem); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--yel); }
 .board-head { display: flex; justify-content: space-between; gap: 1rem; border-block-end: 2px solid var(--line); padding-block-end: 0.8rem; margin-block-end: 1.2rem; color: var(--yel); }

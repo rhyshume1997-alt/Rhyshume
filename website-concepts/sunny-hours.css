@@ -75,7 +75,7 @@ html:not(.js) .nojs { display: block; }
 .arch-back { position: absolute; inset: -0.9rem -1rem auto -1rem; block-size: 100%; background: var(--navy); border-radius: 999px 999px 0 0; transform: rotate(3deg); z-index: 0; }
 .arch-frame { position: relative; z-index: 1; border: 4px solid var(--navy); border-radius: 999px 999px 0 0; overflow: hidden; background: var(--navy); }
 .arch .plate { aspect-ratio: 6 / 7; background: var(--navy); }
-.arch .plate img, .arch .plate video { object-position: 78% 55%; }
+.arch .plate img, .arch .plate video { object-position: 50% 50%; }
 .arch .plate .tag { inset: auto auto 0.8rem 50%; transform: translateX(-50%); background: var(--cream); color: var(--navy); padding: 0.3rem 0.7rem; border-radius: 999px; white-space: nowrap; font-size: 0.68rem; z-index: 3; }
 .strip { position: relative; z-index: 2; background: var(--navy); color: var(--cream); padding: 0.6rem 0.9rem; border: 4px solid var(--navy); border-block-start: 0; text-align: center; font-size: 0.72rem; }
 
@@ -112,7 +112,7 @@ html:not(.js) .nojs { display: block; }
   .w2 { font-size: clamp(3.6rem, 21vw, 7.6rem); }
   .w3 { font-size: clamp(2rem, 11vw, 3.6rem); }
   .arch { inline-size: min(100%, 19rem); justify-self: end; margin-block-start: -0.4rem; margin-inline-end: 0.4rem; }
-  .arch .plate img, .arch .plate video { object-position: 80% 55%; }
+  .arch .plate img, .arch .plate video { object-position: 50% 50%; }
   .cta .btn { flex: 1 1 100%; justify-content: center; }
   .glance { grid-template-columns: 1fr; margin-block-start: 1.6rem; }
   .sh-sun { inset-block-start: 9rem; inset-inline-end: -4rem; inline-size: 14rem; }

@@ -9,11 +9,7 @@
 
   /* ---------- the opening clip ---------- */
   var plate = $('#hero-plate');
-  var slot = window.Footage && plate ? window.Footage.mount(plate) : null;
-  if (slot) slot.listeners.push(function (what) {
-    var t = $('#hero-tag');
-    if (t) t.textContent = what === 'live' ? 'Generated concept footage' : 'Generated concept image';
-  });
+  if (window.Footage && plate) window.Footage.mount(plate);
   /* drifting shapes pause when their section is off screen */
   if ('IntersectionObserver' in window) {
     var drift = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('still', !e.isIntersecting); }); });
