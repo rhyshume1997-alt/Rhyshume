@@ -26,7 +26,7 @@ test('public portfolio: eight exhibits, each labelled as a concept, each linking
     assert.ok(/<img class="ex-phone"[^>]*alt="[^"]{10,}/.test(m[0]), s + ' phone alt');
   });
   assert.ok(port.includes('Concept by Rhys Hume, not a live site.') && /fictional demonstrations, not client projects or real businesses/.test(port), 'one page level notice, separated from real work');
-  assert.ok(/not part of the starting prices/.test(port), 'does not imply the advanced features are in the starting price');
+  assert.ok(/aren’t part of the starting prices/.test(port), 'does not imply the advanced features are in the starting price');
 });
 
 test('public demonstrations: all eight exist, are labelled, safe and self contained', function () {
@@ -106,5 +106,5 @@ test('featured scripts and styles: flat, safe, reduced motion respected', functi
   assert.ok(!/gradient|backdrop-filter|blur\(|text-shadow|box-shadow|drop-shadow/i.test(css), 'gradient, glow or blur');
   assert.ok(/prefers-reduced-motion/.test(css) && /calm/.test(js) && /saveData/.test(js), 'reduced motion and data saver');
   assert.ok(!/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|sendBeacon/.test(js), 'no network or storage');
-  assert.ok(/Demonstration only, no payment/.test(read('index.html')) && /Nothing is sent, booked, bought or saved/.test(read('index.html')));
+  assert.ok(/Demonstration only, no payment/.test(read('index.html')) && /Nothing&rsquo;s sent, booked, bought or saved/.test(read('index.html')));
 });

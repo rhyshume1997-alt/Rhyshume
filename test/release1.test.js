@@ -34,7 +34,7 @@ test('the enquiry form that the review button reaches is the existing one, with 
   assert.ok(h.includes('<form class="form" action="/api/contact" method="POST">') && h.includes('<input type="hidden" name="form" value="local">'));
   assert.ok(h.includes('<option>Not sure yet</option>'));
   assert.ok(h.includes('data-sitekey="0x4AAAAAAF7ONWeir1MBB-v7" data-action="contact"'));
-  assert.ok(h.includes('Thank you. Your message has reached me. If you asked for a free business review, I will look at your website and how your business works, and reply by email or phone.'));
+  assert.ok(h.includes('Thank you. Your message has reached me. If you asked for a free business review, I’ll look at your website and how your business works, and reply by email or phone.'));
 });
 
 test('review copy promises no timeframe, report, PDF, AI testing, competitor analysis or scores', () => {

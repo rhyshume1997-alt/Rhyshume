@@ -71,7 +71,7 @@ test('home page: three price tiers, monthly growth and the extras', function () 
   assert.strictEqual((pricing.match(/class="btn/g) || []).length, 1, 'one button in the pricing');
   assert.ok(home.includes('<a class="btn" href="/local-business#enquiry">Ask about monthly growth</a>') && read('local-business.html').includes('<option>Ongoing marketing and content</option>'));
   assert.ok(!/2,200|£60 a month/.test(home));
-  assert.ok(home.includes('No one can guarantee rankings in Google or AI tools. What I can do is make sure your information is complete, accurate and easy to find, which is the part you control.'));
+  assert.ok(home.includes('Nobody can guarantee rankings in Google or AI tools, so I won&rsquo;t. What I can do is make sure your information is complete, accurate and easy to find, and that&rsquo;s the bit you control.'));
 });
 
 test('home page: the prices match the local business page', function () {
@@ -164,4 +164,11 @@ test('engineering page: carries the old pitch, with Tolra in pilot, no validatio
   const sitemap = read('sitemap.xml');
   assert.ok(sitemap.includes('https://www.rhyshume.co.uk/engineering</loc>'));
   assert.ok(read('llms.txt').includes('https://www.rhyshume.co.uk/engineering'));
+});
+
+test('pages that speak as Rhys use contractions, not the stiff forms', function () {
+  ['index.html', 'about.html', 'contact.html', 'local-business.html', 'websites.html', 'automation.html', 'automation-demos/index.html', 'engineering.html', 'seo-and-ai-visibility.html', 'tolra.html', 'csv.html', 'privacy.html', 'upgrade.html', 'work/jnr-engineering.html', 'work/jack-obeers.html'].forEach(function (f) {
+    const stiff = text(read(f)).match(/.{0,40}\b(?:do not|does not|did not|is not|are not|cannot|will not|would not|have not|has not|I am(?= [a-z])|I will)\b.{0,30}/i);
+    assert.ok(!stiff, f + ': ' + (stiff || [])[0]);
+  });
 });

@@ -24,7 +24,7 @@ test('all scenarios validate and list plain English rules with their numbers fil
     const e = Engine.create(s);
     for (const r of e.rulesPlain()) assert.ok(!/[{}$]/.test(r.text), r.text);
   }
-  assert.match(quote().rulesPlain().find((r) => r.id === 'followup').text, /^If there is no reply 3 days after the last contact, prepare a follow up for approval/);
+  assert.match(quote().rulesPlain().find((r) => r.id === 'followup').text, /^If there’s no reply 3 days after the last contact, prepare a follow up for approval/);
 });
 
 test('an invalid scenario is rejected', () => {

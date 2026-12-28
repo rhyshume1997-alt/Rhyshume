@@ -73,7 +73,7 @@
     root.appendChild(rulesBox);
     root.appendChild(app);
     root.appendChild(connect);
-    root.appendChild(h('p', { class: 'dm-foot', text: 'This is a demonstration of a possible workflow. It is not a feature at your business and not a product you can sign up for. Nothing is sent, saved or connected, and every name and date is made up.' }));
+    root.appendChild(h('p', { class: 'dm-foot', text: 'This is a demonstration of a possible workflow. It isn’t a feature at your business and not a product you can sign up for. Nothing is sent, saved or connected, and every name and date is made up.' }));
 
     /* ---------- focus keeping ---------- */
     function rememberFocus() { var a = document.activeElement; return a && root.contains(a) && a.getAttribute('data-k') ? a.getAttribute('data-k') : null; }
@@ -221,7 +221,7 @@
         var box = h('div', { class: 'dm-doc' + (locked ? ' dm-locked' : '') }, [
           h('label', { for: tid, text: 'Working text of Rev ' + rev.letter }),
           h('textarea', { id: tid, rows: '6', 'data-k': 'doc-text', readonly: editable ? null : true, 'aria-describedby': tid + '-n', oninput: function (ev) { t.text = ev.target.value; } }),
-          h('p', { id: tid + '-n', class: 'dm-note', text: locked ? 'Locked: Rev ' + rev.letter + ' is approved, so its text cannot be changed.' : rev.status === 'in_review' ? 'With the approver, so editing is paused.' : 'Open for editing by the author.' })
+          h('p', { id: tid + '-n', class: 'dm-note', text: locked ? 'Locked: Rev ' + rev.letter + ' is approved, so its text can’t be changed.' : rev.status === 'in_review' ? 'With the approver, so editing is paused.' : 'Open for editing by the author.' })
         ]);
         box.querySelector('textarea').value = t.text != null && editable ? t.text : rev.text;
         box.appendChild(h('button', { type: 'button', class: 'dm-btn', 'data-k': 'save-text', text: editable ? 'Save edit' : 'Try to edit anyway', onclick: function () {

@@ -48,16 +48,16 @@
     ],
     stopRule: 'Reminders stop as soon as a quote is accepted, declined, expired or closed. Anything prepared and waiting is cancelled.',
     templates: {
-      f1: { to: '{contact}, {customer}', subject: 'Quote {ref}: did it reach you?', body: 'Hello {contact},\n\nI am just checking that quote {ref} for {job} reached you, and whether you have any questions. It is valid until {due}.\n\nKind regards\n{signoff}' },
-      f2: { to: '{contact}, {customer}', subject: 'Quote {ref}: any questions?', body: 'Hello {contact},\n\nA second note about quote {ref} for {job}. If anything is unclear, or the scope has changed, tell me and I will update it. The quote is valid until {due}.\n\nKind regards\n{signoff}' },
-      f3: { to: '{contact}, {customer}', subject: 'Quote {ref}: last reminder', body: 'Hello {contact},\n\nThis is my last reminder about quote {ref} for {job}, valid until {due}. If it is no longer needed, no problem, just let me know and I will close it.\n\nKind regards\n{signoff}' }
+      f1: { to: '{contact}, {customer}', subject: 'Quote {ref}: did it reach you?', body: 'Hello {contact},\n\nI’m just checking that quote {ref} for {job} reached you, and whether you have any questions. It’s valid until {due}.\n\nKind regards\n{signoff}' },
+      f2: { to: '{contact}, {customer}', subject: 'Quote {ref}: any questions?', body: 'Hello {contact},\n\nA second note about quote {ref} for {job}. If anything is unclear, or the scope has changed, tell me and I’ll update it. The quote is valid until {due}.\n\nKind regards\n{signoff}' },
+      f3: { to: '{contact}, {customer}', subject: 'Quote {ref}: last reminder', body: 'Hello {contact},\n\nThis is my last reminder about quote {ref} for {job}, valid until {due}. If it’s no longer needed, no problem, just let me know and I’ll close it.\n\nKind regards\n{signoff}' }
     },
     rules: [
       { id: 'expire', trigger: 'tick', plain: 'On the day after a quote\'s valid until date, mark it as expired and stop all reminders.',
         when: { status: ['sent', 'in_discussion'], dueReached: true },
         then: [{ do: 'setStatus', status: 'expired', text: 'The valid until date has passed. Marked as expired.' }] },
       { id: 'followup', trigger: 'tick', params: { days: 3, max: 3 },
-        plain: 'If there is no reply {days} days after the last contact, prepare a follow up for approval. Never more than {max} follow ups. If you discard a draft, the {days} days start again.',
+        plain: 'If there’s no reply {days} days after the last contact, prepare a follow up for approval. Never more than {max} follow ups. If you discard a draft, the {days} days start again.',
         when: { status: ['sent'], daysSince: { ref: 'touchedAt', gte: '$days' }, firedLessThan: '$max', noPendingDraft: true },
         then: [{ do: 'prepare', templateByCount: ['f1', 'f2', 'f3'], approver: 'owner' }] },
       { id: 'phone', trigger: 'tick', params: { days: 3, max: 3 },
@@ -66,7 +66,7 @@
         then: [{ do: 'flag', flag: 'phone', text: 'Three follow ups, still no reply. Suggested next step: a phone call from the estimator. No more reminders will be prepared.' }] }
     ],
     transitions: [
-      { id: 'reply', label: 'Customer replies with a question', actor: 'customer', from: ['sent'], to: 'in_discussion', comms: 'in', log: '{actor} replied with a question about {ref}. Reminders pause while you are talking.' },
+      { id: 'reply', label: 'Customer replies with a question', actor: 'customer', from: ['sent'], to: 'in_discussion', comms: 'in', log: '{actor} replied with a question about {ref}. Reminders pause while you’re talking.' },
       { id: 'answered', label: 'I have answered, back to waiting', actor: 'user', from: ['in_discussion'], to: 'sent', comms: 'out', log: '{actor} answered the question. Waiting for a decision again, so the follow up days start again.' },
       { id: 'accept', label: 'Customer accepts the quote', actor: 'customer', tone: 'good', from: ['sent', 'in_discussion'], to: 'accepted', comms: 'in', log: '{actor} accepted quote {ref}.' },
       { id: 'decline', label: 'Customer declines the quote', actor: 'customer', from: ['sent', 'in_discussion'], to: 'declined', comms: 'in', log: '{actor} declined quote {ref}.' },
@@ -92,7 +92,7 @@
       ],
       existing: [
         'Nothing in this demonstration is connected to anything. It runs in your browser with made up data.',
-        'Elsewhere on this site, the contact form already sends me an email through a sending service. That is not used here.'
+        'Elsewhere on this site, the contact form already sends me an email through a sending service. That isn’t used here.'
       ]
     }
   };
@@ -145,7 +145,7 @@
       booked: { to: '{contact}, {reply}', subject: '{ref} is booked in', body: 'Hello {contact},\n\nThank you for confirming. Your job ({ref}) is booked in. {assignee} will be looking after it.\n\nKind regards\n{signoff}' },
       in_progress: { to: '{contact}, {reply}', subject: '{ref}: work has started', body: 'Hello {contact},\n\nA quick update: work has started on {job} ({ref}).\n\nKind regards\n{signoff}' },
       ready: { to: '{contact}, {reply}', subject: '{ref} is ready for collection', body: 'Hello {contact},\n\nYour job ({ref}) is ready for collection. Tell us when suits you.\n\nKind regards\n{signoff}' },
-      complete: { to: '{contact}, {reply}', subject: '{ref} is complete', body: 'Hello {contact},\n\nThank you. Job {ref} is now complete. If anything is not right, please tell us.\n\nKind regards\n{signoff}' }
+      complete: { to: '{contact}, {reply}', subject: '{ref} is complete', body: 'Hello {contact},\n\nThank you. Job {ref} is now complete. If anything isn’t right, please tell us.\n\nKind regards\n{signoff}' }
     },
     rules: [
       { id: 'ack', trigger: 'status', plain: 'When an enquiry arrives, prepare an acknowledgement for approval.',
@@ -198,7 +198,7 @@
       ],
       existing: [
         'Nothing in this demonstration is connected to anything. The messages above are invented and pre filled.',
-        'Elsewhere on this site, the contact form already has spam protection and sends me an email. That is not used here.'
+        'Elsewhere on this site, the contact form already has spam protection and sends me an email. That isn’t used here.'
       ]
     }
   };
@@ -234,7 +234,7 @@
       { id: 'changes_requested', label: 'Changes requested', tone: 'go' },
       { id: 'approved', label: 'Approved and locked', tone: 'good' }
     ],
-    stopRule: 'An approved revision is locked. Its text cannot be edited, and a change needs a new revision with a new letter.',
+    stopRule: 'An approved revision is locked. Its text can’t be edited, and a change needs a new revision with a new letter.',
     templates: {
       chase: { to: '{approver}', subject: '{ref} Rev {rev} is waiting for your decision', body: 'Hello {approver},\n\n{ref}, {title}, Rev {rev}, has been waiting for your decision since it was submitted. Could you approve it or ask for changes?\n\nThank you\n{author}' }
     },
@@ -282,8 +282,8 @@
       ],
       existing: [
         'Nothing in this demonstration is connected to anything. People and times are made up and the clock is simulated.',
-        'My private client workbook uses an owner only sign in and a database with access rules. It is a separate system and is not used here.',
-        'This is not a quality system and makes no claim about any standard. A real build would follow your own document control procedure.'
+        'My private client workbook uses an owner only sign in and a database with access rules. It’s a separate system and isn’t used here.',
+        'This isn’t a quality system and makes no claim about any standard. A real build would follow your own document control procedure.'
       ]
     }
   };

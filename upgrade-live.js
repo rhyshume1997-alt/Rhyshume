@@ -98,12 +98,12 @@
         clearTimeout(cut);
         if (data && data.ok && data.html) { show(data); return; }
         stopTimer(); progress.style.display = 'none';
-        showError((data && data.message) || 'Something went wrong. Email rhys@rhyshume.co.uk and I will build it by hand.');
+        showError((data && data.message) || 'Something went wrong. Email rhys@rhyshume.co.uk and I’ll build it by hand.');
         reset();
       })
       .catch(function () {
         clearTimeout(cut); stopTimer(); progress.style.display = 'none';
-        showError('That took too long or the connection dropped. Email rhys@rhyshume.co.uk and I will build it by hand.');
+        showError('That took too long or the connection dropped. Email rhys@rhyshume.co.uk and I’ll build it by hand.');
         reset();
       });
   }

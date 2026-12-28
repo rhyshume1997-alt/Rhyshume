@@ -269,9 +269,9 @@
 
       if (a.type === 'transition') {
         var tr = (sc.transitions || []).filter(function (t) { return t.id === a.id; })[0];
-        if (!tr) return emit('That action is not available.', e.id, false);
+        if (!tr) return emit('That action isn’t available.', e.id, false);
         var who = actorName(e, tr.actor);
-        if (tr.from && tr.from.indexOf(e.status) < 0) return refuse(e, who, '"' + tr.label + '" is not possible while this ' + (sc.noun || 'item') + ' is ' + statusById[e.status].label.toLowerCase() + '.');
+        if (tr.from && tr.from.indexOf(e.status) < 0) return refuse(e, who, '"' + tr.label + '" isn’t possible while this ' + (sc.noun || 'item') + ' is ' + statusById[e.status].label.toLowerCase() + '.');
         if (isTerminal(e.status) && !tr.afterTerminal) return refuse(e, who, 'This ' + (sc.noun || 'item') + ' is closed, so nothing more happens to it.');
         if (tr.requires === 'approver' && !e.approver) return refuse(e, who, 'Choose an approver before submitting.');
         var input = (a.input == null ? '' : String(a.input)).slice(0, 300).trim();
@@ -321,8 +321,8 @@
         var field = a.field || 'assignee', pid = a.personId;
         if (!personById[pid]) return emit('Choose a person from the list.', e.id, false);
         var role = a.role || 'assignee';
-        if (field === 'approver' && pid === e.author) return refuse(e, sc.userName || 'You', personName(pid) + ' wrote this document, so they cannot also approve it. Choose someone else.');
-        if (isTerminal(e.status) || (e.revisions && latest(e) && latest(e).locked)) return refuse(e, sc.userName || 'You', 'This ' + (sc.noun || 'item') + ' is locked or closed, so it cannot be reassigned.');
+        if (field === 'approver' && pid === e.author) return refuse(e, sc.userName || 'You', personName(pid) + ' wrote this document, so they can’t also approve it. Choose someone else.');
+        if (isTerminal(e.status) || (e.revisions && latest(e) && latest(e).locked)) return refuse(e, sc.userName || 'You', 'This ' + (sc.noun || 'item') + ' is locked or closed, so it can’t be reassigned.');
         bump();
         e[field] = pid; e.touchedAt = st.clock;
         logEntry(e, { kind: 'assign', actor: sc.userName || 'You', text: (field === 'approver' ? 'Approver set to ' : 'Assigned to ') + personLine(pid) + '.' });
@@ -355,7 +355,7 @@
         logEntry(e, { kind: 'edit', actor: author, text: 'Edited the working text of Rev ' + r.letter + '.' });
         return emit(summary(), e.id);
       }
-      return emit('That action is not available.', e.id, false);
+      return emit('That action isn’t available.', e.id, false);
     }
 
     /* ---------- what the interface may offer right now ---------- */
