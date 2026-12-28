@@ -180,3 +180,13 @@ test('home page: three colours only, black, polar white and one poppy red accent
   const ratio = function (a, b) { const x = [lum(a), lum(b)].sort(function (m, n) { return n - m; }); return (x[0] + 0.05) / (x[1] + 0.05); };
   [['#fafcfc', '#cb3a37'], ['#40464d', '#eef3f5'], ['#c6cdd1', '#131416'], ['#c6cdd1', '#202225']].forEach(function (p) { assert.ok(ratio(p[0], p[1]) >= 4.5, p.join(' on ') + ' is hard to read'); });
 });
+
+test('home page: the name box and the red line are extras, and nothing typed is sent or stored', function () {
+  assert.ok(/<label for="who">/.test(home) && /<input id="who" type="text" maxlength="34"/.test(home));
+  assert.ok(home.includes('What you type stays on this page.') && home.includes('The pictures are from made-up businesses, not clients.'));
+  assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML/.test(js + read('line.js')), 'the page sends, stores or writes markup');
+  assert.strictEqual((home.match(/<p class="stop">/g) || []).length, 6);
+  const line = read('line.js');
+  assert.ok(home.includes('<script src="/line.js" defer></script>'));
+  assert.ok(/prefers-reduced-motion/.test(line) && /aria-hidden/.test(line), 'drawn still for reduced motion, and hidden from screen readers');
+});

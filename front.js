@@ -31,6 +31,19 @@
     });
   }
 
+  /* ---- type a business name and the phone, the address and the stops on the red line use it. It is never sent or stored. ---- */
+  var who = $('#who');
+  if (who) {
+    var spots = $$('[data-who]').map(function (e) { return { e: e, was: e.textContent }; }), url = $('#who-url');
+    var name = function () {
+      var n = who.value.replace(/\s+/g, ' ').trim();
+      spots.forEach(function (s) { s.e.textContent = n || s.was; });
+      url.textContent = (n.toLowerCase().normalize('NFD').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '') || 'yourbusiness') + '.co.uk';
+    };
+    who.addEventListener('input', name);
+    if (who.value) name();
+  }
+
   /* ---- before and after: mouse, touch, keyboard or the three buttons ---- */
   var ba = $('#ba');
   if (ba) {

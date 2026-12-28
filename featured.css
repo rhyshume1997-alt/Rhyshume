@@ -1,7 +1,7 @@
 /* Home page: the four featured concepts, shown one at a time. Each is a full width band in its own concept's colours, with a different composition
    and a small working demonstration. Flat colour only. Motion is transform and opacity (plus SVG stroke colour), off for reduced motion. */
 .featured { padding-block: clamp(2.5rem, 6vw, 4.5rem) 0; }
-.ft { --bg: #fff6df; --fg: #1d2947; --ac: #e5432a; --hi: #ffc830; background: var(--bg); color: var(--fg); padding-block: clamp(2rem, 5vw, 3.5rem); margin-top: 1.5rem; position: relative; overflow: clip; }
+.ft { --bg: #fff6df; --fg: #1d2947; --ac: #e5432a; --hi: #ffc830; background: var(--bg); color: var(--fg); padding-block: clamp(2rem, 5vw, 3.5rem); margin-top: 1.5rem; position: relative; z-index: 2; overflow: clip; }
 .ft h3, .ft h4 { color: var(--fg); }
 .ft h4 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .ft a:focus-visible, .ft button:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }

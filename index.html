@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="/featured.css">
 <script src="/front.js" defer></script>
 <script src="/featured.js" defer></script>
+<script src="/line.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -99,8 +100,8 @@
 <main id="main">
 
 <section class="hero" aria-labelledby="hero-h">
-  <div class="wrap">
-    <div>
+  <div class="wrap build" id="build" data-mode="call">
+    <div class="hero-copy">
       <p class="eyebrow">Rhys Hume, Glasgow developer, working with trades and businesses across the UK</p>
       <h1 id="hero-h">Make your business easier to find. <span>And easier to run.</span></h1>
       <p class="sub">I build websites that make it easy for people to ring you or ask for a quote, and I can sort the admin behind it too. It&rsquo;s just me, so you won&rsquo;t get passed around an agency.</p>
@@ -110,16 +111,9 @@
       </div>
       <p>They&rsquo;re both free and there&rsquo;s no obligation. Or just give me a ring on <a class="nb" href="tel:+447908041480">07908 041480</a>.</p>
     </div>
-    <figure class="build" id="build" data-mode="call" aria-labelledby="build-cap">
-      <div class="bw" aria-hidden="true">
-        <div class="bw-bar"><i></i><i></i><i></i><span>yourbusiness.co.uk</span></div>
-        <div class="bw-pages">
-          <div class="site" data-mode="call"><div class="site-top"><span>Bright Circuit Electrical</span><span>Services</span></div><img src="/images/concepts/bright-circuit-poster.webp" width="736" height="400" alt=""><div class="site-in"><p class="site-h">Fault finding, lighting and sockets.</p><div class="site-act"><span class="on">Call now</span><span>Ask for a quote</span></div></div></div>
-          <div class="site" data-mode="table"><div class="site-top"><span>Little Kettle Caf&eacute;</span><span>Menu</span></div><img src="/images/concepts/little-kettle-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-in"><p class="site-h">Order from your table.</p><div class="site-act"><span>Flat white</span><span>Cheese scone</span><span class="on">Send the order</span></div></div></div>
-          <div class="site" data-mode="plan"><div class="site-top"><span>Sunny Hours Club</span><span>This week</span></div><img src="/images/concepts/sunny-hours-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-in"><p class="site-h">Plan their week.</p><div class="site-act"><span>Mon: Make</span><span>Tue: Play</span><span class="on">Ask about places</span></div></div></div>
-          <div class="site" data-mode="shop"><div class="site-top"><span>The Corner Shelf</span><span>Basket</span></div><img src="/images/concepts/corner-shelf-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-in"><p class="site-h">Cards, candles and kitchen things.</p><div class="site-act"><svg viewBox="0 0 70 70"><path d="M20 60 q-8 -30 10 -45 h22 q18 15 10 45 z"/></svg><svg viewBox="0 0 70 70"><path d="M16 18 h30 v36 h-30 z M46 26 h8 v18 h-8"/></svg><span class="on">Add to basket</span></div></div></div>
-        </div>
-      </div>
+    <div class="try">
+      <label for="who">What&rsquo;s your business called?</label>
+      <input id="who" type="text" maxlength="34" autocomplete="organization" placeholder="Type it in and watch the phone">
       <p class="build-q" id="build-q">What do you want people to do on your site?</p>
       <div class="seg" role="group" aria-labelledby="build-q">
         <button type="button" aria-pressed="true" data-mode="call">Call or ask for a quote</button>
@@ -127,12 +121,22 @@
         <button type="button" aria-pressed="false" data-mode="plan">Plan a week</button>
         <button type="button" aria-pressed="false" data-mode="shop">Browse and add to a basket</button>
       </div>
-      <figcaption id="build-cap">Pick one and the example changes to suit. They&rsquo;re made-up businesses, not clients.<span class="visually-hidden" id="build-live" role="status" aria-live="polite"></span></figcaption>
-    </figure>
+      <p class="try-note">The pictures are from made-up businesses, not clients. What you type stays on this page.<span class="visually-hidden" id="build-live" role="status" aria-live="polite"></span></p>
+    </div>
+      <div class="bw" aria-hidden="true">
+        <div class="bw-bar"><i></i><i></i><i></i><span id="who-url">yourbusiness.co.uk</span></div>
+        <div class="bw-pages">
+          <div class="site" data-mode="call"><div class="site-top"><p class="site-name" data-who>Bright Circuit Electrical</p><p class="site-h">Fault finding, lighting and sockets.</p></div><img src="/images/concepts/bright-circuit-poster.webp" width="736" height="400" alt=""><div class="site-act"><span class="on">Call now</span><span>Ask for a quote</span></div></div>
+          <div class="site" data-mode="table"><div class="site-top"><p class="site-name" data-who>Little Kettle Caf&eacute;</p><p class="site-h">Order from your table.</p></div><img src="/images/concepts/little-kettle-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-act"><span>Flat white</span><span>Cheese scone</span><span class="on">Send the order</span></div></div>
+          <div class="site" data-mode="plan"><div class="site-top"><p class="site-name" data-who>Sunny Hours Club</p><p class="site-h">Plan their week.</p></div><img src="/images/concepts/sunny-hours-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-act"><span>Mon: Make</span><span>Tue: Play</span><span class="on">Ask about places</span></div></div>
+          <div class="site" data-mode="shop"><div class="site-top"><p class="site-name" data-who>The Corner Shelf</p><p class="site-h">Cards, candles and kitchen things.</p></div><img src="/images/concepts/corner-shelf-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-act"><svg viewBox="0 0 70 70"><path d="M20 60 q-8 -30 10 -45 h22 q18 15 10 45 z"/></svg><svg viewBox="0 0 70 70"><path d="M16 18 h30 v36 h-30 z M46 26 h8 v18 h-8"/></svg><span class="on">Add to basket</span></div></div>
+        </div>
+      </div>
   </div>
 </section>
 
 <section class="band problems" id="problems" aria-labelledby="caps-h">
+  <p class="stop">This line&rsquo;s one enquiry. Follow it down.</p>
   <div class="wrap split">
     <div>
       <h2 id="caps-h">Problems I solve</h2>
@@ -148,6 +152,7 @@
 </section>
 
 <section class="band work" id="work" aria-labelledby="work-h">
+  <p class="stop">They find <span data-who>you</span></p>
   <div class="wrap">
     <div class="work-head">
       <h2 id="work-h">Real work</h2>
@@ -182,17 +187,17 @@
       </figure>
     </div>
     <ul class="tiles">
-      <li class="tile-lead">
+      <li>
         <a class="shot" href="/work/jnr-engineering" tabindex="-1" aria-hidden="true"><img src="/images/jnr-engineering.jpg" width="1150" height="783" loading="lazy" decoding="async" alt=""></a>
         <div class="tile-text"><h3>JNR Engineering, Hamilton</h3><p>They&rsquo;ve got a new website, a Google Business Profile, quote requests that go straight to their inbox, and Tolra for their jobs and quotes.</p><a class="go" href="/work/jnr-engineering">Read the JNR Engineering case study</a></div>
       </li>
       <li>
         <a class="shot" href="/work/jack-obeers" tabindex="-1" aria-hidden="true"><img src="/images/jack-obeers.jpg" width="1150" height="708" loading="lazy" decoding="async" alt=""></a>
-        <h3>Jack O&rsquo;Beers and Deli, Milngavie</h3><p>A fully customised <span class="nb">e-commerce</span> site with online food ordering and table bookings. There&rsquo;s an owners&rsquo; page too, and automatic emails for reminders, reviews and weekly updates.</p><a class="go" href="/work/jack-obeers">Read how Jack O&rsquo;Beers was built and launched</a>
+        <div class="tile-text"><h3>Jack O&rsquo;Beers and Deli, Milngavie</h3><p>A fully customised <span class="nb">e-commerce</span> site with online food ordering and table bookings. There&rsquo;s an owners&rsquo; page too, and automatic emails for reminders, reviews and weekly updates.</p><a class="go" href="/work/jack-obeers">Read how Jack O&rsquo;Beers was built and launched</a></div>
       </li>
       <li>
         <a class="shot" href="/tolra" tabindex="-1" aria-hidden="true"><img src="/images/tolra-2.jpg" width="1523" height="784" loading="lazy" decoding="async" alt=""></a>
-        <h3>Tolra, my own software</h3><p>I built this one for CNC shops, to manage their jobs. Tolra is in pilot with a Glasgow shop. What you&rsquo;re seeing above is example data.</p><a class="go" href="/tolra">See what Tolra does</a>
+        <div class="tile-text"><h3>Tolra, my own software</h3><p>I built this one for CNC shops, to manage their jobs. Tolra is in pilot with a Glasgow shop. What you&rsquo;re seeing above is example data.</p><a class="go" href="/tolra">See what Tolra does</a></div>
       </li>
     </ul>
     <p class="also">I also built <a href="https://tolra.co.uk" target="_blank" rel="noopener">tolra.co.uk<span class="visually-hidden"> (opens in a new tab)</span></a>, the website for Tolra, and <a href="https://www.rdhcoaching.com" target="_blank" rel="noopener">rdhcoaching.com<span class="visually-hidden"> (opens in a new tab)</span></a> for my own personal training business.</p>
@@ -200,6 +205,7 @@
 </section>
 
 <section class="band pricing paper" id="pricing" aria-labelledby="price-h">
+  <p class="stop">They ask <span data-who>you</span> for a quote</p>
   <div class="wrap">
     <h2 id="price-h">What it costs, in plain English</h2>
     <div class="quote">
@@ -255,6 +261,7 @@
 </section>
 
 <section class="band" id="compare" aria-labelledby="cmp-h">
+  <p class="stop">You hear about it straight away</p>
   <div class="wrap split">
     <h2 id="cmp-h">A free look at how you&rsquo;re found, and how you work</h2>
     <div class="stack">
@@ -302,6 +309,7 @@
 </section>
 
 <section class="band made paper" id="concepts" aria-labelledby="ft-h">
+  <p class="stop">The job gets done</p>
   <div class="wrap">
     <p class="eyebrow">Made-up concepts and demonstrations, not clients</p>
     <h2 id="ft-h">Four made-up websites you can try</h2>
@@ -396,14 +404,17 @@
 </section>
 
 <section class="band last" aria-labelledby="last-h">
+  <p class="stop">They tell their pals</p>
   <div class="wrap">
     <h2 id="last-h">Where do you want to start?</h2>
+    <div>
     <p>I can show you what your website could look like, or take a look at how your business runs. If it&rsquo;s a systems project you&rsquo;re after, tell me about that.</p>
     <div class="cta">
       <a class="btn" href="/contact#preview">Get a free preview</a>
       <a class="btn btn-alt" href="/local-business#enquiry">Request a free business review</a>
     </div>
     <p>Rather just talk? <a href="https://calendar.google.com/calendar/appointments/AcZssZ35nSQ_2lobUifPsul__TiweHpPV1aRWuWbssQ=" target="_blank" rel="noopener">Book a free 20-minute chat<span class="visually-hidden"> (opens in a new tab)</span></a> or call <a class="nb" href="tel:+447908041480">07908 041480</a>.</p>
+    </div>
   </div>
 </section>
 
