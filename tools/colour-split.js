@@ -14,15 +14,15 @@ const url = process.argv[2] || 'http://localhost:8123/';
     const n = await p.evaluate(async function (d) {
       const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode();
       const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0);
-      const px = c.getImageData(0, 0, i.width, i.height).data; const n = { glacier: 0, midnight: 0, orange: 0 };
+      const px = c.getImageData(0, 0, i.width, i.height).data; const n = { white: 0, black: 0, red: 0 };
       for (let k = 0; k < px.length; k += 4) {
         const r = px[k], g = px[k + 1], u = px[k + 2];
         if (r > 200 && u > 200 && g < 90) continue;
-        if (r > 170 && r - u > 90) n.orange++; else if (r + g + u > 420) n.glacier++; else n.midnight++;
+        if (r > 140 && r - u > 80 && r - g > 80) n.red++; else if (r + g + u > 420) n.white++; else n.black++;
       }
       return n;
     }, shot);
-    const t = n.glacier + n.midnight + n.orange;
+    const t = n.white + n.black + n.red;
     console.log(w + 'px: ' + Object.keys(n).map(function (k) { return k + ' ' + (100 * n[k] / t).toFixed(1) + '%'; }).join(', '));
     await p.close();
   }

@@ -7,7 +7,7 @@
 .ft a:focus-visible, .ft button:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }
 .ft-sun { --bg: #fff6df; --fg: #1d2947; --ac: #e5432a; --hi: #ffc830; --teal: #12907f; }
 .ft-kettle { --bg: #fbf3e4; --fg: #3a2418; --ac: #e0674a; --sage: #4f7a5a; }
-.ft-circuit { --bg: var(--midnight); --fg: #e4f1f8; --ac: var(--signal); }
+.ft-circuit { --bg: var(--charcoal); --fg: var(--polar); --ac: var(--signal); }
 .ft-shelf { --bg: #f2eee6; --fg: #1d1c19; --ac: #c4442b; }
 .ft-grid { display: grid; gap: 1.4rem 2.2rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "film" "copy" "demo" "act" "note"; }
 .ft-head { grid-area: head; display: flex; gap: 1rem; align-items: flex-start; }
@@ -75,8 +75,8 @@
 .bc-sw { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .bc-sw button { display: inline-flex; gap: 0.7rem; align-items: center; justify-content: space-between; min-block-size: 3rem; padding: 0.55rem 0.9rem; border: 2px solid var(--fg); background: var(--bg); color: var(--fg); font: 600 0.95rem/1.1 var(--sans); cursor: pointer; border-radius: 2px; }
 .bc-sw button i { font: 600 0.95rem var(--sans); font-style: normal; border: 1px solid currentColor; padding: 0.2rem 0.45rem; }
-.bc-sw button[aria-checked="true"] { background: var(--ac); color: var(--midnight); border-color: var(--ac); }
-.ft-call { justify-self: start; min-block-size: 3rem; padding: 0.7rem 1.1rem; background: var(--ac); color: var(--midnight); border: 0; font: 700 1rem/1 var(--sans); cursor: pointer; border-radius: 2px; }
+.bc-sw button[aria-checked="true"] { background: var(--ac); color: var(--on-signal); border-color: var(--ac); }
+.ft-call { justify-self: start; min-block-size: 3rem; padding: 0.7rem 1.1rem; background: var(--ac); color: var(--on-signal); border: 0; font: 700 1rem/1 var(--sans); cursor: pointer; border-radius: 2px; }
 .bc-call { font-size: 0.95rem; min-block-size: 1.4rem; }
 /* The Corner Shelf */
 .sh-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }

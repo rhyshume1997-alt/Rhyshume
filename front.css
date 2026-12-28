@@ -1,6 +1,6 @@
 /* rhyshume.co.uk home page. home.css still styles the contact page and the concepts portfolio.
-   Colour is split 60/30/10 by area: glacier blue (page and cards), midnight ink (dark sections and text) and
-   blaze orange, its opposite on the colour wheel. Orange only ever means "act here": the main buttons, the drag
+   Colour is split 60/30/10 by area: polar white (page and cards), soft black (dark sections and text) and
+   poppy red. Red only ever means "act here": the main buttons, the drag
    handle, the Monthly Growth offer and the closing section. tools/colour-split.js measures the split.
    Flat: hairlines and space do the separating. Fonts are self-hosted (SIL Open Font License):
    Schibsted Grotesk (headings, prices, buttons) and Source Sans 3 (text). */
@@ -13,17 +13,18 @@
 
 :root {
   /* the three colours */
-  --glacier: #c8e2ef;
-  --midnight: #0a1628;
-  --signal: #ff5a1f;
+  --polar: #eef3f5;
+  --charcoal: #1d1f22;
+  --signal: #cb3a37;
+  --on-signal: #fafcfc;
 
-  /* what each one does on a light section. The dark and orange sections below swap these. */
-  --page: var(--glacier);
-  --sheet: #e4f1f8;
-  --ink: var(--midnight);
-  --text: #20344f;
-  --rule: #94b6c9;
-  --signal-hi: #ff7440;
+  /* what each one does on a light section. The dark and red sections below swap these. */
+  --page: var(--polar);
+  --sheet: #fafcfc;
+  --ink: var(--charcoal);
+  --text: #40464d;
+  --rule: #c9d2d7;
+  --signal-hi: #b8302e;
 
   --head: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
   --sans: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -55,9 +56,9 @@ button, a { touch-action: manipulation; }
 .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nb { white-space: nowrap; }
 
-/* the 30: midnight sections. The 10: orange sections, where the main button turns midnight so it still stands out. */
-.masthead, .hero, .deep, .quote-foot, .colophon { --page: var(--midnight); --sheet: #14253f; --ink: #e4f1f8; --text: #c3d8e6; --rule: #34506f; background: var(--page); color: var(--text); }
-.last, .plan-main { --page: var(--signal); --sheet: var(--signal); --text: var(--midnight); --rule: var(--midnight); background: var(--page); color: var(--text); }
+/* the 30: black sections. The 10: red sections, where the main button turns black so it still stands out. */
+.masthead, .hero, .deep, .quote-foot, .colophon { --page: var(--charcoal); --sheet: #2b2e32; --ink: var(--polar); --text: #cfd6da; --rule: #474c52; background: var(--page); color: var(--text); }
+.last, .plan-main { --page: var(--signal); --sheet: var(--signal); --ink: var(--on-signal); --text: var(--on-signal); --rule: #e0918f; background: var(--page); color: var(--text); }
 .skip { position: absolute; left: var(--gutter); top: 0; transform: translateY(-120%); background: var(--ink); color: var(--sheet); padding: 0.8rem 1rem; z-index: 60; }
 .skip:focus { transform: none; }
 
@@ -78,14 +79,14 @@ h3 { font-size: clamp(1.25rem, 1.8vw, 1.45rem); font-weight: 700; line-height: 1
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-block-size: 3.25rem; padding: 0.8rem 1.5rem;
-  border: 1px solid var(--midnight); border-radius: 3px; background: var(--signal); color: var(--midnight);
+  border: 1px solid var(--signal); border-radius: 3px; background: var(--signal); color: var(--on-signal);
   font: 700 1.0625rem/1.2 var(--head); letter-spacing: -0.005em; text-align: center; text-decoration: none; cursor: pointer;
   transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
 .btn-alt { background: var(--sheet); border-color: var(--ink); color: var(--ink); }
-:is(.last, .plan-main) .btn:not(.btn-alt) { background: var(--midnight); color: #e4f1f8; }
+:is(.last, .plan-main) .btn:not(.btn-alt) { background: var(--charcoal); border-color: var(--charcoal); }
 .btn:active { transform: scale(0.97); }
-@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--signal-hi); } .btn-alt:hover { background: var(--page); } :is(.last, .plan-main) .btn:not(.btn-alt):hover { background: #14253f; } .last .btn-alt:hover { background: var(--signal-hi); } }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--signal-hi); } .btn-alt:hover { background: var(--page); } :is(.last, .plan-main) .btn:not(.btn-alt):hover { background: #2b2e32; } .last .btn-alt:hover { background: var(--signal-hi); } }
 
 /* a row of joined buttons where one is always picked */
 .seg { display: grid; border: 1px solid var(--ink); border-radius: 3px; background: var(--ink); gap: 1px; overflow: hidden; }
@@ -150,7 +151,7 @@ h3 { font-size: clamp(1.25rem, 1.8vw, 1.45rem); font-weight: 700; line-height: 1
 .bw-bar i { inline-size: 0.6rem; block-size: 0.6rem; border: 1px solid var(--ink); border-radius: 2px; }
 .bw-bar span { margin-left: 0.5rem; }
 .bw-pages { display: grid; }
-.site { --t-bg: var(--midnight); --t-fg: #e4f1f8; --t-ac: var(--signal); --t-on: var(--midnight); grid-area: 1 / 1; display: grid; grid-template-rows: auto auto 1fr; background: var(--t-bg); color: var(--t-fg); visibility: hidden; opacity: 0; }
+.site { --t-bg: var(--charcoal); --t-fg: var(--polar); --t-ac: var(--signal); --t-on: var(--on-signal); grid-area: 1 / 1; display: grid; grid-template-rows: auto auto 1fr; background: var(--t-bg); color: var(--t-fg); visibility: hidden; opacity: 0; }
 .site[data-mode="table"] { --t-bg: #fbf3e4; --t-fg: #3a2418; --t-ac: #a83c22; --t-on: #fbf3e4; }
 .site[data-mode="plan"] { --t-bg: #fff6df; --t-fg: #1d2947; --t-ac: #c9331b; --t-on: #fff6df; }
 .site[data-mode="shop"] { --t-bg: #f2eee6; --t-fg: #1d1c19; --t-ac: #b03a23; --t-on: #f2eee6; }
@@ -194,8 +195,8 @@ h3 { font-size: clamp(1.25rem, 1.8vw, 1.45rem); font-weight: 700; line-height: 1
   html.js .ba-after .ba-tag { left: auto; right: 0.75rem; }
   html.js .ba-tag { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.4rem 0.7rem; border-radius: 2px; max-inline-size: 44%; }
   html.js .ba-handle { display: block; position: absolute; inset-block: 0; left: calc(var(--p) * 1%); inline-size: 4px; margin-left: -2px; background: var(--signal); pointer-events: none; }
-  html.js .ba-grip { position: absolute; top: 50%; left: 50%; inline-size: 3.25rem; block-size: 4.5rem; margin: -2.25rem 0 0 -1.625rem; background: var(--signal); border: 1px solid var(--midnight); border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: transform 150ms var(--ease-out); }
-  html.js .ba-grip i { inline-size: 3px; block-size: 1.75rem; background: var(--ink); }
+  html.js .ba-grip { position: absolute; top: 50%; left: 50%; inline-size: 3.25rem; block-size: 4.5rem; margin: -2.25rem 0 0 -1.625rem; background: var(--signal); border: 1px solid var(--polar); border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 0.35rem; transition: transform 150ms var(--ease-out); }
+  html.js .ba-grip i { inline-size: 3px; block-size: 1.75rem; background: var(--polar); }
   html.js .ba.held .ba-grip { transform: scale(0.94); }
   html.js .ba.glide { transition: --p 250ms var(--ease-out); }
   html.js .ba.glide-in { transition: --p 1000ms var(--ease-out); }
@@ -229,7 +230,7 @@ h3 { font-size: clamp(1.25rem, 1.8vw, 1.45rem); font-weight: 700; line-height: 1
 
 /* ---------- pricing: laid out like a quote ---------- */
 .band.pricing { padding-top: 0; }
-.quote { margin-top: 2rem; overflow: clip; background: var(--sheet); border: 1px solid var(--ink); border-radius: 4px; }
+.quote { margin-top: 2rem; overflow: clip; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; }
 .plans > li { padding: 1.6rem clamp(1.1rem, 2.4vw, 2rem) 1.7rem; }
 .plans > li + li { border-top: 1px solid var(--rule); }
 .amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.45rem; font: 600 1.0625rem/1.2 var(--head); color: var(--ink); margin-block: 0.5rem 0.9rem; }
@@ -308,7 +309,7 @@ html:not(.js) .made .seg { display: none; }
 @media (max-width: 47.99rem) {
   .callbar { display: grid; grid-template-columns: 1fr 1fr; position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--ink); border-top: 1px solid var(--ink); padding-bottom: env(safe-area-inset-bottom, 0px); }
   .callbar a { display: flex; align-items: center; justify-content: center; min-block-size: var(--callbar); padding: 0.4rem 0.6rem; font: 700 1rem/1.2 var(--head); color: var(--sheet); text-decoration: none; text-align: center; }
-  .callbar .book { background: var(--signal); color: var(--midnight); }
+  .callbar .book { background: var(--signal); color: var(--on-signal); }
   .callbar a:active { transform: scale(0.97); }
   .callbar a:focus-visible { outline-color: var(--signal); outline-offset: -5px; }
   .callbar .book:focus-visible { outline-color: var(--ink); }
