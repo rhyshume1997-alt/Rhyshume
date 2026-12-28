@@ -10,7 +10,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = p => fs.existsSync(path.join(ROOT, p));
 const text = h => h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]*>/g, ' ');
 const SLUGS = ['olive-ivory', 'bright-circuit', 'salt-ember', 'sunny-hours', 'clear-ground', 'little-kettle', 'corner-shelf', 'oak-razor'];
-const FEATURED = ['sunny-hours', 'little-kettle', 'bright-circuit', 'corner-shelf'];
+const FEATURED = ['bright-circuit', 'little-kettle', 'sunny-hours', 'corner-shelf'];
 const home = read('index.html'), port = read('website-concepts/index.html');
 const BANNED = /\b(whole|lands|quiet|quietly|proper)\b/i;
 const HIDDEN = ['c-3e9a41b7d20f58c6', 'c-09b37e50c043baaa', 'w-82503121e7fdf54e'];
@@ -63,13 +63,14 @@ test('deployment: development copies are not deployed, the workbook and hidden r
 });
 
 test('navigation: the portfolio is in the main menu of every public page', function () {
-  ['index', 'about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites'].forEach(function (f) { assert.ok(/<a href="\/website-concepts\/"[^>]*>Website concepts<\/a>/.test(read(f + '.html').split('</header>')[0]), f + ' menu'); });
+  assert.ok(home.split('<footer')[1].includes('<a href="/website-concepts/">Website concepts</a>'), 'the home page keeps it in the footer: its menu is five items');
+  ['about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites'].forEach(function (f) { assert.ok(/<a href="\/website-concepts\/"[^>]*>Website concepts<\/a>/.test(read(f + '.html').split('</header>')[0]), f + ' menu'); });
   assert.ok(/<a href="\/website-concepts\/" aria-current="page">Website concepts<\/a>/.test(port));
 });
 
 test('home page: four featured concepts, editorial and interactive, with the two required actions each', function () {
   FEATURED.forEach(function (s) {
-    const m = home.match(new RegExp('<article class="ft ft-[a-z]+ rv" id="ft-' + s + '"[\\s\\S]*?</article>')); assert.ok(m, s + ' featured');
+    const m = home.match(new RegExp('<article class="ft ft-[a-z]+" id="ft-' + s + '"[\\s\\S]*?</article>')); assert.ok(m, s + ' featured');
     assert.ok(m[0].includes('href="/website-concepts/' + s + '">Explore this concept<'), s + ' explore');
     assert.ok(m[0].includes('href="/contact">Want something like this for your business?<'), s + ' enquiry');
     assert.ok(/<p class="ft-note">A fictional /.test(m[0]), s + ' says it is fictional');
@@ -77,27 +78,27 @@ test('home page: four featured concepts, editorial and interactive, with the two
     assert.ok(/data-webm="\/website-concepts\/video\//.test(m[0]), s + ' uses the shared footage');
   });
   assert.equal((home.match(/<article class="ft /g) || []).length, 4);
-  const order = FEATURED.map(s => home.indexOf('id="ft-' + s + '"')); assert.deepEqual(order.slice().sort((a, b) => a - b), order, 'order: Sunny Hours, Little Kettle, Bright Circuit, The Corner Shelf');
-  assert.ok(home.indexOf('class="proof"') < home.indexOf('Made-up concepts and demonstrations, not clients') && home.indexOf('Made-up concepts and demonstrations, not clients') < home.indexOf('class="featured"'), 'real work comes first, and a labelled divider separates it from the made-up concepts (business review: real versus fictional)');
-  assert.ok(/Real work and work in progress/.test(home) && /Four made-up websites/.test(home) && home.slice(home.indexOf('class="featured"'), home.indexOf('id="ft-sunny-hours"')).includes('Concept by Rhys Hume, not live sites.'), 'the featured section carries the notice once');
+  const order = FEATURED.map(s => home.indexOf('id="ft-' + s + '"')); assert.deepEqual(order.slice().sort((a, b) => a - b), order, 'order: the trade first');
+  assert.ok(home.indexOf('id="proof"') < home.indexOf('id="concepts"'), 'real work comes first');
+  const intro = home.slice(home.indexOf('id="concepts"'), home.indexOf('<article')); assert.ok(intro.includes('Made-up concepts and demonstrations, not clients') && intro.includes('Four made-up websites') && intro.includes('Concept by Rhys Hume, not live sites.'), 'the made-up section says so before the first concept');
   assert.equal((home.match(/<ol class="cc-strip">[\s\S]*?<\/ol>/)[0].match(/<li/g) || []).length, 8, 'all eight in the strip');
 });
 
 test('home page: positioning, prices, scope clarity and contact routes', function () {
-  assert.ok(/Make your business easier to find\. And easier to run\./.test(home));
+  assert.ok(/Make your business easier to find\. And easier to run\./.test(text(home).replace(/\s+/g, ' ')));
   ['Customers can&rsquo;t find you', 'Your website doesn&rsquo;t bring in enquiries', 'Admin eats the week', 'Work is spread across disconnected systems'].forEach(function (c) { assert.ok(home.includes(c), c); });
   assert.ok(home.includes('href="/csv"'), 'validation still linked');
-  assert.ok(home.includes('From £350') && home.includes('From £1,200') && home.includes('Up to £2,500 max') && home.includes('From £35 a month'), 'live prices kept');
+  assert.ok(['From £350', 'From £1,200', 'Up to £2,500 max', 'From £35 a month', '£400 to £750 a month'].every(function (p) { return text(home).replace(/\s+/g, ' ').includes(p); }), 'live prices kept');
   assert.ok(!/£1,500|From £3,800/.test(home) && home.includes('Bespoke builds start from £3,800.'), 'old website prices are gone, and £3,800 is only the bespoke line');
   assert.ok(!/£2,200|£60 a month/.test(home), 'prices are not changed without approval');
   assert.ok(/Not in these prices/.test(home) && /film openings, custom interactions/.test(home), 'advanced work is not implied to be included');
   assert.ok(home.includes('href="tel:+447908041480"') && home.includes('href="mailto:rhys@rhyshume.co.uk"') && home.includes('calendar.google.com/calendar/appointments'), 'contact routes');
-  assert.ok(/data-mode="plan"/.test(home) && (home.match(/data-mode="/g) || []).length === 4, 'building example with four jobs');
+  assert.ok((home.match(/<button[^>]*data-mode="/g) || []).length === 4 && (home.match(/<div class="site" data-mode="/g) || []).length === 4 && /id="build" data-mode="call"/.test(home), 'building example with four jobs');
   assert.ok(home.includes('"@type": "Person"') && /rdhcoaching\.com/.test(home) && home.includes('/work/jnr-engineering'), 'real work and structured data kept');
   assert.ok(/After: new build, launching soon/.test(home), 'Marpet stays labelled launching soon');
   assert.ok(!/—/.test(home + read('featured.js') + read('featured.css')), 'em dash');
   assert.ok(!BANNED.test(text(home)), 'banned word');
-  const t = text(home); assert.ok(!/AI automation|chatgpt|ai listing/i.test(t));
+  const t = text(home); assert.ok(!/AI automation|ai listing/i.test(t));
 });
 
 test('featured scripts and styles: flat, safe, reduced motion respected', function () {

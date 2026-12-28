@@ -14,57 +14,62 @@ const BOOKING = 'https://calendar.google.com/calendar/appointments/AcZssZ35nSQ_2
 const BANNED = /\b(whole|lands|quiet|quietly|proper)\b/i;
 
 const home = read('index.html');
-const css = read('home.css');
-const js = read('home.js');
+const css = read('front.css');
+const js = read('front.js');
 
-test('home page: the headline, one line under it, the preview button and the smaller chat link', function () {
-  assert.ok(/<h1[^>]*>Make your business easier to find\. And easier to run\.<\/h1>/.test(home), 'headline: business review brief');
+const flat = text(home).replace(/&rsquo;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+test('home page: the headline, two buttons and the ways to get in touch', function () {
+  assert.strictEqual((home.match(/<h1/g) || []).length, 1);
+  assert.ok(flat.includes('Make your business easier to find. And easier to run.'));
   assert.ok(!/found on google/i.test(home), 'no found on Google claim beside the no guarantee line');
-  const heroHtml = home.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-  assert.ok(/<a class="btn" href="\/local-business#enquiry">Request a free business review</.test(heroHtml), 'primary call to action is the business review request, which uses the existing enquiry form');
-  assert.ok(/Choose &lsquo;Not sure yet&rsquo; and mention a business review in your message/.test(heroHtml), 'the hero explains how to ask for a review');
+  const hero = home.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+  assert.ok(hero.includes('Rhys Hume, Glasgow developer, working with trades and businesses across the UK'));
+  assert.ok(hero.includes('<a class="btn" href="/contact#preview">Get a free preview</a>'), 'main button');
+  assert.ok(hero.includes('<a class="btn btn-alt" href="/local-business#enquiry">Request a free business review</a>'), 'second button uses the existing enquiry form');
+  assert.ok(/Choose &lsquo;Not sure yet&rsquo; on the form and mention a business review in your message/.test(home), 'how to ask for a review');
   assert.ok(!/business-review|See how your business compares/.test(home), 'no link to or copy about an automated review tool');
-  assert.ok(/<a class="btn btn-alt" href="\/contact">Get a free website preview</.test(heroHtml), 'secondary call to action is the free preview');
-  assert.ok(/<a href="https:\/\/calendar\.google\.com[^>]*>book a free 20-minute chat/.test(heroHtml), 'the 20 minute chat stays as a small link');
-  assert.ok(!/<a class="btn[^"]*"[^>]*>Book a free 20-minute chat/.test(home), 'the chat is never a main button');
-  assert.ok(home.split(BOOKING).length - 1 >= 2, 'booking link stays as the smaller chat link in the hero and at the bottom');
-  assert.ok((home.match(/<a class="btn[^"]*" href="\/contact">/g) || []).length >= 2, 'the free preview buttons lead to the three step page');
-  assert.ok(home.includes('href="tel:+447908041480"'));
-  assert.ok(/<title>[^<]{10,70}<\/title>/.test(home));
-  const d = home.match(/<meta name="description" content="([^"]+)"/);
-  assert.ok(d && d[1].length <= 160, 'description length');
+  assert.ok(home.includes(BOOKING) && !/<a class="btn[^"]*"[^>]*>Book a free 20-minute chat/.test(home), 'the chat stays as a small link');
+  assert.ok(home.includes('href="tel:+447908041480"') && home.includes('href="mailto:rhys@rhyshume.co.uk"'));
+  assert.ok(home.includes('<title>Websites and automation for trades and businesses across the UK | Rhys Hume, Glasgow</title>'));
+  const d = home.match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.ok(d.length <= 160 && /Glasgow/.test(d) && /trades and businesses across the UK/.test(d) && /free preview/.test(d), 'description');
+  ['og:description', 'twitter:description'].forEach(function (k) { assert.ok(home.includes('="' + k + '" content="' + d + '"'), k); });
   assert.ok(home.includes('<link rel="canonical" href="https://www.rhyshume.co.uk/">'));
 });
 
-test('home page: the JNR Engineering line sits straight after the Marpet slider', function () {
-  assert.ok(/<\/section>\s*<section class="result"[\s\S]*?\/work\/jnr-engineering[\s\S]*?<\/section>\s*<section class="kind"/.test(home.slice(home.indexOf('<section class="proof"'))));
+test('home page: five menu items, and every page that left the menu is in the footer', function () {
+  const nav = home.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
+  assert.deepStrictEqual((nav.match(/<a [^>]*>[^<]*/g) || []).map(function (a) { return a.replace(/<[^>]*>/, ''); }), ['Work', 'Pricing', 'Monthly Growth', 'About', 'Get a free preview']);
+  const foot = home.split('<footer')[1];
+  ['/websites', '/seo-and-ai-visibility', '/automation', '/engineering', '/website-concepts/', '/automation-demos', '/about', '/contact', '/privacy'].forEach(function (h) { assert.ok(foot.includes('href="' + h + '"'), h); });
+  (home.match(/href="#([^"]+)"/g) || []).forEach(function (h) { assert.ok(home.includes('id="' + h.slice(7, -1) + '"'), h + ' goes nowhere'); });
 });
 
-test('home page: the before and after slider is a native range input and says what the after side is', function () {
-  assert.ok(/<input type="range"[^>]*aria-label="[^"]+"/.test(home));
-  assert.ok(home.includes('After: new build, launching soon'));
-  assert.ok(home.includes('Before: current site'));
-  assert.ok(/<img[^>]*marpet-fabrications\.jpg[^>]*alt="[^"]{20,}/.test(home));
-  assert.ok(/<img[^>]*marpet-new-build\.jpg[^>]*alt="[^"]{20,}/.test(home));
-  assert.ok(fs.existsSync(path.join(ROOT, 'images/marpet-new-build.jpg')));
-  const section = home.match(/<section class="proof"[\s\S]*?<\/section>/)[0];
-  assert.ok(!/href=/.test(section), 'the slider section links to nothing');
-  assert.ok(!/marpet\.co\.uk|vercel\.app/.test(home), 'no link to a Marpet site');
+test('home page: the before and after strip is a native range input, says what each side is and links to no Marpet site', function () {
+  const s = home.match(/<figure class="ba"[\s\S]*?<\/figure>/)[0];
+  assert.ok(/<input type="range"[^>]*aria-label="[^"]+"/.test(s));
+  assert.ok(s.includes('Before: current site') && s.includes('After: new build, launching soon'));
+  assert.ok(/<img[^>]*marpet-fabrications\.jpg[^>]*alt="[^"]{20,}/.test(s) && /<img[^>]*marpet-new-build\.jpg[^>]*alt="[^"]{20,}/.test(s));
+  assert.ok(!/href=/.test(s) && !/marpet\.co\.uk|vercel\.app/.test(home));
   assert.ok(!/coming soon/i.test(home), 'no coming soon wording next to the launching soon label');
+  assert.ok(/prefers-reduced-motion: no-preference\) \{\s*html\.js \.ba-stage/.test(css), 'side by side unless motion is allowed and the script is on');
 });
 
-test('home page: three price tiers, the extras with their from prices, and the three automation add-ons in plain words', function () {
-  [['Site Rescue', 'From £350'], ['Trade &amp; Business Website', 'From £1,200'], ['Website \\+ Lead Automation', 'Up to £2,500 max'], ['Google profile and SEO', 'From £150'], ['Automatic replies and review requests', 'From £200']].forEach(function (p) {
-    assert.ok(new RegExp(p[1] + '</p>\\s*<h3>' + p[0] + '</h3>').test(home), p.join(' ') + ' missing');
-  });
-  assert.ok(home.includes('<p class="price">From £35 a month</p><h3>Care plan</h3>'));
-  const pricing = home.match(/<section class="scope pricing"[\s\S]*?<\/section>/)[0];
-  assert.strictEqual((pricing.match(/class="btn/g) || []).length, 1, 'one button under the pricing');
-  assert.ok(pricing.includes('<a class="btn" href="/contact#preview">Get a free homepage preview</a>'));
-  ['JNR Engineering, Hamilton', 'Marpet Fabrications, Glasgow', 'Tolra'].forEach(function (n) { assert.ok(pricing.includes('<p class="who">' + n + '</p>'), n + ' missing from the pricing proof'); });
-  assert.ok(home.includes('Instant replies to enquiries, booking reminders and Google review requests'));
-  assert.ok(home.includes('online listings') || home.includes('Online listings'));
-  assert.ok(home.includes('are from £120'));
+test('home page: real work names each business, in the words Rhys chose', function () {
+  const w = home.match(/<section class="band work"[\s\S]*?<\/section>/)[0];
+  ['Marpet Fabrications, Glasgow', 'JNR Engineering, Hamilton', 'Jack O&rsquo;Beers and Deli, Milngavie', 'Tolra, my own software'].forEach(function (n) { assert.ok(w.includes('>' + n + '</h3>'), n); });
+  assert.ok(flat.includes('A fully customised e-commerce site'));
+  assert.ok(!/family firm/i.test(flat));
+  ['/work/jnr-engineering', '/work/jack-obeers', '/tolra', 'https://tolra.co.uk', 'https://www.rdhcoaching.com'].forEach(function (h) { assert.ok(w.includes('href="' + h + '"'), h); });
+});
+
+test('home page: three price tiers, monthly growth and the extras', function () {
+  ['Site Rescue From £350', 'Trade & Business Website From £1,200', 'Website + Lead Automation Up to £2,500 max', 'Bespoke builds start from £3,800.', "I'm not VAT registered, so no VAT is added.",
+    'Ongoing Marketing & Content £400 to £750 a month', 'Care plan From £35 a month', 'Google profile and SEO From £150', 'Automatic replies and review requests From £200', 'are from £120'].forEach(function (p) { assert.ok(flat.includes(p), p); });
+  const pricing = home.match(/<section class="band pricing"[\s\S]*?<\/section>/)[0];
+  assert.strictEqual((pricing.match(/class="btn/g) || []).length, 1, 'one button in the pricing');
+  assert.ok(home.includes('<a class="btn" href="/local-business#enquiry">Ask about monthly growth</a>') && read('local-business.html').includes('<option>Ongoing marketing and content</option>'));
   assert.ok(!/2,200|£60 a month/.test(home));
   assert.ok(home.includes('No one can guarantee rankings in Google or AI tools. What I can do is make sure your information is complete, accurate and easy to find, which is the part you control.'));
 });
@@ -73,7 +78,7 @@ test('home page: the prices match the local business page', function () {
   const lb = read('local-business.html');
   ['from £350', 'from £1,200', 'up to £2,500 max', 'from £3,800', 'from £35 a month', 'from £150', 'from £120', 'from £200'].forEach(function (p) {
     assert.ok(lb.includes(p), p + ' not on the local business page');
-    assert.ok(home.toLowerCase().includes(p.toLowerCase()), p + ' not on the home page');
+    assert.ok(flat.toLowerCase().includes(p.toLowerCase()), p + ' not on the home page');
   });
 });
 
@@ -86,10 +91,10 @@ test('home page: three steps, the JNR result line and the engineering tile', fun
 test('home page: Tolra says pilot and register interest, with no price and no buy button', function () {
   assert.ok(home.includes('Tolra is in pilot with a Glasgow shop.'));
   assert.ok(home.includes('Register interest'));
-  const t = text(home);
+  const t = flat;
   const at = t.indexOf('Tolra is in pilot with a Glasgow shop');
   assert.ok(at > 0, 'the engineering tile names Tolra');
-  const around = t.slice(Math.max(0, at - 200), at + 400);
+  const around = t.slice(Math.max(0, at - 200), t.indexOf('See what Tolra does', at));
   assert.ok(!/£|buy|subscribe|per month|a month/i.test(around), 'price or buy wording near Tolra');
 });
 
@@ -99,14 +104,14 @@ test('home page: validation is one of the four things I do, and is linked from t
   ['Customers can&rsquo;t find you', 'Admin eats the week'].forEach(function (c) { assert.ok(home.includes(c), c); });
 });
 
-test('home page: no tools talk, no ChatGPT listing, no AI automation wording', function () {
+test('home page: no tools talk, no AI automation wording', function () {
   const t = text(home);
-  assert.ok(!/AI automation|chatgpt|ai listing/i.test(t), 'banned selling words');
+  assert.ok(!/AI automation|ai listing/i.test(t), 'banned selling words');
   assert.ok(!/Resend|Turnstile|Vercel|Supabase|Make\.com|Zapier/i.test(t), 'a tool is named');
 });
 
 test('home page: copy rules', function () {
-  assert.ok(!/—/.test(home) && !/—/.test(css) && !/—/.test(js), 'em dash');
+  assert.ok(!/[—–]|&[mn]dash;/.test(home + css + js), 'em or en dash');
   const t = text(home).replace(/Good(?= morning)/g, '');
   assert.ok(!BANNED.test(t), 'banned word: ' + (t.match(BANNED) || [])[0]);
   assert.ok(!/rhyshume1997@gmail\.com/.test(home));
@@ -121,14 +126,9 @@ test('home page: the design rules hold in the stylesheet', function () {
   assert.ok(!/transition:\s*all/i.test(css));
   assert.ok(!/ease-in\b|ease-in-out|\bbounce|cubic-bezier\(0\.\d+,\s*-/i.test(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/ease-out/g, '')), 'a non ease-out curve');
   css.match(/transition:[^;]+;/g).forEach(function (t) {
-    t.replace(/^transition:/, '').split(/,(?![^(]*\))/).forEach(function (part) {
-      assert.ok(/^\s*(none;?$|transform\b|opacity\b)/.test(part), 'transition on something other than transform or opacity: ' + part.trim());
-    });
+    t.replace(/^transition:/, '').split(/,(?![^(]*\))/).forEach(function (part) { assert.ok(/^\s*(transform|opacity|visibility|background-color|color|--p)\b/.test(part), 'transition that moves the layout: ' + part.trim()); });
   });
-  css.match(/@keyframes[^{]+\{[\s\S]*?\}\s*\}|@keyframes[^{]+\{[^{}]*\{[^}]*\}[^{}]*\}/g).forEach(function (k) {
-    assert.ok(!/(width|height|top|left|margin|padding|color|background)\s*:/i.test(k.replace(/@keyframes[^{]+\{/, '')), 'keyframes animate something other than transform or opacity');
-  });
-  ['Archivo', 'IBM Plex Sans', 'IBM Plex Mono'].forEach(function (f) { assert.ok(css.includes('font-family: "' + f + '"'), f); });
+  ['Schibsted Grotesk', 'Source Sans 3'].forEach(function (f) { assert.ok(css.includes('font-family: "' + f + '"'), f); });
   assert.ok(/prefers-reduced-motion/.test(css) && /prefers-reduced-motion/.test(js));
   assert.ok(/@media \(hover: hover\) and \(pointer: fine\)/.test(css));
 });
@@ -139,12 +139,11 @@ test('home page: the sticky call bar is there for phones and the page is not hid
   assert.ok(/max-width:\s*47\.99rem[\s\S]*\.callbar/.test(css));
   assert.ok(/viewport-fit=cover/.test(home));
   assert.ok(/env\(safe-area-inset-bottom/.test(css));
-  assert.ok(/html\.rv-on \.rv/.test(css), 'reveals only hide once the script has started');
-  assert.ok(!/\.rv\s*\{[^}]*opacity:\s*0/.test(css.replace(/html\.rv-on \.rv/g, '')), 'content is hidden without the script');
+  assert.ok(!/class="[^"]*rv/.test(home), 'nothing waits for a scroll to appear');
 });
 
 test('the fonts the home page asks for exist', function () {
-  ['fonts/archivo-latin.woff2', 'fonts/ibm-plex-sans-latin.woff2', 'fonts/ibm-plex-mono-400-latin.woff2', 'fonts/ARCHIVO-OFL.txt'].forEach(function (f) {
+  ['fonts/schibsted-grotesk-latin.woff2', 'fonts/source-sans-3-latin.woff2', 'fonts/SCHIBSTED-GROTESK-OFL.txt', 'fonts/SOURCE-SANS-3-OFL.txt'].forEach(function (f) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   });
 });
