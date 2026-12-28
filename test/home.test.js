@@ -128,7 +128,7 @@ test('home page: the design rules hold in the stylesheet', function () {
   css.match(/transition:[^;]+;/g).forEach(function (t) {
     t.replace(/^transition:/, '').split(/,(?![^(]*\))/).forEach(function (part) { assert.ok(/^\s*(transform|opacity|visibility|background-color|color|--p)\b/.test(part), 'transition that moves the layout: ' + part.trim()); });
   });
-  ['Newsreader', 'Hanken Grotesk'].forEach(function (f) { assert.ok(css.includes('font-family: "' + f + '"'), f); });
+  ['Host Grotesk'].forEach(function (f) { assert.ok(css.includes('font-family: "' + f + '"'), f); });
   assert.ok(/prefers-reduced-motion/.test(css) && /prefers-reduced-motion/.test(js));
   assert.ok(/@media \(hover: hover\) and \(pointer: fine\)/.test(css));
 });
@@ -143,7 +143,7 @@ test('home page: the sticky call bar is there for phones and the page is not hid
 });
 
 test('the fonts the home page asks for exist', function () {
-  ['fonts/newsreader-display-latin.woff2', 'fonts/hanken-grotesk-latin.woff2', 'fonts/NEWSREADER-OFL.txt', 'fonts/HANKEN-GROTESK-OFL.txt'].forEach(function (f) {
+  ['fonts/host-grotesk-latin.woff2', 'fonts/HOST-GROTESK-OFL.txt'].forEach(function (f) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   });
 });

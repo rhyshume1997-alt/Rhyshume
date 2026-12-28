@@ -13,7 +13,7 @@
 .ft-grid { display: grid; gap: 1.4rem 2.2rem; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "film" "copy" "demo" "act" "note"; }
 .ft-head { grid-area: head; display: flex; gap: 1rem; align-items: flex-start; }
 .ft-kind { font: 400 1.0625rem/1.3 var(--sans); color: color-mix(in srgb, var(--fg) 75%, var(--bg)); }
-.ft-head h3 { font: 500 clamp(2.2rem, 5vw, 3.9rem)/1 var(--head); letter-spacing: -0.028em; margin-top: 0.65rem; }
+.ft-head h3 { font: 500 clamp(2.2rem, 5vw, 3.7rem)/1 var(--head); letter-spacing: -0.045em; margin-top: 0.65rem; }
 .ft-film { grid-area: film; position: relative; margin: 0; max-inline-size: 46rem; }
 .ft-film video { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 736 / 400; object-fit: cover; background: color-mix(in srgb, var(--fg) 14%, var(--bg)); border: 3px solid var(--fg); }
 .ft-film figcaption { font: 400 1rem/1.3 var(--sans); padding-top: 0.45rem; color: color-mix(in srgb, var(--fg) 75%, var(--bg)); }

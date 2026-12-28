@@ -2,11 +2,10 @@
    Colour is split 60/30/10 by area: black (the page), polar white (the prices, the
    examples, how it works, and the text on black) and poppy red. Red only ever means "act here": the main buttons, the drag
    handle, the Monthly Growth offer and the closing section. tools/colour-split.js measures the split.
-   Flat: hairlines and space do the separating. Fonts are self-hosted (SIL Open Font License):
-   Newsreader (headlines and prices, one display size) and Hanken Grotesk (everything else). */
+   Flat: hairlines and space do the separating. One font, self-hosted (SIL Open Font License):
+   Host Grotesk. Headlines and prices are medium weight, big and set tight. */
 
-@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("/fonts/newsreader-display-latin.woff2") format("woff2"); }
-@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("/fonts/host-grotesk-latin.woff2") format("woff2"); }
 
 /* the drag position is a real number, so the browser can glide it when a button moves the handle */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 50; }
@@ -26,8 +25,8 @@
   --rule: #3c4045;
   --signal-hi: #b8302e;
 
-  --head: "Newsreader", "Times New Roman", Times, serif;
-  --sans: "Hanken Grotesk", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --head: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Host Grotesk", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --gutter: clamp(1.125rem, 5vw, 4rem);
@@ -95,7 +94,7 @@ main { position: relative; }
 .band:not(.paper) + .band:not(.paper, .work, .last), .paper + .paper { padding-top: 0; }
 .paper + .paper { margin-top: -1px; } /* no hair of black between two white sections */
 .split { display: grid; gap: 1.75rem var(--gap); }
-h2 { font: 500 clamp(2.15rem, 4vw, 3.25rem)/1.04 var(--head); letter-spacing: -0.025em; }
+h2 { font: 500 clamp(2.15rem, 3.8vw, 3.1rem)/1.06 var(--head); letter-spacing: -0.042em; }
 h3 { font-size: clamp(1.1875rem, 1.6vw, 1.3125rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.012em; }
 .lede { margin-top: 0.9rem; max-width: 40rem; }
 .note { margin-top: 1.5rem; max-width: 44rem; display: grid; gap: 0.7rem; }
@@ -130,7 +129,7 @@ h3 { font-size: clamp(1.1875rem, 1.6vw, 1.3125rem); font-weight: 600; line-heigh
 /* ---------- header: five items, one line ---------- */
 .masthead { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--rule); }
 .masthead .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-block-size: var(--bar); }
-.wordmark { display: inline-flex; align-items: center; min-block-size: 2.75rem; font: 500 1.7rem/1 var(--head); letter-spacing: -0.025em; text-decoration: none; white-space: nowrap; }
+.wordmark { display: inline-flex; align-items: center; min-block-size: 2.75rem; font: 600 1.4rem/1 var(--head); letter-spacing: -0.035em; text-decoration: none; white-space: nowrap; }
 .site-nav { display: flex; align-items: center; gap: 0.25rem clamp(0.9rem, 2vw, 1.75rem); }
 .site-nav a:not(.btn) { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: 0.25rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .site-nav .btn { min-block-size: 2.75rem; padding: 0.6rem 1.15rem; font-size: 1rem; white-space: nowrap; }
@@ -163,7 +162,7 @@ h3 { font-size: clamp(1.1875rem, 1.6vw, 1.3125rem); font-weight: 600; line-heigh
 .hero { padding-block: clamp(2rem, 3.4vw, 2.75rem) clamp(5.5rem, 9vw, 8rem); }
 .hero .wrap { display: grid; gap: 3rem; }
 .eyebrow { font-weight: 600; color: var(--ink); line-height: 1.4; }
-.hero h1 { font: 500 clamp(2rem, 10.6vw, 5.7rem)/0.96 var(--head); letter-spacing: -0.034em; margin: 1.3rem 0 1.4rem; }
+.hero h1 { font: 500 clamp(2rem, 10.6vw, 5.7rem)/0.98 var(--head); letter-spacing: -0.05em; margin: 1.3rem 0 1.4rem; }
 .hero h1 span { display: block; }
 .sub { font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.45; max-width: 43rem; }
 .cta { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.8rem; }
@@ -196,7 +195,7 @@ html:not(.js) .try { display: none; }
 .build[data-mode="call"] .site[data-mode="call"], .build[data-mode="table"] .site[data-mode="table"], .build[data-mode="plan"] .site[data-mode="plan"], .build[data-mode="shop"] .site[data-mode="shop"] { visibility: visible; opacity: 1; transition: opacity 250ms var(--ease-out); }
 .site-top { padding: 1.4rem 1.1rem 1.2rem; display: grid; gap: 0.6rem; }
 .site-name { font: 700 2rem/1.04 var(--sans); letter-spacing: -0.03em; overflow-wrap: anywhere; text-wrap: balance; }
-.site:not([data-mode="call"]) .site-name { font: 500 2.3rem/1 var(--head); letter-spacing: -0.025em; }
+.site:not([data-mode="call"]) .site-name { font: 600 2rem/1.04 var(--head); letter-spacing: -0.035em; }
 .site-h { font-size: 1.0625rem; line-height: 1.35; }
 .site img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 78% 50%; }
 .site-act { display: grid; gap: 0.5rem; padding: 0.9rem 1.1rem 1.1rem; }
@@ -266,7 +265,7 @@ html:not(.js) .try { display: none; }
 .plans > li { padding: 1.6rem clamp(1.1rem, 2.4vw, 2rem) 1.7rem; }
 .plans > li + li { border-top: 1px solid var(--rule); }
 .amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.45rem; font: 600 1.0625rem/1.2 var(--sans); color: var(--ink); margin-block: 0.5rem 0.9rem; }
-.amount strong { font: 500 clamp(3rem, 5vw, 4rem)/1 var(--head); font-variant-numeric: lining-nums; letter-spacing: -0.03em; }
+.amount strong { font: 500 clamp(3rem, 4.7vw, 3.75rem)/1 var(--head); letter-spacing: -0.05em; }
 .when { margin-top: 0.9rem; font-weight: 600; color: var(--ink); }
 @media (min-width: 62rem) {
   .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); }

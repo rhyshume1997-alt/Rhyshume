@@ -8,7 +8,7 @@ Static site for Rhys Hume, Glasgow, hosted on Vercel at https://www.rhyshume.co.
 
 Pages: `index.html` (the home page, with its own `front.css`, `front.js` and `featured.css`; `home.css` styles the contact page and the concepts portfolio), `engineering.html`, `websites.html`, `automation.html`, `tolra.html`, `csv.html`, `about.html`, `contact.html`, `privacy.html`, `404.html`, `work/jnr-engineering.html`, `council-digital-grants/index.html`, `insights/index.html` and one article. Shared styles are in `styles.css`. `vercel.json` turns on clean URLs, so `/websites` serves `websites.html`.
 
-Fonts are self-hosted in `fonts/` (Newsreader and Hanken Grotesk on the home page; Archivo, Newsreader, IBM Plex Sans, IBM Plex Mono, latin subsets, SIL Open Font License), so pages make no requests to Google Fonts.
+Fonts are self-hosted in `fonts/` (Host Grotesk on the home page; Archivo, Newsreader, IBM Plex Sans, IBM Plex Mono, latin subsets, SIL Open Font License), so pages make no requests to Google Fonts.
 
 SEO files: `sitemap.xml`, `robots.txt`, `llms.txt`.
 
