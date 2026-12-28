@@ -172,3 +172,11 @@ test('pages that speak as Rhys use contractions, not the stiff forms', function 
     assert.ok(!stiff, f + ': ' + (stiff || [])[0]);
   });
 });
+
+test('home page: three colours only, glacier blue, midnight ink and one orange accent', function () {
+  assert.ok(/--glacier: #c8e2ef;/.test(css) && /--midnight: #0a1628;/.test(css) && /--signal: #ff5a1f;/.test(css));
+  assert.ok(!/yellow|#ffc21c/i.test(home.replace(/aria-label="[^"]*"/g, '') + css), 'the old accent');
+  const lum = function (h) { const c = [1, 3, 5].map(function (i) { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = function (a, b) { const x = [lum(a), lum(b)].sort(function (m, n) { return n - m; }); return (x[0] + 0.05) / (x[1] + 0.05); };
+  [['#0a1628', '#ff5a1f'], ['#20344f', '#c8e2ef'], ['#c3d8e6', '#0a1628'], ['#c3d8e6', '#14253f']].forEach(function (p) { assert.ok(ratio(p[0], p[1]) >= 4.5, p.join(' on ') + ' is hard to read'); });
+});
