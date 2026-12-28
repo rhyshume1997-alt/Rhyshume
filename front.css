@@ -159,22 +159,60 @@ h3 { font-size: clamp(1.1875rem, 1.6vw, 1.3125rem); font-weight: 600; line-heigh
 }
 
 /* ---------- hero: the promise on the left, their own name on a phone on the right ---------- */
-.hero { padding-block: clamp(2rem, 3.4vw, 2.75rem) clamp(5.5rem, 9vw, 8rem); }
-.hero .wrap { display: grid; gap: 3rem; }
+/* The opening. The words are there from the first moment. Beside them a few pictures flick past in a small frame, then the last
+   one opens out to fill the screen. front.js adds .go once the pictures have loaded; without it the picture simply appears. */
+.hero { position: relative; display: grid; overflow: hidden; }
+.hero .wrap { display: grid; }
 .eyebrow { font-weight: 600; color: var(--ink); line-height: 1.4; }
-.hero h1 { font: 500 clamp(2rem, 10.6vw, 5.7rem)/0.98 var(--head); letter-spacing: -0.05em; margin: 1.3rem 0 1.4rem; }
+.hero h1 { font: 500 clamp(2rem, 10.6vw, 5.7rem)/0.98 var(--head); letter-spacing: -0.05em; margin: 1.1rem 0 1.4rem; }
 .hero h1 span { display: block; }
 .sub { font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.45; max-width: 43rem; }
 .cta { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.8rem; }
 .cta + p { margin-top: 1rem; }
 @media (max-width: 30rem) { .cta .btn { inline-size: 100%; } }
+.open-note { margin-top: 0.9rem; font-size: 1rem; line-height: 1.45; }
+.open { --t: 18%; --r: 22%; --b: 18%; --l: 22%; position: relative; overflow: hidden; block-size: clamp(12rem, 31svh, 26rem); }
+.open img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.open-main { position: absolute; inset: 0; }
+.open-main img { object-position: 60% 40%; }
+.open-flick { display: none; position: absolute; inset: var(--t) var(--r) var(--b) var(--l); }
+.open-flick img { position: absolute; inset: 0; }
+.hero-copy { padding-block: 1.75rem 3.5rem; }
 @media (min-width: 62rem) {
-  .hero .wrap { grid-template: "copy phone" auto "try phone" 1fr / minmax(0, 1fr) 20.5rem; gap: 1.75rem 4rem; }
-  .hero-copy { grid-area: copy; } .try { grid-area: try; } .bw { grid-area: phone; }
-  .hero h1 { font-size: min(10.8vw - 3rem, 5.7rem); }
+  .hero { min-block-size: min(100svh - var(--bar) - 3.5rem, 54rem); }
+  .hero > * { grid-area: 1 / 1; }
+  .open { --t: 17%; --r: 7%; --b: 36%; --l: 63%; block-size: auto; }
+  .hero .wrap { align-items: end; }
+  .hero-copy { padding-block: 3rem clamp(2.5rem, 7svh, 5rem); max-inline-size: 44rem; }
+  .hero-copy > p { max-inline-size: 36rem; }
+  .hero-copy > .eyebrow { max-inline-size: none; text-wrap: balance; }
+  .hero h1 { font-size: clamp(3.9rem, 6.3vw, 5.35rem); }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .open-main { opacity: 0; animation: open-late 1ms linear 4s forwards; }
+  html.js .open.still .open-main { opacity: 1; animation: none; }
+  .open.go .open-flick { display: block; animation: open-gone 1ms linear 1.15s forwards; }
+  .open.go .open-flick img { animation: open-wipe 260ms var(--ease-out) both; }
+  .open.go .open-flick img:nth-child(2) { animation-delay: 210ms; }
+  .open.go .open-flick img:nth-child(3) { animation-delay: 420ms; }
+  .open.go .open-flick img:nth-child(4) { animation-delay: 630ms; }
+  html.js .open.go .open-main { opacity: 1; animation: open-wipe-frame 260ms var(--ease-out) 840ms backwards, open-out 1100ms cubic-bezier(0.7, 0, 0.15, 1) 1150ms; z-index: 1; }
+  .open.go .open-main img { animation: open-push 14s cubic-bezier(0.2, 0.6, 0.3, 1) 1150ms both; transform-origin: 72% 40%; }
+}
+@keyframes open-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes open-wipe-frame { from { clip-path: inset(calc(100% - var(--b)) var(--r) var(--b) var(--l)); } to { clip-path: inset(var(--t) var(--r) var(--b) var(--l)); } }
+@keyframes open-out { from { clip-path: inset(var(--t) var(--r) var(--b) var(--l)); } to { clip-path: inset(0); } }
+@keyframes open-push { from { transform: scale(1.1); } to { transform: scale(1); } }
+@keyframes open-gone { to { visibility: hidden; } }
+@keyframes open-late { to { opacity: 1; } }
+
+/* the visitor's own name on a phone */
+.build { display: grid; gap: 3rem; }
+.build-band { position: relative; padding-block: clamp(3rem, 5.5vw, 5rem) clamp(5.5rem, 9vw, 8rem); }
+@media (min-width: 62rem) { .build { grid-template-columns: minmax(0, 1fr) 20.5rem; gap: 4rem 7rem; align-items: center; } }
 html:not(.js) .try { display: none; }
-.try label, .build-q { display: block; font-weight: 600; color: var(--ink); margin-bottom: 0.55rem; }
+.try label { display: block; font: 500 clamp(2.15rem, 3.8vw, 3.1rem)/1.06 var(--head); letter-spacing: -0.042em; color: var(--ink); margin-bottom: 1.4rem; text-wrap: balance; }
+.build-q { display: block; font-weight: 600; color: var(--ink); margin-bottom: 0.55rem; }
 .try input { inline-size: 100%; min-block-size: 3.5rem; padding: 0.7rem 1rem; border: 1px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--page); font: 600 1.25rem/1.2 var(--sans); }
 .try input::placeholder { color: #5b6268; font-weight: 400; opacity: 1; }
 .try input:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }

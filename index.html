@@ -23,6 +23,8 @@
 <meta name="twitter:image" content="https://www.rhyshume.co.uk/images/og-image.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/images/home/opening-wide.webp" as="image" media="(min-width: 62rem)" fetchpriority="high">
+<link rel="preload" href="/images/home/opening-narrow.webp" as="image" media="(max-width: 61.99rem)" fetchpriority="high">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="/front.css">
 <link rel="stylesheet" href="/featured.css">
@@ -99,7 +101,11 @@
 <main id="main">
 
 <section class="hero" aria-labelledby="hero-h">
-  <div class="wrap build" id="build" data-mode="call">
+  <div class="open" id="open" aria-hidden="true">
+    <picture class="open-main"><source media="(max-width: 61.99rem)" srcset="/images/home/opening-narrow.webp" width="800" height="580"><img src="/images/home/opening-wide.webp" width="1972" height="941" fetchpriority="high" alt=""></picture>
+    <div class="open-flick"><img src="/images/concepts/salt-ember-thumb.webp" width="480" height="270" alt=""><img src="/images/concepts/little-kettle-thumb.webp" width="480" height="270" alt=""><img src="/images/concepts/oak-razor-thumb.webp" width="480" height="270" alt=""><img src="/images/concepts/corner-shelf-thumb.webp" width="480" height="270" alt=""></div>
+  </div>
+  <div class="wrap">
     <div class="hero-copy">
       <p class="eyebrow">Rhys Hume, Glasgow developer, working with trades and businesses across the UK</p>
       <h1 id="hero-h">Make your business easier to find. <span>And easier to run.</span></h1>
@@ -109,7 +115,13 @@
         <a class="btn btn-alt" href="/local-business#enquiry">Request a free business review</a>
       </div>
       <p>They&rsquo;re both free and there&rsquo;s no obligation. Or just give me a ring on <a class="nb" href="tel:+447908041480">07908 041480</a>.</p>
+      <p class="open-note">The electrician&rsquo;s made up, like the other examples. My real work&rsquo;s further down.</p>
     </div>
+  </div>
+</section>
+
+<section class="build-band" aria-label="Try it with your business name">
+  <div class="wrap build" id="build" data-mode="call">
     <div class="try">
       <label for="who">What&rsquo;s your business called?</label>
       <input id="who" type="text" maxlength="34" autocomplete="organization" placeholder="Type it in and watch the phone">
@@ -125,7 +137,7 @@
       <div class="bw" aria-hidden="true">
         <div class="bw-bar"><i></i><i></i><i></i><span id="who-url">yourbusiness.co.uk</span></div>
         <div class="bw-pages">
-          <div class="site" data-mode="call"><div class="site-top"><p class="site-name" data-who>Bright Circuit Electrical</p><p class="site-h">Fault finding, lighting and sockets.</p></div><img src="/images/concepts/bright-circuit-poster.webp" width="736" height="400" alt=""><div class="site-act"><span class="on">Call now</span><span>Ask for a quote</span></div></div>
+          <div class="site" data-mode="call"><div class="site-top"><p class="site-name" data-who>Bright Circuit Electrical</p><p class="site-h">Fault finding, lighting and sockets.</p></div><img src="/images/home/opening-narrow.webp" width="800" height="580" alt=""><div class="site-act"><span class="on">Call now</span><span>Ask for a quote</span></div></div>
           <div class="site" data-mode="table"><div class="site-top"><p class="site-name" data-who>Little Kettle Caf&eacute;</p><p class="site-h">Order from your table.</p></div><img src="/images/concepts/little-kettle-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-act"><span>Flat white</span><span>Cheese scone</span><span class="on">Send the order</span></div></div>
           <div class="site" data-mode="plan"><div class="site-top"><p class="site-name" data-who>Sunny Hours Club</p><p class="site-h">Plan their week.</p></div><img src="/images/concepts/sunny-hours-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-act"><span>Mon: Make</span><span>Tue: Play</span><span class="on">Ask about places</span></div></div>
           <div class="site" data-mode="shop"><div class="site-top"><p class="site-name" data-who>The Corner Shelf</p><p class="site-h">Cards, candles and kitchen things.</p></div><img src="/images/concepts/corner-shelf-poster.webp" width="736" height="400" loading="lazy" alt=""><div class="site-act"><svg viewBox="0 0 70 70"><path d="M20 60 q-8 -30 10 -45 h22 q18 15 10 45 z"/></svg><svg viewBox="0 0 70 70"><path d="M16 18 h30 v36 h-30 z M46 26 h8 v18 h-8"/></svg><span class="on">Add to basket</span></div></div>

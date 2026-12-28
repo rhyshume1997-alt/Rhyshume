@@ -17,6 +17,18 @@
     $('.masthead').addEventListener('focusout', function (e) { if (e.relatedTarget && !e.relatedTarget.closest('.masthead')) setMenu(false); });
   }
 
+  /* ---- the opening: once the pictures are in, let it play. Skipped if the reader is already further down or came back to the page. ---- */
+  var open = $('#open'), main = open && $('.open-main img', open);
+  if (main && !calm.matches) {
+    var entry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var pics = [main].concat($$('.open-flick img', open));
+    var begin = function (how) { if (!/\b(go|still)\b/.test(open.className)) open.classList.add(how); };
+    Promise.all(pics.map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; })).then(function () {
+      begin(window.scrollY > 200 || (entry && entry.type === 'back_forward') ? 'still' : 'go');
+    });
+    setTimeout(begin, 3000, 'still'); /* slow connection: show the picture and leave it be */
+  }
+
   /* ---- the example website: pick what visitors need to do and the page changes to match ---- */
   var build = $('#build');
   if (build) {

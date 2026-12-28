@@ -190,3 +190,15 @@ test('home page: the name box and the red line are extras, and nothing typed is 
   assert.ok(home.includes('<script src="/line.js" defer></script>'));
   assert.ok(/prefers-reduced-motion/.test(line) && /aria-hidden/.test(line), 'drawn still for reduced motion, and hidden from screen readers');
 });
+
+test('home page: the opening never hides the words, plays once the pictures are in, and stands still for reduced motion', function () {
+  const hero = home.slice(home.indexOf('<section class="hero"'), home.indexOf('<section class="build-band"'));
+  assert.ok(/<div class="open" id="open" aria-hidden="true">/.test(hero), 'the pictures are decoration');
+  assert.ok(hero.includes('The electrician&rsquo;s made up'), 'the picture is owned up to');
+  (hero.match(/(?:src|srcset)="\/[^"]+"/g) || []).forEach(function (m) { const f = m.split('"')[1].slice(1); assert.ok(fs.existsSync(path.join(ROOT, f)), f); });
+  const calmOff = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference) {\n  html.js .open-main'));
+  assert.ok(calmOff.length > 100 && !/html\.js \.open-main \{ opacity: 0/.test(css.slice(0, css.length - calmOff.length)), 'the picture is only held back when motion is welcome');
+  assert.ok(!/animation[^;]*infinite/.test(css), 'something moves for ever');
+  assert.ok(!/\.hero(-copy| h1)[^{]*\{[^}]*opacity/.test(css), 'the words wait for the motion');
+  assert.ok(/#open[\s\S]*!calm\.matches/.test(js));
+});
