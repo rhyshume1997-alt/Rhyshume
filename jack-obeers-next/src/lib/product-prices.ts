@@ -413,3 +413,12 @@ export async function replaceProductPhoto(productId: string, f: File, alt: strin
     try { await admin(`mutation($id: ID!, $m: [ID!]!) { productDeleteMedia(productId: $id, mediaIds: $m) { mediaUserErrors { message } } }`, { id: productId, m: old }); } catch (e) { console.error("old photo remove failed", e); }
   }
 }
+
+/** Marks a product's variant as not needing Shopify shipping, so checkout never adds the shop's normal delivery to it. Used for the keezer deposit. */
+export async function setNoShipping(productId: string, variantId: string): Promise<void> {
+  const r = await admin<{ productVariantsBulkUpdate: { userErrors: { message: string }[] } }>(
+    `mutation($id: ID!, $v: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $id, variants: $v) { userErrors { message } } }`,
+    { id: productId, v: [{ id: variantId, inventoryItem: { requiresShipping: false } }] },
+  );
+  if (r.productVariantsBulkUpdate.userErrors.length) throw new Error(r.productVariantsBulkUpdate.userErrors[0].message);
+}

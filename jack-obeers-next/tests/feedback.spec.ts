@@ -444,34 +444,48 @@ test("on a phone the lower shelf is level with five tiles too, even when Event T
   expect(ev, JSON.stringify({ ev, sub })).toEqual(sub);
 });
 
-test("keezers for sale: the page shows Michael's details, a deposit needs a postcode, and the basket asks no collection day or age", async ({ page }) => {
+test("keezers for sale: Michael's details, the delivery, installation and plan choices, and a deposit that needs a postcode", async ({ page }) => {
   await page.goto("/keezers");
   const main = page.locator("main");
-  await expect(main).toContainText("Two-tap keezer");
-  await expect(main).toContainText("£1,495");
-  await expect(main).toContainText("Pay £747.50 (50%) now to order. The rest is due before delivery.");
-  await expect(main).toContainText("In about 6 weeks");
-  await expect(main).toContainText("5 years");
-  await expect(main).toContainText("free year of base membership");
-  await expect(main).toContainText("Available from £4.99 a month");
-  await expect(page.locator(".keezer-order .atb-add")).toHaveCount(0); // no postcode, no order button
+  for (const t of ["5-Year Warranty Included", "Mainland UK Delivery", "Free Collection from Milngavie", "Professional Installation Available", "Optional Annual Service Plans", "Dedicated Technical Support", "£1,495", "Pay £747.50 (50%) now to order.", "About 6 weeks", "130 cm × 80 cm × 86 cm (height)", "free year of base membership"]) await expect(main).toContainText(t);
+  await expect(main).not.toContainText("£4.99");
+  await expect(page.locator(".keezer-order .atb-add")).toHaveCount(0);
+  // installation only with local delivery; Premium Care only with collection or local delivery
+  await expect(page.getByLabel("Professional Installation – £49")).toBeDisabled();
+  await page.getByLabel("Standard mainland UK delivery").check();
+  await expect(page.getByLabel("Premium Care – 1 year")).toBeDisabled();
+  await page.getByLabel("Local delivery – over 10 to 20 miles").check();
+  await page.getByLabel("Professional Installation – £49").check();
+  await page.getByLabel("Essential Care – 3 years").check();
+  await expect(page.locator(".kz-sum")).toContainText("Total£1,902"); // 1495 + 119 + 49 + 239
+  await expect(page.locator(".kz-sum")).toContainText("£1,154.50"); // balance
   await page.getByLabel("Delivery postcode").fill("g62 8pg");
-  await page.getByLabel(/I would like the service plan/).check();
   await page.locator(".keezer-order .atb-add").click();
   await expect.poll(async () => {
     const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { h?: string; n?: string } | undefined;
-    return line?.n ? { h: line.h, n: JSON.parse(line.n) } : null;
-  }).toEqual({ h: "two-tap-keezer", n: [["Delivery postcode", "G62 8PG"], ["Full price", "£1,495, the rest due before delivery"], ["Service plan", "Yes, please get in touch"]] });
+    return line?.n ? JSON.parse(line.n) : null;
+  }).toEqual([["Delivery postcode", "G62 8PG"], ["Delivery", "Local delivery – over 10 to 20 miles, £119 (subject to postcode confirmation)"], ["Installation", "Yes, £49"], ["Service plan", "Essential Care – 3 years, £239"], ["Keezer price", "£1,495"], ["Balance due before delivery", "£1,154.50"]]);
   await page.locator(".cartbtn").first().click();
-  await expect(page.locator(".whenbox")).toBeHidden(); // delivered in weeks, so no collection day
-  await expect(page.locator(".agebox")).toBeHidden(); // equipment, not alcohol
+  await expect(page.locator(".whenbox")).toBeHidden();
+  await expect(page.locator(".agebox")).toBeHidden();
   await expect(page.locator("#cart-ck")).toBeEnabled();
-  expect(await page.locator('#d-shop a[href="/keezers"]').count()).toBe(1); // in the Shop menu
+  expect(await page.locator('#d-keezers a').count()).toBe(7);
+});
+
+test("a care plan link preselects the plan, and every keezer page links to the others", async ({ page }) => {
+  await page.goto("/keezers?plan=premium-3");
+  await expect(page.getByLabel("Premium Care – 3 years")).toBeChecked();
+  for (const path of ["/keezers/delivery-installation", "/keezers/warranty", "/keezers/care-plans", "/keezers/book-a-service", "/keezers/faq"]) {
+    const r = await page.goto(path);
+    expect(r?.status(), path).toBe(200);
+    await expect(page.locator(".kz-nav a")).toHaveCount(6);
+    await expect(page.locator(`.kz-nav a[aria-current="page"]`)).toHaveAttribute("href", path);
+  }
 });
 
 test("the owners can edit every keezer sale detail, and saving keeps the Shopify deposit price in step", () => {
   const form = fs.readFileSync("src/app/owners/forms.tsx", "utf8");
-  for (const n of ["name", "price", "depositPercent", "leadWeeks", "warrantyYears", "servicePlanFrom", "description", "membership", "delivery"]) expect(form).toContain(`"${n}"`);
+  for (const n of ["name", "price", "depositPercent", "leadWeeks", "warrantyYears", "description", "membership", "delivery"]) expect(form).toContain(`"${n}"`);
   const actions = fs.readFileSync("src/app/owners/actions.ts", "utf8");
   expect(actions).toMatch(/saveKeezerSale[\s\S]*setVariantPrice\(existing\.id, existing\.variants\[0\]\.id, deposit\)/);
   expect(fs.readFileSync("src/app/owners/page.tsx", "utf8")).toContain('data-own="keezer-sales"');

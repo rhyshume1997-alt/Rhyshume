@@ -709,7 +709,6 @@ export function KeezerSaleForm({ values, onSale }: { values: { name: string; pri
       <div className="own-row">
         {f("leadWeeks", "Delivery in about (weeks)", values.leadWeeks, { inputMode: "numeric" })}
         {f("warrantyYears", "Warranty (years)", values.warrantyYears, { inputMode: "numeric" })}
-        {f("servicePlanFrom", "Service plan from £ a month (leave empty to hide)", values.servicePlanFrom ?? "", { inputMode: "decimal" })}
       </div>
       <label htmlFor="kz-description">What it is</label>
       <textarea id="kz-description" name="description" rows={2} maxLength={600} defaultValue={values.description} />

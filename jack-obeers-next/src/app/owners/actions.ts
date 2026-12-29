@@ -7,7 +7,7 @@ import { hasOwnPassword, checkLogin, ownerExists, endSession, getOwner, makeRese
 import { headers } from "next/headers";
 import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
 import { cleanKeezerSale, depositOf } from "@/lib/keezer-sale";
-import { listProducts, replaceProductPhoto } from "@/lib/product-prices";
+import { listProducts, replaceProductPhoto, setNoShipping } from "@/lib/product-prices";
 import { categoryOf } from "@/lib/categories";
 import { addVoucherAmount, createVoucherProduct, removeVoucherAmount, setVoucherAmount, voucherLabel } from "@/lib/product-prices";
 import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setShopState, setVariantPrice, updateShopProduct, type ShopState } from "@/lib/product-prices";
@@ -974,10 +974,9 @@ export async function saveKeezerSale(_prev: FormState, form: FormData): Promise<
   const o = await liveOwner();
   if ("error" in o) return o;
   const n = (k: string) => { const t = String(form.get(k) ?? "").trim().replace(/^£/, ""); return t === "" ? NaN : Number(t); };
-  const planRaw = String(form.get("servicePlanFrom") ?? "").trim();
   const next = cleanKeezerSale({
     name: oneLine(form.get("name"), 60), price: n("price"), depositPercent: n("depositPercent"), leadWeeks: n("leadWeeks"), warrantyYears: n("warrantyYears"),
-    servicePlanFrom: planRaw === "" ? null : n("servicePlanFrom"), membership: oneLine(form.get("membership"), 300), delivery: oneLine(form.get("delivery"), 300), description: oneLine(form.get("description"), 600),
+    servicePlanFrom: null, membership: oneLine(form.get("membership"), 300), delivery: oneLine(form.get("delivery"), 300), description: oneLine(form.get("description"), 600),
   });
   if (!next || !(n("price") > 0)) return { error: "Type the full price in pounds, for example 1495." };
   if (!(n("depositPercent") >= 1 && n("depositPercent") <= 100)) return { error: "The deposit is a percentage from 1 to 100, for example 50." };
@@ -990,6 +989,7 @@ export async function saveKeezerSale(_prev: FormState, form: FormData): Promise<
     const existing = (await listProducts().catch(() => [])).find((r) => categoryOf(r.type) === "keezers");
     if (existing && existing.variants[0]) {
       await setVariantPrice(existing.id, existing.variants[0].id, deposit);
+      await setNoShipping(existing.id, existing.variants[0].id).catch((e) => console.error("keezer no-shipping failed", e));
       if (photo && photo.size > 0) await replaceProductPhoto(existing.id, photo, next.name);
     } else if (String(form.get("intent")) === "setup") {
       await createShopProduct({ title: `${next.name} (deposit)`, type: "Keezer", price: deposit, description: `${next.depositPercent}% deposit on a ${next.name}. The rest, and delivery, are due before delivery.`, image: photo && photo.size > 0 ? photo : null, stock: null });

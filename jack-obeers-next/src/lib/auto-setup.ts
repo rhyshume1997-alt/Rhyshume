@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { categoryOf } from "@/lib/categories";
 import { depositOf } from "@/lib/keezer-sale";
-import { createShopProduct, createVoucherProduct, listProducts, priceEditorReady } from "@/lib/product-prices";
+import { createShopProduct, createVoucherProduct, listProducts, priceEditorReady, setNoShipping } from "@/lib/product-prices";
 import { getKeezerSale } from "@/lib/settings-store";
 
 /**
@@ -24,6 +24,8 @@ export function ensureOnSale(kind: "keezers" | "vouchers"): Promise<void> {
       if (kind === "keezers") {
         const s = await getKeezerSale();
         await createShopProduct({ title: `${s.name} (deposit)`, type: "Keezer", price: depositOf(s).toFixed(2), description: `${s.depositPercent}% deposit on a ${s.name}. The rest, and delivery, are due before delivery.`, image: null, stock: null });
+        const made = (await listProducts()).find((r) => categoryOf(r.type) === "keezers");
+        if (made?.variants[0]) await setNoShipping(made.id, made.variants[0].id).catch((e) => console.error("[auto-setup] keezer no-shipping failed", e));
       } else {
         await createVoucherProduct();
       }
