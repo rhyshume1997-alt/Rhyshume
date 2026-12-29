@@ -75,18 +75,18 @@ function buildEmail(o) {
     'Hello,', '',
     'Rhys Hume (web design and systems, Glasgow) has set up a private page' + who + '. You can use it to tell him what you need, and to see and accept a quote if he sends you one.', '',
     'Open your private page:', o.link, '',
-    'The link is private to you, so please do not forward it. It works on a phone or a computer. There is no account and no password.',
+    'The link is private to you, so please don\'t forward it. It works on a phone or a computer. There\'s no account and no password.',
     'What is stored: the answers and pictures you choose to add are saved so that Rhys can read them. Nothing else about you is collected by the page.', '',
-    'This is a one-off message about that page, not marketing. If you were not expecting it, you can ignore it, or reply to tell Rhys.', '',
+    'This is a one-off message about that page, not marketing. If you weren\'t expecting it, you can ignore it, or reply to tell Rhys.', '',
     'Rhys Hume', 'rhyshume.co.uk'
   ].join('\n');
-  const html = '<div style="font:16px/1.5 Arial,Helvetica,sans-serif;color:#1a1a1a;max-width:560px">' +
+  const html = '<div style="font:16px/1.5 Arial,Helvetica,sans-serif;color:#131416;max-width:560px">' +
     '<p>Hello,</p><p>Rhys Hume (web design and systems, Glasgow) has set up a private page' + esc(who) + '. You can use it to tell him what you need, and to see and accept a quote if he sends you one.</p>' +
-    '<p><a href="' + esc(o.link) + '" style="display:inline-block;background:#1a1a1a;color:#fff;padding:12px 18px;text-decoration:none;border-radius:4px">Open your private page</a></p>' +
-    '<p style="font-size:14px;color:#444">If the button does not work, copy this address into your browser:<br>' + esc(o.link) + '</p>' +
-    '<p>The link is private to you, so please do not forward it. It works on a phone or a computer. There is no account and no password.</p>' +
+    '<p><a href="' + esc(o.link) + '" style="display:inline-block;background:#cb3a37;color:#fafcfc;padding:12px 18px;text-decoration:none;border-radius:4px">Open your private page</a></p>' +
+    '<p style="font-size:14px;color:#40464d">If the button doesn\'t work, copy this address into your browser:<br>' + esc(o.link) + '</p>' +
+    '<p>The link is private to you, so please don\'t forward it. It works on a phone or a computer. There\'s no account and no password.</p>' +
     '<p>What is stored: the answers and pictures you choose to add are saved so that Rhys can read them. Nothing else about you is collected by the page.</p>' +
-    '<p style="font-size:14px;color:#444">This is a one-off message about that page, not marketing. If you were not expecting it, you can ignore it, or reply to tell Rhys.</p>' +
+    '<p style="font-size:14px;color:#40464d">This is a one-off message about that page, not marketing. If you weren\'t expecting it, you can ignore it, or reply to tell Rhys.</p>' +
     '<p>Rhys Hume<br>rhyshume.co.uk</p></div>';
   return { subject, text, html };
 }

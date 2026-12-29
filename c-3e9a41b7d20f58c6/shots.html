@@ -1,16 +1,22 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>Photo shot list | Rhys Hume</title>
+<meta name="theme-color" content="#131416"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Shot list and image prompts for the industry concept pages.">
 <link rel="stylesheet" href="kit.css">
 <style>
-body { --bg:#f4f4f0; --fg:#0b2a5b; --acc:#3a659f; --display:"Archivo","Helvetica Neue",Arial,sans-serif; }
-.hd { padding-block: clamp(2.5rem, 6vw, 4rem) 1.5rem; } .hd h1 { font: 800 clamp(2.2rem, 6vw, 4.2rem)/1 var(--display); letter-spacing: -0.03em; }
+@font-face { font-family: "Host Grotesk"; font-weight: 300 800; font-display: swap; src: url("/fonts/host-grotesk-latin.woff2") format("woff2"); }
+body { --bg:#131416; --fg:#eef3f5; --acc:#cb3a37; --acc-ink:#fafcfc; --display:"Host Grotesk",Arial,sans-serif; --text:"Host Grotesk",Arial,sans-serif; }
+:focus-visible { outline-color: var(--fg); }
+.mono, .banner { font: 400 0.95rem/1.4 var(--text); letter-spacing: 0; text-transform: none; }
+.banner { background: #cb3a37; color: #fafcfc; }
+.banner a { display: inline-block; padding-block: 0.7rem; }
+.hd { padding-block: clamp(2.5rem, 6vw, 4rem) 1.5rem; } .hd h1 { font: 500 clamp(2.2rem, 6vw, 4.2rem)/1 var(--display); letter-spacing: -0.03em; }
 .hd p { margin-top: 1rem; max-width: 40rem; }
 .rule { border: 2px solid var(--fg); padding: 1.2rem 1.4rem; margin-block: 1.6rem 0.5rem; max-width: 46rem; }
-.rule b { font: 800 1.15rem/1.2 var(--display); display: block; margin-bottom: 0.4rem; }
+.rule b { font: 500 1.15rem/1.2 var(--display); display: block; margin-bottom: 0.4rem; }
 section { padding-block: 2rem; border-top: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
-section h2 { font: 800 1.7rem/1.1 var(--display); letter-spacing: -0.02em; }
+section h2 { font: 500 1.7rem/1.1 var(--display); letter-spacing: -0.02em; }
 ul { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
 li { max-width: 46rem; } .pr { margin-top: 0.3rem; opacity: 0.75; text-transform: none; letter-spacing: 0.02em; }
 </style><script>document.documentElement.classList.add("js")</script><script src="kit.js" defer></script></head>

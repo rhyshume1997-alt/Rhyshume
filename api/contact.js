@@ -209,12 +209,12 @@ function enquiryEmail(rows) {
   const text = singles.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') +
     multis.map(function (r) { return '\n\n' + r[0] + ':\n' + r[1]; }).join('') +
     '\n\nReply to this email to reach them.';
-  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#0b2a5b">' +
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#131416">' +
     '<table cellpadding="6" style="border-collapse:collapse">' +
-    singles.map(function (r) { return '<tr><td style="color:#56688a;vertical-align:top"><b>' + escapeHtml(r[0]) + '</b></td><td>' + escapeHtml(r[1]) + '</td></tr>'; }).join('') +
+    singles.map(function (r) { return '<tr><td style="color:#596168;vertical-align:top"><b>' + escapeHtml(r[0]) + '</b></td><td>' + escapeHtml(r[1]) + '</td></tr>'; }).join('') +
     '</table>' +
     multis.map(function (r) { return '<p><b>' + escapeHtml(r[0]) + '</b><br>' + escapeHtml(r[1]).replace(/\r?\n/g, '<br>') + '</p>'; }).join('') +
-    '<p style="color:#56688a">Reply to this email to reach them.</p></div>';
+    '<p style="color:#596168">Reply to this email to reach them.</p></div>';
   return { text: text, html: html };
 }
 
@@ -247,7 +247,7 @@ function quarantineBanner(verdict, separate) {
     : 'CONTACT_QUARANTINE_TO is not set, so this came to the normal enquiries inbox.';
   const text = 'SPAM REVIEW: scored ' + verdict.score + ' (' + verdict.reasons.join('; ') + '). ' + where +
     ' If it is a real customer, reply to them. The sender saw the normal thank you and was sent no confirmation.';
-  return { text: text + '\n\n', html: '<p style="color:#9b2c2c"><b>' + escapeHtml(text) + '</b></p>' };
+  return { text: text + '\n\n', html: '<p style="color:#b8302e"><b>' + escapeHtml(text) + '</b></p>' };
 }
 
 async function resendSend(payload) {
