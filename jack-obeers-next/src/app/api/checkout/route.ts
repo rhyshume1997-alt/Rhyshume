@@ -1,4 +1,6 @@
 import { parsePicks } from "@/lib/hamper-picks";
+import { PLAN_CHOICES, choiceFromPicks, extrasFor } from "@/lib/keezer-info";
+import { quote } from "@/lib/keezer-quote";
 import { notifyOwners } from "@/lib/notify";
 import { NextResponse } from "next/server";
 import { clientIp, rateLimit, sameOrigin } from "@/lib/antispam";
@@ -81,6 +83,8 @@ export async function POST(req: Request) {
   let physical = false;
   let keezer = false; // a keezer deposit: delivered in some weeks, so no collection day, but the shop is told // something the shop hands over or delivers, so the shop needs to know the day
   let restricted = false;
+  const kzPicks: [string, string][][] = []; // the choices on each keezer line
+  const kzExtras: string[] = []; // the extras in the basket, by variant name
   if ((body.lines || []).length > 50) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
   const wanted = body.lines || [];
   for (const l of wanted) {
@@ -88,7 +92,7 @@ export async function POST(req: Request) {
     if (!Number.isInteger(q) || q < 1 || q > MAX_PER_LINE) return NextResponse.json({ ok: false, reason: "quantity" }, { status: 400 });
     const p = pool.find((x) => x.handle === l.h);
     if (p && ["beer", "cider", "wine", "deli", "hampers", "art", "merch"].includes(p.category)) physical = true;
-    if (p && p.category === "keezers") keezer = true;
+    if (p && (p.category === "keezers" || p.category === "keezer-extras")) keezer = true;
     // The size comes from the basket line when it names one of this product's online sizes that is on sale, otherwise the default.
     // A line that names a size we do not offer (or that is sold out) is refused, never swapped for another size.
     const named = typeof l.v === "string" && l.v ? l.v : null;
@@ -106,6 +110,8 @@ export async function POST(req: Request) {
       if (!pairs) return NextResponse.json({ ok: false, reason: "picks" }, { status: 400 });
       if (pairs.length) attributes = pairs.map(([key, value]) => ({ key, value }));
     }
+    if (p.category === "keezers") { if (q !== 1) return NextResponse.json({ ok: false, reason: "keezer" }, { status: 400 }); kzPicks.push(attributes ? attributes.map((a) => [a.key, a.value] as [string, string]) : []); }
+    if (p.category === "keezer-extras") { for (let i = 0; i < q; i++) kzExtras.push(picked.title); }
     lines.push(attributes ? { merchandiseId: picked.id, quantity: q, attributes } : { merchandiseId: picked.id, quantity: q });
     subtotal += picked.price * q;
     summary.push(`${q} x ${p.title}${attributes ? ` (${attributes.map((a) => `${a.key}: ${a.value}`).join("; ")})` : ""}`);
@@ -116,6 +122,25 @@ export async function POST(req: Request) {
     else if (p.handle !== HAMPER_WRAP_HANDLE) realHamper = true;
   }
   if (!lines.length) return NextResponse.json({ ok: false, reason: "empty" }, { status: 400 });
+  // A keezer order is one keezer with exactly the extras its choices need (delivery band, installation, plan), and the delivery band must be
+  // the one the postcode gives (see src/lib/keezer-quote.ts). Extras never go through on their own.
+  if (kzPicks.length > 1 || (kzExtras.length && !kzPicks.length)) return NextResponse.json({ ok: false, reason: "keezer" }, { status: 400 });
+  if (kzPicks.length) {
+    const c = choiceFromPicks(kzPicks[0]);
+    const plan = PLAN_CHOICES.find((x) => x.id === c.plan);
+    if (!c.postcode || !c.delivery || !plan) return NextResponse.json({ ok: false, reason: "keezer" }, { status: 400 });
+    const need = extrasFor(c).sort().join("|");
+    if (need !== [...kzExtras].sort().join("|")) return NextResponse.json({ ok: false, reason: "keezer" }, { status: 400 });
+    if (c.delivery !== "collect" || plan.premium) {
+      const qr = await quote(c.postcode);
+      const local = qr.ok && qr.band.startsWith("local-");
+      if (c.delivery !== "collect") {
+        if (qr.ok && qr.band !== c.delivery) return NextResponse.json({ ok: false, reason: "keezerBand" }, { status: 400 });
+        if (!qr.ok && qr.reason !== "unavailable") return NextResponse.json({ ok: false, reason: "keezerBand" }, { status: 400 });
+      }
+      if (plan.premium && qr.ok && !local) return NextResponse.json({ ok: false, reason: "keezerBand" }, { status: 400 });
+    }
+  }
   // The age check only applies when something in the basket is age restricted (food, art and merch need none).
   if (restricted && !ageOk) return NextResponse.json({ ok: false, reason: "age" }, { status: 400 });
 

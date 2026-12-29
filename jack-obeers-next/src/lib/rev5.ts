@@ -120,7 +120,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
     toast(p.title + (q > 1 ? ' × ' + q : '') + ' added to your basket');
     return { ok: true, added: q, line: after, clamped: q < want, byStock: byStock };
   }
-  window.joBasket = { room: room, info: limitInfo };
+  window.joBasket = { room: room, info: limitInfo, add: add };
   /* the delivery bottle: it fills as the basket grows toward the local delivery minimum (numbers in src/lib/shipping.ts) */
   function freeDelivery(tot) {
     /* gift vouchers are emailed and keezers are delivered UK wide on a quote, so the local delivery bottle is not for them */
@@ -204,7 +204,7 @@ export function initRev5(P: any[], PAIR: Record<string, string> = {}): () => voi
         if (j && j.ok && j.url) { if (j.codeLater) { try { sessionStorage.setItem('jo_code_later', '1'); } catch (e) {} } location.href = j.url; return; }
         if (j && j.reason === 'code') { var cm = $('#code-msg'); if (cm) cm.textContent = 'That code has characters a code cannot have. Please check it, or leave it empty and add it on the payment page.'; return; }
         /* A refusal that has a reason is explained in the basket. Only a real failure (off, Shopify, origin) shows the pop in or call box. */
-        var say = j && ({ quantity: 'An item is over the limit of ' + MAX_PER_LINE + ' per order. Please lower the quantity and try again.', unavailable: 'Something in your basket is no longer available. Please remove it and try again.', picks: 'Something about your hamper choices could not be sent. Please remove the hamper and add it again.', slow: 'Too many tries. Please wait a minute and try again.' })[j.reason];
+        var say = j && ({ keezer: 'Your keezer order has changed. Please remove the keezer and its extras from the basket and order it again from the Shop Keezers page.', keezerBand: 'The delivery option does not match your postcode. Please remove the keezer and its extras and order it again from the Shop Keezers page.', quantity: 'An item is over the limit of ' + MAX_PER_LINE + ' per order. Please lower the quantity and try again.', unavailable: 'Something in your basket is no longer available. Please remove it and try again.', picks: 'Something about your hamper choices could not be sent. Please remove the hamper and add it again.', slow: 'Too many tries. Please wait a minute and try again.' })[j.reason];
         if (say) { var mm = $('#min-msg'); if (mm) mm.textContent = say; return; }
         if (j && j.reason === 'min') { minNote(); return; }
         if (j && j.reason === 'age') { ageNote(); return; }

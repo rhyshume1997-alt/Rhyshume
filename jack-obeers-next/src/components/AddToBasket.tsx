@@ -6,7 +6,7 @@ import { MAX_PER_LINE } from "@/lib/limits";
 
 declare global {
   interface Window {
-    joBasket?: { room: (handle: string, variant?: string) => number; info: (handle: string, variant?: string) => { room: number; byStock: boolean } };
+    joBasket?: { room: (handle: string, variant?: string) => number; info: (handle: string, variant?: string) => { room: number; byStock: boolean }; add?: (handle: string, q: number, variant?: string, picks?: string) => { ok: boolean } };
   }
 }
 

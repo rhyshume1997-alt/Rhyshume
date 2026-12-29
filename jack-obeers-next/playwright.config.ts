@@ -28,7 +28,7 @@ export default defineConfig({
       port: 3201,
       timeout: 300_000,
       reuseExistingServer: false,
-      env: { SHOPIFY_STORE_DOMAIN: "shop.test", SHOPIFY_STOREFRONT_TOKEN: "x", SHOPIFY_API_BASE: "http://localhost:4470", SITE_INDEXABLE: "true", TURNSTILE_ALLOW_TEST_KEYS: "true" },
+      env: { SHOPIFY_STORE_DOMAIN: "shop.test", SHOPIFY_STOREFRONT_TOKEN: "x", SHOPIFY_API_BASE: "http://localhost:4470", POSTCODES_API: "http://localhost:4470", SITE_INDEXABLE: "true", TURNSTILE_ALLOW_TEST_KEYS: "true" },
     },
     {
       // Preview mode: SITE_INDEXABLE is NOT set, and the build goes in its own folder so it can sit beside the live-mode build.
@@ -36,7 +36,7 @@ export default defineConfig({
       port: 3202,
       timeout: 300_000,
       reuseExistingServer: false,
-      env: { SHOPIFY_STORE_DOMAIN: "shop.test", SHOPIFY_STOREFRONT_TOKEN: "x", SHOPIFY_API_BASE: "http://localhost:4470", TURNSTILE_ALLOW_TEST_KEYS: "true" },
+      env: { SHOPIFY_STORE_DOMAIN: "shop.test", SHOPIFY_STOREFRONT_TOKEN: "x", SHOPIFY_API_BASE: "http://localhost:4470", POSTCODES_API: "http://localhost:4470", TURNSTILE_ALLOW_TEST_KEYS: "true" },
     },
   ],
 });

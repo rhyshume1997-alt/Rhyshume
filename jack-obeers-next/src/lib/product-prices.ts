@@ -1,4 +1,5 @@
 import { admin, hireBackend } from "@/lib/hire-store";
+import { EXTRAS, EXTRA_TITLE, EXTRA_TYPE, shareOf } from "@/lib/keezer-info";
 
 /**
  * Lets the owners change a product's price from /owners. Server only. Uses the Shopify Admin API (write_products).
@@ -421,4 +422,44 @@ export async function setNoShipping(productId: string, variantId: string): Promi
     { id: productId, v: [{ id: variantId, inventoryItem: { requiresShipping: false } }] },
   );
   if (r.productVariantsBulkUpdate.userErrors.length) throw new Error(r.productVariantsBulkUpdate.userErrors[0].message);
+}
+
+/** Creates the "Keezer order extras" product: one variant per delivery band, installation and care plan, each at the deposit share of its price,
+ * none needing Shopify shipping (keezer delivery is priced on the keezer pages). */
+export async function createKeezerExtras(depositPercent: number): Promise<string> {
+  const made = await admin<{ productCreate: { product: { id: string } | null; userErrors: { message: string }[] } }>(
+    `mutation($product: ProductCreateInput!) { productCreate(product: $product) { product { id } userErrors { message } } }`,
+    { product: { title: EXTRA_TITLE, productType: EXTRA_TYPE, status: "ACTIVE", descriptionHtml: "<p>Delivery, installation and Keezer Care plans chosen with a keezer. The deposit share is paid now and the rest before delivery.</p>" } },
+  );
+  const prod = made.productCreate.product;
+  if (!prod || made.productCreate.userErrors.length) throw new Error(made.productCreate.userErrors.map((e) => e.message).join("; ") || "Shopify would not create the keezer extras");
+  const opt = await admin<{ productOptionsCreate: { userErrors: { message: string }[] } }>(
+    `mutation($productId: ID!, $options: [OptionCreateInput!]!) { productOptionsCreate(productId: $productId, options: $options, variantStrategy: CREATE) { userErrors { message } } }`,
+    { productId: prod.id, options: [{ name: "Extra", values: EXTRAS.map((e) => ({ name: e.label })) }] },
+  );
+  if (opt.productOptionsCreate.userErrors.length) throw new Error(opt.productOptionsCreate.userErrors.map((e) => e.message).join("; "));
+  await syncKeezerExtras(prod.id, depositPercent);
+  const pubs = await publicationIds();
+  if (pubs.length) {
+    await admin(`mutation($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) { userErrors { message } } }`, { id: prod.id, input: pubs.map((publicationId) => ({ publicationId })) });
+  }
+  return prod.id;
+}
+
+/** Sets every extra to its deposit share and to need no Shopify shipping. Run on creation and whenever the owners change the deposit. */
+export async function syncKeezerExtras(productId: string, depositPercent: number): Promise<void> {
+  const got = await admin<{ product: { variants: { nodes: { id: string; selectedOptions: { name: string; value: string }[] }[] } } | null }>(
+    `query($id: ID!) { product(id: $id) { variants(first: 50) { nodes { id selectedOptions { name value } } } } }`, { id: productId },
+  );
+  const byLabel = new Map(EXTRAS.map((e) => [e.label, e.price]));
+  const variants = (got.product?.variants.nodes || []).flatMap((v) => {
+    const price = byLabel.get(v.selectedOptions.find((o) => o.name === "Extra")?.value || "");
+    return price === undefined ? [] : [{ id: v.id, price: shareOf(price, depositPercent).toFixed(2), inventoryItem: { requiresShipping: false, tracked: false } }];
+  });
+  if (!variants.length) return;
+  const up = await admin<{ productVariantsBulkUpdate: { userErrors: { message: string }[] } }>(
+    `mutation($productId: ID!, $variants: [ProductVariantsBulkInput!]!) { productVariantsBulkUpdate(productId: $productId, variants: $variants) { userErrors { message } } }`,
+    { productId, variants },
+  );
+  if (up.productVariantsBulkUpdate.userErrors.length) throw new Error(up.productVariantsBulkUpdate.userErrors.map((e) => e.message).join("; "));
 }

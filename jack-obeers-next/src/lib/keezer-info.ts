@@ -139,6 +139,8 @@ export const PLAN_RULES = [
   "No service plan selected by default.",
   "Premium Care restricted to eligible postcodes.",
   "One-off payment for the selected period.",
+  "Automated renewal reminder 30 days before expiry.",
+  "Annual service reminders for Premium Care customers.",
   "Service plans also available to purchase separately by existing customers.",
 ];
 export const VAT_NOTE = "All prices include VAT.";
@@ -164,3 +166,39 @@ export const KEEZER_PAGES = [
 ];
 
 export const gbp = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+/**
+ * The extras on a keezer order, as variants of one Shopify product typed "Keezer Extra". Each is priced at the deposit share of its price
+ * (50% unless the owners change the deposit), so the whole order is paid on the same terms: the deposit now, the rest before delivery.
+ * Free collection has no extra. The labels are the Shopify variant names, so they must not change without changing the product.
+ */
+export const EXTRA_TYPE = "Keezer Extra";
+export const EXTRA_TITLE = "Keezer order extras (deposit)";
+export type Extra = { label: string; price: number };
+export const EXTRAS: Extra[] = [
+  ...DELIVERY.filter((d) => d.price > 0).map((d) => ({ label: `Delivery: ${d.label}`, price: d.price })),
+  { label: "Professional installation", price: INSTALL.price },
+  ...PLAN_CHOICES.filter((p) => p.price > 0).map((p) => ({ label: p.label, price: p.price })),
+];
+export const shareOf = (price: number, percent: number) => Math.round(price * percent) / 100;
+
+export type KeezerChoice = { delivery: string; install: boolean; plan: string };
+/** The extras a set of choices needs, by variant label. */
+export function extrasFor(c: KeezerChoice): string[] {
+  const d = DELIVERY.find((x) => x.id === c.delivery);
+  const p = PLAN_CHOICES.find((x) => x.id === c.plan);
+  const out: string[] = [];
+  if (d && d.price > 0) out.push(`Delivery: ${d.label}`);
+  if (c.install && d && d.local && !d.collect) out.push("Professional installation");
+  if (p && p.price > 0) out.push(p.label);
+  return out;
+}
+/** Reads the choices back from the order lines the keezer carries (see KeezerOrder). */
+export function choiceFromPicks(pairs: [string, string][]): KeezerChoice & { postcode: string } {
+  const get = (k: string) => pairs.find(([a]) => a === k)?.[1] || "";
+  const del = get("Delivery");
+  const d = DELIVERY.find((x) => del === x.label || del.startsWith(`${x.label},`));
+  const pl = get("Service plan");
+  const p = PLAN_CHOICES.find((x) => pl === x.label || pl.startsWith(`${x.label},`));
+  return { postcode: get("Delivery postcode"), delivery: d ? d.id : "", install: get("Installation").startsWith("Yes"), plan: p ? p.id : "" };
+}

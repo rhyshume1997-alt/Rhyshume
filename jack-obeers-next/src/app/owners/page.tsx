@@ -462,7 +462,8 @@ export default async function Page() {
                 </div>
                 <div className="own-pane" data-own="keezer-sales">
                 <h2 className="h3" id="keezer-sales">Keezer sales</h2>
-                <p className="note-s">Everything customers see on the <a href="/keezers">Buy a keezer</a> page. Customers pay the deposit online with their delivery postcode; the rest, and delivery, you invoice before delivery from Shopify. Change the full price or the deposit and the price in Shopify follows.</p>
+                <p className="note-s">Everything customers see on the <a href="/keezers">Buy a keezer</a> page. Customers pay the deposit online: 50% of the keezer and of the delivery, installation and plan they choose (delivery is priced from their postcode). You invoice the rest from Shopify before delivery. Change the full price or the deposit and the prices in Shopify follow, extras included.</p>
+                <p className="note-s"><b>Each keezer order: press Capture payment in Shopify within 7 days</b> (card payments are only held for about a week). Then mark the order fulfilled on the day of delivery or collection: that starts any Keezer Care plan, and the website emails the customer their renewal and Premium service reminders.</p>
                 {(() => {
                   const onSale = productRows.some((r) => categoryOf(r.type) === "keezers");
                   return (

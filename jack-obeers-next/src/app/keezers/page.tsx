@@ -25,7 +25,9 @@ export default async function Page() {
   const [s, catalogue, contact] = await Promise.all([getKeezerSale(), getCatalogue(), getShopContact()]);
   const product = catalogue.all.find((p) => p.category === "keezers" && !p.sample);
   const v = product ? pickVariant(product.variants) : undefined;
-  if (!product) after(() => ensureOnSale("keezers"));
+  const extras = catalogue.all.find((p) => p.category === "keezer-extras" && !p.sample);
+  // Live site only: makes sure the keezer deposit and its extras are on sale and skip the shop's normal delivery (see src/lib/auto-setup.ts).
+  after(() => ensureOnSale("keezers"));
   const deposit = v ? v.price : depositOf(s);
   const [ess, prem] = CARE.plans;
   return (
@@ -38,7 +40,7 @@ export default async function Page() {
             <KeezerHighlights />
             {product?.image && <Image className="kz-img" src={product.image} alt={s.name} width={900} height={900} sizes="(max-width: 760px) 100vw, 40rem" priority />}
             <p className="lede">{s.description}</p>
-            <p className="kz-price"><b>{pounds(s.price)}</b> <span className="note-s">Pay {pounds(deposit)} ({s.depositPercent}%) now to order. The rest is due before delivery.</span></p>
+            <p className="kz-price"><b>{pounds(s.price)}</b> <span className="note-s">Pay {pounds(deposit)} ({s.depositPercent}%) now to order, plus {s.depositPercent}% of any delivery, installation and plan you choose. The rest is due before delivery.</span></p>
             <dl className="pg-facts kz-facts">
               <div><dt>Lead time</dt><dd>{s.leadWeeks > 0 ? `About ${s.leadWeeks} weeks. ` : ""}Delivery dates will be arranged directly with the customer.</dd></div>
               <div><dt>Dimensions</dt><dd>{DIMENSIONS}</dd></div>
@@ -46,8 +48,8 @@ export default async function Page() {
               <div><dt>Beer club</dt><dd>{s.membership}</dd></div>
               <div><dt>Keezer Care</dt><dd>Optional plans: {ess.name} {gbp(ess.year)} per year, {prem.name} {gbp(prem.year)} per year. <a href="/keezers/care-plans">Compare plans</a></dd></div>
             </dl>
-            {product && v?.available ? (
-              <KeezerOrder handle={product.handle} name={s.name} price={s.price} depositPercent={s.depositPercent} deposit={deposit} />
+            {product && v?.available && extras ? (
+              <KeezerOrder handle={product.handle} name={s.name} price={s.price} depositPercent={s.depositPercent} deposit={deposit} extras={{ handle: extras.handle, variants: extras.variants.map((x) => ({ id: x.id, title: x.title })) }} />
             ) : (
               <p className="lede">To order one, call <a href={contact.phoneHref}>{contact.phone}</a> or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
             )}

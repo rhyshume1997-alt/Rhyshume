@@ -7,7 +7,7 @@ import { hasOwnPassword, checkLogin, ownerExists, endSession, getOwner, makeRese
 import { headers } from "next/headers";
 import { mailReady, maxPerSend, sendMail, sendMany } from "@/lib/notify";
 import { cleanKeezerSale, depositOf } from "@/lib/keezer-sale";
-import { listProducts, replaceProductPhoto, setNoShipping } from "@/lib/product-prices";
+import { listProducts, replaceProductPhoto, setNoShipping, syncKeezerExtras } from "@/lib/product-prices";
 import { categoryOf } from "@/lib/categories";
 import { addVoucherAmount, createVoucherProduct, removeVoucherAmount, setVoucherAmount, voucherLabel } from "@/lib/product-prices";
 import { checkImage, cleanPrice, createShopProduct, deleteShopProduct, PRODUCT_TYPES, setProductActive, setShopState, setVariantPrice, updateShopProduct, type ShopState } from "@/lib/product-prices";
@@ -986,7 +986,10 @@ export async function saveKeezerSale(_prev: FormState, form: FormData): Promise<
   if (bad) return { error: bad };
   try {
     await saveSettings({ ...(await getSettings()), keezerSale: next });
-    const existing = (await listProducts().catch(() => [])).find((r) => categoryOf(r.type) === "keezers");
+    const rows = await listProducts().catch(() => []);
+    const existing = rows.find((r) => categoryOf(r.type) === "keezers");
+    const extras = rows.find((r) => categoryOf(r.type) === "keezer-extras");
+    if (extras) await syncKeezerExtras(extras.id, next.depositPercent).catch((e) => console.error("keezer extras sync failed", e));
     if (existing && existing.variants[0]) {
       await setVariantPrice(existing.id, existing.variants[0].id, deposit);
       await setNoShipping(existing.id, existing.variants[0].id).catch((e) => console.error("keezer no-shipping failed", e));

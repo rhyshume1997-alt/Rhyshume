@@ -1,3 +1,4 @@
+import { keezerPlanReminders } from "@/lib/keezer-plans";
 import { addDays, londonDate, prettyDate } from "@/lib/london";
 import { clock, MODES } from "@/lib/food";
 import { addDraftTag, listFood, type FoodRow } from "@/lib/food-store";
@@ -118,10 +119,11 @@ async function mondayNumbers(): Promise<boolean> {
   return notifyOwners(`Last week at Jack O'Beers: ${foods.length} food orders`, [`${prettyDate(from)} to ${prettyDate(addDays(today, -1))}`, "", `Food orders: ${foods.length}, worth £${(pence / 100).toFixed(2)}`, `Meal deal tables booked for the week: ${meals.length}`, `New keezer hire requests: ${hires.length}`, `People on the newsletter list now: ${people}`, "", "Full detail: jackobeers.com/owners"].join("\n"));
 }
 
-export async function runExtras(): Promise<{ eventEmails: number; hireWaiting: number; monday: boolean }> {
-  if (!mailReady()) return { eventEmails: 0, hireWaiting: 0, monday: false };
+export async function runExtras(): Promise<{ eventEmails: number; hireWaiting: number; monday: boolean; keezerPlans: number }> {
+  if (!mailReady()) return { eventEmails: 0, hireWaiting: 0, monday: false, keezerPlans: 0 };
   const eventEmails = await eventReminders().catch((e) => { console.error("event reminders failed", e); return 0; });
   const hireWaiting = await hireChase().catch((e) => { console.error("hire chase failed", e); return 0; });
   const monday = await mondayNumbers().catch((e) => { console.error("monday numbers failed", e); return false; });
-  return { eventEmails, hireWaiting, monday };
+  const keezerPlans = (await keezerPlanReminders().catch((e) => { console.error("keezer plan reminders failed", e); return { sent: 0 }; })).sent;
+  return { eventEmails, hireWaiting, monday, keezerPlans };
 }

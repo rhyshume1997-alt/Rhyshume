@@ -33,6 +33,15 @@ for (let i = 0; i < 3; i++) add(`Tasting Night ${i + 1}`, 'Event Tickets', 'Jack
 add('Draught Club: The Regular', 'Subscription Services', 'Jack O’Beers', [], 24.99);
 // A keezer deposit: product type "Keezer", priced at the 50% deposit on £1,495 (the owners set it up from Owners > Keezer sales).
 add('Two-tap keezer (deposit)', 'Keezer', 'Jack O’Beers', [], 747.5, { handle: 'two-tap-keezer', qty: null });
+// The extras on a keezer order (product type "Keezer Extra"), each at 50% of its price, as the live site sets them up.
+{
+  const ex = [['Delivery: Local delivery – up to 10 miles', 79], ['Delivery: Local delivery – over 10 to 20 miles', 119], ['Delivery: Local delivery – over 20 to 30 miles', 159], ['Delivery: Standard mainland UK delivery', 179], ['Delivery: London and Cornwall', 209], ['Delivery: Scottish Highlands and remote mainland areas', 229], ['Professional installation', 49], ['Essential Care – 1 year', 89], ['Essential Care – 3 years', 239], ['Premium Care – 1 year', 199], ['Premium Care – 3 years', 549]];
+  P.push({
+    handle: 'keezer-order-extras', title: 'Keezer order extras (deposit)', description: '', productType: 'Keezer Extra', vendor: 'Jack O’Beers', tags: [], featuredImage: null,
+    createdAt: new Date(Date.now() - 400 * day).toISOString(),
+    variants: { nodes: ex.map(([t, pr]) => ({ id: 'gid://shopify/ProductVariant/' + (vid++), title: t, availableForSale: true, price: { amount: (pr / 2).toFixed(2) }, quantityAvailable: null })) },
+  });
+}
 // A gift voucher: a Shopify gift card, one variant per amount (the owners start it at £16, £32, £48, £64 and £80).
 P.push({
   handle: 'gift-voucher', title: 'Gift Voucher', description: '', productType: 'Gift Voucher', vendor: 'Jack O’Beers', tags: [], featuredImage: null,
@@ -95,6 +104,20 @@ http.createServer((req, res) => {
   req.on('end', () => {
     if (req.method === 'GET' && req.url === '/__last-cart') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(lastCart)); return; }
     // A stand-in for Cloudflare's Turnstile check, so form tests can run offline (a test sets TURNSTILE_VERIFY_URL to this address).
+    // postcodes.io stand-in for keezer delivery bands (coordinates are approximate test values)
+    if (req.method === 'GET' && req.url.startsWith('/postcodes/')) {
+      const PC = {
+        G628PG: { postcode: 'G62 8PG', outcode: 'G62', latitude: 55.9405, longitude: -4.317, country: 'Scotland', region: null, admin_district: 'East Dunbartonshire', admin_county: null },
+        G11XX: { postcode: 'G1 1XX', outcode: 'G1', latitude: 55.8609, longitude: -4.2514, country: 'Scotland', region: null, admin_district: 'Glasgow City', admin_county: null },
+        PA169XX: { postcode: 'PA16 9XX', outcode: 'PA16', latitude: 55.948, longitude: -4.764, country: 'Scotland', region: null, admin_district: 'Inverclyde', admin_county: null },
+        EH11XX: { postcode: 'EH1 1XX', outcode: 'EH1', latitude: 55.9533, longitude: -3.1883, country: 'Scotland', region: null, admin_district: 'City of Edinburgh', admin_county: null },
+        IV11XX: { postcode: 'IV1 1XX', outcode: 'IV1', latitude: 57.4778, longitude: -4.2247, country: 'Scotland', region: null, admin_district: 'Highland', admin_county: null },
+        SW1A1AA: { postcode: 'SW1A 1AA', outcode: 'SW1A', latitude: 51.501, longitude: -0.1416, country: 'England', region: 'London', admin_district: 'Westminster', admin_county: null },
+        HS11XX: { postcode: 'HS1 1XX', outcode: 'HS1', latitude: 58.209, longitude: -6.388, country: 'Scotland', region: null, admin_district: 'Na h-Eileanan Siar', admin_county: null },
+      };
+      const r = PC[decodeURIComponent(req.url.slice(11)).toUpperCase().replace(/\s+/g, '')];
+      res.statusCode = r ? 200 : 404; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(r ? { status: 200, result: r } : { status: 404 })); return;
+    }
     if (req.url === '/turnstile-verify') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ success: true })); return; }
     let q = {}; try { q = JSON.parse(body); } catch (e) {}
     // Shopify's cartCreate, as the site's checkout route calls it. The lines are kept so a test can read back what was handed over.

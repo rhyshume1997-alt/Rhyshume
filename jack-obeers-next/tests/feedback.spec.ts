@@ -444,32 +444,42 @@ test("on a phone the lower shelf is level with five tiles too, even when Event T
   expect(ev, JSON.stringify({ ev, sub })).toEqual(sub);
 });
 
-test("keezers for sale: Michael's details, the delivery, installation and plan choices, and a deposit that needs a postcode", async ({ page }) => {
+test("keezers for sale: Michael's details, delivery priced from the postcode, and extras paid online on the same deposit terms", async ({ page }) => {
   await page.goto("/keezers");
   const main = page.locator("main");
-  for (const t of ["5-Year Warranty Included", "Mainland UK Delivery", "Free Collection from Milngavie", "Professional Installation Available", "Optional Annual Service Plans", "Dedicated Technical Support", "£1,495", "Pay £747.50 (50%) now to order.", "About 6 weeks", "130 cm × 80 cm × 86 cm (height)", "free year of base membership"]) await expect(main).toContainText(t);
+  for (const t of ["5-Year Warranty Included", "Mainland UK Delivery", "Free Collection from Milngavie", "Professional Installation Available", "Optional Annual Service Plans", "Dedicated Technical Support", "£1,495", "About 6 weeks", "130 cm × 80 cm × 86 cm (height)", "free year of base membership"]) await expect(main).toContainText(t);
   await expect(main).not.toContainText("£4.99");
-  await expect(page.locator(".keezer-order .atb-add")).toHaveCount(0);
-  // installation only with local delivery; Premium Care only with collection or local delivery
+  await expect(page.locator(".kz-pay")).toHaveCount(0);
   await expect(page.getByLabel("Professional Installation – £49")).toBeDisabled();
+  // the postcode decides the band: Edinburgh is standard UK, so local bands and Premium Care close
+  await page.getByLabel("Delivery postcode").fill("EH1 1XX");
+  await expect(main).toContainText("Standard mainland UK delivery. We confirm the charge by road distance");
+  await expect(page.getByLabel("Local delivery – up to 10 miles")).toBeDisabled();
   await page.getByLabel("Standard mainland UK delivery").check();
   await expect(page.getByLabel("Premium Care – 1 year")).toBeDisabled();
+  // an island postcode: collection only
+  await page.getByLabel("Delivery postcode").fill("HS1 1XX");
+  await expect(main).toContainText("quote delivery to this postcode individually");
+  await expect(page.getByLabel("Standard mainland UK delivery")).toBeDisabled();
+  await expect(page.getByLabel("Collection from Milngavie")).toBeChecked();
+  // PA16 is about 17 miles: local 10-20, with installation and Essential Care for 3 years
+  await page.getByLabel("Delivery postcode").fill("pa16 9xx");
+  await expect(main).toContainText("Local delivery – over 10 to 20 miles. We confirm");
   await page.getByLabel("Local delivery – over 10 to 20 miles").check();
   await page.getByLabel("Professional Installation – £49").check();
   await page.getByLabel("Essential Care – 3 years").check();
   await expect(page.locator(".kz-sum")).toContainText("Total£1,902"); // 1495 + 119 + 49 + 239
-  await expect(page.locator(".kz-sum")).toContainText("£1,154.50"); // balance
-  await page.getByLabel("Delivery postcode").fill("g62 8pg");
-  await page.locator(".keezer-order .atb-add").click();
-  await expect.poll(async () => {
-    const line = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { h?: string; n?: string } | undefined;
-    return line?.n ? JSON.parse(line.n) : null;
-  }).toEqual([["Delivery postcode", "G62 8PG"], ["Delivery", "Local delivery – over 10 to 20 miles, £119 (subject to postcode confirmation)"], ["Installation", "Yes, £49"], ["Service plan", "Essential Care – 3 years, £239"], ["Keezer price", "£1,495"], ["Balance due before delivery", "£1,154.50"]]);
+  await expect(page.locator(".kz-pay")).toHaveText("Pay 50% deposit (£951)");
+  await page.locator(".kz-pay").click();
+  await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).map((l: { h: string }) => l.h)).toEqual(["two-tap-keezer", "keezer-order-extras", "keezer-order-extras", "keezer-order-extras"]);
+  const first = (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]")))[0] as { n: string };
+  expect(JSON.parse(first.n).slice(0, 8)).toEqual([["Delivery postcode", "PA16 9XX"], ["Delivery", "Local delivery – over 10 to 20 miles, £119 (subject to postcode confirmation)"], ["Installation", "Yes, £49"], ["Service plan", "Essential Care – 3 years, £239"], ["Keezer price", "£1,495"], ["Order total", "£1,902"], ["Paid now (deposit)", "£951"], ["Balance due before delivery", "£951"]]);
   await page.locator(".cartbtn").first().click();
+  await expect(page.locator("#cart")).toContainText("£951.00");
   await expect(page.locator(".whenbox")).toBeHidden();
   await expect(page.locator(".agebox")).toBeHidden();
   await expect(page.locator("#cart-ck")).toBeEnabled();
-  expect(await page.locator('#d-keezers a').count()).toBe(7);
+  expect(await page.locator("#d-keezers a").count()).toBe(7);
 });
 
 test("a care plan link preselects the plan, and every keezer page links to the others", async ({ page }) => {
@@ -501,8 +511,8 @@ test("the basket's delivery note fits what is in it: none for gift vouchers, a U
   await expect(page.locator("#cart")).not.toContainText("Local delivery is");
   await page.evaluate(() => localStorage.removeItem("jo5_cart"));
   await page.goto("/keezers");
-  await page.getByLabel("Delivery postcode").fill("G62 8PG");
-  await page.locator(".keezer-order .atb-add").click();
+  await page.getByLabel("Delivery postcode").fill("G1 1XX");
+  await page.locator(".kz-pay").click();
   await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("jo5_cart") || "[]"))).length).toBe(1);
   await page.locator(".cartbtn").first().click();
   await expect(page.locator("#cart")).toContainText("Keezer delivery is UK wide");

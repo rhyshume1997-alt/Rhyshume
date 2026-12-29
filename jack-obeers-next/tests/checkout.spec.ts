@@ -19,7 +19,7 @@ test.use({ baseURL: BASE });
 
 test.beforeAll(async ({}, testInfo) => {
   testInfo.setTimeout(480_000);
-  const env = { ...process.env, NEXT_DIST_DIR: ".next-checkout", CHECKOUT_ENABLED: "true", SHOPIFY_STORE_DOMAIN: "shop.test", SHOPIFY_STOREFRONT_TOKEN: "x", SHOPIFY_API_BASE: FAKE, TURNSTILE_ALLOW_TEST_KEYS: "true" };
+  const env = { ...process.env, NEXT_DIST_DIR: ".next-checkout", CHECKOUT_ENABLED: "true", SHOPIFY_STORE_DOMAIN: "shop.test", SHOPIFY_STOREFRONT_TOKEN: "x", SHOPIFY_API_BASE: FAKE, POSTCODES_API: FAKE, TURNSTILE_ALLOW_TEST_KEYS: "true" };
   execFileSync("pnpm", ["build"], { env, stdio: "ignore", timeout: 420_000 });
   server = spawn("pnpm", ["start", "-p", String(PORT)], { env, stdio: "ignore" });
   for (let i = 0; i < 60; i++) {
@@ -393,13 +393,32 @@ test("a gift card or discount code typed in the basket goes to Shopify's cart; a
   expect((await bad.json()).reason).toBe("code");
 });
 
-test("a keezer deposit goes to Shopify with its postcode and choices, with no collection day and no age note", async () => {
-  const nodes = (await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle variants } } }" }) })).json()).data.products.nodes as { handle: string; variants: { nodes: { id: string }[] } }[];
+test("a keezer order goes to Shopify with its choices and exactly its extras, and the delivery band must match the postcode", async () => {
+  type N = { handle: string; variants: { nodes: { id: string; title: string }[] } };
+  const nodes = (await (await fetch(FAKE, { method: "POST", body: JSON.stringify({ query: "{ products { nodes { handle variants } } }" }) })).json()).data.products.nodes as N[];
   const kz = nodes.find((n) => n.handle === "two-tap-keezer")!;
-  const n = JSON.stringify([["Delivery postcode", "G62 8PG"], ["Service plan", "No"]]);
-  const r = await post({ lines: [{ h: "two-tap-keezer", q: 1, n }], when: undefined });
+  const ex = nodes.find((n) => n.handle === "keezer-order-extras")!;
+  const v = (t: string) => ex.variants.nodes.find((x) => x.title === t)!.id;
+  const picks = (pc: string, del: string, inst: string, plan: string) => JSON.stringify([["Delivery postcode", pc], ["Delivery", del], ["Installation", inst], ["Service plan", plan]]);
+  const local20 = "Local delivery – over 10 to 20 miles, £119 (subject to postcode confirmation)";
+  // the right extras for a PA16 postcode (about 17 miles): delivery 10-20, installation, Essential 3 years
+  let r = await post({ lines: [{ h: "two-tap-keezer", q: 1, n: picks("PA16 9XX", local20, "Yes, £49", "Essential Care – 3 years, £239") }, { h: "keezer-order-extras", q: 1, v: v("Delivery: Local delivery – over 10 to 20 miles") }, { h: "keezer-order-extras", q: 1, v: v("Professional installation") }, { h: "keezer-order-extras", q: 1, v: v("Essential Care – 3 years") }], when: undefined });
   expect(r.status).toBe(200);
   const cart = (await lastCart())!;
-  expect(cart.lines).toEqual([{ merchandiseId: kz.variants.nodes[0].id, quantity: 1, attributes: [{ key: "Delivery postcode", value: "G62 8PG" }, { key: "Service plan", value: "No" }] }]);
+  expect(cart.lines.map((l) => l.merchandiseId)).toEqual([kz.variants.nodes[0].id, v("Delivery: Local delivery – over 10 to 20 miles"), v("Professional installation"), v("Essential Care – 3 years")]);
   expect(cart.attributes).toEqual([]);
+  // a cheaper band than the postcode gives is refused
+  r = await post({ lines: [{ h: "two-tap-keezer", q: 1, n: picks("EH1 1XX", local20, "No", "No service plan") }, { h: "keezer-order-extras", q: 1, v: v("Delivery: Local delivery – over 10 to 20 miles") }], when: undefined });
+  expect(r.status).toBe(400);
+  expect((await r.json()).reason).toBe("keezerBand");
+  // missing or extra extras are refused, and extras never go on their own
+  r = await post({ lines: [{ h: "two-tap-keezer", q: 1, n: picks("PA16 9XX", local20, "No", "No service plan") }], when: undefined });
+  expect((await r.json()).reason).toBe("keezer");
+  r = await post({ lines: [{ h: "keezer-order-extras", q: 1, v: v("Professional installation") }], when: undefined });
+  expect((await r.json()).reason).toBe("keezer");
+  // Premium Care for a far-away collection is refused; a ferry-only postcode can only collect
+  r = await post({ lines: [{ h: "two-tap-keezer", q: 1, n: picks("EH1 1XX", "Collection from Milngavie, £0", "No", "Premium Care – 1 year, £199") }, { h: "keezer-order-extras", q: 1, v: v("Premium Care – 1 year") }], when: undefined });
+  expect((await r.json()).reason).toBe("keezerBand");
+  r = await post({ lines: [{ h: "two-tap-keezer", q: 1, n: picks("HS1 1XX", "Collection from Milngavie, £0", "No", "No service plan") }], when: undefined });
+  expect(r.status).toBe(200);
 });
