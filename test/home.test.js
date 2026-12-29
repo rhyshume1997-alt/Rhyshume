@@ -156,7 +156,7 @@ test('engineering page: carries the old pitch, with Tolra in pilot, no validatio
   assert.ok(e.includes('in pilot with a Glasgow shop'));
   assert.ok(e.includes('Register interest'));
   assert.ok(e.includes(BOOKING));
-  const nav = e.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
+  const nav = e.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
   assert.ok(!/csv/.test(nav), 'validation in the menu');
   assert.ok(!/two working shops/.test(e));
   assert.ok(e.includes('Marpet Fabrications, a sister company to JNR Engineering: new build launching soon.'));

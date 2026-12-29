@@ -9,7 +9,7 @@
   /* ---- phone menu ---- */
   var btn = $('.menu-btn'), nav = $('#site-nav');
   if (btn && nav) {
-    var setMenu = function (open) { btn.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); };
+    var setMenu = function (open) { btn.setAttribute('aria-expanded', String(open)); nav.classList.toggle('menu-open', open); };
     btn.addEventListener('click', function () { setMenu(btn.getAttribute('aria-expanded') !== 'true'); });
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
     document.addEventListener('click', function (e) { if (!e.target.closest('.masthead')) setMenu(false); });

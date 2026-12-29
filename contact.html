@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contact Rhys Hume | Free website preview, chat or review</title>
 <meta name="description" content="Ask for a free website preview, book a free 20-minute chat about systems or automation, or request a free business review. Glasgow, no obligation.">
-<meta name="theme-color" content="#f4f4f0">
+<meta name="theme-color" content="#131416">
 <link rel="canonical" href="https://www.rhyshume.co.uk/contact">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rhys Hume">
@@ -22,11 +22,12 @@
 <meta name="twitter:description" content="Ask for a free website preview, book a free chat about systems or automation, or request a free business review.">
 <meta name="twitter:image" content="https://www.rhyshume.co.uk/images/og-image.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/front.css">
+<link rel="stylesheet" href="/pages.css">
 <link rel="stylesheet" href="/contact.css">
+<script src="/nav.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -109,29 +110,32 @@
 <header class="masthead">
   <div class="wrap">
     <a class="wordmark" href="/" aria-label="Rhys Hume, home">Rhys Hume</a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="/websites">Websites</a>
-      <a href="/seo-and-ai-visibility">SEO and AI visibility</a>
-      <a href="/automation">Automation</a>
-      <a href="/engineering">Engineering</a>
-      <a href="/website-concepts/">Website concepts</a>
-      <a href="/automation-demos">Demonstrations</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="o">Menu</span><span class="x">Close</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="/#work">Work</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#monthly-growth">Monthly Growth</a>
       <a href="/about">About</a>
-      <a href="/contact" aria-current="page">Contact</a>
+      <a class="btn" href="/contact#preview">Get a free preview</a>
     </nav>
-    <a class="btn" href="/local-business#enquiry">Request a free business review</a>
   </div>
 </header>
 
 <main id="main">
 
-<section class="c-hero" aria-labelledby="c-h">
-  <div class="wrap">
-    <p class="label fade">Contact</p>
-    <h1 id="c-h" class="rise" style="--y:16px">Where would you like to start?</h1>
-    <p class="sub rise" style="--d:120ms;--y:10px">Pick the route that fits what you need. The preview, the chat and the business review are free, with no obligation. You can also call <a href="tel:+447908041480">07908 041480</a> or email <a href="mailto:rhys@rhyshume.co.uk">rhys@rhyshume.co.uk</a>.</p>
+<div class="sheet">
+<section class="titleblock c-hero" aria-labelledby="c-h">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Contact</li></ol></nav>
+  <div class="tb-body">
+    <div class="tb-main">
+      <h1 id="c-h">Where would you like to start?</h1>
+      <p class="standfirst">Pick the route that fits what you need. The preview, the chat and the business review are free, with no obligation. You can also call <a href="tel:+447908041480">07908 041480</a> or email <a href="mailto:rhys@rhyshume.co.uk">rhys@rhyshume.co.uk</a>.</p>
+      <div class="actions"><a class="btn" href="#preview">Get a free preview</a><a href="tel:+447908041480">Call 07908 041480</a></div>
+    </div>
+    <figure class="tb-pic is-rhys"><img src="/images/rhys.jpg" alt="Rhys Hume, smiling, in glasses and a white shirt" width="952" height="1190" fetchpriority="high" decoding="async"></figure>
   </div>
 </section>
+</div>
 
 <section class="c-routes" id="routes" aria-label="Choose where to start">
   <div class="wrap">
@@ -144,10 +148,10 @@
   </div>
 </section>
 
-<section class="stair-sec" aria-label="Free preview request">
+<section class="stair-sec paper" aria-label="Free preview request">
   <div class="wrap stair-grid">
     <div id="preview">
-      <h2 class="label" id="preview-h">Free website preview</h2>
+      <h2 id="preview-h">Free website preview</h2>
       <p class="preview-lead">Three short steps, about a minute. I build a free preview of what your website could look like and email it to you. It’s a first look to react to, not a finished website, and you decide what happens next. Pick the closest type of work. “Something else” is fine.</p>
       <div class="form-state" id="sent"><p class="label">Sent</p><h2>Thank you, that has reached me</h2><p>I’ll build your preview and email it to you. It’s a first look, not a finished website. If it isn’t for you, just say and that’s the end of it. Want to talk sooner? Call <a href="tel:+447908041480">07908 041480</a>.</p></div>
       <div class="form-state is-error" id="not-sent"><p class="label">Not sent</p><p>Something went wrong. Please call <a href="tel:+447908041480">07908 041480</a> or email <a href="mailto:rhys@rhyshume.co.uk">rhys@rhyshume.co.uk</a>.</p></div>
@@ -193,7 +197,7 @@
     </div>
 
     <aside class="next" aria-labelledby="next-h">
-      <h2 class="label" id="next-h">What happens next</h2>
+      <h2 id="next-h">What happens next</h2>
       <ol>
         <li><span class="n">01</span><p>I look at your current website, if you have one, and build a preview of how it could look and work.</p></li>
         <li><span class="n">02</span><p>I email it to you. Look through it and tell me what to change. Nothing is published, and there’s nothing to pay for the preview.</p></li>
@@ -214,8 +218,8 @@
         <p class="about-line">Websites, SEO and AI visibility, automation and business systems, from Glasgow.</p>
       </div>
       <div>
-        <h2>Contents</h2>
-        <ul><li><a href="/websites">Websites</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li></ul>
+        <h2>Pages</h2>
+        <ul class="foot-list"><li><a href="/websites">Websites</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul>
       </div>
       <div>
         <h2>Contact</h2>
@@ -235,9 +239,9 @@
   </div>
 </footer>
 
-<nav class="callbar" aria-label="Call or book">
+<nav class="callbar" aria-label="Call or get a preview">
   <a class="call" href="tel:+447908041480">Call 07908 041480</a>
-  <a class="book" href="/contact">Free preview</a>
+  <a class="book" href="/contact#preview">Free preview</a>
 </nav>
 </body>
 </html>

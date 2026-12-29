@@ -2,10 +2,10 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>About Rhys Hume | Websites, systems and automation, Glasgow</title>
 <meta name="description" content="Rhys Hume is a Glasgow developer who builds websites, business systems and automations for engineering firms and small businesses. You deal with him directly.">
-<meta name="theme-color" content="#f4f4f0">
+<meta name="theme-color" content="#131416">
 <link rel="canonical" href="https://www.rhyshume.co.uk/about">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rhys Hume">
@@ -22,10 +22,10 @@
 <meta name="twitter:description" content="Rhys Hume is a Glasgow developer who builds websites, business systems and automations for engineering firms and small businesses. You deal with him directly.">
 <meta name="twitter:image" content="https://www.rhyshume.co.uk/images/og-image.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/front.css">
+<link rel="stylesheet" href="/pages.css">
 <script src="/nav.js" defer></script>
 <script type="application/ld+json">
 {
@@ -98,20 +98,16 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="masthead">
-  <div class="sheet">
+  <div class="wrap">
     <a class="wordmark" href="/" aria-label="Rhys Hume, home">Rhys Hume</a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="nav" id="site-nav" aria-label="Main">
-      <a href="/websites">Websites</a>
-      <a href="/seo-and-ai-visibility">SEO and AI visibility</a>
-      <a href="/automation">Automation</a>
-      <a href="/engineering">Engineering</a>
-      <a href="/website-concepts/">Website concepts</a>
-      <a href="/automation-demos">Demonstrations</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="o">Menu</span><span class="x">Close</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <a href="/#work">Work</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#monthly-growth">Monthly Growth</a>
       <a href="/about" aria-current="page">About</a>
-      <a href="/contact">Contact</a>
+      <a class="btn" href="/contact#preview">Get a free preview</a>
     </nav>
-    <a class="btn" href="/local-business#enquiry">Request a free business review</a>
   </div>
 </header>
 
@@ -119,13 +115,13 @@
 <div class="sheet">
 <header class="titleblock">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">About</li></ol></nav>
-  <div class="tb-body has-portrait">
+  <div class="tb-body">
     <div class="tb-main">
       <h1>About Rhys Hume</h1>
       <p class="standfirst">I build websites, improve search visibility and create business systems and automations for engineering firms and small businesses. You deal with me directly, from the first chat to handover.</p>
       <div class="actions"><a class="btn" href="https://calendar.google.com/calendar/appointments/AcZssZ35nSQ_2lobUifPsul__TiweHpPV1aRWuWbssQ=" target="_blank" rel="noopener">Book a free 20-minute chat<span class="visually-hidden"> (opens in a new tab)</span></a><a class="big-link" href="https://www.linkedin.com/in/rhys-hume-701284171" target="_blank" rel="noopener">Find me on LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></div>
     </div>
-    <div class="tb-side"><figure class="portrait"><img src="/images/rhys.jpg" alt="Rhys Hume, smiling, in glasses and a white shirt" width="952" height="1190" decoding="async"><figcaption>Rhys Hume, Glasgow.</figcaption></figure></div>
+    <figure class="tb-pic is-rhys"><img src="/images/rhys.jpg" alt="Rhys Hume, smiling, in glasses and a white shirt" width="952" height="1190" fetchpriority="high" decoding="async"></figure>
   </div>
 </header>
 
@@ -143,7 +139,7 @@
   
 </section>
 
-<section class="clause" id="how" aria-labelledby="how-h">
+<section class="clause paper" id="how" aria-labelledby="how-h">
   <h2 id="how-h"><span class="no">2.0</span> <span>How I work</span></h2>
   <div class="clause-body">
 <ul class="ticks lead"><li>I look at how your work runs today, from the first enquiry to the invoice, before I suggest anything.</li><li>I put what I’ll build in writing, so you know what you’re getting before it’s built.</li><li>I test it with you on your own examples, and a person approves anything the system drafts before it goes out.</li><li>I hand it over with a walkthrough, and I stay accountable from the first chat to handover.</li></ul>
@@ -161,7 +157,7 @@
 </div>
 </section>
 
-<section class="clause" id="history" aria-labelledby="history-h">
+<section class="clause paper" id="history" aria-labelledby="history-h">
   <h2 id="history-h"><span class="no">3.0</span> <span>My background in brief</span></h2>
   <div class="clause-body">
 <table class="doc"><caption>Where I’ve worked from</caption><thead><tr><th scope="col">Step</th></tr></thead><tbody><tr><td>Chemistry at university, then lab work in method development, QC and QA</td></tr><tr><td>Validation of methods, machines and then computer systems: protocols, data migration, project work and periodic reviews</td></tr><tr><td>Now: websites and systems for engineering firms and small businesses, including JNR Engineering and Tolra</td></tr></tbody></table>
@@ -200,26 +196,30 @@
   
 </section>
 </div>
-<section class="last" aria-labelledby="last-h">
-  <div class="sheet">
+<section class="band last" aria-labelledby="last-h">
+  <div class="wrap">
     <h2 id="last-h">Want a free preview of your website?</h2>
+    <div>
     <p>Three short steps, about a minute. I build a preview of what your site could look like and email it to you. It’s a first look, not a finished website, and there’s no obligation.</p>
-    <a class="btn btn-on-ink" href="/contact">Get a free website preview</a>
+    <div class="cta">
+      <a class="btn" href="/contact">Get a free website preview</a>
+    </div>
+    </div>
   </div>
 </section>
 
 </main>
 
 <footer class="colophon">
-  <div class="sheet">
+  <div class="wrap">
     <div class="ctrl">
       <div>
         <a class="wordmark" href="/" aria-label="Rhys Hume, home">Rhys Hume</a>
         <p class="about-line">Websites, SEO and AI visibility, automation and business systems, from Glasgow.</p>
       </div>
       <div>
-        <h2>Contents</h2>
-        <ul><li><a href="/websites">Websites</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li></ul>
+        <h2>Pages</h2>
+        <ul class="foot-list"><li><a href="/websites">Websites</a></li><li><a href="/local-business">Websites for small businesses</a></li><li><a href="/seo-and-ai-visibility">SEO and AI visibility</a></li><li><a href="/automation">Automation</a></li><li><a href="/automation-demos">Automation demonstrations</a></li><li><a href="/engineering">Engineering systems</a></li><li><a href="/local-business#enquiry">Request a free business review</a></li><li><a href="/website-concepts/">Website concepts</a></li><li><a href="/tolra">Tolra</a></li><li><a href="/csv">Computer system validation</a></li><li><a href="/work/jnr-engineering">JNR Engineering case study</a></li><li><a href="/council-digital-grants">Council digital grants</a></li><li><a href="/insights">Insights</a></li><li><a href="/skills">Agent Skills</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul>
       </div>
       <div>
         <h2>Contact</h2>
@@ -232,13 +232,16 @@
       </div>
     </div>
     <div class="endline">
-      <span>&copy; 2026 Rhys Hume, Glasgow &middot; <a href="/privacy">Privacy</a> &middot; <a href="/w-82503121e7fdf54e/" rel="nofollow">Client login</a></span>
+      <span>&copy; 2026 Rhys Hume, Glasgow</span>
+      <a href="/privacy">Privacy</a>
+      <a href="/w-82503121e7fdf54e/" rel="nofollow">Client login</a>
     </div>
   </div>
 </footer>
-<nav class="callbar" aria-label="Call or book">
+
+<nav class="callbar" aria-label="Call or get a preview">
   <a class="call" href="tel:+447908041480">Call 07908 041480</a>
-  <a class="book" href="/contact">Free preview</a>
+  <a class="book" href="/contact#preview">Free preview</a>
 </nav>
 </body>
 </html>

@@ -1,0 +1,215 @@
+/* rhyshume.co.uk, every page except the home page. Loads after front.css, which holds the colours, the font, the header,
+   the buttons and the footer, so a change there reaches every page. This file adds the page opening, the sections, the red
+   line down the page, tables, lists and forms. Black page, white sections, red for the things to press.
+   styles.css is the older look. Only the previews made by tools/preview.js still use it. */
+
+:root { --edge: max(var(--gutter), (100% - 72rem) / 2); --cgap: 6rem; --muted: #a2abb0; --field: #202225; }
+.paper { --muted: #596168; --field: #fafcfc; }
+.last { --muted: var(--on-signal); }
+main { overflow-x: clip; }
+main > .sheet > * { padding-inline: var(--edge); }
+p a, dd a, li a, td a { overflow-wrap: break-word; }
+strong { font-weight: 600; color: var(--ink); }
+code { font: 500 0.92em/1.4 ui-monospace, Consolas, "Liberation Mono", monospace; overflow-wrap: anywhere; }
+.site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
+.label { font: 600 1rem/1.4 var(--sans); letter-spacing: 0; color: var(--ink); }
+.no, .ref { display: none; }
+.hp { position: absolute; left: -9999px; inline-size: 1px; block-size: 1px; overflow: hidden; }
+.muted, .fine, .after-cta, .checked, figcaption, .for { color: var(--muted); font-size: 1rem; }
+.solo > a, .big-link, .text-link { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-weight: 600; line-height: 1.35; }
+
+/* ---------- the opening ---------- */
+.titleblock { position: relative; padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(2.75rem, 6vw, 5rem); }
+.crumbs { margin-bottom: clamp(1.25rem, 4vw, 3rem); font-size: 1rem; color: var(--muted); }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; }
+.crumbs li + li::before { content: "/"; margin-right: 0.6rem; }
+.crumbs a { display: inline-flex; align-items: center; min-block-size: 2.75rem; color: var(--text); }
+.tb-body { display: grid; gap: 2rem var(--gap); }
+.titleblock h1 { font: 500 clamp(2.35rem, 6.2vw, 4.75rem)/1 var(--head); letter-spacing: -0.048em; max-inline-size: 17ch; }
+.standfirst { margin-top: 1.4rem; font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.45; max-inline-size: 38rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.6rem; margin-top: 1.8rem; }
+.actions > a:not(.btn) { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-weight: 600; line-height: 1.35; }
+@media (max-width: 30rem) { .actions .btn { inline-size: 100%; } }
+.after-cta { margin-top: 0.9rem; }
+.margin { font-size: 1rem; line-height: 1.5; display: grid; gap: 0.9rem; align-content: start; }
+.tb-side .margin { border-top: 1px solid var(--rule); padding-top: 1.1rem; }
+.note-label { display: block; font-weight: 600; color: var(--ink); }
+.tb-pic { margin: 0 calc(-1 * var(--gutter)) calc(-1 * clamp(2.75rem, 6vw, 5rem)); }
+.tb-pic img { inline-size: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
+.tb-pic.is-rhys img { object-position: 50% 12%; }
+.is-rhys img, .margin .portrait img { filter: grayscale(1) contrast(1.04); }
+@media (min-width: 62rem) {
+  .tb-body:not(:has(.tb-pic)):has(.tb-side) { grid-template-columns: minmax(0, 1fr) 17rem; column-gap: 4rem; align-items: end; }
+  .titleblock:has(.tb-pic) { min-block-size: min(46rem, 100svh - var(--bar)); display: grid; grid-template-rows: auto 1fr; }
+  .titleblock:has(.tb-pic) .tb-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(2.5rem, 4.5vw, 4.5rem); }
+  .titleblock:has(.tb-pic) h1 { font-size: clamp(2.9rem, 4.4vw, 4rem); }
+  .titleblock:has(.tb-pic) .tb-side { align-self: end; }
+  .titleblock:has(.tb-pic) .tb-side .margin { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.9rem 1.5rem; }
+  /* the picture runs from the menu to the first section and off the right-hand side of the screen */
+  .tb-pic { position: absolute; inset: 0 0 0 calc(50% + 1rem); margin: 0; }
+  .tb-pic img { block-size: 100%; aspect-ratio: auto; }
+}
+
+/* ---------- sections: the title on the left, the red line, then the content ---------- */
+.clause { position: relative; display: grid; gap: 1.5rem var(--cgap); padding-block: var(--band); background: var(--page); color: var(--text); }
+.titleblock + .clause:not(.paper), .clause:not(.paper) + .clause:not(.paper) { border-top: 1px solid var(--rule); }
+.clause + .last { border-top: 0; }
+.clause > * { position: relative; z-index: 2; min-inline-size: 0; }
+.clause-body > * + *, .clause-wide > * + *, .article > * + * { margin-top: 1.15rem; }
+.clause-body > h3, .clause-wide > h3 { margin-top: 2.5rem; }
+.clause-body > h3:first-child { margin-top: 0; }
+.lead { font-size: clamp(1.15rem, 1.6vw, 1.3rem); line-height: 1.5; color: var(--ink); }
+.clause.next > h2 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1; letter-spacing: -0.046em; }
+@media (min-width: 62rem) {
+  .clause { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr; }
+  .clause > h2 { grid-column: 1; }
+  .clause > .margin { grid-column: 1; grid-row: 2; max-inline-size: 18rem; }
+  .clause-body, .clause-wide { grid-column: 2; }
+  .clause-body { grid-row: 1 / span 2; max-inline-size: 45rem; }
+  .clause:not(:has(> .margin)) > h2 { position: sticky; top: calc(var(--bar) + 2.5rem); align-self: start; }
+}
+@media (max-width: 61.99rem) { .clause > .margin { order: 3; border-top: 1px solid var(--rule); padding-top: 1.1rem; } }
+
+/* ---------- the red line. Each section carries its own stretch: a thin track, and the red filling it as you scroll. ----------
+   The end of the red sits level with the middle of the screen. Where the browser can't tie it to the scroll, it is all red. */
+.clause { --x: calc(var(--gutter) / 2); }
+@media (min-width: 62rem) { .clause { --x: calc(var(--edge) + (100% - 2 * var(--edge) - var(--cgap)) / 3 + var(--cgap) / 2); } }
+.clause::before, .clause::after { content: ""; position: absolute; z-index: 1; inset-block: 0; left: var(--x); inline-size: 2px; margin-left: -1px; background: #7f878c; opacity: 0.4; pointer-events: none; }
+.clause::after { inline-size: 4px; margin-left: -2px; background: var(--signal); opacity: 1; transform-origin: 50% 0; }
+.clause > h2::before { content: ""; position: absolute; top: 0.55em; left: calc(var(--gutter) / -2); inline-size: 0.75rem; block-size: 0.75rem; margin: -0.375rem 0 0 -0.375rem; border-radius: 50%; background: var(--signal); }
+@media (min-width: 62rem) {
+  .clause > h2::before { content: none; }
+  .clause-body::before { content: ""; position: absolute; top: 0.95rem; left: calc(var(--cgap) / -2); inline-size: calc(var(--cgap) / 2 - 1rem); block-size: 0.75rem; margin: 0 !important; transform-origin: 0 50%;
+    background: radial-gradient(circle at calc(100% - 0.375rem) 50%, var(--signal) 0.36rem, transparent 0.375rem), linear-gradient(var(--signal), var(--signal)) 0 50% / calc(100% - 0.375rem) 4px no-repeat; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .clause::after { animation: draw linear both; animation-timeline: view(block 0px); animation-range: cover 50vh cover calc(100% - 50vh); }
+    .clause > h2::before { animation: dot linear both; animation-timeline: view(block 0px); animation-range: cover 47% cover 50%; }
+    .clause-body::before { animation: draw-x linear both; animation-timeline: view(block 0px); animation-range: cover 47% cover 51%; }
+  }
+}
+@keyframes draw { from { transform: scaleY(0); } }
+@keyframes draw-x { from { transform: scaleX(0); } }
+@keyframes dot { from { transform: scale(0); } }
+
+/* the last stretch runs into the button on the red section */
+.last { --x: calc(var(--gutter) / 2); overflow: clip; padding-block: clamp(4.5rem, 10vw, 9rem); }
+.last .btn { position: relative; }
+.last .cta { position: relative; }
+.last .cta::before { content: ""; position: absolute; right: 100%; top: calc(1.625rem - 200vh + 2px); block-size: 200vh; inline-size: calc(var(--gutter) / 2 + 2px); border: solid var(--on-signal); border-width: 0 0 4px 4px; border-end-start-radius: 0.8rem; pointer-events: none; }
+@media (min-width: 62rem) {
+  .last .wrap { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--cgap); align-items: start; }
+  .last .cta::before { inline-size: calc(var(--cgap) / 2 + 2px); }
+  .last h2 { font-size: clamp(2.6rem, 4.4vw, 4rem); }
+}
+
+/* ---------- lists ---------- */
+.ticks li, .register > div, .procedure li, .faq > div, .posts li, .svc > li { border-top: 1px solid var(--rule); }
+.ticks > :last-child, .register > :last-child, .procedure > :last-child, .faq > :last-child, .posts > :last-child, .svc > :last-child { border-bottom: 1px solid var(--rule); }
+.ticks li { padding-block: 0.85rem; }
+.ticks.links li { padding-block: 0; }
+.ticks.links a { display: flex; align-items: center; min-block-size: 3.25rem; font-weight: 600; text-decoration: none; }
+.ticks.links a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.ticks:not(.links) li > a:only-child, h3 > a:last-child { display: inline-block; padding-block: 0.7rem; }
+.register > div, .svc > li { display: grid; gap: 0.3rem 2rem; padding-block: 1.25rem; }
+.register dt, .faq dt, .svc h3, .procedure h3 { font: 600 clamp(1.15rem, 1.5vw, 1.25rem)/1.3 var(--sans); letter-spacing: -0.012em; color: var(--ink); }
+.register dt > a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+.svc .status { display: block; margin-top: 0.25rem; }
+.svc .svc-note { display: block; }
+@media (min-width: 40rem) { .register > div, .svc > li:not(.svc-note) { grid-template-columns: 14rem minmax(0, 1fr); } }
+.procedure li { padding-block: 1.1rem 1.3rem; counter-increment: step; }
+.procedure { counter-reset: step; }
+.procedure h3::before { content: counter(step) ". "; }
+.procedure p, .faq dd { margin-top: 0.35rem; }
+.faq > div { padding-block: 1.25rem 1.35rem; }
+.posts li { padding-block: 1.6rem 1.75rem; }
+.posts h3 { font: 500 clamp(1.5rem, 2.6vw, 2.1rem)/1.12 var(--head); letter-spacing: -0.034em; }
+.posts h3 > a { display: inline-block; padding-block: 0.25rem; text-decoration-color: var(--signal); text-decoration-thickness: 2px; }
+.post-date { margin-top: 0.5rem; font-size: 1rem; color: var(--muted); }
+.post-summary { margin-top: 0.4rem; }
+.status { font-weight: 600; color: var(--ink); }
+.status.pending { font-weight: 400; color: var(--muted); }
+.boxed { padding: 1.1rem 1.25rem; border: 1px solid var(--ink); border-radius: 3px; background: var(--sheet); color: var(--ink); }
+
+/* ---------- tables ---------- */
+table.doc { inline-size: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+table.doc caption { caption-side: bottom; padding-top: 0.9rem; text-align: left; color: var(--muted); }
+table.doc th, table.doc td { padding: 1rem 1.5rem 1rem 0; text-align: left; vertical-align: top; border-top: 1px solid var(--rule); }
+table.doc :is(th, td):last-child { padding-right: 0; }
+table.doc tbody tr:last-child > * { border-bottom: 1px solid var(--rule); }
+table.doc thead th { border-top: 0; padding-block: 0 0.7rem; font-weight: 600; color: var(--muted); }
+table.doc tbody th { font: 600 1.125rem/1.35 var(--sans); letter-spacing: -0.01em; color: var(--ink); }
+.price-table tbody th { inline-size: 30%; }
+.price-table tbody th .status { display: block; margin-top: 0.2rem; font-size: 1rem; }
+@media (max-width: 39.99rem) {
+  table.stack thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stack, table.stack :is(tbody, tr, th, td, caption) { display: block; }
+  table.stack tr { border-top: 1px solid var(--rule); padding-block: 1.1rem; }
+  table.stack tbody tr:last-child { border-bottom: 1px solid var(--rule); }
+  table.stack :is(th, td), table.stack tbody tr:last-child > * { border: 0; padding: 0.15rem 0; inline-size: auto; }
+  .price-table td[data-label]::before { content: attr(data-label); display: block; margin-top: 0.5rem; font-weight: 600; color: var(--ink); }
+}
+
+/* ---------- pictures ---------- */
+figure { margin: 0; }
+figcaption { margin-top: 0.8rem; line-height: 1.45; }
+.exhibit img { inline-size: 100%; border: 1px solid var(--rule); }
+.exhibit + .exhibit { margin-top: 2.5rem; }
+.margin .portrait { max-inline-size: 15rem; }
+.specimen { border: 1px solid var(--ink); border-radius: 3px; padding: 1.25rem; background: var(--sheet); max-inline-size: 28rem; }
+.specimen .row + .row { margin-top: 0.9rem; }
+.specimen .lbl { font-weight: 600; color: var(--ink); font-size: 1rem; }
+.specimen .box { display: block; block-size: 2.6rem; margin-top: 0.3rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--page); }
+.specimen .box.tall { block-size: 5.5rem; }
+.specimen .send { display: inline-block; margin-top: 1.1rem; padding: 0.7rem 1.3rem; border-radius: 3px; background: var(--signal); color: var(--on-signal); font-weight: 600; }
+
+/* how the parts join up: four boxes, one after the other, with the red line running through them */
+.fc-line { display: grid; gap: 2.25rem; }
+.fc-node, .fc-validation { position: relative; padding: 1.2rem 1.3rem 1.3rem; border: 1px solid var(--ink); border-radius: 3px; background: var(--sheet); }
+.fc-node:not(:last-child)::after { content: ""; position: absolute; left: 1.6rem; top: calc(100% + 1px); block-size: 2.25rem; border-left: 4px solid var(--signal); }
+.fc-node p, .fc-validation p { margin-top: 0.35rem; }
+.fc-node .by, .fc-validation .by { color: var(--muted); font-size: 1rem; }
+.fc-validation { margin-top: 1.25rem; }
+.fc-ticks { display: none; }
+
+/* ---------- long reads ---------- */
+.article { max-inline-size: 42rem; }
+.article h2 { margin-top: 3.25rem; font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.12; letter-spacing: -0.034em; }
+.article h2 + p { margin-top: 0.8rem; }
+.article ul:not(.ticks), .article ol:not(.procedure) { padding-inline-start: 1.2rem; list-style: disc; display: grid; gap: 0.5rem; }
+.article ol:not(.procedure) { list-style: decimal; }
+.clause.plain:not(:has(> .margin)) { grid-template-rows: auto; }
+pre.install { margin: 0; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); overflow-x: auto; max-inline-size: 100%; color: var(--ink); }
+pre.install code { font-size: 0.95rem; overflow-wrap: normal; white-space: pre; }
+
+/* ---------- forms ---------- */
+.form { max-inline-size: 36rem; }
+.field { margin-top: 1.2rem; }
+.field label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--ink); }
+.field .opt, .opt { font-weight: 400; color: var(--muted); }
+.field :is(input:not([type="checkbox"]), select, textarea) { inline-size: 100%; min-block-size: 3.25rem; padding: 0.8rem 0.95rem; border: 1px solid var(--muted); border-radius: 3px; background: var(--field); color: var(--ink); font: 400 1.0625rem/1.4 var(--sans); }
+.field textarea { min-block-size: 9rem; resize: vertical; }
+.field select { appearance: none; padding-right: 2.75rem; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23cb3a37' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+.field ::placeholder { color: var(--muted); opacity: 1; }
+.field :is(input, select, textarea):focus { outline: 3px solid var(--ink); outline-offset: 1px; }
+.field :is(input, select, textarea):user-invalid { border-color: var(--signal); }
+.field label:has([type="checkbox"]) { position: relative; padding-left: 2.4rem; min-block-size: 2.75rem; font-weight: 400; }
+.field input[type="checkbox"] { position: absolute; left: 0; top: 0.1rem; inline-size: 1.5rem; block-size: 1.5rem; margin: 0; accent-color: var(--signal); }
+.form .btn { margin-top: 1.4rem; }
+.form .fine { margin-top: 1rem; }
+.check { margin-block: 1.3rem 0.4rem; min-block-size: 4rem; }
+.check-ok, .check-msg { margin-top: 0.6rem; font-weight: 600; color: var(--ink); }
+.check-ok[hidden], .check-msg[hidden] { display: none; }
+.form-state { display: none; max-inline-size: 36rem; padding: 1.2rem 1.3rem; border: 1px solid var(--ink); border-left: 6px solid var(--ink); border-radius: 3px; background: var(--sheet); margin-bottom: 1.6rem; }
+.form-state:target { display: block; }
+.form-state.is-error { border-color: var(--signal); }
+.form-state p + p { margin-top: 0.3rem; }
+.contact-lines > div { padding-block: 0.7rem; border-top: 1px solid var(--rule); }
+.contact-lines dd { font-weight: 600; font-size: 1.15rem; overflow-wrap: anywhere; }
+.testimonials[hidden] { display: none; }
+
+@media print {
+  body, .clause, .titleblock, .paper { background: #fff; color: #000; }
+  .site-nav, .menu-btn, .skip, .actions, .clause.next, .form, .last, .tb-pic, .callbar { display: none !important; }
+}

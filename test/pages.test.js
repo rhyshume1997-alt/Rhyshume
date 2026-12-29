@@ -128,7 +128,7 @@ test('claim rules: no employer, no grant funded wording, no monthly fees on the 
 
 test('the grants page lists only website, Google search set up, and domain and email as set up costs', function () {
   const html = read('council-digital-grants/index.html');
-  const s = html.match(/<section class="clause" id="projects"[\s\S]*?<\/section>/)[0];
+  const s = html.match(/<section class="clause[^"]*" id="projects"[\s\S]*?<\/section>/)[0];
   assert.strictEqual((s.match(/<li>/g) || []).length, 3);
   assert.ok(/<li>A website/.test(s) && /<li>Google search set up/.test(s) && /<li>Domain and email set up/.test(s));
   assert.ok(!/automation|e-commerce|CRM/i.test(s));

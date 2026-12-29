@@ -1,4 +1,4 @@
-/* rhyshume.co.uk home page. home.css still styles the contact page and the concepts portfolio.
+/* rhyshume.co.uk home page. Every other page loads it too, then pages.css.
    Colour is split 60/30/10 by area: black (the page), polar white (the prices, the
    examples, how it works, and the text on black) and poppy red. Red only ever means "act here": the main buttons, the drag
    handle, the Monthly Growth offer and the closing section. tools/colour-split.js measures the split.
@@ -128,7 +128,7 @@ h3 { font-size: clamp(1.1875rem, 1.6vw, 1.3125rem); font-weight: 600; line-heigh
 
 /* ---------- header: five items, one line ---------- */
 .masthead { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--rule); }
-.masthead .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-block-size: var(--bar); }
+.masthead .wrap { position: static; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-block-size: var(--bar); }
 .wordmark { display: inline-flex; align-items: center; min-block-size: 2.75rem; font: 600 1.4rem/1 var(--head); letter-spacing: -0.035em; text-decoration: none; white-space: nowrap; }
 .site-nav { display: flex; align-items: center; gap: 0.25rem clamp(0.9rem, 2vw, 1.75rem); }
 .site-nav a:not(.btn) { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: 0.25rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -153,7 +153,7 @@ h3 { font-size: clamp(1.1875rem, 1.6vw, 1.3125rem); font-weight: 600; line-heigh
     visibility: hidden; opacity: 0; transform: translateY(-0.5rem) scale(0.98);
     transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), visibility 0s 150ms;
   }
-  html.js .site-nav.open { visibility: visible; opacity: 1; transform: none; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s; }
+  html.js .site-nav.menu-open { visibility: visible; opacity: 1; transform: none; transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s; }
   html.js .site-nav a:not(.btn) { min-block-size: 3.5rem; border-bottom: 1px solid var(--rule); font: 600 1.25rem/1.2 var(--sans); }
   html.js .site-nav .btn { min-block-size: 3.25rem; margin-top: 1.25rem; font-size: 1.0625rem; }
 }

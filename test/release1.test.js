@@ -20,10 +20,10 @@ test('nothing links to or advertises an automated business review', () => {
   }
 });
 
-test('the header button and the footer link send visitors to the existing enquiry form', () => {
+test('the header button asks for the free preview, and the footer link goes to the existing enquiry form', () => {
   for (const f of pages) {
     const t = read(f);
-    assert.ok(t.includes('<a class="btn' + (f === 'index.html' ? ' btn-alt' : '') + '" href="' + L + '">Request a free business review</a>'), f + ' review button');
+    assert.ok(t.split('</header>')[0].includes('<a class="btn" href="/contact#preview">Get a free preview</a>'), f + ' preview button');
     assert.ok(t.includes('<li><a href="' + L + '">Request a free business review</a></li>'), f + ' footer link');
   }
 });

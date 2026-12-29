@@ -62,10 +62,10 @@ test('deployment: development copies are not deployed, the workbook and hidden r
   assert.ok(!exists('design-concepts.html') && !exists('design-concepts-private.js'), 'the earlier preview-only files are gone');
 });
 
-test('navigation: the portfolio is in the main menu of every public page', function () {
+test('navigation: every public page has the home page menu, and keeps the portfolio in its footer', function () {
   assert.ok(home.split('<footer')[1].includes('<a href="/website-concepts/">Website concepts</a>'), 'the home page keeps it in the footer: its menu is five items');
-  ['about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites'].forEach(function (f) { assert.ok(/<a href="\/website-concepts\/"[^>]*>Website concepts<\/a>/.test(read(f + '.html').split('</header>')[0]), f + ' menu'); });
-  assert.ok(/<a href="\/website-concepts\/" aria-current="page">Website concepts<\/a>/.test(port));
+  ['about', 'contact', 'engineering', 'tolra', 'csv', 'automation', 'local-business', 'websites'].forEach(function (f) { assert.ok(/<a href="\/website-concepts\/"[^>]*>Website concepts<\/a>/.test(read(f + '.html').split('<footer')[1]), f + ' footer'); assert.ok(/<a href="\/#work">Work<\/a>/.test(read(f + '.html').split('</header>')[0]), f + ' menu'); });
+  assert.ok(port.split('<footer')[1].includes('<a href="/website-concepts/">Website concepts</a>'));
 });
 
 test('home page: four featured concepts, editorial and interactive, with the two required actions each', function () {
