@@ -12,7 +12,7 @@ type QuoteRes = { ok: true; band: string; miles: number; postcode: string } | { 
  * delivery only; a service plan is optional (none by default) and Premium Care is for collection or local delivery. The whole order is paid
  * on the same terms: the deposit share now (the keezer plus each extra, see src/lib/keezer-info.ts), the rest before delivery.
  */
-export function KeezerOrder({ handle, name, price, depositPercent, deposit, extras }: { handle: string; name: string; price: number; depositPercent: number; deposit: number; extras: { handle: string; variants: { id: string; title: string }[] } }) {
+export function KeezerOrder({ handle, name, price, depositPercent, deposit, extras }: { handle: string; name: string; price: number; depositPercent: number; deposit: number; extras: { handle: string; variants: { id: string; title: string }[] } | null }) {
   const [postcode, setPostcode] = useState("");
   const [q, setQ] = useState<QuoteRes | null>(null);
   const [checking, setChecking] = useState(false);
@@ -50,7 +50,7 @@ export function KeezerOrder({ handle, name, price, depositPercent, deposit, extr
   const inst = canInstall && install;
   const total = price + d.price + (inst ? INSTALL.price : 0) + (planOk ? p.price : 0);
   const want = extrasFor({ delivery: del, install: inst, plan: planOk ? plan : "none" });
-  const extraLines = want.map((label) => extras.variants.find((v) => v.title === label));
+  const extraLines = want.map((label) => extras?.variants.find((v) => v.title === label));
   const payNow = deposit + want.reduce((a, label) => a + shareOf([...DELIVERY.map((x) => ({ l: `Delivery: ${x.label}`, p: x.price })), { l: "Professional installation", p: INSTALL.price }, ...PLAN_CHOICES.map((x) => ({ l: x.label, p: x.price }))].find((x) => x.l === label)!.p, depositPercent), 0);
   const balance = Math.round((total - payNow) * 100) / 100;
   const ready = looksLikePostcode(postcode) && !!q && !checking && !(q && !q.ok && q.reason === "invalid") && planOk && extraLines.every(Boolean) && (del === "collect" || !quoteOnly);
@@ -69,7 +69,7 @@ export function KeezerOrder({ handle, name, price, depositPercent, deposit, extr
     const b = window.joBasket;
     if (!b?.add) { setAdded("fail"); return; }
     const first = b.add(handle, 1, undefined, picks);
-    const rest = extraLines.map((v) => b.add!(extras.handle, 1, v!.id));
+    const rest = extraLines.map((v) => b.add!(extras!.handle, 1, v!.id));
     setAdded(first.ok && rest.every((r) => r.ok) ? "ok" : "fail");
   }
   const radio = (x: (typeof DELIVERY)[number]) => {
@@ -121,7 +121,7 @@ export function KeezerOrder({ handle, name, price, depositPercent, deposit, extr
         {ready ? (
           <button type="button" className="btn dk kz-pay" onClick={order}>Pay {depositPercent}% deposit ({gbp(payNow)})</button>
         ) : (
-          <p className="note-s">{!planOk ? "Premium Care needs collection or local delivery. Choose another plan or delivery method." : "Enter your delivery postcode to order."}</p>
+          <p className="note-s">{!extras ? "Ordering opens when this page goes live." : !planOk ? "Premium Care needs collection or local delivery. Choose another plan or delivery method." : "Enter your delivery postcode to order."}</p>
         )}
         {added === "ok" && <p role="status"><b>Added to your basket.</b> <button type="button" className="linkish" onClick={() => document.querySelector<HTMLElement>(".cartbtn")?.click()}>Open basket</button></p>}
         {added === "fail" && <p role="alert" className="own-err">That did not go in. Please refresh the page and try again, or call us.</p>}

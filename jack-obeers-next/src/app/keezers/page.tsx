@@ -48,8 +48,8 @@ export default async function Page() {
               <div><dt>Beer club</dt><dd>{s.membership}</dd></div>
               <div><dt>Keezer Care</dt><dd>Optional plans: {ess.name} {gbp(ess.year)} per year, {prem.name} {gbp(prem.year)} per year. <a href="/keezers/care-plans">Compare plans</a></dd></div>
             </dl>
-            {product && v?.available && extras ? (
-              <KeezerOrder handle={product.handle} name={s.name} price={s.price} depositPercent={s.depositPercent} deposit={deposit} extras={{ handle: extras.handle, variants: extras.variants.map((x) => ({ id: x.id, title: x.title })) }} />
+            {product && v?.available ? (
+              <KeezerOrder handle={product.handle} name={s.name} price={s.price} depositPercent={s.depositPercent} deposit={deposit} extras={extras ? { handle: extras.handle, variants: extras.variants.map((x) => ({ id: x.id, title: x.title })) } : null} />
             ) : (
               <p className="lede">To order one, call <a href={contact.phoneHref}>{contact.phone}</a> or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
             )}
