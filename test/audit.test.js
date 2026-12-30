@@ -52,7 +52,8 @@ test('result promises are softened on the automation and websites pages', functi
 
 test('price table has a space between the item name and its price', function () {
   const h = read('engineering.html');
-  assert.ok(!/(Trade &amp; Business Website|Website \+ Lead Automation|Bespoke build|Care plan)<span class="status">/.test(h));
+  assert.ok(!/(Trade &amp; Business Website|Website \+ Lead Automation|Bespoke build|Hosting|Care plan)<span class="status">/.test(h));
+  assert.ok(/Hosting <span class="status">/.test(h));
   assert.ok(/Care plan <span class="status">/.test(h));
   assert.ok(/Care plan /.test(text(h)));
 });

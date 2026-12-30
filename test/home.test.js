@@ -66,7 +66,8 @@ test('home page: real work names each business, in the words Rhys chose', functi
 
 test('home page: three price tiers, monthly growth and the extras', function () {
   ['Site Rescue From £350', 'Trade & Business Website From £1,200', 'Website + Lead Automation Up to £2,500 max', 'Bespoke builds start from £3,800.', "I'm not VAT registered, so no VAT is added.",
-    'Ongoing Marketing & Content £400 to £750 a month', 'Care plan From £35 a month', 'Google profile and SEO From £150', 'Automatic replies and review requests From £200', 'are from £120'].forEach(function (p) { assert.ok(flat.includes(p), p); });
+    'Ongoing Marketing & Content £400 to £750 a month', 'Hosting £10 a month', 'Care plan From £35 a month', 'Google profile and SEO From £150', 'Automatic replies and review requests From £200', 'are from £120',
+    'Grant-funded website packages include the first year of hosting, and small changes are covered for the first 6 months.'].forEach(function (p) { assert.ok(flat.includes(p), p); });
   const pricing = home.match(/<section class="band pricing paper"[\s\S]*?<\/section>/)[0];
   assert.strictEqual((pricing.match(/class="btn/g) || []).length, 1, 'one button in the pricing');
   assert.ok(home.includes('<a class="btn" href="/local-business#enquiry">Ask about monthly growth</a>') && read('local-business.html').includes('<option>Ongoing marketing and content</option>'));
@@ -80,6 +81,8 @@ test('home page: the prices match the local business page', function () {
     assert.ok(lb.includes(p), p + ' not on the local business page');
     assert.ok(flat.toLowerCase().includes(p.toLowerCase()), p + ' not on the home page');
   });
+  assert.ok(lb.includes('£10 a month'), '£10 a month not on the local business page');
+  assert.ok(flat.includes('£10 a month'), '£10 a month not on the home page');
 });
 
 test('home page: three steps, the JNR result line and the engineering tile', function () {

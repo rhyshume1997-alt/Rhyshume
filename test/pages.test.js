@@ -85,7 +85,7 @@ test('the new page has all the sections, the listed prices and no good, better, 
     assert.ok(html.includes(id), id + ' missing');
   });
   [
-    ['Site Rescue', 'from £350'], ['Trade &amp; Business Website', 'from £1,200'], ['Website \\+ Lead Automation', 'up to £2,500 max'], ['Bespoke builds', 'from £3,800'], ['Care plans', 'from £35 a month'], ['Filming', 'from £200'],
+    ['Site Rescue', 'from £350'], ['Trade &amp; Business Website', 'from £1,200'], ['Website \\+ Lead Automation', 'up to £2,500 max'], ['Bespoke builds', 'from £3,800'], ['Hosting', '£10 a month'], ['Care plans', 'from £35 a month'], ['Filming', 'from £200'],
     ['Google search set up', 'from £150'], ['Online listings and structured data', 'from £120'],
     ['Automation and AI set up', 'from £200'], ['Domain and email set up', 'from £60']
   ].forEach(function (p) {
@@ -117,9 +117,11 @@ test('copy rules: no em dashes and none of the banned words on the new page or t
 test('claim rules: no employer, no grant funded wording, no monthly fees on the grants page', function () {
   const page = visibleText(read(PAGE));
   assert.ok(!/terumo|day job|9 to 5|validation engineer|CSV engineer/i.test(page), 'employer or day job mentioned');
+  const grantLine = 'Grant-funded website packages include the first year of hosting, and small changes are covered for the first 6 months.';
   [read(PAGE), read('council-digital-grants/index.html')].forEach(function (html) {
-    const t = visibleText(html);
-    assert.ok(!/grant[- ]funded|covered by the grant|funded by the grant/i.test(t), 'grant funded wording found');
+    const t = visibleText(html).replace(/\s+/g, ' ');
+    assert.ok(t.includes(grantLine), 'grant package inclusion line missing');
+    assert.ok(!/grant[- ]funded|covered by the grant|funded by the grant/i.test(t.split(grantLine).join(' ')), 'grant funded wording found');
   });
   const grants = visibleText(read('council-digital-grants/index.html'));
   assert.ok(!/a month|per month|monthly|care plan/i.test(grants), 'monthly fee wording on the grants page');
@@ -152,6 +154,7 @@ test('the engineering page matches the home page prices and does not say Google 
   const h = read('engineering.html');
   assert.ok(h.includes('Trade &amp; Business Website <span class="status">from £1,200'));
   assert.ok(h.includes('Website + Lead Automation <span class="status">up to £2,500 max'));
+  assert.ok(h.includes('Hosting <span class="status">£10 a month'));
   assert.ok(h.includes('Care plan <span class="status">from £35 a month'));
   assert.ok(!/2,200|£60 a month/.test(h));
   assert.ok(/A fast site on your own domain with a quote form that takes drawings\./.test(h));
