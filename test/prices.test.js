@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = function (f) { return fs.readFileSync(path.join(ROOT, f), 'utf8'); };
-const PRICES = ['350', '1,200', '2,500', '3,800', '35', '150', '120', '200', '60', '400', '750'];
+const PRICES = ['350', '1,200', '2,500', '3,800', '10', '35', '150', '120', '200', '60', '400', '750'];
 // Council grant limits, not my prices. Only the pages about grants may show them.
 const GRANTS = { 'council-digital-grants/index.html': ['2,500', '20,000'], 'insights/council-grants-for-websites-and-automation-near-glasgow.html': ['2,500', '20,000'] };
 const SKIP = /^(\.git|\.claude|node_modules|test|docs|tools|images|fonts|preview|website-concepts|w-|c-)/;
@@ -42,6 +42,7 @@ test('prices: each offer has the same price on every page that lists it', functi
   assert.ok(/Website \+ Lead Automation Up to £2,500 max/.test(home) && [lb, eng, web, llms].every(function (t) { return /Website \+ Lead Automation (is )?up to £2,500 max/.test(t); }), 'Website + Lead Automation');
   assert.ok(/Bespoke builds start from £3,800/.test(home) && /Bespoke builds from £3,800/.test(lb) && /Bespoke build from £3,800/.test(eng) && /Bespoke builds start from £3,800/.test(llms), 'Bespoke builds');
   assert.ok([home, lb].every(function (t) { return /Ongoing Marketing & Content £400 to £750 a month/.test(t); }) && /Ongoing Marketing & Content is £400 to £750 a month/.test(llms), 'Ongoing Marketing & Content');
+  assert.ok(/Hosting £10 a month/.test(home) && /Hosting £10 a month/.test(lb) && /Hosting is £10 a month/.test(web) && /hosting is £10 a month/.test(llms), 'Hosting');
 });
 
 test('prices: the workbook starts from the same prices as the site', function () {

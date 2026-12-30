@@ -90,7 +90,7 @@ test('home page: positioning, prices, scope clarity and contact routes', functio
   assert.ok(/Make your business easier to find\. And easier to run\./.test(text(home).replace(/\s+/g, ' ')));
   ['Customers can&rsquo;t find you', 'Your website doesn&rsquo;t bring in enquiries', 'Admin eats the week', 'Work is spread across disconnected systems'].forEach(function (c) { assert.ok(home.includes(c), c); });
   assert.ok(home.includes('href="/csv"'), 'validation still linked');
-  assert.ok(['From £350', 'From £1,200', 'Up to £2,500 max', 'From £35 a month', '£400 to £750 a month'].every(function (p) { return text(home).replace(/\s+/g, ' ').includes(p); }), 'live prices kept');
+  assert.ok(['From £350', 'From £1,200', 'Up to £2,500 max', '£10 a month', 'From £35 a month', '£400 to £750 a month'].every(function (p) { return text(home).replace(/\s+/g, ' ').includes(p); }), 'live prices kept');
   assert.ok(!/£1,500|From £3,800/.test(home) && home.includes('Bespoke builds start from £3,800.'), 'old website prices are gone, and £3,800 is only the bespoke line');
   assert.ok(!/£2,200|£60 a month/.test(home), 'prices are not changed without approval');
   assert.ok(/Not in these prices/.test(home) && /film openings, custom interactions/.test(home), 'advanced work is not implied to be included');
