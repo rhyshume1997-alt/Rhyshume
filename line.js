@@ -1,5 +1,5 @@
-/* Home page: the red line. It is one enquiry. It leaves the phone at the top, runs down the middle of the page, branches to each
-   thing it passes, becomes the handle on the before and after pictures, and ends at the button in the closing section.
+/* Home page: the red line. It is one enquiry. It leaves the phone below the real work, runs down the middle of the page, branches
+   to each thing it passes, and ends at the button in the closing section.
    On a narrow screen it runs down the edge and swings into the middle at each stop. With reduced motion it is simply drawn.
    Decoration only: without this file the page reads the same. */
 (function () {
@@ -58,8 +58,8 @@
     var pts = [[phone.c, phone.b]];
     if (big) { var turn = Math.max(phone.b, rect($('.try')).b) + 36; pts.push([phone.c, turn], [mid, turn], [mid, last.t]); }
     else {
-      stops.concat($('.ba-stage')).map(function (e) { return { e: e, r: rect(e) }; }).sort(function (a, b) { return a.r.t - b.r.t; }).forEach(function (s) {
-        var stop = s.e.classList.contains('stop'), inY = stop ? s.r.m : s.r.t - 16, outY = s.r.b + (stop ? 14 : 10);
+      stops.map(function (e) { return { e: e, r: rect(e) }; }).sort(function (a, b) { return a.r.t - b.r.t; }).forEach(function (s) {
+        var inY = s.r.m, outY = s.r.b + 14;
         if (s.r.t > last.t - 60) { pts.push([side, last.t], [mid, last.t]); return; }
         if (pts.length > 1) pts.push([side, inY]);
         pts.push([mid, inY], [mid, outY], [side, outY]);
@@ -70,9 +70,9 @@
     legs.push(leg(big ? [[mid, last.t], [mid, go.m], [go.l, go.m]] : [[mid, last.t], [mid, last.t + 38], [side, last.t + 38], [side, go.m], [go.l, go.m]], 'on-red'));
 
     /* the branches */
-    $$('.problems .rows > li, .pair > li, .steps > li, .extras li, .plan-main, .tiles .shot').forEach(function (e) {
-      var r = rect(e), solid = e.matches('.plan-main, .shot'), h = e.querySelector('h3'), y = solid && big ? r.m : rect(h || e).m;
-      if (e.matches('.plan-main') && big) y = r.t + 72;
+    $$('.problems .rows > li, .pair > li, .steps > li, .extras li, .plan-main').forEach(function (e) {
+      var r = rect(e), solid = e.matches('.plan-main'), h = e.querySelector('h3'), y = rect(h || e).m;
+      if (solid && big) y = r.t + 72;
       var from = side, to = r.l > mid - 1 || !big ? r.l : r.r, dir = to > from ? 1 : -1;
       if (!solid) to -= dir * (big ? 18 : 2);
       var g = make('g', 'line-link');

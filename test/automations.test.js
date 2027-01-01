@@ -28,16 +28,16 @@ test('the automations page lists every add-on, the bundle line and a contact cal
   const visible = text(html);
   [
     'Booking system',
-    'Missed call text-back',
+    'Missed call replies',
     'Quote form with photos',
     'Google review requests',
     'Invoice chaser',
     'Job update texts',
     'Intelligence Receptionist',
     'Google listing check',
-    'Old quotes win-back',
+    'Old quote follow-ups',
     'Review reply drafting',
-    'WhatsApp auto-reply',
+    'WhatsApp draft replies',
     'Local town pages'
   ].forEach(function (name) { assert.ok(html.includes(name), name + ' missing'); });
   [
@@ -50,14 +50,14 @@ test('the automations page lists every add-on, the bundle line and a contact cal
     '£250 setup plus from £99 a month, includes 200 minutes',
     'Free. Optional full audit £100, taken off the price if you go ahead.',
     '£20 a month, no setup',
-    'from £150 setup, no monthly fee. The full automated version is priced on request.',
+    'from £150 setup, no monthly fee. A fuller version is priced on request.',
     '£100 a page or 5 for £400',
     'Extra texts £10 per 50. Monthly fees are separate from hosting and the care plan.',
     'Website + Lead Automation',
     'up to £2,500 max',
     'You run it all from your phone',
     'Booksy',
-    'Hear a demo before you buy',
+    'you’d see a demonstration before you commit to anything',
     'Opt-outs are respected'
   ].forEach(function (p) { assert.ok(visible.includes(p) || html.includes(p), p + ' missing'); });
   assert.ok(!/Price on request/.test(html), 'old price on request labels');
@@ -68,6 +68,28 @@ test('the automations page lists every add-on, the bundle line and a contact cal
   assert.ok(html.includes('href="/contact"'), 'contact call to action');
   assert.ok(html.includes('href="tel:+447908041480"'));
   assert.ok(visible.includes("I'm not VAT registered") || visible.includes('I’m not VAT registered'));
+});
+
+test('nothing on the service pages says a message sends itself: a person approves every reply and follow-up', function () {
+  const html = read(PAGE);
+  assert.ok(text(html).includes('nothing goes out until you approve it'), 'the rule is stated above the menu');
+  const items = html.match(/<ul class="svc">[\s\S]*?<\/ul>/)[0].split('<li>').slice(1);
+  ['Missed call replies', 'Google review requests', 'Invoice chaser', 'Job update texts', 'Intelligence Receptionist', 'Old quote follow-ups', 'Review reply drafting', 'WhatsApp draft replies', 'Booking system'].forEach(function (n) {
+    const li = items.find(function (i) { return i.includes('</span>' + n + '<'); });
+    assert.ok(li && /approve/.test(li), n + ' does not say who approves it');
+  });
+  assert.ok(items.find(function (i) { return i.includes('Intelligence Receptionist'); }).includes('Proposed service.'), 'the receptionist is a proposed service');
+  [PAGE, 'index.html', 'local-business.html', 'engineering.html', 'automation.html', 'insights/what-small-business-automation-costs.html', 'llms.txt'].forEach(function (f) {
+    const bad = read(f).match(/text[- ]back|24\/7|auto-reply|instant (?:reply|replies)|acknowledged automatically|go(?:es)? out automatically|gets a text straight away/i);
+    assert.ok(!bad, f + ': ' + (bad || [])[0]);
+  });
+});
+
+test('Tolra is in pilot with one Glasgow shop wherever its status is given', function () {
+  ['tolra.html', 'engineering.html', 'index.html', 'llms.txt'].forEach(function (f) {
+    assert.ok(/in pilot with a Glasgow shop/i.test(read(f)), f);
+    assert.ok(!/two working shops|shops involved|shops that use it/i.test(read(f)), f + ' names more than one shop');
+  });
 });
 
 test('the automations page is in the sitemap, llms.txt and the public footers', function () {

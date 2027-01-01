@@ -21,12 +21,15 @@ const flat = text(home).replace(/&rsquo;/g, "'").replace(/&amp;/g, '&').replace(
 
 test('home page: the headline, one main button and the ways to get in touch', function () {
   assert.strictEqual((home.match(/<h1/g) || []).length, 1);
-  assert.ok(flat.includes('Make your business easier to find. And easier to run.'));
-  assert.ok(!/found on google/i.test(home), 'no found on Google claim beside the no guarantee line');
+  assert.ok(flat.includes('More good enquiries. Less chasing. Zero agency fluff.'));
+  assert.ok(!/found on google|number one/i.test(home.match(/<section class="hero"[\s\S]*?<\/section>/)[0]), 'no found on Google claim in the opening');
   const hero = home.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-  assert.ok(hero.includes('Independent digital growth partner, based in Glasgow and working across the UK'));
+  assert.ok(hero.includes('One straight-talking growth partner in Glasgow helping small businesses get found, capture enquiries, follow up properly, and keep showing up.') && hero.includes('No rankings guarantees, no lock-in, and nothing goes out until you approve it.'));
   assert.ok(hero.includes('<a class="btn" href="/local-business#enquiry">Request a free business review</a>') && (hero.match(/class="btn/g) || []).length === 1, 'one main button, to the existing enquiry form');
-  assert.ok(hero.includes('<a class="go" href="/contact#preview">Or get a free website preview</a>'), 'the preview is a link, not a second button');
+  assert.strictEqual((hero.match(/<a /g) || []).length, 1, 'nothing competes with the one button');
+  ['One person accountable', 'Money in the door first', 'Human control'].forEach(function (h) { assert.ok(home.includes('<h3>' + h + '</h3>'), h); });
+  assert.ok(/<a [^>]*href="\/contact#preview"[^>]*>Get a free website preview<\/a>/.test(home) && !/<a class="btn[^>]*href="\/contact#preview"/.test(home), 'the preview is a link further down, not a button');
+  (home.match(/<a [^>]*>Request a free business review<\/a>/g) || []).forEach(function (a) { assert.ok(a.includes('href="/local-business#enquiry"'), a); });
   assert.ok(/Choose &lsquo;Free business review&rsquo; on the form/.test(home), 'how to ask for a review');
   assert.ok(!/business-review|See how your business compares/.test(home), 'no link to or copy about an automated review tool');
   assert.ok(home.includes(BOOKING) && !/<a class="btn[^"]*"[^>]*>Book a free 20-minute chat/.test(home), 'the chat stays as a small link');
@@ -76,12 +79,29 @@ test('home page: real work names each business, in the words Rhys chose', functi
 
 test('home page: three price tiers, monthly growth and the extras', function () {
   ['Site Rescue From £350', 'Trade & Business Website From £1,200', 'Website + Lead Automation Up to £2,500 max', 'Bespoke builds start from £3,800.', "I'm not VAT registered, so no VAT is added.",
-    'Ongoing Marketing & Content £400 to £750 a month', 'Care plan From £35 a month', 'Google profile and SEO From £150', 'Automatic replies and review requests From £200', 'are from £120'].forEach(function (p) { assert.ok(flat.includes(p), p); });
+    'Ongoing Marketing & Content £400 to £750 a month', 'Care plan From £35 a month', 'Google profile and SEO From £150', 'Drafted replies and review requests From £200', 'are from £120'].forEach(function (p) { assert.ok(flat.includes(p), p); });
   const pricing = home.match(/<section class="band pricing paper"[\s\S]*?<\/section>/)[0];
   assert.strictEqual((pricing.match(/class="btn/g) || []).length, 1, 'one button in the pricing');
-  assert.ok(home.includes('<a class="btn" href="/local-business#enquiry">Ask about monthly growth</a>') && read('local-business.html').includes('<option>Ongoing marketing and content</option>'));
+  assert.ok(/<a class="go" href="\/local-business#enquiry">Ask about Monthly Growth<\/a>/.test(home) && read('local-business.html').includes('<option>Ongoing marketing and content</option>'));
   assert.ok(!/2,200|£60 a month/.test(home));
   assert.ok(home.includes('Nobody can guarantee rankings in Google or AI tools, so I won&rsquo;t. What I can do is make sure your information is complete, accurate and easy to find, and that&rsquo;s the bit you control.'));
+});
+
+test('home page: one-off projects and Monthly Growth are kept apart, and each says where it stops', function () {
+  const one = home.match(/<section class="band pricing paper"[\s\S]*?<\/section>/)[0];
+  const month = home.match(/<section[^>]*id="monthly-growth"[\s\S]*?<\/section>/)[0];
+  assert.ok(one.includes('One-off projects') && one.includes('It finishes when I hand it over and walk you through it.') && one.includes('Care plan') && !/£400/.test(one));
+  ['£400', 'Bespoke software builds', 'Major redesigns', 'Paid ad spend'].forEach(function (x) { assert.ok(month.includes(x), x); });
+  assert.ok(!/£35|£150|£200|£350|£1,200|£2,500|£3,800/.test(month), 'a one-off price under Monthly Growth');
+});
+
+test('home page: how you get found on Google, in short answers with no promise of a ranking', function () {
+  const f = home.match(/<section[^>]*id="found"[\s\S]*?<\/section>/)[0];
+  assert.strictEqual((f.match(/<h3/g) || []).length, 3);
+  (f.match(/<\/h3>\s*<p>([\s\S]*?)<\/p>/g) || []).forEach(function (p) { const n = (p.match(/[.?!](?=\s|<)/g) || []).length; assert.ok(n >= 2 && n <= 3, n + ' sentences: ' + p); });
+  assert.ok(f.includes('Nobody can force a number one ranking overnight.') && f.includes('Gemini and ChatGPT'));
+  assert.ok(home.indexOf('id="work"') < home.indexOf('class="build-band"'), 'real work comes before the first made-up demo');
+  assert.ok(home.includes('not the kinds of business I usually work with'));
 });
 
 test('home page: the prices match the local business page', function () {
@@ -195,14 +215,14 @@ test('home page: the name box and the red line are extras, and nothing typed is 
   assert.ok(/<label for="who">/.test(home) && /<input id="who" type="text" maxlength="34"/.test(home));
   assert.ok(home.includes('What you type stays on this page.') && home.includes('The businesses are made up and the pictures are stock photos.'));
   assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML/.test(js + read('line.js')), 'the page sends, stores or writes markup');
-  assert.strictEqual((home.match(/<p class="stop">/g) || []).length, 6);
+  assert.strictEqual((home.match(/<p class="stop">/g) || []).length, 5);
   const line = read('line.js');
   assert.ok(home.includes('<script src="/line.js" defer></script>'));
   assert.ok(/prefers-reduced-motion/.test(line) && /aria-hidden/.test(line), 'drawn still for reduced motion, and hidden from screen readers');
 });
 
 test('home page: the opening never hides the words, plays once the pictures are in, and stands still for reduced motion', function () {
-  const hero = home.slice(home.indexOf('<section class="hero"'), home.indexOf('<section class="build-band"'));
+  const hero = home.slice(home.indexOf('<section class="hero"'), home.indexOf('<section class="band why"'));
   assert.ok(/<div class="open" id="open" aria-hidden="true">/.test(hero), 'the pictures are decoration');
   assert.ok(hero.includes('The pictures up here are stock photos.'), 'the pictures are owned up to');
   assert.ok(!/images\/concepts\/|website-concepts\/video/.test(home), 'only real photos and footage on the home page');
