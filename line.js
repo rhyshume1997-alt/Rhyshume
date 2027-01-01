@@ -50,7 +50,7 @@
   var draw = function () {
     var box = main.getBoundingClientRect(), W = main.clientWidth, H = main.offsetHeight, big = wide.matches, mid = W / 2;
     var rect = function (e) { var r = e.getBoundingClientRect(); return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, m: (r.top + r.bottom) / 2 - box.top, c: (r.left + r.right) / 2 - box.left }; };
-    var edge = rect($('.problems .wrap')).l, side = big ? mid : Math.round(edge / 2);
+    var edge = rect($('.why .wrap')).l, side = big ? mid : Math.round(edge / 2);
     svg.textContent = ''; legs = []; links = [];
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
@@ -70,7 +70,7 @@
     legs.push(leg(big ? [[mid, last.t], [mid, go.m], [go.l, go.m]] : [[mid, last.t], [mid, last.t + 38], [side, last.t + 38], [side, go.m], [go.l, go.m]], 'on-red'));
 
     /* the branches */
-    $$('.problems .rows > li, .pair > li, .steps > li, .extras li, .plan-main').forEach(function (e) {
+    $$('.why .rows > li, .pair > li, .steps > li, .extras li, .plan-main').forEach(function (e) {
       var r = rect(e), solid = e.matches('.plan-main'), h = e.querySelector('h3'), y = rect(h || e).m;
       if (solid && big) y = r.t + 72;
       var from = side, to = r.l > mid - 1 || !big ? r.l : r.r, dir = to > from ? 1 : -1;

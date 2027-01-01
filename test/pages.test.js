@@ -138,7 +138,7 @@ test('go-live fixes: no Marpet screenshot or coming soon note, button goes to th
   const html = read(PAGE);
   assert.ok(!/marpet-fabrications/.test(html) && !/coming soon/i.test(html));
   assert.ok(!fs.existsSync(path.join(ROOT, 'images/marpet-fabrications-top.jpg')));
-  assert.ok(html.includes('<a class="btn" href="#enquiry">Request a free business review</a>'));
+  assert.ok(html.includes('<a class="btn" href="/#teardown">Send me a 3-minute website teardown</a>'));
   assert.ok(html.includes('You pay a 50% deposit to start. If you’re applying for a grant, nothing is paid until your grant is approved. The timing is set out in your quote.'));
   publicPages.filter(function (f) { return read(f).includes('about-line'); }).forEach(function (f) {
     const h = read(f);

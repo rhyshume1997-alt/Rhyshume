@@ -2,7 +2,7 @@
 
 /*
   POST /api/contact
-  Takes the contact form (/contact, a three step free preview request), the local business form (/local-business) and the council digital grants form (/council-digital-grants),
+  Takes the contact form (/contact, a three step free preview request), the local business form (/local-business), the website teardown form on the home page and the council digital grants form (/council-digital-grants),
   sent as application/x-www-form-urlencoded, and emails the enquiry to Rhys with Resend.
 
   Environment variables (set in Vercel, Project Settings, Environment Variables):
@@ -30,7 +30,7 @@ const TURNSTILE_ACTION = 'contact';
 const TURNSTILE_HOSTNAMES = ['rhyshume.co.uk', 'www.rhyshume.co.uk'];
 const QUARANTINE_THRESHOLD = 4;
 
-// The three forms. Each sets a hidden field "form" to one of these keys. The subject and the
+// The forms. Each sets a hidden field "form" to one of these keys. The subject and the
 // page the visitor goes back to come from here, never from the request.
 const FORMS = {
   contact: {
@@ -68,6 +68,16 @@ const FORMS = {
       ['email', 'Email', 200, true],
       ['phone', 'Phone', 30, false],
       ['message', 'Anything I should know', 5000, false, 'multi']
+    ]
+  },
+  teardown: {
+    page: '/',
+    subject: 'New website teardown request from rhyshume.co.uk',
+    fields: [
+      ['name', 'Name', 100, true],
+      ['website', 'Website', 200, true],
+      ['email', 'Email', 200, true],
+      ['message', 'What’s frustrating them most', 5000, false, 'multi']
     ]
   },
   grants: {
@@ -321,7 +331,7 @@ module.exports = async function handler(req, res) {
   const d = checked.data;
   let mail = enquiryEmail(checked.rows);
   let target = to;
-  let subject = form.subject + ' – ' + d.company;
+  let subject = form.subject + ' – ' + (d.company || d.website);
 
   // Spam score. A suspected sales pitch is emailed for review, not dropped, and the sender still sees the normal thank you.
   // The sender is never emailed (this function sends no confirmation), so a pitch gets nothing back.

@@ -478,6 +478,36 @@ const localEnquiry = {
   'cf-turnstile-response': 'good-token'
 };
 
+const teardownRequest = {
+  form: 'teardown',
+  name: 'Kirsty Boyd',
+  email: 'kirsty@boydbakery.co.uk',
+  website: 'boydbakery.co.uk',
+  message: '',
+  'cf-turnstile-response': 'good-token'
+};
+
+test('teardown: a request with only a name, email and website is sent, and goes back to the home page', async function () {
+  await scenario({}, async function (calls) {
+    const res = await post(teardownRequest);
+    assert.strictEqual(res.statusCode, 303);
+    assert.strictEqual(res.headers.location, '/?sent=1#sent');
+    assert.strictEqual(calls.resend.length, 1);
+    assert.strictEqual(calls.resend[0].subject, 'New website teardown request from rhyshume.co.uk – boydbakery.co.uk');
+    assert.strictEqual(calls.resend[0].reply_to, 'kirsty@boydbakery.co.uk');
+    assert.ok(calls.resend[0].text.includes('Website: boydbakery.co.uk') && !/undefined/.test(calls.resend[0].text + calls.resend[0].subject));
+  });
+});
+
+test('teardown: no website, no security check or a filled honeypot sends nothing', async function () {
+  await scenario({}, async function (calls) {
+    assert.strictEqual((await post(Object.assign({}, teardownRequest, { website: '' }))).headers.location, '/?error=1#not-sent');
+    assert.strictEqual((await post(Object.assign({}, teardownRequest, { 'cf-turnstile-response': '' }))).headers.location, '/?error=1#check-failed');
+    assert.strictEqual((await post(Object.assign({}, teardownRequest, { company_website: 'https://spam.example' }))).headers.location, '/?sent=1#sent');
+    assert.strictEqual(calls.resend.length, 0);
+  });
+});
+
 test('local: a real enquiry is sent with the local business subject and goes back to /local-business', async function () {
   await scenario({}, async function (calls) {
     const res = await post(localEnquiry);
