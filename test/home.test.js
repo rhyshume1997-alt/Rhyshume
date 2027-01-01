@@ -21,13 +21,13 @@ const flat = text(home).replace(/&rsquo;/g, "'").replace(/&amp;/g, '&').replace(
 
 test('home page: the headline, one main button and the ways to get in touch', function () {
   assert.strictEqual((home.match(/<h1/g) || []).length, 1);
-  assert.ok(flat.includes('More good enquiries. Less chasing. Zero agency fluff.'));
+  assert.ok(flat.includes('Get better work from better clients.'));
   assert.ok(!/found on google|number one/i.test(home.match(/<section class="hero"[\s\S]*?<\/section>/)[0]), 'no found on Google claim in the opening');
   const hero = home.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-  assert.ok(hero.includes('One straight-talking growth partner in Glasgow helping small businesses get found, capture enquiries, follow up properly, and keep showing up.') && hero.includes('No rankings guarantees, no lock-in, and nothing goes out until you approve it.'));
+  assert.ok(hero.includes('You&rsquo;re good at your job.') && !/growth partner|lock-in|SMEs/.test(hero));
   assert.ok(hero.includes('<a class="btn" href="/local-business#enquiry">Request a free business review</a>') && (hero.match(/class="btn/g) || []).length === 1, 'one main button, to the existing enquiry form');
   assert.strictEqual((hero.match(/<a /g) || []).length, 1, 'nothing competes with the one button');
-  ['One person accountable', 'Money in the door first', 'Human control'].forEach(function (h) { assert.ok(home.includes('<h3>' + h + '</h3>'), h); });
+  ['You deal with me', 'We start with the work you want', 'You get the last say'].forEach(function (h) { assert.ok(home.includes('<h3>' + h + '</h3>'), h); });
   assert.ok(/<a [^>]*href="\/contact#preview"[^>]*>Get a free website preview<\/a>/.test(home) && !/<a class="btn[^>]*href="\/contact#preview"/.test(home), 'the preview is a link further down, not a button');
   (home.match(/<a [^>]*>Request a free business review<\/a>/g) || []).forEach(function (a) { assert.ok(a.includes('href="/local-business#enquiry"'), a); });
   assert.ok(/Choose &lsquo;Free business review&rsquo; on the form/.test(home), 'how to ask for a review');
@@ -119,10 +119,10 @@ test('home page: three steps, the JNR result line and the engineering tile', fun
 });
 
 test('home page: Tolra says pilot and register interest, with no price and no buy button', function () {
-  assert.ok(home.includes('Tolra is in pilot with a Glasgow shop.'));
+  assert.ok(home.includes('Tolra is in pilot at JNR Engineering and Marpet Fabrications.'));
   assert.ok(home.includes('Register interest'));
   const t = flat;
-  const at = t.indexOf('Tolra is in pilot with a Glasgow shop');
+  const at = t.indexOf('Tolra is in pilot at JNR Engineering and Marpet Fabrications');
   assert.ok(at > 0, 'the engineering tile names Tolra');
   const around = t.slice(Math.max(0, at - 200), t.indexOf('See what Tolra does', at));
   assert.ok(!/£|buy|subscribe|per month|a month/i.test(around), 'price or buy wording near Tolra');
@@ -183,7 +183,7 @@ test('engineering page: carries the old pitch, with Tolra in pilot, no validatio
   assert.ok(e.includes('<link rel="canonical" href="https://www.rhyshume.co.uk/engineering">'));
   assert.ok(!/noindex/i.test(e));
   assert.ok(e.includes('<h1>Business systems built with control, traceability and the people using them in mind</h1>'), 'business review brief headline');
-  assert.ok(e.includes('in pilot with a Glasgow shop'));
+  assert.ok(e.includes('in pilot at JNR Engineering and Marpet Fabrications'));
   assert.ok(e.includes('Register interest'));
   assert.ok(e.includes(BOOKING));
   const nav = e.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];

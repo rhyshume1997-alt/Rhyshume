@@ -87,7 +87,7 @@ test('home page: four featured concepts, editorial and interactive, with the two
 });
 
 test('home page: positioning, prices, scope clarity and contact routes', function () {
-  assert.ok(/More good enquiries\. Less chasing\. Zero agency fluff\./.test(text(home).replace(/\s+/g, ' ')));
+  assert.ok(/Get better work from better clients\./.test(text(home).replace(/\s+/g, ' ')));
   ['Customers can&rsquo;t find you', 'Your website doesn&rsquo;t bring in enquiries', 'Admin eats the week', 'Work is spread across disconnected systems'].forEach(function (c) { assert.ok(home.includes(c), c); });
   assert.ok(home.includes('href="/csv"'), 'validation still linked');
   assert.ok(['From £350', 'From £1,200', 'Up to £2,500 max', 'From £35 a month', '£400 to £750 a month'].every(function (p) { return text(home).replace(/\s+/g, ' ').includes(p); }), 'live prices kept');

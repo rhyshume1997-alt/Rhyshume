@@ -85,10 +85,10 @@ test('nothing on the service pages says a message sends itself: a person approve
   });
 });
 
-test('Tolra is in pilot with one Glasgow shop wherever its status is given', function () {
+test('Tolra is in pilot at JNR Engineering and Marpet Fabrications wherever its status is given', function () {
   ['tolra.html', 'engineering.html', 'index.html', 'llms.txt'].forEach(function (f) {
-    assert.ok(/in pilot with a Glasgow shop/i.test(read(f)), f);
-    assert.ok(!/two working shops|shops involved|shops that use it/i.test(read(f)), f + ' names more than one shop');
+    assert.ok(/in pilot at JNR Engineering and Marpet Fabrications/i.test(read(f)), f);
+    assert.ok(!/with a Glasgow shop/i.test(read(f)), f + ' has the old pilot line');
   });
 });
 
