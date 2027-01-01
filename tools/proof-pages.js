@@ -114,6 +114,25 @@ function assertCopy(label, value) {
   if (BANNED.test(s)) throw new Error(label + ' contains banned wording.');
 }
 
+// Proof pages must never show a price. Drop cost lines and any £ amount,
+// even when the input still has one.
+function stripPrice(value) {
+  let s = String(value == null ? '' : value);
+  s = s.replace(/&pound;|&#163;|&#x0*a3;/gi, '£');
+  s = s.replace(/\s+(?:from|for)\s+£\s*\d+(?:,\d{3})*(?:\.\d+)?/gi, '');
+  s = s.replace(/£\s*\d+(?:,\d{3})*(?:\.\d+)?/g, '');
+  s = s.replace(/[ \t]{2,}/g, ' ');
+  s = s.replace(/ +([,.;:])/g, '$1');
+  return s.trim();
+}
+
+function assertNoPrice(label, value) {
+  const s = String(value == null ? '' : value);
+  if (/£|&pound;|&#163;|&#x0*a3;/i.test(s)) {
+    throw new Error(label + ' still contains a price.');
+  }
+}
+
 function field(p, names) {
   for (let i = 0; i < names.length; i++) {
     if (p[names[i]] != null && String(p[names[i]]).trim() !== '') return String(p[names[i]]).trim();
@@ -312,7 +331,6 @@ function render(p, assets, css) {
     '  <p class="made">Made for ' + esc(p.name) + (p.name.toLowerCase().indexOf(p.town.toLowerCase()) === -1 ? ', ' + esc(p.town) : '') + '</p>\n' +
     '  <h1>' + esc(p.fault) + '</h1>\n' +
     '  <p class="fault">Hello from Rhys. I made this page for ' + esc(p.name) + ' after looking at the current website.</p>\n' +
-    '  <p class="cost">' + esc(p.cost) + '</p>\n' +
     '</section>\n' +
     '<figure class="shot phone mark">\n' +
     '  <a href="' + esc(assets.mobile.full) + '">' + imgTag(assets.mobile, 'Your current website on a phone, with the fault marked', { priority: true, sizes: '(min-width: 62rem) 22rem, 100vw' }) + '</a>\n' +
@@ -367,28 +385,28 @@ function normalise(raw) {
     throw new Error('Each prospect needs name, town, trade, fault and slug.');
   }
   const p = {
-    name: name,
-    town: town,
-    trade: trade,
-    fault: fault,
-    cost: field(raw, ['cost']) || 'If this is awkward on a phone, some people will leave before they get in touch.',
-    fix: field(raw, ['fix']) || 'I would fix this fault so it is easier for customers to enquire.',
+    name: stripPrice(name),
+    town: stripPrice(town),
+    trade: stripPrice(trade),
+    fault: stripPrice(fault),
+    fix: stripPrice(field(raw, ['fix']) || 'I would fix this fault so it is easier for customers to enquire.'),
     screenshotDesktop: field(raw, ['screenshotDesktop', 'screenshot_desktop', 'desktop']),
     screenshotMobile: field(raw, ['screenshotMobile', 'screenshot_mobile', 'mobile']),
     preview: field(raw, ['preview', 'previewImage', 'preview_image']),
     previewUrl: field(raw, ['previewUrl', 'preview_url']),
-    grantName: noneGrant(field(raw, ['councilGrant', 'council_grant', 'grant'])) ? '' : field(raw, ['councilGrant', 'council_grant', 'grant']),
+    grantName: noneGrant(field(raw, ['councilGrant', 'council_grant', 'grant'])) ? '' : stripPrice(field(raw, ['councilGrant', 'council_grant', 'grant'])),
     grantUrl: field(raw, ['grantUrl', 'grant_url']),
-    grantDeadline: field(raw, ['grantDeadline', 'grant_deadline']),
-    grantChecked: field(raw, ['grantChecked', 'grant_checked']),
+    grantDeadline: stripPrice(field(raw, ['grantDeadline', 'grant_deadline'])),
+    grantChecked: stripPrice(field(raw, ['grantChecked', 'grant_checked'])),
     slug: slug,
     id: shortId(field(raw, ['id', 'shortId', 'short_id'])),
     example: truthy(raw.example) || /^example\b/i.test(name),
-    checked: field(raw, ['checked']) || new Date().toISOString().slice(0, 10),
+    checked: stripPrice(field(raw, ['checked']) || new Date().toISOString().slice(0, 10)),
     faultOn: field(raw, ['faultOn', 'fault_on']) || 'both'
   };
-  ['name', 'town', 'trade', 'fault', 'cost', 'fix', 'grantName', 'grantDeadline', 'checked'].forEach(function (k) {
+  ['name', 'town', 'trade', 'fault', 'fix', 'grantName', 'grantDeadline', 'checked'].forEach(function (k) {
     assertCopy(k, p[k]);
+    assertNoPrice(k, p[k]);
   });
   if (!p.screenshotDesktop || !p.screenshotMobile) throw new Error(p.name + ' needs desktop and mobile screenshot paths.');
   if (p.previewUrl && !/^https:\/\/www\.rhyshume\.co\.uk\//.test(p.previewUrl)) {
@@ -419,6 +437,7 @@ function build(args) {
     if (p.preview) assets.preview = compressShot(resolveFile(p.preview), dir, 'preview', 1200);
     const html = render(p, assets, css);
     assertCopy(p.folder + ' html', html.replace(/https?:\/\/[^\s"']+/g, ''));
+    assertNoPrice(p.folder + ' html', html);
     fs.writeFileSync(path.join(dir, 'index.html'), html);
     index.push({ name: p.name, town: p.town, trade: p.trade, slug: p.slug, id: p.id, url: p.url, example: p.example });
     console.log(p.name + ' -> ' + p.url);
@@ -435,4 +454,4 @@ if (require.main === module) {
   catch (err) { console.error(err.message || err); process.exit(1); }
 }
 
-module.exports = { build, parseCsv, parseArgs, normalise, readProspects, DASH, BANNED };
+module.exports = { build, parseCsv, parseArgs, normalise, readProspects, stripPrice, DASH, BANNED };
