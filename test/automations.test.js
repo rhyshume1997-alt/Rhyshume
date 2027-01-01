@@ -41,13 +41,18 @@ test('the automations page lists every add-on, the bundle line and a contact cal
     'Local town pages'
   ].forEach(function (name) { assert.ok(html.includes(name), name + ' missing'); });
   [
-    'from £250 setup',
-    '£150 setup plus £20 a month',
-    'from £150',
-    '£100 setup plus £15 a month',
-    'from £100',
-    '£250 setup plus from £99 a month',
-    'Price on request',
+    'from £250 setup. Optional £20 a month for text reminders.',
+    '£150 setup plus £30 a month, includes 100 texts',
+    'from £150 setup, no monthly fee',
+    '£100 setup plus £30 a month, includes 100 texts',
+    'from £150 setup. Optional £20 a month for texts.',
+    '£100 setup plus £30 a month, includes 100 texts',
+    '£250 setup plus from £99 a month, includes 200 minutes',
+    'Free. Optional full audit £100, taken off the price if you go ahead.',
+    '£20 a month, no setup',
+    'from £150 setup, no monthly fee. The full automated version is priced on request.',
+    '£100 a page or 5 for £400',
+    'Extra texts £10 per 50. Monthly fees are separate from hosting and the care plan.',
     'Website + Lead Automation',
     'up to £2,500 max',
     'You run it all from your phone',
@@ -55,9 +60,10 @@ test('the automations page lists every add-on, the bundle line and a contact cal
     'Hear a demo before you buy',
     'Opt-outs are respected'
   ].forEach(function (p) { assert.ok(visible.includes(p) || html.includes(p), p + ' missing'); });
-  assert.strictEqual((html.match(/<span class="status">Price on request<\/span>/g) || []).length, 5, 'five price on request items');
+  assert.ok(!/Price on request/.test(html), 'old price on request labels');
+  assert.ok(!/£15 a month/.test(html), 'old review request monthly price');
   assert.ok(!/AI receptionist/i.test(html), 'old receptionist label');
-  assert.ok(!/7-day trial|free 7-day/i.test(html), 'trial promise still present');
+  assert.ok(!/7-day trial|free 7-day|\btrial\b/i.test(html), 'trial promise still present');
   assert.ok(!/Intelligence Receptionist[\s\S]{0,80}AI|AI[\s\S]{0,40}Intelligence Receptionist/.test(html), 'AI used in the receptionist label');
   assert.ok(html.includes('href="/contact"'), 'contact call to action');
   assert.ok(html.includes('href="tel:+447908041480"'));
