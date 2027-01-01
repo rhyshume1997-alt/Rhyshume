@@ -87,8 +87,8 @@ test('home page: four featured concepts, editorial and interactive, with the two
 });
 
 test('home page: positioning, prices, scope clarity and contact routes', function () {
-  assert.ok(/Make your business easier to find\. And easier to run\./.test(text(home).replace(/\s+/g, ' ')));
-  ['Customers can&rsquo;t find you', 'Your website doesn&rsquo;t bring in enquiries', 'Admin eats the week', 'Work is spread across disconnected systems'].forEach(function (c) { assert.ok(home.includes(c), c); });
+  assert.ok(/good at what you do\./.test(text(home).replace(/\s+/g, ' ')));
+  ['The right customers can&rsquo;t find you', 'Your site loses people on a phone', 'Enquiries go cold', 'Too many people to chase'].forEach(function (c) { assert.ok(home.includes(c), c); });
   assert.ok(home.includes('href="/csv"'), 'validation still linked');
   assert.ok(['From £350', 'From £1,200', 'Up to £2,500 max', 'From £35 a month', '£400 to £750 a month'].every(function (p) { return text(home).replace(/\s+/g, ' ').includes(p); }), 'live prices kept');
   assert.ok(!/£1,500|From £3,800/.test(home) && home.includes('Bespoke builds start from £3,800.'), 'old website prices are gone, and £3,800 is only the bespoke line');

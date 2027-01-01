@@ -1,11 +1,9 @@
 /* rhyshume.co.uk, every page except the home page. Loads after front.css, which holds the colours, the font, the header,
    the buttons and the footer, so a change there reaches every page. This file adds the page opening, the sections, the red
-   line down the page, tables, lists and forms. Black page, white sections, red for the things to press.
+   line down the page, tables and lists. The form styles are in front.css. Black page, white sections, red for the things to press.
    styles.css is the older look. Only the previews made by tools/preview.js still use it. */
 
-:root { --edge: max(var(--gutter), (100% - 72rem) / 2); --cgap: 6rem; --muted: #a2abb0; --field: #202225; }
-.paper { --muted: #596168; --field: #fafcfc; }
-.last { --muted: var(--on-signal); }
+:root { --edge: max(var(--gutter), (100% - 72rem) / 2); --cgap: 6rem; }
 main { overflow-x: clip; }
 main > .sheet > * { padding-inline: var(--edge); }
 p a, dd a, li a, td a { overflow-wrap: break-word; }
@@ -14,7 +12,6 @@ code { font: 500 0.92em/1.4 ui-monospace, Consolas, "Liberation Mono", monospace
 .site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
 .label { font: 600 1rem/1.4 var(--sans); letter-spacing: 0; color: var(--ink); }
 .no, .ref { display: none; }
-.hp { position: absolute; left: -9999px; inline-size: 1px; block-size: 1px; overflow: hidden; }
 .muted, .fine, .after-cta, .checked, figcaption, .for { color: var(--muted); font-size: 1rem; }
 .solo > a, .big-link, .text-link { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-weight: 600; line-height: 1.35; }
 
@@ -33,7 +30,6 @@ code { font: 500 0.92em/1.4 ui-monospace, Consolas, "Liberation Mono", monospace
 .after-cta { margin-top: 0.9rem; }
 .margin { font-size: 1rem; line-height: 1.5; display: grid; gap: 0.9rem; align-content: start; }
 .tb-side .margin { border-top: 1px solid var(--rule); padding-top: 1.1rem; }
-.note-label { display: block; font-weight: 600; color: var(--ink); }
 .tb-pic { margin: 0 calc(-1 * var(--gutter)) calc(-1 * clamp(2.75rem, 6vw, 5rem)); }
 .tb-pic img { inline-size: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
 .tb-pic.is-rhys img { object-position: 50% 12%; }
@@ -183,28 +179,6 @@ figcaption { margin-top: 0.8rem; line-height: 1.45; }
 pre.install { margin: 0; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); overflow-x: auto; max-inline-size: 100%; color: var(--ink); }
 pre.install code { font-size: 0.95rem; overflow-wrap: normal; white-space: pre; }
 
-/* ---------- forms ---------- */
-.form { max-inline-size: 36rem; }
-.field { margin-top: 1.2rem; }
-.field label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--ink); }
-.field .opt, .opt { font-weight: 400; color: var(--muted); }
-.field :is(input:not([type="checkbox"]), select, textarea) { inline-size: 100%; min-block-size: 3.25rem; padding: 0.8rem 0.95rem; border: 1px solid var(--muted); border-radius: 3px; background: var(--field); color: var(--ink); font: 400 1.0625rem/1.4 var(--sans); }
-.field textarea { min-block-size: 9rem; resize: vertical; }
-.field select { appearance: none; padding-right: 2.75rem; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23cb3a37' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center; }
-.field ::placeholder { color: var(--muted); opacity: 1; }
-.field :is(input, select, textarea):focus { outline: 3px solid var(--ink); outline-offset: 1px; }
-.field :is(input, select, textarea):user-invalid { border-color: var(--signal); }
-.field label:has([type="checkbox"]) { position: relative; padding-left: 2.4rem; min-block-size: 2.75rem; font-weight: 400; }
-.field input[type="checkbox"] { position: absolute; left: 0; top: 0.1rem; inline-size: 1.5rem; block-size: 1.5rem; margin: 0; accent-color: var(--signal); }
-.form .btn { margin-top: 1.4rem; }
-.form .fine { margin-top: 1rem; }
-.check { margin-block: 1.3rem 0.4rem; min-block-size: 4rem; }
-.check-ok, .check-msg { margin-top: 0.6rem; font-weight: 600; color: var(--ink); }
-.check-ok[hidden], .check-msg[hidden] { display: none; }
-.form-state { display: none; max-inline-size: 36rem; padding: 1.2rem 1.3rem; border: 1px solid var(--ink); border-left: 6px solid var(--ink); border-radius: 3px; background: var(--sheet); margin-bottom: 1.6rem; }
-.form-state:target { display: block; }
-.form-state.is-error { border-color: var(--signal); }
-.form-state p + p { margin-top: 0.3rem; }
 .contact-lines > div { padding-block: 0.7rem; border-top: 1px solid var(--rule); }
 .contact-lines dd { font-weight: 600; font-size: 1.15rem; overflow-wrap: anywhere; }
 .testimonials[hidden] { display: none; }
