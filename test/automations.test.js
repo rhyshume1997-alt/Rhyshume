@@ -33,7 +33,12 @@ test('the automations page lists every add-on, the bundle line and a contact cal
     'Google review requests',
     'Invoice chaser',
     'Job update texts',
-    'AI receptionist'
+    'Intelligence Receptionist',
+    'Google listing check',
+    'Old quotes win-back',
+    'Review reply drafting',
+    'WhatsApp auto-reply',
+    'Local town pages'
   ].forEach(function (name) { assert.ok(html.includes(name), name + ' missing'); });
   [
     'from £250 setup',
@@ -42,12 +47,18 @@ test('the automations page lists every add-on, the bundle line and a contact cal
     '£100 setup plus £15 a month',
     'from £100',
     '£250 setup plus from £99 a month',
+    'Price on request',
     'Website + Lead Automation',
     'up to £2,500 max',
     'You run it all from your phone',
     'Booksy',
-    'free 7-day trial'
+    'Hear a demo before you buy',
+    'Opt-outs are respected'
   ].forEach(function (p) { assert.ok(visible.includes(p) || html.includes(p), p + ' missing'); });
+  assert.strictEqual((html.match(/<span class="status">Price on request<\/span>/g) || []).length, 5, 'five price on request items');
+  assert.ok(!/AI receptionist/i.test(html), 'old receptionist label');
+  assert.ok(!/7-day trial|free 7-day/i.test(html), 'trial promise still present');
+  assert.ok(!/Intelligence Receptionist[\s\S]{0,80}AI|AI[\s\S]{0,40}Intelligence Receptionist/.test(html), 'AI used in the receptionist label');
   assert.ok(html.includes('href="/contact"'), 'contact call to action');
   assert.ok(html.includes('href="tel:+447908041480"'));
   assert.ok(visible.includes("I'm not VAT registered") || visible.includes('I’m not VAT registered'));
