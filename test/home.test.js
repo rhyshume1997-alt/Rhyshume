@@ -19,31 +19,41 @@ const js = read('front.js');
 
 const flat = text(home).replace(/&rsquo;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
-test('home page: the headline, two buttons and the ways to get in touch', function () {
+test('home page: the headline, one main button and the ways to get in touch', function () {
   assert.strictEqual((home.match(/<h1/g) || []).length, 1);
   assert.ok(flat.includes('Make your business easier to find. And easier to run.'));
   assert.ok(!/found on google/i.test(home), 'no found on Google claim beside the no guarantee line');
   const hero = home.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-  assert.ok(hero.includes('Rhys Hume, Glasgow developer, working with trades and businesses across the UK'));
-  assert.ok(hero.includes('<a class="btn" href="/contact#preview">Get a free preview</a>'), 'main button');
-  assert.ok(hero.includes('<a class="btn btn-alt" href="/local-business#enquiry">Request a free business review</a>'), 'second button uses the existing enquiry form');
-  assert.ok(/Choose &lsquo;Not sure yet&rsquo; on the form and mention a business review in your message/.test(home), 'how to ask for a review');
+  assert.ok(hero.includes('Independent digital growth partner, based in Glasgow and working across the UK'));
+  assert.ok(hero.includes('<a class="btn" href="/local-business#enquiry">Request a free business review</a>') && (hero.match(/class="btn/g) || []).length === 1, 'one main button, to the existing enquiry form');
+  assert.ok(hero.includes('<a class="go" href="/contact#preview">Or get a free website preview</a>'), 'the preview is a link, not a second button');
+  assert.ok(/Choose &lsquo;Free business review&rsquo; on the form/.test(home), 'how to ask for a review');
   assert.ok(!/business-review|See how your business compares/.test(home), 'no link to or copy about an automated review tool');
   assert.ok(home.includes(BOOKING) && !/<a class="btn[^"]*"[^>]*>Book a free 20-minute chat/.test(home), 'the chat stays as a small link');
   assert.ok(home.includes('href="tel:+447908041480"') && home.includes('href="mailto:rhys@rhyshume.co.uk"'));
-  assert.ok(home.includes('<title>Websites and automation for trades and businesses across the UK | Rhys Hume, Glasgow</title>'));
+  assert.ok(home.includes('<title>Websites, automation and SEO for small businesses | Rhys Hume, Glasgow</title>'));
   const d = home.match(/<meta name="description" content="([^"]+)"/)[1];
-  assert.ok(d.length <= 160 && /Glasgow/.test(d) && /trades and businesses across the UK/.test(d) && /free preview/.test(d), 'description');
+  assert.ok(d.length <= 160 && /Glasgow/.test(d) && /working across the UK/.test(d) && /Free business review/.test(d), 'description');
   ['og:description', 'twitter:description'].forEach(function (k) { assert.ok(home.includes('="' + k + '" content="' + d + '"'), k); });
   assert.ok(home.includes('<link rel="canonical" href="https://www.rhyshume.co.uk/">'));
 });
 
 test('home page: five menu items, and every page that left the menu is in the footer', function () {
   const nav = home.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
-  assert.deepStrictEqual((nav.match(/<a [^>]*>[^<]*/g) || []).map(function (a) { return a.replace(/<[^>]*>/, ''); }), ['Work', 'Pricing', 'Monthly Growth', 'About', 'Get a free preview']);
+  assert.deepStrictEqual((nav.match(/<a [^>]*>[^<]*/g) || []).map(function (a) { return a.replace(/<[^>]*>/, ''); }), ['Work', 'Pricing', 'Monthly Growth', 'About', 'Request a free business review']);
   const foot = home.split('<footer')[1];
   ['/websites', '/seo-and-ai-visibility', '/automation', '/engineering', '/website-concepts/', '/automation-demos', '/about', '/contact', '/privacy'].forEach(function (h) { assert.ok(foot.includes('href="' + h + '"'), h); });
   (home.match(/href="#([^"]+)"/g) || []).forEach(function (h) { assert.ok(home.includes('id="' + h.slice(7, -1) + '"'), h + ' goes nowhere'); });
+});
+
+test('home page: three ways to start, each with the live price and a real place to go', function () {
+  const s = home.match(/<section class="band start paper"[\s\S]*?<\/section>/)[0];
+  assert.deepStrictEqual(s.match(/<h3>[^<]*/g), ['<h3>Fix what&rsquo;s broken', '<h3>Build the enquiry or booking system', '<h3>Ongoing growth']);
+  ['Site Rescue, from £350', 'Websites from £1,200. With lead automation, up to £2,500', '£400 to £750 a month'].forEach(function (p) { assert.ok(s.includes(p), p); });
+  assert.ok(!/class="btn/.test(s), 'no extra button');
+  const lb = read('local-business.html');
+  (s.match(/href="\/local-business#([a-z-]+)"/g) || []).forEach(function (h) { assert.ok(lb.includes('id="' + h.split('#')[1]), h); });
+  assert.ok(home.indexOf('id="work"') < home.indexOf('id="concepts"'), 'real work comes before the made-up concepts');
 });
 
 test('home page: the before and after strip is a native range input, says what each side is and links to no Marpet site', function () {

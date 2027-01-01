@@ -20,19 +20,19 @@ test('nothing links to or advertises an automated business review', () => {
   }
 });
 
-test('the header button asks for the free preview, and the footer link goes to the existing enquiry form', () => {
+test('the header button asks for the free business review, and the footer link goes to the existing enquiry form', () => {
   for (const f of pages) {
     const t = read(f);
-    assert.ok(t.split('</header>')[0].includes('<a class="btn" href="/contact#preview">Get a free preview</a>'), f + ' preview button');
+    assert.ok(t.split('</header>')[0].includes('<a class="btn" href="' + L + '">Request a free business review</a>'), f + ' review button');
     assert.ok(t.includes('<li><a href="' + L + '">Request a free business review</a></li>'), f + ' footer link');
   }
 });
 
-test('the enquiry form that the review button reaches is the existing one, with a Not sure yet option', () => {
+test('the enquiry form that the review button reaches is the existing one, with a Free business review option and a Not sure yet option', () => {
   const h = read('local-business.html');
   assert.equal((h.match(/id="enquiry"/g) || []).length, 1);
   assert.ok(h.includes('<form class="form" action="/api/contact" method="POST">') && h.includes('<input type="hidden" name="form" value="local">'));
-  assert.ok(h.includes('<option>Not sure yet</option>'));
+  assert.ok(h.includes('<option>Not sure yet</option>') && h.includes('<option>Free business review</option>'));
   assert.ok(h.includes('data-sitekey="0x4AAAAAAF7ONWeir1MBB-v7" data-action="contact"'));
   assert.ok(h.includes('Thank you. Your message has reached me. If you asked for a free business review, I’ll look at your website and how your business works, and reply by email or phone.'));
 });

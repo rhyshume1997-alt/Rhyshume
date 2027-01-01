@@ -138,7 +138,7 @@ test('go-live fixes: no Marpet screenshot or coming soon note, button goes to th
   const html = read(PAGE);
   assert.ok(!/marpet-fabrications/.test(html) && !/coming soon/i.test(html));
   assert.ok(!fs.existsSync(path.join(ROOT, 'images/marpet-fabrications-top.jpg')));
-  assert.ok(html.includes('<a class="btn" href="#enquiry">Send an enquiry</a>'));
+  assert.ok(html.includes('<a class="btn" href="#enquiry">Request a free business review</a>'));
   assert.ok(html.includes('You pay a 50% deposit to start. If you’re applying for a grant, nothing is paid until your grant is approved. The timing is set out in your quote.'));
   publicPages.filter(function (f) { return read(f).includes('about-line'); }).forEach(function (f) {
     const h = read(f);
@@ -182,6 +182,24 @@ test('grant pages say Rhys helps with the check, quote and application, and the 
   assert.ok(read('council-digital-grants/index.html').includes(help));
   assert.ok(read('insights/council-grants-for-websites-and-automation-near-glasgow.html').includes('I help you check whether your council grant fits.'));
   assert.ok(read('council-digital-grants/index.html').includes('I don’t promise approval.'));
+});
+
+test('sitemap pages: unique title and description, a matching canonical, and the FAQ schema says what the page says', function () {
+  const seen = {};
+  const plain = function (s) { return s.replace(/<[^>]*>/g, '').replace(/&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/['’]/g, "'").replace(/\s+/g, ' ').trim(); };
+  (read('sitemap.xml').match(/<loc>[^<]+/g)).forEach(function (l) {
+    const url = l.slice(5), p = url.replace('https://www.rhyshume.co.uk', '').replace(/^\/|\/$/g, '');
+    const f = [p + '.html', path.posix.join(p, 'index.html')].find(function (x) { return fs.existsSync(path.join(ROOT, x)); });
+    const h = read(f);
+    [h.match(/<title>([^<]*)/)[1], h.match(/name="description" content="([^"]*)/)[1]].forEach(function (v) { assert.ok(!seen[v], f + ' repeats ' + seen[v] + ': ' + v); seen[v] = f; });
+    assert.ok(h.includes('<link rel="canonical" href="' + url + '">'), f + ' canonical');
+    assert.ok(!/name="robots" content="[^"]*noindex/.test(h), f + ' is noindex but in the sitemap');
+    if (f !== PAGE) return;
+    const faq = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(function (n) { return n['@type'] === 'FAQPage'; });
+    const body = plain(h.slice(h.indexOf('<main')));
+    assert.ok(faq.mainEntity.length >= 10);
+    faq.mainEntity.forEach(function (q) { assert.ok(body.includes(plain(q.name)) && body.includes(plain(q.acceptedAnswer.text)), q.name); });
+  });
 });
 
 // ---------------------------------------------------------------- the skills we installed

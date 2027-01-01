@@ -213,6 +213,19 @@ h3 { font-size: clamp(1.1875rem, 1.6vw, 1.3125rem); font-weight: 600; line-heigh
 @keyframes open-gone { to { visibility: hidden; } }
 @keyframes open-late { to { opacity: 1; } }
 
+/* three ways to start: one row of columns on a wide screen, a list on a phone */
+.band.start { padding-block: clamp(2.75rem, 5vw, 4.5rem); }
+.starts { display: grid; gap: 0 var(--gap); margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+.starts > li { border-top: 1px solid var(--ink); padding-block: 1.1rem 1.25rem; }
+.starts h3 { margin-bottom: 0.5rem; }
+.starts .when { margin-top: 0.8rem; }
+.cta { column-gap: 1.25rem; }
+.cta .go { min-block-size: 3.25rem; }
+@media (min-width: 62rem) {
+  .starts { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); }
+  .starts > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; justify-items: start; }
+}
+
 /* the visitor's own name on a phone */
 .build { display: grid; gap: 3rem; }
 .build-band { position: relative; padding-block: clamp(3rem, 5.5vw, 5rem) clamp(5.5rem, 9vw, 8rem); }
