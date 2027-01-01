@@ -172,6 +172,18 @@ test('grants page keeps the three set up costs and the softer wording together',
   assert.ok(g.includes('href="/local-business"'));
 });
 
+test('grant pages say Rhys helps with the check, quote and application, and the council decides', function () {
+  const help = 'I help you check whether your council grant fits, prepare the quote and project details in the format the council wants, and help you fill in and submit the application.';
+  ['council-digital-grants/index.html', 'insights/council-grants-for-websites-and-automation-near-glasgow.html', 'llms.txt', 'engineering.html', 'local-business.html'].forEach(function (f) {
+    const t = read(f).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    assert.ok(!/don't write or submit|do not write or submit|don’t write or submit/i.test(read(f)), f + ' still says Rhys does not write or submit');
+    assert.ok(/grant decision is always the council/i.test(t) || /council's, with no promise of approval/i.test(t), f + ' missing the council decision line');
+  });
+  assert.ok(read('council-digital-grants/index.html').includes(help));
+  assert.ok(read('insights/council-grants-for-websites-and-automation-near-glasgow.html').includes('I help you check whether your council grant fits.'));
+  assert.ok(read('council-digital-grants/index.html').includes('I don’t promise approval.'));
+});
+
 // ---------------------------------------------------------------- the skills we installed
 
 test('skills-lock.json lists every installed skill, with a source and a hash, and keeps the earlier two', function () {
