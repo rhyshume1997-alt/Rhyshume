@@ -240,7 +240,7 @@ function render(p, assets, css) {
         '<p>' + esc(p.grantName) + ' may cover part of the cost of a digital project, such as booking or enquiry follow up. The council decides, and funding is not guaranteed.</p>' +
         (p.grantDeadline ? '<p>The deadline listed for this scheme is ' + esc(p.grantDeadline) + '. Dates can change, so check with the council.</p>' : '') +
         (p.grantUrl ? '<p><a href="' + esc(p.grantUrl) + '" target="_blank" rel="noopener">Official council page<span class="visually-hidden"> (opens in a new tab)</span></a>' + (p.grantChecked ? '. Information checked: ' + esc(p.grantChecked) : '') + '.</p>' : (p.grantChecked ? '<p>Information checked: ' + esc(p.grantChecked) + '.</p>' : '')) +
-        '<p>I can help you check eligibility and prepare the application. I cannot promise an award.</p>' +
+        '<p>I can help you check whether the grant fits, prepare the quote and project details, and help you fill in and submit the application. The council decides. I do not promise approval.</p>' +
         (b.grantWa ? '<p><a class="grant-ask" href="' + esc(b.grantWa) + '">Ask about the grant on WhatsApp</a></p>' : '') +
       '</div>' +
     '</section>'
