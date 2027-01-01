@@ -1,0 +1,32 @@
+{
+  "generated": "2027-01-01T20:19:20.713Z",
+  "pages": [
+    {
+      "name": "EXAMPLE Roofing Glasgow",
+      "town": "Glasgow",
+      "trade": "roofing",
+      "slug": "example-roofing-glasgow",
+      "id": "7k2m",
+      "url": "https://www.rhyshume.co.uk/for/example-roofing-glasgow-7k2m/",
+      "example": true
+    },
+    {
+      "name": "EXAMPLE Joinery Paisley",
+      "town": "Paisley",
+      "trade": "joinery",
+      "slug": "example-joinery-paisley",
+      "id": "p4n8",
+      "url": "https://www.rhyshume.co.uk/for/example-joinery-paisley-p4n8/",
+      "example": true
+    },
+    {
+      "name": "EXAMPLE Electrical Hamilton",
+      "town": "Hamilton",
+      "trade": "electrical",
+      "slug": "example-electrical-hamilton",
+      "id": "w9c3",
+      "url": "https://www.rhyshume.co.uk/for/example-electrical-hamilton-w9c3/",
+      "example": true
+    }
+  ]
+}

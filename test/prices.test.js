@@ -12,7 +12,7 @@ const read = function (f) { return fs.readFileSync(path.join(ROOT, f), 'utf8'); 
 const PRICES = ['350', '1,200', '2,500', '3,800', '35', '150', '120', '200', '60', '400', '750', '250', '20', '100', '15', '99', '30', '10'];
 // Council grant limits, not my prices. Only the pages about grants may show them.
 const GRANTS = { 'council-digital-grants/index.html': ['2,500', '20,000'], 'insights/council-grants-for-websites-and-automation-near-glasgow.html': ['2,500', '20,000'] };
-const SKIP = /^(\.git|\.claude|node_modules|test|docs|tools|images|fonts|preview|website-concepts|w-|c-)/;
+const SKIP = /^(\.git|\.claude|node_modules|test|docs|tools|images|fonts|preview|website-concepts|for|w-|c-)/;
 
 function pages(dir, out) {
   fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).forEach(function (e) {
