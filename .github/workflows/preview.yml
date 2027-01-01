@@ -113,7 +113,7 @@ jobs:
             if [ -n "$IN_COMPETITOR" ]; then args+=("$IN_COMPETITOR"); fi
             if [ -n "$IN_NAME" ]; then args+=(--name "$IN_NAME"); fi
             if [ -n "$IN_NICHE" ] && [ "$IN_NICHE" != "none" ]; then args+=(--niche "$IN_NICHE"); fi
-            node tools/preview.js "${args[@]}"
+            node api/_lib/tools/preview.js "${args[@]}"
             node --test
             git checkout -b "preview-$SLUG"
             git add "preview/$SLUG"

@@ -1,8 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { extractBrand } = require('../tools/brand');
-const { renderRich } = require('../tools/concept-rich');
+const { extractBrand } = require('../api/_lib/tools/brand');
+const { renderRich } = require('../api/_lib/tools/concept-rich');
 
 const content = function (over) {
   return Object.assign({

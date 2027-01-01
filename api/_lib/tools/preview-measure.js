@@ -1,6 +1,6 @@
 'use strict';
 
-// Optional browser steps for tools/preview.js: phone screenshots, measurements and Lighthouse.
+// Optional browser steps for api/_lib/tools/preview.js: phone screenshots, measurements and Lighthouse.
 // Needs playwright-core, lighthouse and chrome-launcher. The Build preview Action installs them.
 // If they are missing, preview.js skips these steps and says so in notes.md. Nothing is invented.
 

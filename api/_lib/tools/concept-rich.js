@@ -1,7 +1,7 @@
 'use strict';
 /* The richer concept page for the instant Upgrade my site tool.
    Takes the content the preview engine already wrote and checked (copy, photos, phone, email) and the
-   firm's own colours (tools/brand.js) and returns ONE self-contained html page: their colours, animated
+   firm's own colours (api/_lib/tools/brand.js) and returns ONE self-contained html page: their colours, animated
    hero (three.js), scroll animations, a working-feeling quote form (React), a menu and a sticky call bar on phones.
    Every visible word comes from the checked content. Nothing here adds claims, numbers or names.
    The page loads three.js and React from cdnjs; with those blocked it still reads and works (plain html and css). */
@@ -316,7 +316,7 @@ function floorSvg(id, cls) {
 }
 
 // What was read from their site and what changed. Every value comes from the content the engine already checked,
-// the colours and fonts found by tools/brand.js, and the change list the engine wrote (points). Nothing is made up.
+// the colours and fonts found by api/_lib/tools/brand.js, and the change list the engine wrote (points). Nothing is made up.
 function changesSection(c, b, fonts, points) {
   const list = (Array.isArray(points) ? points : []).map(function (p) { return String(p || ''); }).filter(Boolean).slice(0, 5);
   if (!list.length) return '';

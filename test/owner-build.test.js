@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const rich = require('../tools/concept-rich');
+const rich = require('../api/_lib/tools/concept-rich');
 const blob = require('../api/_lib/blob');
 const handler = require('../api/owner-build');
 const page = require('../api/c');
@@ -52,7 +52,7 @@ test('saved concept route is noindex and 404s on bad ids', async () => {
 });
 
 test('a title that is a list of services is not used as the firm name', () => {
-  const preview = require('../tools/preview');
+  const preview = require('../api/_lib/tools/preview');
   const html = '<html><head><title>Mechanical Engineering, Fabrication, Welding, Hire subsea baskets, Offshore fabrication</title></head><body><h1>Welcome</h1><p>Calder Engineering Ltd offers fabrication from its base in Thurso.</p></body></html>';
   const facts = preview.extractFacts([{ url: 'https://www.calderengineering.co.uk/', html: html }], '', []);
   assert.strictEqual(facts.name, 'Calder Engineering Ltd');
@@ -71,7 +71,7 @@ test('prototype notice and the how this helps section appear with a cta and cove
 });
 
 test('evidence checks find real problems, quote proof, and a clean page passes', () => {
-  const ev = require('../tools/evidence');
+  const ev = require('../api/_lib/tools/evidence');
   const bad = '<html><head><title>Steel</title></head><body><p>Call 0845 123 4567 Fax 01382 111 222 © 2019</p><img src="a.jpg"><img src="b.jpg"><img src="c.jpg"></body></html>';
   const found = ev.checkSite([{ url: 'http://x.co.uk/', html: bad }], { sitemap: false }, new Date('2026-11-17'));
   const ids = ev.topProblems(found, 20).map(p => p.id);
@@ -95,7 +95,7 @@ test('evidence section shows proof and the comparison, and is absent with no pro
 });
 
 test('a name that is a short list of services but unrelated to the web address is replaced from the text', () => {
-  const preview = require('../tools/preview');
+  const preview = require('../api/_lib/tools/preview');
   const html = '<html><head><title>Steel Fabrication, Steel Erection Specialists</title></head><body><p>Welcome to Simmers Contracts Ltd, based in Keith.</p></body></html>';
   const facts = preview.extractFacts([{ url: 'https://simmerscontracts.co.uk/', html: html }], '', []);
   assert.strictEqual(facts.name, 'Simmers Contracts Ltd');
@@ -112,7 +112,7 @@ test('comparison table cannot push the page sideways on a phone', () => {
 // ---------------------------------------------------------------- niche, and the builder page
 
 test('searchFacts reads title, description, phone, address and phone-friendliness from the page and nothing else', () => {
-  const ev = require('../tools/evidence');
+  const ev = require('../api/_lib/tools/evidence');
   const home = '<html><head><title>Acme Joinery &amp; Building | Perth</title><meta name="description" content="Joiners and builders in Perth."><meta name="viewport" content="width=device-width"></head><body><a href="tel:01738000000">01738 000000</a></body></html>';
   const contact = '<html><body><p>12 High Street, Perth PH1 5AB</p></body></html>';
   const f = ev.searchFacts([{ url: 'https://acme.co.uk/', html: home }, { url: 'https://acme.co.uk/contact', html: contact }]);
@@ -146,7 +146,7 @@ test('owner build passes a valid niche to the engine (checked from the source, n
 
 test('builder page: the dropdown and the per-line words match the niches the engine knows', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'build-concepts.html'), 'utf8');
-  const keys = Object.keys(require('../tools/preview').NICHES);
+  const keys = Object.keys(require('../api/_lib/tools/preview').NICHES);
   const options = (html.match(/<select id="n">([\s\S]*?)<\/select>/) || [])[1] || '';
   const values = (options.match(/value="([^"]*)"/g) || []).map(function (v) { return v.slice(7, -1); });
   assert.deepStrictEqual(values, [''].concat(keys));
