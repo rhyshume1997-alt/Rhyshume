@@ -118,6 +118,8 @@ test('generator reads JSON and CSV, writes noindex pages, buttons, and an index,
     assert.ok(html.includes('Book 15 min'));
     assert.ok(!DASH.test(visible(html)), row.name + ' visible copy has a dash');
     assert.ok(!DASH.test(html), row.name + ' html has a dash');
+    assert.ok(!html.includes('£'), row.name + ' generated page shows a price');
+    assert.ok(!html.includes('class="cost"'), row.name + ' generated page still has a cost line');
   });
 
   const csvIndexData = JSON.parse(fs.readFileSync(csvIndex, 'utf8'));
@@ -149,4 +151,46 @@ test('generator rejects copy with an em dash', function () {
   ], { encoding: 'utf8' });
   assert.notStrictEqual(run.status, 0);
   assert.match(run.stderr, /dash/i);
+});
+
+test('proof pages never show a price', function () {
+  const forDir = path.join(ROOT, 'for');
+  fs.readdirSync(forDir).forEach(function (name) {
+    const file = path.join(forDir, name, 'index.html');
+    if (!fs.existsSync(file)) return;
+    const html = fs.readFileSync(file, 'utf8');
+    assert.ok(!html.includes('£'), name + ' contains £');
+    assert.ok(!/&pound;|&#163;|&#x0*a3;/i.test(html), name + ' contains a pound entity');
+    assert.ok(!html.includes('class="cost"'), name + ' still has a cost line');
+  });
+});
+
+test('generator ignores cost and strips any pound amount from the input', function () {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-price-'));
+  const input = path.join(tmp, 'priced.json');
+  fs.writeFileSync(input, JSON.stringify([{
+    name: 'EXAMPLE Price Ltd',
+    town: 'Glasgow',
+    trade: 'roofing',
+    fault: 'On a phone, customers cannot tap your number to ring you.',
+    cost: 'The cost of this fix is from £350.',
+    fix: 'I can make it a call link from £350, so customers can reach you in one tap.',
+    screenshotDesktop: 'tools/proof-pages/examples/roofing-desktop.png',
+    screenshotMobile: 'tools/proof-pages/examples/roofing-mobile.png',
+    councilGrant: 'none',
+    slug: 'example-price-ltd',
+    id: 'prce'
+  }]));
+  const run = spawnSync(process.execPath, [
+    path.join(ROOT, 'tools/proof-pages.js'),
+    input,
+    '--out', tmp,
+    '--index', path.join(tmp, 'index.json')
+  ], { encoding: 'utf8' });
+  assert.strictEqual(run.status, 0, run.stderr || run.stdout);
+  const html = fs.readFileSync(path.join(tmp, 'for/example-price-ltd-prce/index.html'), 'utf8');
+  assert.ok(!html.includes('£'), 'generated page still contains £');
+  assert.ok(!html.includes('class="cost"'), 'generated page still has a cost line');
+  assert.ok(html.includes('I can make it a call link, so customers can reach you in one tap.'));
+  assert.ok(!html.includes('from £350'));
 });
