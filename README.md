@@ -12,6 +12,16 @@ Fonts are self-hosted in `fonts/` (Host Grotesk on the home page; Archivo, Newsr
 
 SEO files: `sitemap.xml`, `robots.txt`, `llms.txt`.
 
+## Proof pages
+
+Private outreach pages live under `/for/<slug>-<id>/`. They are noindex, stay out of the sitemap, and are not linked from the public site. Build them with:
+
+```
+node tools/proof-pages.js tools/proof-pages/examples.json
+```
+
+The input is a JSON array (or a CSV with the same columns): `name`, `town`, `trade`, `fault`, `screenshotDesktop`, `screenshotMobile`, `councilGrant` (or `none`), `slug`. Optional fields include `id`, `cost`, `fix`, `preview`, `previewUrl`, `grantUrl`, `grantDeadline`, `checked` and `example`. The script writes each page, compressed WebP screenshots in the page folder, and `tools/proof-pages/index.json` mapping each business to its URL. Pages are never auto-expired.
+
 ## Contact forms
 
 The contact form and the council digital grants form post to `api/contact.js`, a Vercel function that emails the enquiry through Resend and sends the visitor back to the page with `?sent=1#sent` (only once Resend has accepted the email) or `?error=1#not-sent`. Set these in Vercel (Project Settings, Environment Variables) before deploying:
