@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Jack O'Beers &amp; Deli | HQ</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="tk-bar"><div class="tk-in"><span class="tk-title">Jack O&rsquo;Beers &amp; Deli</span>
+<span class="tk-prog"><span class="tk-track"><span class="tk-fill"></span></span><span class="tk-num"></span></span>
+<span class="tk-menu"><button type="button" id="tk-send" class="primary">Send answers</button><details class="tk-more"><summary>More</summary><div class="menu"><button type="button" id="tk-reset">Clear this page</button><button type="button" id="tk-copy">Copy backup</button><button type="button" id="tk-paste">Paste backup</button></div></details></span></div>
+<nav class="chips" aria-label="Sections"><a href="#ask">1. Ask</a><a href="#hook">2. Hook up</a><a href="#film">3. Film</a><a href="#react">4. Reactions</a><a href="#docs">Documents</a><a href="#concepts">Concepts</a><a href="#versions">Versions</a><a href="#facts">Facts</a></nav></div>
+
+<main>
+<h1>Everything in one place</h1>
+<p class="sub">Four short lists: 9 to ask and get, 10 steps to hook up, 9 to film, 6 reactions. Tick, answer Yes / No, add a note, then press <b>Send answers</b>. Everything else is folded away below.</p>
+<div class="warn"><b>Before this branch is ever merged:</b> delete the <code>hq</code> folder.</div>
+
+<h2 style="border:0;margin-top:1rem;padding:0">Needed today</h2><div class="grid">
+<a class="card" href="files/Jack-OBeers-Quote-Q-2026-0101.pdf"><span class="kind pdf">PDF</span><b>The quote</b><small>Q-2026-0101, 12 Nov, the one he has.</small></a>
+<a class="card" href="files/Jack-OBeers-Contract-Filled.docx"><span class="kind word">WORD</span><b>The contract, filled in</b><small>Word. £2,000, ready to hand over.</small></a>
+<a class="card" href="files/Jack-OBeers-Contract-Filled-Editable.pdf"><span class="kind pdf">PDF</span><b>The contract, editable PDF</b><small>Same contract. Yellow boxes can be changed.</small></a>
+<a class="card" href="files/Council-Approval-DSG108.docx"><span class="kind word">WORD</span><b>Council approval letter</b><small>DSG108, £2,000, 24 Nov 2026.</small></a>
+<a class="card" href="files/Council-Grant-Conditions.docx"><span class="kind word">WORD</span><b>Grant conditions</b><small>The Council's terms and claim forms.</small></a>
+<a class="card" href="files/what-to-shoot.html"><span class="kind view">READ</span><b>Shoot list in full</b><small>Which device, which shape, file names.</small></a>
+<a class="card" href="files/shop-visit-pack.docx"><span class="kind word">WORD</span><b>Shop visit pack</b><small>To print.</small></a>
+<a class="card" href="files/Jack-OBeers-Invoice-Filled-Editable.pdf"><span class="kind pdf">PDF</span><b>The invoice, filled in</b><small>£2,000, INV-2026-0101. Editable PDF.</small></a>
+</div>
+
+<details class="sec" id="ask" open><summary>1. Ask him and get</summary><div class="in" data-tick><p class="sub">Never ask for passwords. Access comes by invite.</p>
+<h3>Ask</h3><ul>
+<li>Has he accepted the Council's Offer of Grant? (Approved in principle 24 Nov, DSG108, £2,000.)</li>
+<li>Has the Council been told about the custom storefront and the price? (It has to be before work starts.)</li>
+<li>Is he happy with the custom storefront and the new quote?</li>
+<li>Does his licence cover selling to take away, online and delivery? What hours?</li>
+<li>Who checks age at collection and delivery? Alcohol delivery at launch, or collection only?</li>
+<li>Does the DNA till stock sync with Shopify?</li>
+</ul><h3>Get</h3><ul>
+<li data-opts="Got it|Promised|Not yet">Shopify collaborator code (4 digits) and store address</li>
+<li>Where is his domain (GoDaddy?) and does it show his Shopify shop today?</li>
+<li data-opts="Got it|Promised|Not yet">The logo as a vector file, the product list with allergens, and a shoot day</li>
+</ul></div></details>
+
+<details class="sec" id="hook" open><summary>2. Hook it all up</summary><div class="in" data-tick><div class="warn" style="margin-top:0">Nothing live until the grant is approved, the contract is signed and he says yes in writing.</div>
+<h3>Before launch</h3><ul>
+<li>Request Shopify store access with his store address and 4-digit code. He approves. (Apps and products only, never payments.)</li>
+<li>In his Shopify add the Headless channel and copy the public Storefront token. (If there is no Headless channel, make a custom app instead.)</li>
+<li>In Vercel make a new project from the site's GitHub repo.</li>
+<li>Add SHOPIFY_STORE_DOMAIN and SHOPIFY_STOREFRONT_TOKEN under Environment Variables, then redeploy.</li>
+<li>Test on the preview: real products, add to basket, press Checkout, land on Shopify. Stop. Do not pay.</li>
+</ul><h3>Launch day</h3><ul>
+<li>With his written yes, sit with him at GoDaddy. Screenshot the current DNS records first.</li>
+<li>In Vercel add his domain and the www one. Copy the two records it shows.</li>
+<li>In GoDaddy change the @ A record and the www CNAME. Remove parked or forwarding. Do not touch MX (email).</li>
+<li>Wait for the green tick and padlock in Vercel. Open it on your phone.</li>
+<li>Test email to and from his address, one basket to Shopify checkout, write down who holds which login.</li>
+</ul><p class="sub">Need the detail? <a href="files/setup-guide.html">Full hook-up guide</a>. Printable: <a href="files/quick-hookup.docx">Word</a>.</p></div></details>
+
+<details class="sec" id="film" open><summary>3. Film and photograph today</summary><div class="in" data-tick><p class="sub">Clips 10 to 20 seconds, no talking, no music. Keep the important part in the middle of wide shots. <a href="files/what-to-shoot.html">Full shoot list</a></p><ul>
+<li>Set both cameras. iPhone: 4K, 25 fps, HDR Video off. Pocket 3: 4K, 25 fps, Normal colour, shutter 1/50.</li>
+<li>iPhone, WIDE, tripod: the pint in 6 stages, full to empty (beer-1 to beer-6).</li>
+<li>iPhone, WIDE, tripod: the keezer in 6 stages, empty to full (keezer-1 to keezer-6).</li>
+<li>iPhone, SQUARE: every product, front on.</li>
+<li>iPhone, SQUARE: every gift hamper, from above.</li>
+<li>iPhone, WIDE: shop front, inside, deli counter.</li>
+<li>Pocket 3, WIDE, tripod: a pour into a glass, Slow Motion 4K 120 fps, 3 takes (the hero clip).</li>
+<li>Pocket 3, WIDE, 4K 25 fps: walk through the shop (Follow mode).</li>
+<li>Pocket 3, WIDE, 4K 25 fps: deli counter hands only, a hamper being packed from above, shop front in daylight.</li>
+</ul></div></details>
+
+<details class="sec" id="react" open><summary>4. His reactions to the concepts</summary><div class="in" data-tick><p class="sub">Open the board and show him. <a href="../concepts/">Concepts board</a></p><ul>
+<li data-opts="Loved|Some parts|Not for him">The Long Pour</li>
+<li data-opts="Loved|Some parts|Not for him">Wake Jack</li>
+<li data-opts="Loved|Some parts|Not for him">The Shelves</li>
+<li data-opts="Loved|Some parts|Not for him">Keg to Bottle</li>
+<li data-opts="Loved|Some parts|Not for him">The Hamper Table</li>
+<li>Which was his favourite, and what would he take from one into another?</li>
+</ul></div></details>
+
+<details class="sec" id="docs"><summary>Contract and documents</summary><div class="in"><h3>Contract and money</h3><div class="grid">
+<a class="card" href="files/Jack-OBeers-Quote-Q-2026-0101.pdf"><span class="kind pdf">PDF</span><b>The quote</b><small>Q-2026-0101.</small></a>
+<a class="card" href="files/Jack-OBeers-Invoice-Editable.pdf"><span class="kind pdf">PDF</span><b>Invoice, blank template</b><small>Editable PDF.</small></a>
+<a class="card" href="files/Jack-OBeers-Contract-Full.docx"><span class="kind word">WORD</span><b>Contract, blank copy (Word)</b><small>Nothing filled in.</small></a>
+<a class="card" href="files/Jack-OBeers-Contract-Full-Editable.pdf"><span class="kind pdf">PDF</span><b>Contract, fillable PDF</b><small>Yellow boxes are fields.</small></a>
+<a class="card" href="files/Jack-OBeers-Contract-Word.docx"><span class="kind word">WORD</span><b>Short contract (older)</b><small>Page 1 plus payment terms.</small></a>
+<a class="card" href="files/Jack-OBeers-Contract-DRAFT-filled.pdf"><span class="kind pdf">PDF</span><b>Long contract</b><small>My suggested values.</small></a>
+</div><h3>To read (no ticks)</h3><div class="grid">
+<a class="card" href="files/build-plan.html"><span class="kind view">READ</span><b>Build plan</b><small>The 10 parts.</small></a>
+<a class="card" href="files/setup-guide.html"><span class="kind view">READ</span><b>Hook it up, full version</b><small>Every step explained.</small></a>
+<a class="card" href="files/ask-him-today.html"><span class="kind view">READ</span><b>Ask him, full version</b><small>Every question and legal check.</small></a>
+<a class="card" href="files/go-live-needs.html"><span class="kind view">READ</span><b>What holds go-live back</b><small>DNS, Shopify, access.</small></a>
+<a class="card" href="files/what-to-shoot.html"><span class="kind view">READ</span><b>What to shoot</b><small>Which device, which shape.</small></a>
+<a class="card" href="files/shop-visit-checklist.html"><span class="kind view">READ</span><b>Shop visit checklist</b><small>The full one.</small></a>
+<a class="card" href="files/shop-visit-simple.html"><span class="kind view">READ</span><b>Shop visit, simple</b><small>The short one.</small></a>
+<a class="card" href="files/shop-visit-pack.docx"><span class="kind word">WORD</span><b>Shop visit pack</b><small>To print.</small></a>
+</div></div></details>
+
+<details class="sec" id="concepts"><summary>Concepts to show him</summary><div class="in">
+<p class="sub">Five different directions in the logo colours. Open the board to show him, he can mark what he likes and download the notes.</p>
+<div class="grid"><a class="card" href="../concepts/"><span class="kind view">BOARD</span><b>Open the board (the five)</b><small>Tap one to open it. Feedback buttons on each.</small></a>
+<a class="card" href="files/Jack-OBeers-concept-single-file.html"><span class="kind view">1 FILE</span><b>Single-file concept</b><small>One file that works offline. Good for emailing.</small></a></div>
+<h3>The five</h3><div class="grid">
+<a class="card thumb" href="../concepts/long-pour/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/long-pour.webp" alt="" loading="lazy" width="400" height="250"><b>1. The Long Pour</b><small>The glass empties as you scroll</small></a>
+<a class="card thumb" href="../concepts/wake-jack/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/wake-jack.webp" alt="" loading="lazy" width="400" height="250"><b>2. Wake Jack</b><small>Wake him and he headbutts the page</small></a>
+<a class="card thumb" href="../concepts/the-shelves/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/the-shelves.webp" alt="" loading="lazy" width="400" height="250"><b>3. The Shelves</b><small>Taste dials re-order the shelf</small></a>
+<a class="card thumb" href="../concepts/keg-to-bottle/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/keg-to-bottle.webp" alt="" loading="lazy" width="400" height="250"><b>4. Keg to Bottle</b><small>The beer line fills as you scroll</small></a>
+<a class="card thumb" href="../concepts/hamper-table/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/hamper-table.webp" alt="" loading="lazy" width="400" height="250"><b>5. The Hamper Table</b><small>Pack a hamper, write the tag</small></a>
+</div>
+<h3>Earlier round</h3><div class="grid">
+<a class="card" href="../concepts/earlier.html"><span class="kind view">BOARD</span><b>Earlier round board</b><small>The first five directions.</small></a></div>
+<div class="grid" style="margin-top:.7rem">
+<a class="card thumb" href="../concepts/deli-counter/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/deli-counter.webp" alt="" loading="lazy" width="400" height="250"><b>Deli Counter</b><small>Earlier round</small></a>
+<a class="card thumb" href="../concepts/tap-room/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/tap-room.webp" alt="" loading="lazy" width="400" height="250"><b>Tap Room</b><small>Earlier round</small></a>
+<a class="card thumb" href="../concepts/shop-front/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/shop-front.webp" alt="" loading="lazy" width="400" height="250"><b>Shop Front</b><small>Earlier round</small></a>
+<a class="card thumb" href="../concepts/hamper-box/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/hamper-box.webp" alt="" loading="lazy" width="400" height="250"><b>Hamper Box</b><small>Earlier round</small></a>
+<a class="card thumb" href="../concepts/local-pub/"><span class="kind view">VIEW</span><img src="../concepts/thumbs/local-pub.webp" alt="" loading="lazy" width="400" height="250"><b>Local Pub</b><small>Earlier round</small></a>
+</div>
+</div></details>
+
+<details class="sec" id="versions"><summary>Website versions</summary><div class="in"><div class="grid">
+<a class="card" href="../rev5/"><span class="kind view">LATEST</span><b>Rev 5, the cinematic one</b><small>Arch pour opening, shelf, bottle cursor, label panel.</small></a>
+<a class="card" href="../rev5/drinks.html?c=beers"><span class="kind view">VIEW</span><b>Rev 5 shelf</b><small>Pick a drink and open its label.</small></a>
+<a class="card" href="../site/"><span class="kind view">VIEW</span><b>Full preview site</b><small>20+ pages with a Shopify-ready adapter. Sample data.</small></a>
+<a class="card" href="../"><span class="kind view">REV 4</span><b>Rev 4 concept</b><small>The version before the redesign.</small></a>
+<a class="card" href="../review.html"><span class="kind view">REV 4</span><b>Rev 4 design review</b><small>Notes on that version.</small></a>
+<a class="card" href="../lab.html"><span class="kind view">REV 3</span><b>Prototype lab</b><small>Drawn versus photographic.</small></a>
+<a class="card" href="../site/keezer-test.html"><span class="kind view">TEST</span><b>Keezer test page</b><small>The fill animation test.</small></a>
+</div><p class="sub" style="margin-top:.8rem">Everything uses sample products and temporary AI-made images. Nothing is the shop's own yet.</p></div></details>
+
+<details class="sec" id="screens"><summary>Rev 5 screenshots and recordings</summary><div class="in">
+<h3>Screenshots</h3><div class="shots">
+<a href="media/shots/desktop-opening.webp"><img src="media/shots/desktop-opening.webp" alt="Desktop opening" loading="lazy"><span>Desktop opening</span></a>
+<a href="media/shots/desktop-scroll-carry.webp"><img src="media/shots/desktop-scroll-carry.webp" alt="Desktop scroll" loading="lazy"><span>Desktop scroll</span></a>
+<a href="media/shots/desktop-beer-cursor.webp"><img src="media/shots/desktop-beer-cursor.webp" alt="Bottle cursor" loading="lazy"><span>Bottle cursor</span></a>
+<a href="media/shots/desktop-product-panel.webp"><img src="media/shots/desktop-product-panel.webp" alt="Product panel" loading="lazy"><span>Product panel</span></a>
+<a href="media/shots/mobile-opening.webp"><img src="media/shots/mobile-opening.webp" alt="Mobile opening" loading="lazy"><span>Mobile opening</span></a>
+<a href="media/shots/mobile-tap-pour.webp"><img src="media/shots/mobile-tap-pour.webp" alt="Mobile tap pour" loading="lazy"><span>Mobile tap pour</span></a>
+<a href="media/shots/mobile-product-sheet.webp"><img src="media/shots/mobile-product-sheet.webp" alt="Mobile product" loading="lazy"><span>Mobile product</span></a>
+</div><p class="sub">Full pages: <a href="media/shots/desktop-full.webp">desktop</a> and <a href="media/shots/mobile-full.webp">mobile</a>.</p>
+<h3>Recordings</h3><div class="grid">
+<a class="card" href="media/1-opening-desktop.mp4"><span class="kind view">VIDEO</span><b>Opening, desktop</b><small>MP4</small></a>
+<a class="card" href="media/2-scroll-transitions-desktop.mp4"><span class="kind view">VIDEO</span><b>Scroll transitions, desktop</b><small>MP4</small></a>
+<a class="card" href="media/3-beer-interaction-desktop.mp4"><span class="kind view">VIDEO</span><b>Beer interaction, desktop</b><small>MP4</small></a>
+<a class="card" href="media/4-mobile-tap-pour.mp4"><span class="kind view">VIDEO</span><b>Mobile tap and pour</b><small>MP4</small></a>
+</div></div></details>
+
+<details class="sec" id="facts"><summary>The facts</summary><div class="in">
+<table class="facts">
+<tr><td>Business</td><td>Jack O&rsquo; Beers &amp; Deli, 13 Station Road, Milngavie, G62 8PG</td></tr>
+<tr><td>Contact</td><td>Michael Blakely, 07405 480950, sales@jackobeers.com</td></tr>
+<tr><td>Open</td><td>Wednesday to Monday, 11am to 7pm. Tuesday not confirmed.</td></tr>
+<tr><td>Quote</td><td>Q-2026-0101, 12 Nov 2026, &pound;2,000 Website Standard, not VAT registered, 50% / 50%, care plan &pound;60 a month, valid to 12 Dec 2026. The custom storefront needs a revised quote.</td></tr>
+<tr><td>Status</td><td>Grant not approved. Nothing paid starts until it is and the contract is signed. Alcohol checkout and delivery stay off until licence checks are done.</td></tr>
+<tr><td>Code</td><td>Repo <code>rhyshume1997-alt/Rhyshume</code>, branch <code>claude/jack-obeers-rev5</code>. Next.js prototype in <code>jack-obeers-next/</code> (local only).</td></tr>
+</table></div></details>
+</main>
+<script src="tick.js"></script>
+</body></html>
