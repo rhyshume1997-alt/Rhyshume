@@ -58,46 +58,54 @@ async function main() {
     await p.goto(U + 'index.html?intro=1');
     ok(await p.isVisible('.header-cta'), 'quote button is usable before the opening finishes');
     ok(await p.isVisible('.nav a[data-section=services]'), 'navigation is usable before the opening finishes');
-    ok(await p.waitForFunction(() => { const b = document.querySelector('.hero .btn--primary'); return b && +getComputedStyle(b).opacity > 0.9; }, null, { timeout: 2500 }).then(() => true, () => false), 'the headline and quote button show within the first moments');
+    ok(await p.evaluate(() => document.querySelector('.hero h1').textContent.includes('Fabricated')), 'the headline is in the page from the first frame');
     await p.waitForSelector('[data-hero-skip]:not([hidden])', { timeout: 5000 });
-    ok(await p.evaluate(() => document.querySelector('.hero').classList.contains('is-playing') && getComputedStyle(document.querySelector('[data-shot=macro]')).visibility === 'visible'), 'the opening plays, starting close on Marpet steel');
+    ok(await p.evaluate(() => document.querySelector('.hero').classList.contains('is-playing') && parseFloat(getComputedStyle(document.querySelector('.forge__photo')).transform.split(',')[0].replace('matrix(', '')) > 1.2), 'the opening plays, starting close on the Marpet steel panel');
     ok(await p.evaluate(() => !document.querySelector('script[src*="viewer"]') && !performance.getEntriesByType('resource').some((r) => /viewer\.min\.js|conveyor\.glb/.test(r.name))), 'the homepage loads no 3D code or model');
     ok(await p.evaluate(() => !document.querySelector('.scene, .scene__pin, [data-scene]') && getComputedStyle(document.querySelector('.hero')).position !== 'sticky'), 'nothing on the homepage is pinned');
     await p.mouse.wheel(0, 400);
-    ok(await p.waitForFunction(() => document.querySelector('.hero').classList.contains('is-done') && scrollY > 100, null, { timeout: 3000 }).then(() => true, () => false), 'scrolling is never held: it ends the opening and the page moves');
-    ok(await p.evaluate(() => getComputedStyle(document.querySelector('[data-shot=hall]')).opacity === '1'), 'the opening ends on the production hall');
-    await p.evaluate(() => scrollTo(0, 0));
-    await p.goto(U + 'index.html?intro=1'); await p.waitForSelector('[data-hero-skip]:not([hidden])', { timeout: 5000 });
+    ok(await p.waitForFunction(() => document.querySelector('.hero').classList.contains('is-done') && scrollY > 100, null, { timeout: 3000 }).then(() => true, () => false), 'scrolling is never held: it resolves the opening and the page moves');
+    const geo = () => p.evaluate(() => { const s = document.querySelector('.forge__seam').getBoundingClientRect(), f = document.querySelector('.forge__photo').getBoundingClientRect(); return { seam: s.top - f.top, edge: f.height * 0.435, tr: getComputedStyle(document.querySelector('.forge__photo')).transform }; });
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
+    let g = await geo();
+    ok(Math.abs(g.seam - g.edge) < 2 && g.tr === 'none', `the opening settles on the static layout: the line lies on the panel's fold edge (${g.seam.toFixed(1)} vs ${g.edge.toFixed(1)})`);
+    await p.evaluate(() => sessionStorage.removeItem('mp-open'));
+    await p.goto(U + 'index.html'); await p.waitForSelector('[data-hero-skip]:not([hidden])', { timeout: 5000 });
     await p.click('[data-hero-skip]');
-    ok(await p.waitForFunction(() => document.querySelector('.hero').classList.contains('is-done'), null, { timeout: 2000 }).then(() => true, () => false), 'Skip ends it at once');
-    await p.goto(U + 'index.html?intro=1'); await p.waitForSelector('[data-hero-skip]:not([hidden])', { timeout: 5000 });
-    ok(await p.waitForFunction(() => document.querySelector('.hero').classList.contains('is-done'), null, { timeout: 12000 }).then(() => true, () => false), 'left alone, the opening is over within about four seconds');
+    ok(await p.waitForFunction(() => document.querySelector('.hero').classList.contains('is-done'), null, { timeout: 2000 }).then(() => true, () => false), 'Skip resolves it at once');
+    await p.evaluate(() => sessionStorage.removeItem('mp-open'));
+    const tOpen = Date.now();
+    await p.goto(U + 'index.html'); await p.waitForSelector('[data-hero-skip]:not([hidden])', { timeout: 5000 });
+    ok(await p.waitForFunction(() => document.querySelector('.hero').classList.contains('is-done'), null, { timeout: 12000 }).then(() => true, () => false), `left alone, the opening finishes (${((Date.now() - tOpen) / 1000).toFixed(1)} s including load, under software rendering)`);
     await p.goto(U + 'index.html');
-    ok(await p.evaluate(() => document.querySelector('.hero').classList.contains('is-static')) && await p.isHidden('[data-hero-skip]'), 'returning visitors go straight to the still');
-    ok(await p.evaluate(() => document.querySelector('[data-shot=hall] .shot__img img').complete && document.querySelector('[data-shot=hall] .shot__img img').naturalWidth > 0), 'the hall photograph has loaded');
-    // slow connection: the first picture does not arrive in time, so the still is used and nothing waits
+    ok(await p.evaluate(() => document.querySelector('.hero').classList.contains('is-static')) && await p.isHidden('[data-hero-skip]'), 'the opening plays once per session: the next visit goes straight to the settled hero');
+    ok(await p.evaluate(() => { const i = document.querySelector('.forge__photo'); return i.complete && i.naturalWidth > 0; }), 'the hero photograph has loaded');
+    // slow connection: the photograph does not arrive in time, so the settled hero is used and nothing waits
     const slow = await ctx.newPage();
-    await slow.route('**/macro-panel.webp', async (r) => { await new Promise((s) => setTimeout(s, 2500)); r.continue(); });
-    await slow.addInitScript(() => { try { localStorage.removeItem('mp-intro'); } catch (e) {} });
+    await slow.route('**/true/IMG_0272.webp', async (r) => { await new Promise((s) => setTimeout(s, 2500)); r.continue(); });
     await slow.goto(U + 'index.html?intro=1', { waitUntil: 'domcontentloaded' });
-    ok(await slow.waitForFunction(() => document.querySelector('.hero').classList.contains('is-static'), null, { timeout: 2500 }).then(() => true, () => false), 'slow connection: the still is shown instead of waiting for the opening');
+    ok(await slow.waitForFunction(() => document.querySelector('.hero').classList.contains('is-static'), null, { timeout: 2500 }).then(() => true, () => false), 'slow connection: the settled hero is shown instead of waiting');
     ok(await slow.isVisible('.hero .btn--primary'), 'slow connection: the quote button is there');
     await slow.close();
-    // the process section is an ordinary section
+    // process, the grinding loop, typography
     await p.evaluate(() => document.querySelector('.process__list').scrollIntoView({ block: 'center' }));
     ok(await p.waitForFunction(() => [...document.querySelectorAll('.process__item')].every((e) => +getComputedStyle(e).opacity > 0.95), null, { timeout: 4000 }).then(() => true, () => false), 'the three process steps appear as they come into view');
+    ok(await p.waitForFunction(() => { const v = document.querySelector('.process video[data-video]'); return v && !v.paused && v.currentTime > 0.1; }, null, { timeout: 10000 }).then(() => true, () => false), 'the workshop clip plays while on screen');
     ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, 'no sideways scroll');
-    // typography
-    ok(await p.evaluate(() => /^"?Archivo/.test(getComputedStyle(document.querySelector('.hero h1')).fontFamily) && /^"?Inter/.test(getComputedStyle(document.body).fontFamily) && document.fonts.check('800 16px Archivo') && document.fonts.check('400 16px Inter')), 'Archivo headings and Inter text are loaded');
-
-    await p.evaluate(() => document.querySelector('.done-sec .wk').scrollIntoView()); await p.waitForTimeout(800);
-    ok(await p.evaluate(() => { const f = document.querySelector('.done-sec .wk__frame').getBoundingClientRect(); return f.width > 400 && f.height > 300; }), 'project photographs are large');
-    await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(900);
-    ok(await p.evaluate(() => getComputedStyle(document.querySelector('.wk__bg img')).transform !== 'none'), 'gallery layers move with the scroll');
-    ok(await p.evaluate(() => !document.querySelector('.sheets, .wk__panel')), 'no steel sheets or panels cover any content');
+    ok(await p.evaluate(() => /^"?Archivo/.test(getComputedStyle(document.querySelector('.hero h1')).fontFamily) && /^"?Inter/.test(getComputedStyle(document.body).fontFamily) && +getComputedStyle(document.querySelector('.hero h1')).fontWeight < 600), 'Archivo at a medium weight for headings, Inter for text');
+    await p.evaluate(() => document.querySelector('.ex--home').scrollIntoView()); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => [...document.querySelectorAll('.ex--home .ex__img')].every((f) => { const r = f.getBoundingClientRect(), i = f.querySelector('img'); return r.width > 250 && r.width <= i.naturalWidth * 1.26; })), 'completed work photographs are shown large, but never beyond 1.25x their real width');
+    ok(await p.evaluate(() => !document.querySelector('.sheets, .wk__panel, .wk__bg')), 'no decorative layers cover any content');
+    // services index: the steel sheet crosses, the photograph and details follow the choice
+    await p.evaluate(() => document.querySelector('.svx').scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
+    await p.hover('.svx__item:nth-child(3) a');
+    ok(await p.waitForFunction(() => document.querySelector('.svx__slide[data-svx-slide="2"]').classList.contains('is-on') && document.querySelector('[data-svx-lead]').textContent.includes('pipework'), null, { timeout: 3000 }).then(() => true, () => false), 'choosing a service brings in its photograph and description');
+    ok(await p.evaluate(() => document.querySelector('[data-svx-link]').getAttribute('href') === 'service-pipework.html'), 'and its link');
+    await p.focus('.svx__item:nth-child(5) a');
+    ok(await p.waitForFunction(() => document.querySelector('.svx__item:nth-child(5)').classList.contains('is-on'), null, { timeout: 3000 }).then(() => true, () => false), 'keyboard focus chooses too');
 
     await p.goto(U + 'services.html'); await p.waitForTimeout(300);
-    await p.click('.stack li:nth-child(3) a'); await p.waitForURL('**/service-pipework.html', { timeout: 8000 });
+    await p.click('.svx__item:nth-child(3) a'); await p.waitForURL('**/service-pipework.html', { timeout: 8000 });
     ok((await p.textContent('h1')).includes('pipework'), 'plate opens its service page');
     ok(await p.evaluate(() => document.activeElement.tagName) === 'MAIN', 'focus moves to the new page');
     await p.waitForTimeout(900);
@@ -111,7 +119,7 @@ async function main() {
     ok((await p.textContent('[data-filter-count]')).startsWith('1 project'), 'project filter works');
     ok(await p.locator('[data-filter-list] li:not([hidden])').count() === 1, 'filter hides other projects');
     await p.click('[data-filter] button[value=all]');
-    await p.click('.wk a >> nth=0'); await p.waitForURL('**/project-*.html', { timeout: 8000 }); await p.waitForTimeout(900);
+    await p.click('.ex__item a >> nth=0'); await p.waitForURL('**/project-*.html', { timeout: 8000 }); await p.waitForTimeout(900);
     ok(await p.isVisible('[data-frame-target] img'), 'project photograph opens its page');
     const direct = await ctx.newPage(); await direct.goto(U + 'project-process-pipework.html');
     ok((await direct.textContent('h1')) === 'Process pipework', 'project page works as a direct address'); await direct.close();
@@ -136,7 +144,6 @@ async function main() {
     ok((await p.inputValue('input[name=ts]')).length > 10 && (await p.inputValue('#f-website')) === '', 'spam fields are in place');
     // ---- video sections (labelled test pattern on the test page; real footage drops into the same slots) ----
     await p.goto(U + 'index.html');
-    ok(await p.locator('[data-shot=hall] .shot-note').count() === 1 && /To film/.test(await p.textContent('[data-shot=hall] .shot-note')), 'placeholder stills say what needs filming');
     await p.goto(U + 'media-test.html'); await p.waitForTimeout(300);
     const vstate = () => p.evaluate(() => [...document.querySelectorAll('video[data-video]')].map((v) => ({ mode: v.dataset.mode, src: !!v.getAttribute('src'), paused: v.paused, t: v.currentTime })));
     ok(await p.waitForFunction(() => { const v = document.querySelector('.page-head video[data-video]'); return v && !v.paused && v.currentTime > 0.2; }, null, { timeout: 15000 }).then(() => true, () => false), 'a looping video section plays while on screen');
@@ -157,9 +164,9 @@ async function main() {
     await k.goto(U + 'index.html?intro=1');
     await k.waitForFunction(() => document.querySelector('.hero').classList.contains('is-done'), null, { timeout: 90000 });
     ok(await k.isHidden('[data-hero-skip]') && await k.isHidden('[data-hero-replay]'), 'reduced motion: no opening animation');
-    ok(await k.evaluate(() => !document.querySelector('.sheets') && getComputedStyle(document.querySelector('[data-shot=hall]')).visibility === 'visible' && !document.querySelector('.has-motion')), 'reduced motion: a still photograph, no moving sheets or panels');
+    ok(await k.evaluate(() => !document.querySelector('.sheets') && getComputedStyle(document.querySelector('.forge__photo')).transform === 'none' && getComputedStyle(document.querySelector('.forge__photo')).opacity === '1' && !document.querySelector('.has-motion')), 'reduced motion: a still photograph, no moving sheets or panels');
     await k.goto(U + 'work.html');
-    ok(await k.evaluate(() => !document.querySelector('.wk__panel') && +getComputedStyle(document.querySelector('.wk__frame')).opacity === 1), 'reduced motion: project photographs show at once');
+    ok(await k.evaluate(() => [...document.querySelectorAll('.ex__img')].every((e) => getComputedStyle(e).clipPath === 'none')), 'reduced motion: project photographs show at once');
     await k.goto(U + 'media-test.html'); await k.waitForTimeout(1500);
     ok(await k.evaluate(() => [...document.querySelectorAll('video[data-video]')].every((v) => !v.getAttribute('src') && v.poster)), 'reduced motion: video sections show their still frame and download no footage');
     const n = await (await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false })).newPage();

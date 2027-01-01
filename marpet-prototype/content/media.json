@@ -53,7 +53,7 @@
     },
     "home-design": {
       "use": "Homepage scroll, chapter 1: Designed",
-      "photo": "IMG_0272.jpg",
+      "photo": "IMG_0276.jpg",
       "alt": "",
       "video": null,
       "videoMobile": null,
@@ -68,22 +68,29 @@
     },
     "home-workshop": {
       "use": "Homepage scroll, chapter 2: Made in the workshop",
-      "photo": "general-fabrication-1.jpg",
       "alt": "",
-      "video": null,
-      "videoMobile": null,
-      "poster": null,
+      "video": "video/workshop-grinding.mp4",
+      "videoMobile": "video/workshop-grinding-mobile.mp4",
+      "poster": "video/workshop-grinding.jpg",
       "mode": "loop",
       "brief": {
         "shot": "Fabrication in progress",
         "detail": "Folding or cutting sheet, grinding and dressing a weld, fitting a frame together. Sparks welcome. Several short takes.",
         "length": "8 to 12 s each",
         "where": "Marpet workshop"
+      },
+      "still": "video/workshop-grinding.jpg",
+      "w": 840,
+      "h": 790,
+      "stock": {
+        "source": "https://coverr.co/ (search \"welding\", clip \"Using an angle grinder\", file coverr-using-an-angle-grinder-60)",
+        "licence": "Coverr licence, free for commercial use, no attribution required (checked 1 Jan 2027)",
+        "note": "Illustrative stock footage, not Marpet staff or premises. Cropped to exclude the tool brand."
       }
     },
     "home-site": {
       "use": "Homepage scroll, chapter 3: Installed on site",
-      "photo": "header13.jpg",
+      "photo": "IMG_0283.jpg",
       "alt": "",
       "video": null,
       "videoMobile": null,

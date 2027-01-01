@@ -123,11 +123,25 @@ test('the shipped 3D bundle is the minified one and stays under budget', () => {
 test('homepage opening uses genuine Marpet photographs only, and does not load the 3D bundle', () => {
   const html = read('index.html');
   assert.doesNotMatch(html, /viewer\.min\.js|data-model=/);
-  const srcs = [...html.matchAll(/src="assets\/img\/cine\/([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(srcs.length >= 8, 'photographic layers present');
-  const allowed = new Set(['macro-panel', 'macro-frame', ...readdirSync(new URL('assets/img/', SITE)).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => f.replace(/\.\w+$/, ''))]);
+  const hero = html.slice(html.indexOf('<section class="hero forge"'), html.indexOf('</section>', html.indexOf('<section class="hero forge"')));
+  const srcs = [...hero.matchAll(/(?:src|srcset)="assets\/img\/(?:true|cine)\/([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(srcs.length >= 2, 'hero photograph present');
+  const marpet = readdirSync(new URL('assets/img/', SITE)).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => f.replace(/\.\w+$/, ''));
+  const allowed = new Set([...marpet, 'steel-macro', 'steel-macro-portrait', 'steel-sheet', 'IMG_0272-square']);
   for (const s of srcs) assert.ok(allowed.has(s.replace(/(-bg)?\.webp$/, '')), s + ' is derived from a Marpet photograph');
-  for (const s of srcs) assert.ok(existsSync(new URL('assets/img/cine/' + s, SITE)), s + ' exists');
+  for (const s of srcs) assert.ok(existsSync(new URL('assets/img/true/' + s, SITE)) || existsSync(new URL('assets/img/cine/' + s, SITE)), s + ' exists');
+});
+
+test('every video on the site is a registered media slot, and stock footage carries its source and licence', () => {
+  const m = JSON.parse(readFileSync(new URL('../content/media.json', import.meta.url), 'utf8'));
+  const registered = new Map(Object.values(m.slots).filter((s) => s.video).map((s) => [s.video, s]));
+  for (const f of pages.filter((p) => p !== 'media-test.html')) {
+    for (const [, src] of read(f).matchAll(/data-src="assets\/([^"]+\.mp4)"/g)) {
+      const s = registered.get(src);
+      assert.ok(s, `${f}: ${src} is a media slot`);
+      assert.ok(!s.stock || (s.stock.source && s.stock.licence), `${src}: stock footage records its source and licence`);
+    }
+  }
 });
 
 test('media slots: every slot is in the shot list, and footage shows only where a video file is named', () => {

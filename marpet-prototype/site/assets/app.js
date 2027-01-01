@@ -234,6 +234,13 @@
     });
   }
   function initVideo() {
+    // posters are fetched only as a clip nears the screen, so they never compete with the first photograph
+    const posters = $$('video[data-poster]');
+    if (posters.length) {
+      const setPoster = (v) => { if (!v.poster) v.poster = v.dataset.poster; };
+      if (!('IntersectionObserver' in window)) posters.forEach(setPoster);
+      else { const pio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { setPoster(e.target); pio.unobserve(e.target); } }), { rootMargin: '800px 0px' }); posters.forEach((v) => pio.observe(v)); cleanup.push(() => pio.disconnect()); }
+    }
     const vids = $$('video[data-video]').filter((v) => !v.closest('.shot'));
     if (!vids.length || !videoOK()) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? playVideo(e.target) : pauseVideo(e.target))), { threshold: 0.15 });
@@ -258,64 +265,116 @@
     update();
   }
 
-  // Homepage opening: a short fabrication sequence on the first visit (about 4 s), homepage only.
-  // It never holds anything up: the headline, quote button and menu are live from the first frame, the
-  // page scrolls freely, and Skip, Escape or any scroll ends it at once. If the first picture is slow to
-  // arrive, or motion is reduced, the finished still is shown straight away instead. When footage is
-  // supplied in the home-weld slot, that clip plays once in place of the photographs.
+  // Homepage opening (Rev 3): about 3.3 s, once per browsing session, never in the way. The header,
+  // menu and quote button work from the first frame; scrolling, Skip or Escape resolve the opening
+  // quickly into its final frame. If the photograph is slow, or motion is reduced, the settled hero
+  // is shown straight away. A clip in the home-weld media slot plays inside the opening when supplied.
   function initHero() {
     const section = $('[data-open]');
-    if (!section) return;
+    if (!section || !section.classList.contains('forge')) return;
     const skip = $('[data-hero-skip]', section), replay = $('[data-hero-replay]', section);
-    const MP = window.MP, q = new URLSearchParams(location.search);
-    section.classList.add('is-ready');   // the copy is never held back
-    const still = () => { section.classList.add('is-static', 'is-done'); section.classList.remove('is-playing'); skip.hidden = true; };
-    if (!MP || reduce.matches || q.has('static')) { still(); return; }
+    const MP = window.MP, q = new URLSearchParams(location.search), html = document.documentElement;
+    const settle = () => { html.classList.remove('forge-pending'); section.classList.remove('is-playing'); section.classList.add('is-static', 'is-done', 'is-ready'); skip.hidden = true; };
+    if (!MP || reduce.matches || q.has('static')) { settle(); return; }
     let seen = false;
-    try { seen = localStorage.getItem('mp-intro') === '1'; } catch (e) {}
-    const film = $('[data-shot=film] video', section);
-    let tl = null, started = false, gate = 0;
-    const done = () => {
-      section.classList.add('is-done'); section.classList.remove('is-playing');
-      skip.hidden = true; replay.hidden = false;
-      try { localStorage.setItem('mp-intro', '1'); } catch (e) {}
+    try { seen = sessionStorage.getItem('mp-open') === '1'; } catch (e) {}
+    const vid = $('.forge__weld video[data-video]', section);
+    let tl = null, gate = 0;
+    const done = () => { section.classList.remove('is-playing'); section.classList.add('is-done', 'is-ready'); skip.hidden = true; replay.hidden = false; };
+    const play = () => {
+      try { sessionStorage.setItem('mp-open', '1'); } catch (e) {}
+      if (tl) tl.kill();
+      section.classList.remove('is-static', 'is-done'); section.classList.add('is-playing', 'is-ready');
+      skip.hidden = false; replay.hidden = true;
+      if (vid && loadVideo(vid)) { vid.loop = false; vid.currentTime = 0; vid.play().catch(() => {}); }
+      tl = MP.forge(section, { weld: !!vid }).eventCallback('onComplete', done);
+      tl.play(0);
     };
-    const endFilm = () => { film.pause(); MP.gsap.to(film.closest('.shot'), { autoAlpha: 0, duration: 0.5 }); done(); };
-    const end = () => {
-      if (!section.classList.contains('is-playing')) return;
-      if (tl) tl.progress(1); else if (film) endFilm();
-    };
-    const begin = () => {
-      if (started || section.classList.contains('is-static')) return;
-      started = true; clearTimeout(gate);
-      section.classList.add('is-playing'); skip.hidden = false;
-      if (film) return;   // already playing; it ends itself
-      tl = MP.opening(section).eventCallback('onComplete', done); tl.play(0);
-    };
-    if (seen && !q.has('intro')) { still(); replay.hidden = false; }
+    const end = () => { if (tl && section.classList.contains('is-playing')) MP.gsap.to(tl, { progress: 1, duration: 0.45, ease: 'power2.out', overwrite: true }); };
+    if (seen && !q.has('intro')) { settle(); replay.hidden = false; }
     else {
-      // only start if the first shot arrives quickly; otherwise show the finished still and move on
-      gate = setTimeout(() => { if (!started) { if (film) film.pause(); still(); replay.hidden = false; } }, film ? 1200 : 700);
+      const img = $('.forge__photo', section);
+      let started = false;
+      const go = () => { if (started) return; started = true; clearTimeout(gate); play(); };
+      gate = setTimeout(() => { if (!started) { started = true; settle(); replay.hidden = false; } }, 900);
       cleanup.push(() => clearTimeout(gate));
-      if (film) {
-        if (loadVideo(film)) { film.loop = false; on(film, 'playing', begin); on(film, 'ended', endFilm); film.play().catch(() => {}); }
-        else still();
-      } else {
-        const first = $('[data-shot=macro] .m', section);
-        if (first.complete && first.naturalWidth) begin(); else on(first, 'load', begin);
-      }
+      if (img.complete && img.naturalWidth) go();
+      else { on(img, 'load', go); on(img, 'error', () => { clearTimeout(gate); started = true; settle(); }); }
     }
     on(skip, 'click', end);
     on(window, 'keydown', (e) => { if (e.key === 'Escape') end(); });
     on(window, 'wheel', end, { passive: true });
     on(window, 'touchmove', end, { passive: true });
     on(window, 'scroll', end, { passive: true });
+    on(window, 'resize', () => { if (tl && section.classList.contains('is-playing')) tl.progress(1); });
+    on(replay, 'click', () => { scrollTo(0, 0); play(); });
     cleanup.push(() => { if (tl) tl.kill(); });
-    on(replay, 'click', () => {
-      section.classList.remove('is-static', 'is-done'); replay.hidden = true; started = false;
-      if (film) { MP.gsap.set(film.closest('.shot'), { autoAlpha: 1 }); loadVideo(film); film.loop = false; film.currentTime = 0; film.play().then(begin, still); }
-      else { started = true; section.classList.add('is-playing'); skip.hidden = false; tl = MP.opening(section).eventCallback('onComplete', done); tl.play(0); }
+  }
+
+  // ---- Services index: choosing a service sends the steel sheet (a real crop of the Marpet conveyor
+  // panel, turned upright) across the stage; the new photograph is uncovered exactly behind its
+  // trailing edge. Pointer, keyboard focus and touch all choose; the links still go to the pages.
+  // A new choice mid-sweep finishes the current one at once, so it never queues up or lags. ----
+  function initSvx() {
+    const box = $('[data-svx]');
+    if (!box) return;
+    const items = $$('[data-svx-item]', box), slides = $$('[data-svx-slide]', box), stage = $('.svx__stage', box);
+    const sheet = $('.svx__sheet', box), lead = $('[data-svx-lead]', box), link = $('[data-svx-link]', box);
+    // the steel sheet is only needed once the index is near the screen
+    if (sheet && sheet.dataset.src) { const sio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { sheet.src = sheet.dataset.src; sio.disconnect(); } }, { rootMargin: '600px 0px' }); sio.observe(box); cleanup.push(() => sio.disconnect()); }
+    let current = 0, anims = [];
+    const show = (i) => {
+      if (i === current || !slides[i]) return;
+      anims.forEach((a) => a.finish()); anims = [];
+      const A = slides[current], Bn = slides[i];
+      items.forEach((el, k) => el.classList.toggle('is-on', k === i));
+      const it = items[i];
+      lead.textContent = it.dataset.lead; link.href = it.dataset.href; link.textContent = 'View ' + it.dataset.short;
+      current = i;
+      if (reduce.matches || !sheet || !stage.offsetWidth) { A.classList.remove('is-on'); Bn.classList.add('is-on'); return; }
+      const W = stage.offsetWidth, sw = sheet.offsetWidth, D = 620, ease = 'cubic-bezier(.65,0,.35,1)';
+      Bn.classList.add('is-on'); Bn.style.zIndex = '2'; A.style.zIndex = '1';
+      // the new photograph is uncovered from the left, its edge riding the sheet's trailing edge
+      const reveal = Bn.animate({ clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'] }, { duration: D, easing: ease, fill: 'both', delay: 0 });
+      const slide = sheet.animate({ transform: [`translateX(${-sw}px)`, `translateX(${W}px)`] }, { duration: D * (W + sw) / W, easing: ease });
+      const settle = Bn.firstElementChild.animate({ transform: ['scale(1.04)', 'scale(1)'] }, { duration: D * 1.6, easing: 'cubic-bezier(.23,1,.32,1)' });
+      anims = [reveal, slide, settle];
+      reveal.finished.then(() => { A.classList.remove('is-on'); A.style.zIndex = Bn.style.zIndex = ''; reveal.cancel(); }).catch(() => {});
+    };
+    items.forEach((el, i) => {
+      const a = $('a', el);
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) on(el, 'pointerenter', () => show(i));
+      on(a, 'focus', () => show(i));
     });
+    cleanup.push(() => anims.forEach((a) => a.cancel()));
+  }
+
+  // ---- Gallery viewer: photographs open full screen at a size they can carry (never beyond 1.5x their
+  // real width), with previous/next, arrow keys and Escape. Focus returns to the photograph opened. ----
+  function initLightbox() {
+    const links = $$('a[data-lightbox]');
+    if (!links.length) return;
+    let dlg = $('dialog.lb');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.className = 'lb'; dlg.setAttribute('aria-label', 'Photograph viewer');
+      dlg.innerHTML = '<img class="lb__img" alt=""><div class="lb__bar"><button type="button" data-lb="prev">Previous</button><span data-lb="count"></span><button type="button" data-lb="next">Next</button><button type="button" data-lb="close">Close</button></div>';
+      document.body.append(dlg);
+    }
+    const im = $('.lb__img', dlg), count = $('[data-lb=count]', dlg);
+    let i = 0, opener = null;
+    const go = (k) => {
+      i = (k + links.length) % links.length;
+      const a = links[i], src = $('img', a);
+      im.src = a.href; im.alt = src ? src.alt : '';
+      im.style.setProperty('--mw', Math.round(+a.dataset.w * 1.5) + 'px');
+      count.textContent = `${i + 1} of ${links.length}`;
+      if (!reduce.matches) im.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
+    };
+    links.forEach((a, k) => on(a, 'click', (e) => { e.preventDefault(); opener = a; go(k); dlg.showModal(); $('[data-lb=close]', dlg).focus(); }));
+    on(dlg, 'click', (e) => { const b = e.target.closest('[data-lb]'); if (e.target === dlg || (b && b.dataset.lb === 'close')) dlg.close(); else if (b && b.dataset.lb === 'next') go(i + 1); else if (b && b.dataset.lb === 'prev') go(i - 1); });
+    on(dlg, 'keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); });
+    on(dlg, 'close', () => { if (opener) opener.focus(); });
+    cleanup.push(() => { if (dlg.open) dlg.close(); });
   }
 
   // ---- Services: the viewing frame crossfades to the selected service's photographs ----
@@ -469,7 +528,7 @@
   function init() {
     document.documentElement.classList.add('js');
     if (window.MP) window.MP.init($('main'));
-    initHero(); initVideo(); initSvc(); initFilter(); initReveal(); initForm(); initTest();
+    initHero(); initVideo(); initSvc(); initSvx(); initLightbox(); initFilter(); initReveal(); initForm(); initTest();
   }
   init();
 })();

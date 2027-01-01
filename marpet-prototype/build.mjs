@@ -16,17 +16,17 @@ const svc = (slug) => services.find((s) => s.slug === slug);
 const img = (file, alt, attrs = '') => { const [w, h] = dims[file] || [0, 0]; return `<img src="assets/img/${file}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async" ${attrs}>`; };
 const stem = (f) => f.replace(/\.\w+$/, '');
 // graded copy of a genuine Marpet photograph (tools/cine.py): same picture, cinematic colour and tone
-const cimg = (file, alt, attrs = '') => { const [w, h] = dims[file] || [4, 3]; const W = w >= 900 ? 1600 : 1280; return `<img src="assets/img/cine/${stem(file)}.webp" alt="${esc(alt)}" width="${W}" height="${Math.round(h * W / w)}" decoding="async" ${attrs}>`; };
+const cimg = (file, alt, attrs = '') => { const [w, h] = dims[file] || [4, 3]; return `<img src="assets/img/true/${stem(file)}.webp" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async" ${attrs}>`; };
 const cbg = (file) => `<img src="assets/img/cine/${stem(file)}-bg.webp" alt="" width="480" height="${Math.round(480 * (dims[file] || [4, 3])[1] / (dims[file] || [4, 3])[0])}" decoding="async">`;
 // ---- media slots (content/media.json): video when supplied, otherwise the genuine Marpet still ----
 const slot = (id) => { const s = slots[id]; if (!s) throw new Error('No media slot ' + id); return s; };
-const stillSrc = (s) => (s.still ? `assets/${s.still}` : `assets/img/cine/${stem(s.photo)}.webp`);
-const stillDims = (s) => { if (s.still) return [s.w, s.h]; const [w, h] = dims[s.photo]; const W = w >= 900 ? 1600 : 1280; return [W, Math.round(h * W / w)]; };
+const stillSrc = (s) => (s.still ? `assets/${s.still}` : `assets/img/true/${stem(s.photo)}.webp`);
+const stillDims = (s) => (s.still ? [s.w, s.h] : dims[s.photo]);
 const media = (id, { alt = null, attrs = '' } = {}) => {
   const s = slot(id), a = alt ?? s.alt ?? '', [w, h] = stillDims(s);
   if (s.video) {
     const label = a ? `role="img" aria-label="${esc(a)}"` : 'aria-hidden="true"';
-    return `<video class="m" data-video data-slot="${id}" data-mode="${s.mode || 'loop'}" data-src="assets/${s.video}"${s.videoMobile ? ` data-src-mobile="assets/${s.videoMobile}"` : ''} poster="${s.poster ? 'assets/' + s.poster : stillSrc(s)}" muted playsinline loop preload="none" width="${w}" height="${h}" ${label}></video>`;
+    return `<video class="m" data-video data-slot="${id}" data-mode="${s.mode || 'loop'}" data-src="assets/${s.video}"${s.videoMobile ? ` data-src-mobile="assets/${s.videoMobile}"` : ''} data-poster="${s.poster ? 'assets/' + s.poster : stillSrc(s)}" muted playsinline loop preload="none" width="${w}" height="${h}" ${label}></video>`;
   }
   return `<img class="m" data-slot="${id}" src="${stillSrc(s)}" alt="${esc(a)}" width="${w}" height="${h}" decoding="async" ${attrs}>`;
 };
@@ -36,7 +36,7 @@ const mbg = (id) => { const s = slot(id); return s.photo ? cbg(s.photo) : `<img 
 const note = (id) => { const s = slot(id); return mediaCfg.showShotNotes && !s.video ? `<span class="shot-note" aria-hidden="true"><b>Placeholder still</b>To film: ${esc(s.brief.shot)}</span>` : ''; };
 const FX = '<div class="fx" aria-hidden="true"><i class="fx__light"></i><i class="fx__haze"></i><i class="fx__grain"></i><i class="fx__vig"></i></div>';
 // full-bleed photographic header for pages without their own lead photograph
-const cineScene = (id) => `<div class="ph-scene" aria-hidden="true"><div class="ph-scene__img">${media(id, { alt: '' })}</div>${FX}${note(id)}</div>`;
+const cineScene = (id) => `<div class="ph-scene" aria-hidden="true"><div class="ph-scene__img">${media(id, { alt: '', attrs: 'fetchpriority="high"' })}</div>${FX}${note(id)}</div>`;
 // layered header for service and project pages: soft backdrop of the same photograph behind the sharp one
 const layerScene = (id) => (slot(id).video ? cineScene(id) : `<div class="ph-scene ph-scene--soft" aria-hidden="true"><div class="ph-scene__img">${mbg(id)}</div>${FX}${note(id)}</div>`);
 // full-width film section: the media stays pinned while the copy passes over it; scroll can also drive the clip
@@ -64,7 +64,7 @@ function page({ file, title, desc, section, page, main }) {
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js')${page === 'home' ? `;try{if(!sessionStorage.getItem('mp-open')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]static/.test(location.search))document.documentElement.classList.add('forge-pending')}catch(e){}` : ''}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>${esc(title)} | Marpet Fabrications</title>
@@ -73,7 +73,7 @@ function page({ file, title, desc, section, page, main }) {
 <link rel="preload" href="assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
-${page === 'home' ? `<link rel="preload" href="assets/img/cine/IMG_0283.webp" as="image" fetchpriority="high">\n<script type="application/ld+json">${JSON.stringify(orgLd)}</script>\n` : ''}</head>
+${page === 'home' ? `<link rel="preload" href="assets/img/true/IMG_0272.webp" as="image" fetchpriority="high" media="(min-width: 600px)">\n<link rel="preload" href="assets/img/true/IMG_0272-square.webp" as="image" fetchpriority="high" media="(max-width: 599px)">\n<script type="application/ld+json">${JSON.stringify(orgLd)}</script>\n` : ''}</head>
 <body data-page="${page}" data-section="${section}" data-nav-scope>
 <a class="skip" href="#main">Skip to content</a>
 <p class="proto-bar">Development build. Not the live Marpet site. <a href="dev-notes.html">Open items and test pages</a> · <a href="shot-list.html">Shot list</a></p>
@@ -116,16 +116,23 @@ const frameCard = (p) => `<li data-service="${p.service}"><a class="frame plate"
 
 const stack = (list) => `<div class="stack-scene"><ol class="stack stack--grid">${list.map((s, i) => `<li><a href="service-${s.slug}.html" data-name="${esc(s.name)}"><span class="plate" data-plate>${bolts}<span class="no">${String(i + 1).padStart(2, '0')}</span><span class="name">${s.name}</span>${img(s.hero, '', 'class="thumb" loading="lazy"')}<span class="go">View</span></span></a></li>`).join('')}</ol></div>`;
 
-const svcSelector = `<div class="svc" data-svc>
-  <ol class="stack stack--flat">${services.map((s, i) => `<li><a href="service-${s.slug}.html" data-svc-item="${i}" data-name="${esc(s.name)}"><span class="plate" data-plate>${bolts}<span class="no">${String(i + 1).padStart(2, '0')}</span><span class="name">${s.name}</span><span class="go">View</span></span><span class="svc__lead">${s.lead}</span></a></li>`).join('')}</ol>
-  <div class="svc__stage" aria-hidden="true">${FX}${services.map((s, i) => `<div class="svc__slide${i === 0 ? ' is-on' : ''}" data-svc-slide="${i}">
-    <div class="svc__bg">${cimg(s.hero, '', i === 0 ? '' : 'loading="lazy"')}</div>
-    <div class="svc__fg">${img(s.images[0], '', 'loading="lazy"')}</div>
-    <div class="svc__cap"><span class="svc__no">${String(i + 1).padStart(2, '0')}</span><b>${s.name}</b><p>${s.lead}</p><ul>${s.capability.slice(0, 3).map((c) => `<li>${c}</li>`).join('')}</ul></div>
-  </div>`).join('')}</div>
+// Services index. Desktop: the list beside one photographic stage; choosing a service sends a real
+// brushed-steel sheet (cut from the Marpet conveyor panel in IMG_0272) across the stage and the
+// service's own photograph is revealed behind it. Phones: each service with its photograph, stacked.
+const svx = (list = services) => `<div class="svx" data-svx>
+  <ol class="svx__list">${list.map((s, i) => `<li class="svx__item${i ? '' : ' is-on'}" data-svx-item="${i}" data-lead="${esc(s.lead)}" data-href="service-${s.slug}.html" data-name="${esc(s.name)}" data-short="${esc(s.short.toLowerCase())}">
+    <a href="service-${s.slug}.html"><span class="svx__no">${String(i + 1).padStart(2, '0')}</span><span class="svx__name">${s.name}</span></a>
+    <div class="svx__m"><div class="svx__mimg">${cimg(s.hero, '', 'loading="lazy" fetchpriority="low"')}</div><p>${s.lead}</p></div>
+  </li>`).join('')}</ol>
+  <div class="svx__side">
+    <div class="svx__stage" aria-hidden="true">${list.map((s, i) => `<div class="svx__slide${i ? '' : ' is-on'}" data-svx-slide="${i}">${cimg(s.hero, '', 'loading="lazy"')}</div>`).join('')}<img class="svx__sheet" data-src="assets/img/true/steel-sheet.webp" alt="" width="226" height="770" decoding="async"></div>
+    <div class="svx__detail"><p class="svx__lead" data-svx-lead>${list[0].lead}</p><p class="svx__links"><a class="text-link" data-svx-link href="service-${list[0].slug}.html">View ${list[0].short.toLowerCase()}</a><a class="text-link" href="contact.html#enquiry">Ask about this work</a></p></div>
+  </div>
 </div>`;
+const svcSelector = svx();
 
-const workCard = (p, i) => `<li class="wk${i % 2 ? ' wk--alt' : ''}" data-service="${p.service}" style="--ar:${dims[p.hero][0] >= dims[p.hero][1] ? '4/3' : '4/5'};--max:${Math.round(dims[p.hero][0] * 1.15)}px"><a href="project-${p.slug}.html" data-plate data-name="${esc(p.title)}"><span class="wk__bg" aria-hidden="true">${cbg(p.hero)}</span><span class="wk__frame">${cimg(p.hero, p.title + ', Marpet photograph', i < 1 ? '' : 'loading="lazy"')}</span><span class="wk__cap"><span class="wk__no" aria-hidden="true" data-no="${String(i + 1).padStart(2, '0')}"></span><b>${p.title}</b><span class="wk__svc">${svc(p.service).name}</span><span class="wk__go">View project</span></span></a></li>`;
+const exSize = (w) => (w >= 900 ? 'xl' : w >= 600 ? 'l' : w >= 420 ? 'm' : 's');
+const workCard = (p) => { const [w, h] = dims[p.hero]; return `<li class="ex__item ex--${exSize(w)}" data-service="${p.service}"><a href="project-${p.slug}.html" data-name="${esc(p.title)}"><figure><div class="ex__img" style="--w:${w}px;--ar:${w}/${h}">${cimg(p.hero, p.title + ', Marpet photograph', 'loading="lazy"')}</div><figcaption><span class="ex__title">${p.title}</span><span class="ex__svc">${svc(p.service).name}</span></figcaption></figure></a></li>`; };
 
 const jnr = `
 <section class="section on-dark" id="jnr"><div class="wrap">
@@ -163,23 +170,26 @@ const linkedin = `
 const featured = projects.filter((p) => p.featured);
 page({ file: 'index.html', title: 'Stainless steel fabrication, Glasgow', desc: 'Marpet Fabrications design, manufacture and install stainless steel, mild steel and aluminium fabrication.', section: 'home', page: 'home', main: `
 <main id="main">
-<section class="hero cine" data-open>
-  <div class="hero__stage" data-stage>
-    ${slot('home-weld').video
-    ? `<div class="shot shot--film" data-shot="film">${media('home-weld')}</div>`
-    : `<div class="shot shot--macro" data-shot="macro">${media('home-weld', { attrs: 'fetchpriority="high"' })}${note('home-weld')}</div>
-    <div class="shot shot--frame" data-shot="frame">${media('home-detail')}${note('home-detail')}</div>`}
-    <div class="shot shot--hall" data-shot="hall"><div class="shot__bg">${mbg('home-reveal')}</div><div class="shot__img">${media('home-reveal', { attrs: 'fetchpriority="high"' })}</div>${note('home-reveal')}</div>
-    ${FX}
+<section class="hero forge" data-open aria-labelledby="hero-title">
+  <div class="forge__stage" aria-hidden="true">
+    <picture class="forge__pic"><source media="(max-width: 599px)" srcset="assets/img/true/IMG_0272-square.webp" width="590" height="590"><img class="forge__photo" src="assets/img/true/IMG_0272.webp" alt="" width="1024" height="768" fetchpriority="high" decoding="async"></picture>
+    ${slot('home-weld').video ? `<div class="forge__weld">${media('home-weld')}</div>` : ''}
+    <i class="forge__light"></i>
+    <i class="forge__sheen"></i>
   </div>
-  <div class="hero__copy">
-    <p class="eyebrow">Sheet metal fabricators, Glasgow</p>
-    <h1><span class="ln"><span>Fabricated</span></span> <span class="ln ln--hi"><span>into place.</span></span></h1>
-    <p class="lead">Marpet design, manufacture and install stainless steel, mild steel and aluminium fabrication, in the workshop or on site.</p>
-    <div class="btn-row"><a class="btn btn--primary" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a><a class="btn btn--ghost" href="services.html">Our services</a></div>
+  <p class="forge__cap"><span>Belt conveyor side frame, brushed stainless steel.</span> <span>Marpet photograph.</span></p>
+  <i class="forge__seam" aria-hidden="true"><i class="forge__head"></i></i>
+  <div class="forge__copy">
+    <div class="forge__above"><div class="forge__rise">
+      <p class="forge__kicker">Sheet metal fabricators, Glasgow</p>
+      <h1 id="hero-title">Fabricated <span>into place.</span></h1>
+    </div></div>
+    <div class="forge__below">
+      <p class="forge__lead">Marpet design, manufacture and install stainless steel, mild steel and aluminium fabrication, in the workshop or on site.</p>
+      <div class="btn-row"><a class="btn btn--primary" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a><a class="btn btn--ghost" href="services.html">Our services</a></div>
+    </div>
   </div>
-  <p class="hero__note">Marpet photographs, colour graded.</p>
-  <div class="hero__ctrl"><button type="button" data-hero-skip hidden>Skip intro</button><button type="button" data-hero-replay hidden>Replay</button></div>
+  <div class="hero__ctrl"><button type="button" data-hero-skip hidden>Skip</button><button type="button" data-hero-replay hidden>Replay opening</button></div>
 </section>
 <section class="section on-deep process"><div class="wrap">
   <div class="process__head"><p class="eyebrow">How Marpet works</p><h2>One firm from drawing to fitted on site.</h2></div>
@@ -205,7 +215,7 @@ page({ file: 'index.html', title: 'Stainless steel fabrication, Glasgow', desc: 
 </div>
 <section class="section on-deep wk-sec done-sec"><div class="wk-wrap">
   <div class="done-head"><p class="eyebrow">Completed work</p><h2 class="done-title"><span>Finished,</span> <span>fitted,</span> <span>in production.</span></h2><a class="text-link" href="work.html">All completed work</a></div>
-  <ul class="wk-grid">${featured.map(workCard).join('')}</ul>
+  <ul class="ex ex--home">${featured.map(workCard).join('')}</ul>
 </div></section>
 <section class="section on-white"><div class="wrap split">
   <div data-reveal>
@@ -221,7 +231,7 @@ page({ file: 'index.html', title: 'Stainless steel fabrication, Glasgow', desc: 
 <section class="section on-steel"><div class="wrap">
   <p class="eyebrow">What we make</p>
   <div class="section-head"><h2>Services</h2><a class="text-link" href="services.html">All services</a></div>
-  ${stack(services.slice(0, 5))}
+  ${svx()}
 </div></section>
 <section class="section on-white"><div class="wrap">
   <p class="eyebrow">Who we work for</p>
@@ -285,7 +295,7 @@ page({ file: 'services.html', title: 'Services', desc: 'Conveyor systems, produc
 <section class="page-head page-head--cine">${cineScene('page-services')}<div class="wrap">
   <p class="crumbs"><a href="index.html">Home</a><span>/</span><span>Services</span></p>
   <h1>Services</h1>
-  <p class="lead">Seven kinds of fabrication. Pick a plate.</p>
+  <p class="lead">Seven kinds of fabrication, designed, made and installed by Marpet.</p>
 </div></section>
 <section class="section on-deep svc-sec"><div class="wrap">
   <h2 class="visually-hidden">All services</h2>
@@ -326,7 +336,7 @@ for (const s of services) {
 <section class="section on-steel"><div class="wrap">
   <p class="eyebrow">Photographs</p>
   <div class="section-head"><h2>Examples of ${s.short.toLowerCase()}</h2></div>
-  <div class="gallery">${s.images.map((f) => `<figure class="plate">${bolts}<div class="frame__img">${img(f, s.name + ', Marpet photograph', 'loading="lazy"')}${lowres(f)}</div></figure>`).join('')}</div>
+  <div class="gallery">${s.images.map((f) => `<figure class="gal"><a href="assets/img/true/${stem(f)}.webp" data-lightbox data-w="${dims[f][0]}" data-h="${dims[f][1]}">${cimg(f, s.name + ', Marpet photograph', 'loading="lazy"')}</a></figure>`).join('')}</div>
 </div></section>
 ${rel.length ? `<section class="section on-dark"><div class="wrap"><p class="eyebrow">Related work</p><div class="section-head"><h2>Projects</h2><a class="text-link" href="work.html?service=${s.slug}">All ${s.short.toLowerCase()} work</a></div><ul class="grid">${rel.slice(0, 3).map(frameCard).join('')}</ul></div></section>` : ''}
 ${cta(`Need ${s.short.toLowerCase()} made?`)}
@@ -346,7 +356,7 @@ page({ file: 'work.html', title: 'Our work', desc: 'Completed fabrication work b
   <h2 class="visually-hidden">Projects</h2>
   <div class="filter" data-filter role="group" aria-label="Filter projects by service"><button type="button" value="all" aria-pressed="true">All</button>${used.map((u) => `<button type="button" value="${u}" aria-pressed="false">${svc(u).short}</button>`).join('')}</div>
   <p class="filter-count" data-filter-count aria-live="polite">${projects.length} projects shown</p>
-  <ul class="wk-grid" data-filter-list data-work>${projects.map(workCard).join('')}</ul>
+  <ul class="ex" data-filter-list data-work>${projects.map(workCard).join('')}</ul>
 </div></section>
 ${cta()}
 </main>` });
@@ -374,7 +384,7 @@ for (const p of projects) {
   <div><p class="eyebrow">Overview</p><h2>What was made</h2>${p.overview ? `<p>${esc(p.overview)}</p>` : `<p>${s.body[0]}</p><p>The photographs on this page are Marpet's own, taken in the workshop and on site.</p>`}</div>
   <div><p class="eyebrow">Scope</p><h2>How it is made</h2>${p.scope ? `<p>${esc(p.scope)}</p>` : `<ul class="ticks">${s.capability.map((t) => `<li>${t}</li>`).join('')}</ul>`}</div>
 </div></section>
-${p.images.length ? `<section class="section on-steel"><div class="wrap"><p class="eyebrow">Photographs</p><div class="section-head"><h2>More images</h2></div><div class="gallery">${p.images.map((f) => `<figure class="plate">${bolts}<div class="frame__img">${img(f, p.title + ', Marpet photograph', 'loading="lazy"')}${lowres(f)}</div></figure>`).join('')}</div></div></section>` : ''}
+${p.images.length ? `<section class="section on-steel"><div class="wrap"><p class="eyebrow">Photographs</p><div class="section-head"><h2>More images</h2></div><div class="gallery">${p.images.map((f) => `<figure class="gal"><a href="assets/img/true/${stem(f)}.webp" data-lightbox data-w="${dims[f][0]}" data-h="${dims[f][1]}">${cimg(f, p.title + ', Marpet photograph', 'loading="lazy"')}</a></figure>`).join('')}</div></div></section>` : ''}
 ${rel.length ? `<section class="section on-dark"><div class="wrap"><p class="eyebrow">Related</p><div class="section-head"><h2>More ${s.short.toLowerCase()} work</h2><a class="text-link" href="service-${s.slug}.html">${s.name}</a></div><ul class="grid">${rel.map(frameCard).join('')}</ul></div></section>` : ''}
 ${cta('Need something similar?')}
 </main>` });
