@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
+<title>Sara Kirkham Hairdressing website note | Rhys Hume</title>
+<meta name="description" content="A short note for Sara Kirkham Hairdressing about one fault on the current website.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#eef3f5">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="mobile.webp" as="image" fetchpriority="high">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+/* Proof pages under /for/. Polar paper, charcoal type, signal red for the main action.
+   Host Grotesk is self-hosted. Phone first, then a 1040px measure on a computer. */
+
+@font-face {
+  font-family: "Host Grotesk";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("/fonts/host-grotesk-latin.woff2") format("woff2");
+}
+
+:root {
+  --polar: #eef3f5;
+  --charcoal: #131416;
+  --signal: #cb3a37;
+  --signal-hi: #b8302e;
+  --on-signal: #fafcfc;
+  --sheet: #fafcfc;
+  --ink: #131416;
+  --text: #40464d;
+  --rule: #c9d2d7;
+  --sans: "Host Grotesk", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(1.125rem, 5vw, 2.5rem);
+  --measure: 65rem;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 1rem;
+}
+body {
+  margin: 0;
+  background: var(--polar);
+  color: var(--text);
+  font: 400 1.0625rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-inline-size: 100%; block-size: auto; }
+h1, h2, h3 { font-family: var(--sans); color: var(--ink); margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--ink); text-underline-offset: 0.2em; }
+button, a { touch-action: manipulation; }
+:where(a, button, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.skip {
+  position: absolute; left: var(--gutter); top: 0; transform: translateY(-120%);
+  background: var(--ink); color: var(--sheet); padding: 0.8rem 1rem; z-index: 60;
+}
+.skip:focus { transform: none; }
+.wrap { inline-size: min(var(--measure), 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+.example {
+  background: var(--charcoal);
+  color: var(--polar);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 0.65rem var(--gutter);
+}
+
+.mast {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 0 0.4rem;
+}
+.wordmark {
+  font: 600 1.35rem/1 var(--sans);
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.mast .place { font-size: 0.9375rem; color: var(--text); }
+@media (max-width: 30rem) {
+  .mast { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+}
+
+.hero { padding: 1.5rem 0 0.5rem; }
+@media (min-width: 62rem) {
+  .lead { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 22rem); gap: 2.25rem; align-items: start; }
+  .lead .hero { padding-top: 1.75rem; }
+  .lead .shot.phone { margin-top: 1.75rem; max-inline-size: none; }
+  .lead .shot.phone img { max-inline-size: 100%; }
+}
+.made { font-weight: 600; color: var(--ink); margin-bottom: 0.7rem; }
+h1 {
+  font-size: clamp(2rem, 7vw, 3.35rem);
+  font-weight: 500;
+  letter-spacing: -0.042em;
+  line-height: 1.08;
+  max-inline-size: 18ch;
+}
+.fault {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+  color: var(--ink);
+  max-inline-size: 38rem;
+}
+.cost {
+  margin-top: 0.85rem;
+  max-inline-size: 38rem;
+}
+
+.shot { margin: 1.75rem 0 0; }
+.shot a { display: block; text-decoration: none; }
+.shot img {
+  inline-size: 100%;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+.shot.phone img { max-inline-size: 24rem; }
+@media (min-width: 48rem) {
+  .shot.phone { max-inline-size: 24rem; }
+}
+.shot figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.9375rem;
+}
+.shot .device { font-weight: 600; color: var(--ink); }
+.mark {
+  position: relative;
+}
+.mark img { outline: 3px solid var(--signal); outline-offset: -3px; }
+
+.actions { display: grid; gap: 0.7rem; margin: 1.5rem 0 0; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3.5rem;
+  padding: 0.85rem 1.2rem;
+  border: 1px solid var(--signal);
+  border-radius: 3px;
+  background: var(--signal);
+  color: var(--on-signal);
+  font: 600 1.0625rem/1.2 var(--sans);
+  text-align: center;
+  text-decoration: none;
+  inline-size: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+.btn-alt {
+  background: var(--sheet);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--signal-hi); }
+  .btn-alt:hover { background: #e4eaed; }
+}
+.mail-alt, .grant-ask {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-weight: 600;
+}
+.number { margin-top: 0.35rem; }
+.number span { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.hint { font-size: 0.9375rem; margin-top: 0.35rem; }
+
+.block { padding: 2.25rem 0 0; }
+.block h2, .final h2, .who-block h2 {
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 1.1rem;
+}
+.pair { display: grid; gap: 1.25rem; }
+@media (min-width: 48rem) {
+  .pair { grid-template-columns: 1fr 1fr; align-items: start; }
+  .actions.row { grid-template-columns: 1fr 1fr; }
+}
+
+.fix {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  padding: 1.2rem 1.15rem;
+}
+.fix p + p { margin-top: 0.7rem; }
+
+.grant {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  padding: 1.2rem 1.15rem;
+}
+.grant p + p { margin-top: 0.7rem; }
+
+.who {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 40rem) {
+  .who { grid-template-columns: 7.5rem 1fr; }
+}
+.who img {
+  inline-size: 7.5rem;
+  block-size: 7.5rem;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.compare { margin-top: 1rem; }
+.compare .stage { display: grid; gap: 1rem; }
+.compare figure { margin: 0; }
+.compare .shot img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
+@media (min-width: 48rem) {
+  .compare .stage { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+.final { padding: 2.5rem 0 1rem; }
+.who-block { padding: 2rem 0; }
+.colophon a, .grant a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.colophon {
+  border-top: 1px solid var(--rule);
+  padding: 1.5rem 0 calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  font-size: 0.975rem;
+}
+.colophon p + p { margin-top: 0.45rem; }
+
+.sticky {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .sticky {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    background: var(--charcoal);
+    padding: 0.45rem 0.55rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.45rem;
+  }
+  .sticky[hidden] { display: none; }
+  .sticky .btn { min-block-size: 3.25rem; font-size: 0.9375rem; padding-inline: 0.55rem; }
+  .sticky .btn-alt { background: var(--sheet); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+  .btn:active { transform: none; }
+}
+
+.visually-hidden{position:absolute;inline-size:1px;block-size:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap mast">
+  <a class="wordmark" href="https://www.rhyshume.co.uk/">Rhys Hume</a>
+  <p class="place">Glasgow web design and automation</p>
+</header>
+<main id="main" class="wrap">
+<div class="lead">
+<section class="hero">
+  <p class="made">Made for Sara Kirkham Hairdressing, Glenrothes</p>
+  <h1>On a phone, the phone number on your current website is plain text, so people can't tap it to call you.</h1>
+  <p class="fault">Hello from Rhys. I made this page for Sara Kirkham Hairdressing after looking at the current website.</p>
+  <p class="cost">The screenshots below show your current website as I found it.</p>
+</section>
+<figure class="shot phone mark">
+  <a href="mobile.webp"><img src="mobile.webp" srcset="mobile-400.webp 400w, mobile.webp 800w" sizes="(min-width: 62rem) 22rem, 100vw" width="800" height="1082" alt="Your current website on a phone, with the fault marked" fetchpriority="high" decoding="async"></a>
+  <figcaption><span class="device">Your current website on a phone</span>. Checked 1 January 2027. Tap the picture to open it full size.</figcaption>
+</figure>
+</div>
+<div class="actions" id="first-actions"><a class="btn" href="mailto:rhyshume1997@gmail.com?subject=Preview%20for%20Sara%20Kirkham%20Hairdressing&amp;body=Hi%20Rhys%2C%20yes%20please%20send%20me%20a%20preview%20for%20Sara%20Kirkham%20Hairdressing.">Yes, send me a preview</a><a class="btn btn-alt" href="https://wa.me/447908041480?text=Hi%20Rhys%2C%20it's%20Sara%20Kirkham%20Hairdressing.%20I%20saw%20the%20page%20you%20made%20about%20our%20website.">WhatsApp</a><a class="btn btn-alt" href="tel:+447908041480">Call Rhys</a><a class="btn btn-alt" href="sms:+447908041480?body=Hi%20Rhys%2C%20it's%20Sara%20Kirkham%20Hairdressing.%20I%20saw%20the%20page%20you%20made%20about%20our%20website.">Text Rhys</a></div><p class="hint"><a class="mail-alt" href="https://wa.me/447908041480?text=Hi%20Rhys%2C%20yes%20please%20send%20me%20a%20preview%20for%20Sara%20Kirkham%20Hairdressing.">Or say yes on WhatsApp</a></p><p class="number">On a computer, the number is <span>07908 041480</span>.</p><figure class="shot">
+  <a href="desktop.webp"><img src="desktop.webp" srcset="desktop-400.webp 400w, desktop.webp 1200w" sizes="(min-width: 48rem) 65rem, 100vw" width="1200" height="750" alt="Your current website on a computer" loading="lazy" decoding="async"></a>
+  <figcaption><span class="device">Your current website on a computer</span>. Checked 1 January 2027. This fault shows on a phone. The computer view is here so you can compare. Tap the picture to open it full size.</figcaption>
+</figure>
+<section class="block" aria-labelledby="fix-h"><h2 id="fix-h">What I would fix</h2><div class="fix"><p>I can make that number tappable, so someone on their phone can call you in one tap.</p><p>If you want to see it, ask for a preview. I will make one for Sara Kirkham Hairdressing rather than send a generic example.</p></div></section><section class="final" aria-labelledby="final-h">
+  <h2 id="final-h">If you want to take this further</h2>
+  <p>Tap a button. Your phone or mail app will open with the message ready. You still press Send.</p>
+<div class="actions row" id="final-actions"><a class="btn" href="mailto:rhyshume1997@gmail.com?subject=Preview%20for%20Sara%20Kirkham%20Hairdressing&amp;body=Hi%20Rhys%2C%20yes%20please%20send%20me%20a%20preview%20for%20Sara%20Kirkham%20Hairdressing.">Yes, send me a preview</a><a class="btn btn-alt" href="https://wa.me/447908041480?text=Hi%20Rhys%2C%20it's%20Sara%20Kirkham%20Hairdressing.%20I%20saw%20the%20page%20you%20made%20about%20our%20website.">WhatsApp</a><a class="btn btn-alt" href="tel:+447908041480">Call Rhys</a><a class="btn btn-alt" href="sms:+447908041480?body=Hi%20Rhys%2C%20it's%20Sara%20Kirkham%20Hairdressing.%20I%20saw%20the%20page%20you%20made%20about%20our%20website.">Text Rhys</a><a class="btn btn-alt" href="https://calendar.google.com/calendar/appointments/AcZssZ35nSQ_2lobUifPsul__TiweHpPV1aRWuWbssQ=" target="_blank" rel="noopener">Book 15 min<span class="visually-hidden"> (opens in a new tab)</span></a></div><p class="hint"><a class="mail-alt" href="https://wa.me/447908041480?text=Hi%20Rhys%2C%20yes%20please%20send%20me%20a%20preview%20for%20Sara%20Kirkham%20Hairdressing.">Or say yes on WhatsApp</a></p><p class="number">On a computer, the number is <span>07908 041480</span>.</p></section>
+<section class="who-block" aria-labelledby="who-h">
+  <h2 id="who-h">Who I am</h2>
+  <div class="who">
+    <img src="/images/rhys.jpg" width="120" height="150" alt="Rhys Hume, smiling, in glasses and a white shirt" loading="lazy" decoding="async">
+    <div>
+      <p>I am Rhys Hume, a web designer in Glasgow. I look at a current website, show the one thing that is getting in the way of enquiries, and fix it. You deal with me directly.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="colophon">
+  <div class="wrap">
+    <p>Rhys Hume, 07908 041480</p>
+    <p>This is an unofficial concept by Rhys Hume.</p>
+    <p><a href="mailto:rhyshume1997@gmail.com?subject=Please%20remove%20the%20page%20for%20Sara%20Kirkham%20Hairdressing&amp;body=Hi%20Rhys%2C%20please%20remove%20the%20page%20you%20made%20for%20Sara%20Kirkham%20Hairdressing.">Ask for this page to be removed</a></p>
+  </div>
+</footer>
+<nav class="sticky" aria-label="Quick reply">
+  <a class="btn" href="mailto:rhyshume1997@gmail.com?subject=Preview%20for%20Sara%20Kirkham%20Hairdressing&amp;body=Hi%20Rhys%2C%20yes%20please%20send%20me%20a%20preview%20for%20Sara%20Kirkham%20Hairdressing.">Yes, send me a preview</a>
+  <a class="btn btn-alt" href="https://wa.me/447908041480?text=Hi%20Rhys%2C%20it's%20Sara%20Kirkham%20Hairdressing.%20I%20saw%20the%20page%20you%20made%20about%20our%20website.">WhatsApp</a>
+</nav>
+<script src="/for/proof.js" defer></script>
+</body>
+</html>
