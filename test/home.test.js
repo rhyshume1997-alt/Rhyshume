@@ -21,13 +21,13 @@ const flat = text(home).replace(/&rsquo;/g, "'").replace(/&amp;/g, '&').replace(
 
 test('home page: the headline, one main button and the ways to get in touch', function () {
   assert.strictEqual((home.match(/<h1/g) || []).length, 1);
-  assert.ok(flat.includes('Get better work from better clients.'));
+  assert.ok(flat.includes('Better clients. Better work.'));
   assert.ok(!/found on google|number one/i.test(home.match(/<section class="hero"[\s\S]*?<\/section>/)[0]), 'no found on Google claim in the opening');
   const hero = home.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
   assert.ok(hero.includes('You&rsquo;re good at your job.') && !/growth partner|lock-in|SMEs/.test(hero));
   assert.ok(hero.includes('<a class="btn" href="/local-business#enquiry">Request a free business review</a>') && (hero.match(/class="btn/g) || []).length === 1, 'one main button, to the existing enquiry form');
   assert.strictEqual((hero.match(/<a /g) || []).length, 1, 'nothing competes with the one button');
-  ['You deal with me', 'We start with the work you want', 'You get the last say'].forEach(function (h) { assert.ok(home.includes('<h3>' + h + '</h3>'), h); });
+  ['You deal with me', 'The right clients come first', 'You get the last say'].forEach(function (h) { assert.ok(home.includes('<h3>' + h + '</h3>'), h); });
   assert.ok(/<a [^>]*href="\/contact#preview"[^>]*>Get a free website preview<\/a>/.test(home) && !/<a class="btn[^>]*href="\/contact#preview"/.test(home), 'the preview is a link further down, not a button');
   (home.match(/<a [^>]*>Request a free business review<\/a>/g) || []).forEach(function (a) { assert.ok(a.includes('href="/local-business#enquiry"'), a); });
   assert.ok(/Choose &lsquo;Free business review&rsquo; on the form/.test(home), 'how to ask for a review');
