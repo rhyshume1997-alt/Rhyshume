@@ -152,11 +152,77 @@ export function forge(section, { weld = false } = {}) {
   return tl;
 }
 
+
+// ---- Rev 4 design study: the steel emblem ----
+// The opening is an editorial cut between two stills, not footage: the weld close-up (weld.webp) holds for a
+// moment, then cuts to the emblem (logo.webp) framed so the weld at the foot of its first bar sits where the
+// close-up's bead was, and the camera pulls back to the finished hero. No spark or arc is drawn.
+const WELD = { x: 838 / 1902, y: 530 / 827, len: 897 / 1902, ang: -3.3 }; // the bead in weld.webp, as fractions
+const EMB = { x: 600 / 1586, y: 834 / 992, len: 212 / 1586, ang: -7.6 }; // the weld at the foot of the first bar in logo.webp
+const pct = (v, d) => { const m = /(-?[\d.]+)%/.exec(v || ''); return m ? +m[1] / 100 : d; };
+function cover(bw, bh, iw, ih, px, py) { const k = Math.max(bw / iw, bh / ih), w = iw * k, h = ih * k; return { x: (bw - w) * px, y: (bh - h) * py, w, h }; }
+export function weldCut(section) {
+  const open = section.querySelector('.r4-open'), weld = open.querySelector('.r4-open__weld'), emb = open.querySelector('.r4-open__emb');
+  const art = section.querySelector('.r4-hero__art img'), sr = section.getBoundingClientRect(), ar = art.getBoundingClientRect();
+  const phone = matchMedia('(max-width: 750px)').matches;
+  // where the finished emblem is drawn (object-fit: cover inside the art box), relative to the section
+  const op = getComputedStyle(art).objectPosition.split(' ');
+  const e = cover(ar.width, ar.height, 1586, 992, pct(op[0], 0.5), pct(op[1], 0.5)); e.x += ar.left - sr.left; e.y += ar.top - sr.top;
+  // the weld close-up fills the section the same way the stylesheet frames it
+  const w = cover(sr.width, sr.height, 1902, 827, phone ? 0.72 : 0.6, phone ? 0.5 : 0.52);
+  const push = 1.07, T = { x: w.x + WELD.x * w.w, y: w.y + WELD.y * w.h };
+  const O = { x: EMB.x * e.w, y: EMB.y * e.h }; // the emblem's weld, in the emblem layer's own pixels
+  const s0 = Math.min((WELD.len * w.w * push) / (EMB.len * e.w), phone ? 3.6 : 3.2);
+  gsap.set(weld, { left: w.x, top: w.y, width: w.w, height: w.h, inset: 'auto', backgroundSize: '100% 100%', transformOrigin: `${WELD.x * 100}% ${WELD.y * 100}%`, autoAlpha: 0 });
+  gsap.set(emb, { left: e.x, top: e.y, width: e.w, height: e.h, transformOrigin: `${O.x}px ${O.y}px`, x: T.x - (e.x + O.x), y: T.y - (e.y + O.y), scale: s0, rotation: WELD.ang - EMB.ang, autoAlpha: 0 });
+  const lines = section.querySelectorAll('.r4-line > span'), rest = section.querySelectorAll('.r4-hero__lead, .r4-hero__link');
+  const tl = gsap.timeline({ paused: true, defaults: { overwrite: 'auto' } });
+  tl.set(section.querySelector('.r4-hero__text'), { autoAlpha: 1 }, 0)
+    .set(lines, { yPercent: 108 }, 0).set(rest, { autoAlpha: 0, y: 14 }, 0)
+    .to(weld, { autoAlpha: 1, duration: 0.45, ease: 'power1.out' }, 0)
+    .fromTo(weld, { scale: 1 }, { scale: push, duration: 1.2, ease: 'sine.inOut' }, 0)
+    // the cut, on the weld
+    .set(weld, { autoAlpha: 0 }, 1.2).set(emb, { autoAlpha: 1 }, 1.2)
+    .to(emb, { x: 0, y: 0, scale: 1, rotation: 0, duration: 1.65, ease: 'expo.inOut' }, 1.2)
+    .to(lines, { yPercent: 0, duration: 0.95, ease: 'expo.out', stagger: 0.09 }, 2.4)
+    .to(rest, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.08 }, 2.65)
+    // the emblem has landed exactly on the page's own image: let the page show through, then hand over
+    .set(open, { backgroundColor: 'transparent' }, 2.86)
+    .to(emb, { autoAlpha: 0, duration: 0.3, ease: 'power1.out' }, 2.9)
+    .call(() => { [weld, emb, open, section.querySelector('.r4-hero__text'), ...lines, ...rest].forEach((el) => el.removeAttribute('style')); }, null, 3.35);
+  return tl;
+}
+
+// Scroll: the emblem settles slightly closer as the page leaves it; the weld detail drifts; the mask's pieces
+// come together once; a light passes along the nameplate. Projects only move when someone browses them.
+function steel(root) {
+  const hero = root.querySelector('.r4-hero');
+  if (!hero) return;
+  gsap.to(hero.querySelector('.r4-hero__art img'), { scale: 1.046, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  const macro = root.querySelector('.r4-weld__macro');
+  if (macro) gsap.fromTo(macro.querySelector('img'), { yPercent: 0 }, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: macro, start: 'top bottom', end: 'bottom top', scrub: true } });
+  const mark = root.querySelector('.r4-mark');
+  if (mark) gsap.from(mark.querySelectorAll('.r4-mark__piece'), { y: 90, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: mark, start: 'top 82%', once: true } });
+  root.querySelectorAll('.r4-svc__head h2, .r4-weld__story h2, .r4-work__head h2, .r4-more h2').forEach((el) => {
+    gsap.from(el, { y: 26, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+  });
+  root.querySelectorAll('.r4-svc__list li, .r4-steps li').forEach((el, i) => {
+    gsap.from(el, { y: 14, autoAlpha: 0, duration: 0.6, ease: 'power2.out', delay: (i % 7) * 0.04, scrollTrigger: { trigger: el, start: 'top 94%', once: true } });
+  });
+  root.querySelectorAll('.r4-card').forEach((el, i) => {
+    gsap.from(el, { autoAlpha: 0, duration: 0.8, ease: 'power1.out', delay: Math.min(i, 3) * 0.08, scrollTrigger: { trigger: el.closest('.r4-work'), start: 'top 75%', once: true } });
+  });
+  const plate = root.querySelector('.r4-plate');
+  if (plate && !matchMedia('(max-width: 750px)').matches) gsap.fromTo(plate, { '--glint': '-106%' }, { '--glint': '169%', ease: 'none', scrollTrigger: { trigger: plate, start: 'top 90%', end: 'bottom 30%', scrub: true } });
+  const info = root.querySelector('.r4-plate__info');
+  if (info && matchMedia('(max-width: 750px)').matches) gsap.from(info, { y: 30, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: info, start: 'top 90%', once: true } });
+}
+
 export function init(root = document) {
   kill();
   if (reduce.matches) return;
   document.documentElement.classList.add('has-motion');
-  ctx = gsap.context(() => { reveals(root); photos(root); work(root); heads(root); bands(root); fabrication(root); });
+  ctx = gsap.context(() => { reveals(root); photos(root); work(root); heads(root); bands(root); fabrication(root); steel(root); });
   ScrollTrigger.refresh();
 }
 export function kill() {
@@ -165,4 +231,4 @@ export function kill() {
 // For frame-by-frame capture: stop GSAP's own clock and step it by hand.
 export function manualClock() { gsap.ticker.remove(gsap.updateRoot); let t = gsap.ticker.time; return (dt) => { t += dt; gsap.updateRoot(t); ScrollTrigger.update(); }; }
 
-window.MP = { init, kill, manualClock, opening, forge, gsap, ScrollTrigger };
+window.MP = { init, kill, manualClock, opening, forge, weldCut, gsap, ScrollTrigger };

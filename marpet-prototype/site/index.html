@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('mp-open')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]static/.test(location.search))document.documentElement.classList.add('forge-pending')}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{var q=location.search;if((/[?&]intro/.test(q)||!sessionStorage.getItem('mp-open4'))&&!/[?&]static/.test(q)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){document.documentElement.classList.add('r4-pending');var l=document.createElement('link');l.rel='preload';l.as='image';l.href=innerWidth<751?'assets/rev4/weld-m.webp':'assets/rev4/weld.webp';document.head.appendChild(l)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Stainless steel fabrication, Glasgow | Marpet Fabrications</title>
@@ -11,8 +11,8 @@
 <link rel="preload" href="assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
-<link rel="preload" href="assets/img/true/IMG_0272.webp" as="image" fetchpriority="high" media="(min-width: 600px)">
-<link rel="preload" href="assets/img/true/IMG_0272-square.webp" as="image" fetchpriority="high" media="(max-width: 599px)">
+<link rel="preload" href="assets/rev4/logo.webp" as="image" fetchpriority="high" media="(min-width: 751px)">
+<link rel="preload" href="assets/rev4/logo-m.webp" as="image" fetchpriority="high" media="(max-width: 750px)">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Marpet Fabrications","url":"https://www.marpet.co.uk/","telephone":"+441416411778","email":"info@marpet.co.uk","address":{"@type":"PostalAddress","streetAddress":"Unit 4 Clyde Workshops, Fullarton Road","addressLocality":"Glasgow","postalCode":"G32 8YL","addressCountry":"GB"}}</script>
 </head>
 <body data-page="home" data-section="home" data-nav-scope>
@@ -23,7 +23,7 @@
     <a class="brand brand--svg" href="index.html" data-name="Home"><img src="assets/img/logo-traced.svg" alt="Marpet Fabrications, home" width="3516" height="1284"></a>
     <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
-      <ul><li><a href="services.html" data-section="services">Services</a></li><li><a href="work.html" data-section="work">Our Work</a></li><li><a href="about.html" data-section="about">About</a></li><li><a href="team.html" data-section="team">Team</a></li><li><a href="contact.html" data-section="contact">Contact</a></li></ul>
+      <ul><li><a href="services.html" data-section="services">Services</a></li><li><a href="work.html" data-section="work">Our work</a></li><li><a href="about.html" data-section="about">About</a></li><li><a href="team.html" data-section="team">Team</a></li><li><a href="contact.html" data-section="contact">Contact</a></li></ul>
     </nav>
     <a class="header-tel" href="tel:+441416411778">0141 641 1778</a>
     <a class="btn btn--primary header-cta" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a>
@@ -31,144 +31,124 @@
 </header>
 
 <main id="main">
-<section class="hero forge" data-open aria-labelledby="hero-title">
-  <div class="forge__stage" aria-hidden="true">
-    <picture class="forge__pic"><source media="(max-width: 599px)" srcset="assets/img/true/IMG_0272-square.webp" width="590" height="590"><img class="forge__photo" src="assets/img/true/IMG_0272.webp" alt="" width="1024" height="768" fetchpriority="high" decoding="async"></picture>
-    
-    <i class="forge__light"></i>
-    <i class="forge__sheen"></i>
+<section class="r4-hero" data-r4-hero aria-labelledby="hero-title">
+  <div class="r4-hero__art" aria-hidden="true"><picture><source media="(max-width: 750px)" srcset="assets/rev4/logo-m.webp" width="820" height="513"><img src="assets/rev4/logo.webp" alt="" width="1586" height="992" fetchpriority="high" decoding="async"></picture></div>
+  <div class="r4-hero__text">
+    <h1 id="hero-title"><span class="r4-line"><span>Metalwork</span></span> <span class="r4-line"><span>made to fit<span class="r4-dot" aria-hidden="true">.</span></span></span></h1>
+    <p class="r4-hero__lead">Sheet metal fabrication in Glasgow for food production and catering.</p>
+    <a class="r4-under r4-hero__link" href="#work">View our work</a>
   </div>
-  <p class="forge__cap"><span>Belt conveyor side frame, brushed stainless steel.</span> <span>Marpet photograph.</span></p>
-  <i class="forge__seam" aria-hidden="true"><i class="forge__head"></i></i>
-  <div class="forge__copy">
-    <div class="forge__above"><div class="forge__rise">
-      <p class="forge__kicker">Sheet metal fabricators, Glasgow</p>
-      <h1 id="hero-title">Fabricated <span>into place.</span></h1>
-    </div></div>
-    <div class="forge__below">
-      <p class="forge__lead">Marpet design, manufacture and install stainless steel, mild steel and aluminium fabrication, in the workshop or on site.</p>
-      <div class="btn-row"><a class="btn btn--primary" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a><a class="btn btn--ghost" href="services.html">Our services</a></div>
-    </div>
-  </div>
-  <div class="hero__ctrl"><button type="button" data-hero-skip hidden>Skip</button><button type="button" data-hero-replay hidden>Replay opening</button></div>
+  <div class="r4-open" aria-hidden="true"><i class="r4-open__weld"></i><i class="r4-open__emb"></i></div>
+  <button type="button" class="r4-skip" data-r4-skip hidden>Skip</button>
 </section>
-<section class="section on-deep process"><div class="wrap">
-  <div class="process__head"><p class="eyebrow">How Marpet works</p><h2>One firm from drawing to fitted on site.</h2></div>
-  <ol class="process__list">
-    <li class="process__item">
-      <div class="process__media"><img class="m" data-slot="home-design" src="assets/img/true/IMG_0276.webp" alt="" width="1024" height="768" decoding="async" loading="lazy"></div>
-      <p class="process__no">01</p>
-      <h3>Designed</h3>
-      <p>Marpet designs the work, or makes it to your design.</p>
-      <a class="text-link" href="services.html">Our services</a>
-    </li>
-    <li class="process__item">
-      <div class="process__media"><video class="m" data-video data-slot="home-workshop" data-mode="loop" data-src="assets/video/workshop-grinding.mp4" data-src-mobile="assets/video/workshop-grinding-mobile.mp4" data-poster="assets/video/workshop-grinding.jpg" muted playsinline loop preload="none" width="840" height="790" aria-hidden="true"></video></div>
-      <p class="process__no">02</p>
-      <h3>Made in the workshop</h3>
-      <p>Made by skilled, time served tradesmen in the fabrication workshop.</p>
-      <a class="text-link" href="about.html">About Marpet</a>
-    </li>
-    <li class="process__item">
-      <div class="process__media"><img class="m" data-slot="home-site" src="assets/img/true/IMG_0283.webp" alt="" width="1024" height="768" decoding="async" loading="lazy"></div>
-      <p class="process__no">03</p>
-      <h3>Installed on site</h3>
-      <p>Fitted at your premises, from a single table to a complete production line.</p>
-      <a class="text-link" href="work.html">Completed work</a>
-    </li>
-  </ol>
-</div></section>
-<div class="facts">
-  <div><b>Design, manufacture, install</b>One firm from drawing to fitted on site.</div>
-  <div><b>Stainless, mild steel, aluminium</b>Sheet metal and fabricated steelwork.</div>
-  <div><b>Food and drink</b>Food processing, packaging and catering sectors.</div>
-  <div><b>East of Glasgow</b>Scotland and the North of England by the M74.</div>
-</div>
-<section class="section on-deep wk-sec done-sec"><div class="wk-wrap">
-  <div class="done-head"><p class="eyebrow">Completed work</p><h2 class="done-title"><span>Finished,</span> <span>fitted,</span> <span>in production.</span></h2><a class="text-link" href="work.html">All completed work</a></div>
-  <ul class="ex ex--home"><li class="ex__item ex--xl" data-service="conveyor-systems"><a href="project-belt-conveyor-with-side-tables.html" data-name="Belt conveyor with side tables"><figure><div class="ex__img" style="--w:1024px;--ar:1024/768"><img src="assets/img/true/IMG_0283.webp" alt="Belt conveyor with side tables, Marpet photograph" width="1024" height="768" decoding="async" loading="lazy"></div><figcaption><span class="ex__title">Belt conveyor with side tables</span><span class="ex__svc">Conveyor systems</span></figcaption></figure></a></li><li class="ex__item ex--l" data-service="conveyor-systems"><a href="project-pin-conveyor-line.html" data-name="Pin conveyor line"><figure><div class="ex__img" style="--w:652px;--ar:652/309"><img src="assets/img/true/conheaeder.webp" alt="Pin conveyor line, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></div><figcaption><span class="ex__title">Pin conveyor line</span><span class="ex__svc">Conveyor systems</span></figcaption></figure></a></li><li class="ex__item ex--l" data-service="production-lines"><a href="project-biscuit-line-conveyors.html" data-name="Biscuit line conveyors"><figure><div class="ex__img" style="--w:652px;--ar:652/309"><img src="assets/img/true/header13.webp" alt="Biscuit line conveyors, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></div><figcaption><span class="ex__title">Biscuit line conveyors</span><span class="ex__svc">Production lines</span></figcaption></figure></a></li></ul>
-</div></section>
-<section class="section on-white"><div class="wrap split">
-  <div data-reveal>
-    <p class="eyebrow">About Marpet</p>
-    <h2>Stainless steel work for production floors</h2>
-    <p class="lead">Marpet Fabrications has built a reputation for quality across sheet metal, engineering and fabrication, with a client base across Scotland and the North of England.</p>
-    <p>The work is made by skilled, time served tradesmen, either in the fabrication workshop or on site at client premises.</p>
-    <p>Marpet Fabrications (1997) Ltd was incorporated in 1997 and works from Clyde Workshops, to the east of Glasgow.</p>
-    <a class="text-link" href="about.html">About Marpet</a>
-  </div>
-  <div class="beamed" data-reveal><img src="assets/img/IMG_0276.jpg" alt="Stainless steel side table beside a blue belt conveyor with the MF mark on its side panel" width="1024" height="768" decoding="async" loading="lazy"></div>
-</div></section>
-<section class="section on-steel"><div class="wrap">
-  <p class="eyebrow">What we make</p>
-  <div class="section-head"><h2>Services</h2><a class="text-link" href="services.html">All services</a></div>
-  <div class="svx" data-svx>
-  <ol class="svx__list"><li class="svx__item is-on" data-svx-item="0" data-lead="Design and installation of stainless steel conveyor systems for food and drink production." data-href="service-conveyor-systems.html" data-name="Conveyor systems" data-short="conveyors">
-    <a href="service-conveyor-systems.html"><span class="svx__no">01</span><span class="svx__name">Conveyor systems</span></a>
-    <div class="svx__m"><div class="svx__mimg"><img src="assets/img/true/IMG_0283.webp" alt="" width="1024" height="768" decoding="async" loading="lazy" fetchpriority="low"></div><p>Design and installation of stainless steel conveyor systems for food and drink production.</p></div>
-  </li><li class="svx__item" data-svx-item="1" data-lead="Bespoke production line fabrications, designed and supplied by Marpet." data-href="service-production-lines.html" data-name="Production lines" data-short="production lines">
-    <a href="service-production-lines.html"><span class="svx__no">02</span><span class="svx__name">Production lines</span></a>
-    <div class="svx__m"><div class="svx__mimg"><img src="assets/img/true/header13.webp" alt="" width="652" height="309" decoding="async" loading="lazy" fetchpriority="low"></div><p>Bespoke production line fabrications, designed and supplied by Marpet.</p></div>
-  </li><li class="svx__item" data-svx-item="2" data-lead="Stainless steel pipework fabrication for food and drink processing." data-href="service-pipework.html" data-name="Industrial pipework" data-short="pipework">
-    <a href="service-pipework.html"><span class="svx__no">03</span><span class="svx__name">Industrial pipework</span></a>
-    <div class="svx__m"><div class="svx__mimg"><img src="assets/img/true/pipeheader.webp" alt="" width="652" height="309" decoding="async" loading="lazy" fetchpriority="low"></div><p>Stainless steel pipework fabrication for food and drink processing.</p></div>
-  </li><li class="svx__item" data-svx-item="3" data-lead="Bespoke stainless steel access platforms, stairs and handrails." data-href="service-access-platforms.html" data-name="Access platforms" data-short="access platforms">
-    <a href="service-access-platforms.html"><span class="svx__no">04</span><span class="svx__name">Access platforms</span></a>
-    <div class="svx__m"><div class="svx__mimg"><img src="assets/img/true/header11.webp" alt="" width="652" height="309" decoding="async" loading="lazy" fetchpriority="low"></div><p>Bespoke stainless steel access platforms, stairs and handrails.</p></div>
-  </li><li class="svx__item" data-svx-item="4" data-lead="Stainless fabrication for cafes, bars, clubs and restaurants, to your design or ours." data-href="service-catering.html" data-name="Catering fabrication" data-short="catering">
-    <a href="service-catering.html"><span class="svx__no">05</span><span class="svx__name">Catering fabrication</span></a>
-    <div class="svx__m"><div class="svx__mimg"><img src="assets/img/true/caterhead.webp" alt="" width="652" height="309" decoding="async" loading="lazy" fetchpriority="low"></div><p>Stainless fabrication for cafes, bars, clubs and restaurants, to your design or ours.</p></div>
-  </li><li class="svx__item" data-svx-item="5" data-lead="A range of dentistry equipment, fabricated to your design or ours." data-href="service-dentistry.html" data-name="Dentistry equipment" data-short="dentistry">
-    <a href="service-dentistry.html"><span class="svx__no">06</span><span class="svx__name">Dentistry equipment</span></a>
-    <div class="svx__m"><div class="svx__mimg"><img src="assets/img/true/banner1.webp" alt="" width="599" height="307" decoding="async" loading="lazy" fetchpriority="low"></div><p>A range of dentistry equipment, fabricated to your design or ours.</p></div>
-  </li><li class="svx__item" data-svx-item="6" data-lead="Stainless steel, mild steel and aluminium fabrication, designed, manufactured and installed." data-href="service-general-fabrication.html" data-name="General fabrication" data-short="general fabrication">
-    <a href="service-general-fabrication.html"><span class="svx__no">07</span><span class="svx__name">General fabrication</span></a>
-    <div class="svx__m"><div class="svx__mimg"><img src="assets/img/true/general-fabrication-1.webp" alt="" width="1000" height="930" decoding="async" loading="lazy" fetchpriority="low"></div><p>Stainless steel, mild steel and aluminium fabrication, designed, manufactured and installed.</p></div>
-  </li></ol>
-  <div class="svx__side">
-    <div class="svx__stage" aria-hidden="true"><div class="svx__slide is-on" data-svx-slide="0"><img src="assets/img/true/IMG_0283.webp" alt="" width="1024" height="768" decoding="async" loading="lazy"></div><div class="svx__slide" data-svx-slide="1"><img src="assets/img/true/header13.webp" alt="" width="652" height="309" decoding="async" loading="lazy"></div><div class="svx__slide" data-svx-slide="2"><img src="assets/img/true/pipeheader.webp" alt="" width="652" height="309" decoding="async" loading="lazy"></div><div class="svx__slide" data-svx-slide="3"><img src="assets/img/true/header11.webp" alt="" width="652" height="309" decoding="async" loading="lazy"></div><div class="svx__slide" data-svx-slide="4"><img src="assets/img/true/caterhead.webp" alt="" width="652" height="309" decoding="async" loading="lazy"></div><div class="svx__slide" data-svx-slide="5"><img src="assets/img/true/banner1.webp" alt="" width="599" height="307" decoding="async" loading="lazy"></div><div class="svx__slide" data-svx-slide="6"><img src="assets/img/true/general-fabrication-1.webp" alt="" width="1000" height="930" decoding="async" loading="lazy"></div><img class="svx__sheet" data-src="assets/img/true/steel-sheet.webp" alt="" width="226" height="770" decoding="async"></div>
-    <div class="svx__detail"><p class="svx__lead" data-svx-lead>Design and installation of stainless steel conveyor systems for food and drink production.</p><p class="svx__links"><a class="text-link" data-svx-link href="service-conveyor-systems.html">View conveyors</a><a class="text-link" href="contact.html#enquiry">Ask about this work</a></p></div>
-  </div>
-</div>
-</div></section>
-<section class="section on-white"><div class="wrap">
-  <p class="eyebrow">Who we work for</p>
-  <div class="section-head"><h2>Customers</h2></div>
-  <p>Some of the companies Marpet works for.</p>
-  <ul class="customers"><li class="plate">Warburtons Bread Bakery</li><li class="plate">Diageo Whisky Distillery</li><li class="plate">Barrs Soft Drinks</li><li class="plate">Lightbody Celebration Cakes</li><li class="plate">Lees of Scotland</li><li class="plate">Aulds Delicious Desserts</li><li class="plate">Pinneys of Annan</li><li class="plate">Walter Black Foods</li><li class="plate">Scotbeef</li><li class="plate">Vion (formerly Grampian)</li></ul>
-</div></section>
 
-<section class="section on-dark" id="jnr"><div class="wrap">
-  <p class="eyebrow">Fabrication and machining</p>
-  <div class="section-head"><h2>Need it machined as well?</h2></div>
-  <div class="jnr" data-reveal>
-    <div class="jnr__door jnr__door--l plate"><i class="bolt tl"></i><i class="bolt bl"></i><span>Fabricated</span></div>
-    <div class="jnr__door jnr__door--r plate"><i class="bolt tr"></i><i class="bolt br"></i><span>Machined</span></div>
-    <div class="jnr__inner">
-      <img src="assets/jnr/logo-white.png" alt="JNR Engineering Ltd logo" width="271" height="360" loading="lazy">
-      <div>
-        <h3>JNR Engineering, Hamilton</h3>
-        <p>JNR Engineering is Marpet's sister company. It does CNC milling, CNC turning and water jet profiling in Hamilton, with its own quotes and its own contact details.</p>
+<section class="r4-svc" id="services" aria-labelledby="svc-title">
+  <div class="r4-svc__head"><h2 id="svc-title">What we make<span class="r4-dot" aria-hidden="true">.</span></h2><p>From a single prep table to a complete production line, we build around the space you’ve got.</p></div>
+  <div class="r4-svc__grid" data-r4-svc>
+    <div class="r4-svc__example">
+      <svg class="r4-mark" viewBox="144 194 1476.32 719.15" aria-hidden="true" focusable="false">
+      <defs><clipPath id="r4p0"><path d="M0 0 C3.1 3.1 3 5.9 3 10.2 C2.5 21.8 1 29.1 -5.1 39.1 C-8.6 47.5 -9.4 55.3 -10.2 64.4 C-11 69.8 -12.2 73.3 -15 78 C-18 83.2 -19.5 88 -20.8 93.9 C-22.1 100.2 -24.1 105.6 -26.9 111.5 C-30.4 118.8 -32.1 125.6 -33.5 133.6 C-35.2 143.1 -37.8 150.6 -42.2 159.2 C-44 163 -44 163 -45.5 170.6 C-47 178.2 -49.6 183.6 -53.2 190.4 C-56.4 196.8 -57 202.8 -57.8 209.8 C-59.2 218.4 -62.2 225.3 -66 233.1 C-67.9 237.8 -69.1 242.3 -70.4 247.3 C-72.4 255.2 -75.3 261.8 -79 269 C-80.4 274.5 -81.1 279.8 -81.8 285.4 C-83.1 292.5 -85.5 297.7 -89 304 C-91.6 309.3 -92.7 312.7 -93.7 318.4 C-95 324.8 -96.8 329.9 -100 335.7 C-104.5 344 -105.5 352.2 -106.9 361.4 C-108.2 368.2 -110.9 373.3 -114.2 379.2 C-116.7 384.4 -117.3 389.4 -118.1 395 C-119.1 399.4 -120.8 402.9 -122.9 406.9 C-127.5 416 -128.9 425.1 -130.7 435 C-132.1 441.6 -134.4 447.1 -137.3 453.1 C-139.2 457.5 -140.4 461.8 -141.5 466.5 C-143 472.6 -144.8 478 -147.5 483.7 C-150.6 490.4 -152.1 496.8 -153.5 504.1 C-154.9 511.2 -156.3 517.4 -159.5 523.9 C-162.9 530.8 -164.8 537.2 -166.7 544.6 C-168.3 550 -170.8 554.7 -173.3 559.7 C-176.3 567.2 -177.3 575.1 -178.7 583 C-179.8 588.2 -181.1 592.2 -183.5 596.9 C-186.4 602.7 -188 607.2 -189.4 613.4 C-191 619.9 -193 625.6 -196.1 631.6 C-199.5 638.6 -201.4 645.2 -203 652.8 C-207.2 670.6 -215.3 690.4 -230.5 701.2 C-242.7 707.4 -253.4 711 -267.3 710.6 C-268.9 710.5 -270.4 710.5 -272 710.5 C-278 710.4 -284 710.2 -290 710 C-291.4 710 -292.7 709.9 -294.1 709.9 C-305.4 709.5 -316.7 709.1 -328 708.7 C-329.6 708.6 -331.2 708.6 -332.8 708.5 C-393.8 706.2 -393.8 706.2 -403 700 C-406 694 -406 694 -406 686 C-403.9 680.5 -401.7 675.3 -398.9 670.2 C-396.8 665.5 -396.2 661.6 -395.6 656.4 C-394.4 647 -391.8 639.7 -388 631 C-384.8 623.1 -383.7 616.2 -383.1 607.8 C-382.1 595.3 -379.2 585.2 -374.4 573.7 C-372.4 568 -371.4 563.6 -370.7 557.8 C-369.5 549.1 -366.7 542.4 -362.8 534.7 C-359.1 527.1 -358.9 519.8 -358.6 511.5 C-358.2 502.2 -356.2 495.7 -351.4 487.6 C-347.5 480 -347.1 472.2 -346.4 463.8 C-345 455.9 -342.6 450.6 -338.8 443.6 C-335.2 436.4 -334.9 429.4 -334.6 421.5 C-334.1 412.2 -332.2 405.3 -327.9 397 C-324.1 389.2 -323.1 382.6 -322.4 373.9 C-321.4 366.1 -318.3 360 -314.8 353 C-311.7 346.2 -311.2 339.5 -310.6 332.2 C-309.5 320.3 -307.2 311.1 -302.4 300.1 C-299.8 292.3 -298.8 285 -297.7 276.9 C-296.7 269.8 -294.2 264.2 -290.9 258.1 C-287.3 250.3 -286.9 242.4 -286.6 233.9 C-286.2 224.7 -283.7 218.2 -279.4 210.1 C-275.8 202.5 -275.1 195.1 -274.1 186.9 C-272.9 179.1 -270.5 172.9 -266.9 165.9 C-263.7 159.4 -263 153.4 -262.6 146.1 C-261.8 136.9 -259.9 129.8 -255.9 121.4 C-252.4 113.6 -251.2 106.9 -250.3 98.4 C-249 91 -246.8 85.1 -243.7 78.2 C-242.1 74.2 -240.9 70.4 -239.9 66.2 C-238 60 -238 60 -233 55 C-228.7 53.6 -228.7 53.6 -223.9 52.5 C-218.2 51.1 -213.5 49.8 -208.2 47.4 C-198.1 42.8 -187.8 41.9 -176.9 41.1 C-165.9 40.1 -156.8 37.6 -146.6 33.4 C-139.4 30.8 -132.7 29.9 -125 29 C-115.1 27.3 -107 24.4 -98 20 C-91.5 18.1 -86.4 17.7 -79.7 17.5 C-68.6 17.2 -59.5 16.2 -49.6 10.9 C-42.1 6.9 -36.5 5.9 -27.9 5.2 C-18.1 4.4 -9.3 -1.5 0 0 Z " transform="translate(550,198)"/></clipPath><clipPath id="r4p1"><path d="M0 0 C1.6 -0 3.3 -0.1 5 -0.1 C14.5 0.6 20.9 5.1 28.8 10.2 C30.2 11 31.7 11.8 33.2 12.6 C38.7 16.7 40 21.9 42.1 28.3 C44.1 33.2 47.3 36.3 50.8 40.2 C57.9 53.1 54.2 67.6 50.8 81.2 C48.9 85.7 46.9 89.9 44.7 94.2 C42.7 98.4 41.4 102.4 40.2 106.9 C38.6 112.6 37 116.8 34.2 122.2 C30.8 129.1 29 135.4 27.1 142.8 C25.8 147.1 24.2 150.8 22.2 154.9 C19.2 161.5 17.7 167.8 16.3 175 C14.5 184.8 11.6 193.3 7.7 202.4 C5.1 209 3.6 215.7 2 222.6 C0.9 226.9 -0.5 230.6 -2.3 234.7 C-4.9 240.7 -6.1 246.5 -7.2 252.9 C-8.7 261.3 -11 267.8 -15.2 275.2 C-17.9 280.6 -18.7 283.5 -19.4 289.2 C-20.5 295.6 -22 300.2 -25.3 305.7 C-30.1 313.7 -31 319.6 -31.9 328.8 C-33.3 336.5 -35.8 342 -39.3 348.9 C-41.8 354.6 -43 360.3 -44.3 366.3 C-45.2 370.2 -45.2 370.2 -48.2 376.1 C-53.2 386.3 -54.6 397.4 -56.6 408.5 C-58.2 414.9 -60.6 420.3 -63.5 426.3 C-66 432 -67.4 437.8 -69 443.8 C-70.2 448.1 -71.7 452 -73.4 456.1 C-76.9 464.9 -78.9 473.3 -80.5 482.6 C-82.1 489.4 -84.4 494.8 -87.5 501 C-89.6 506 -90.6 510.9 -91.7 516.2 C-93.1 523.3 -94.8 529 -98.4 535.3 C-102.7 543.1 -103.4 550.3 -104.3 559.1 C-105.5 565.8 -108.2 571 -111.3 577.1 C-113.4 581.5 -114.3 585.5 -115.2 590.3 C-116.5 596.6 -118.2 601.5 -121.2 607.1 C-125.5 615 -126.9 622.6 -128.3 631.4 C-129.5 637.4 -131.7 642.7 -134.2 648.2 C-136.7 654.5 -138.6 660.6 -140.1 667.2 C-143.9 682.9 -151.9 694.1 -164.2 704.2 C-173.8 709.4 -182.7 709.4 -193.4 709.4 C-195.8 709.4 -198.3 709.4 -200.8 709.4 C-203.5 709.4 -206.2 709.4 -208.9 709.4 C-211.6 709.4 -214.4 709.4 -217.2 709.4 C-223 709.4 -228.8 709.4 -234.6 709.4 C-242 709.4 -249.4 709.4 -256.8 709.4 C-262.5 709.4 -268.2 709.4 -274 709.4 C-278 709.4 -282 709.4 -286 709.4 C-298.5 709.4 -310.9 709.3 -323.3 708.9 C-325.5 708.9 -327.7 708.8 -329.9 708.8 C-335.4 708.2 -338.3 707.2 -342.2 703.2 C-343.4 694.7 -340.6 689.4 -336.9 682 C-333.4 674.2 -333.2 666.2 -332.9 657.8 C-332.4 647.9 -329.8 639.6 -325.6 630.6 C-322.2 622.8 -321.3 615.8 -320.4 607.4 C-319.6 600 -317.4 594 -314.2 587.2 C-310.6 577.8 -309.2 569.6 -308.9 559.5 C-308.4 549.3 -306.9 541.4 -302.2 532.2 C-298.2 524.2 -297.4 517 -296.6 508.1 C-295.2 500.1 -292.7 494.4 -289.1 487.2 C-285.1 478.7 -285.2 470.4 -284.9 461.3 C-284.5 450.8 -282.6 442.6 -277.6 433.2 C-273.9 425.4 -273.4 417.6 -272.6 409.1 C-271.2 401 -268.7 395.4 -265.1 388.2 C-262.1 381.8 -261.4 375.7 -260.9 368.7 C-260.1 358.5 -258.5 349.8 -254.8 340.2 C-251.6 331.9 -249.9 324.2 -249.1 315.4 C-248.1 307.5 -246.6 301.1 -243.4 293.8 C-238.4 282.5 -237 270.8 -235.3 258.7 C-233.9 248.9 -232.2 239.6 -228.1 230.5 C-226.2 225.2 -225.7 220.9 -225.2 215.4 C-224.4 205.3 -222.2 197.1 -217.6 188.1 C-214.6 181.8 -213.5 176.1 -212.9 169.2 C-211.7 156.8 -209.2 146 -204.2 134.5 C-202 128.6 -201.5 123.4 -201 117.2 C-199.9 107.3 -197.9 100 -193.2 91.3 C-190.5 85.7 -189.4 80 -188.2 74 C-186.5 67.6 -183.8 64.6 -178.2 61.2 C-175.3 60.6 -172.3 60.1 -169.2 59.6 C-160.2 57.8 -154.1 54.2 -146.2 49.2 C-142.1 48.1 -137.8 47.2 -133.6 46.4 C-129 45.2 -125.4 43.4 -121.2 41.2 C-114.2 37.4 -107.8 36 -100 34.9 C-92.9 33.7 -88.1 30.2 -82.2 26.2 C-78.7 25.2 -75.1 24.3 -71.6 23.4 C-64.9 21.7 -60.4 20.3 -54.6 16.6 C-48 12.4 -42.3 12 -34.7 11 C-29.2 10.1 -25 8.1 -20.2 5.2 C-13.1 1.1 -8.3 0.1 0 0 Z " transform="translate(824.25,203.75)"/></clipPath><clipPath id="r4p2"><path d="M0 0 C4.1 2.4 4.1 2.4 9 6 C11.2 7.6 13.4 9.2 15.6 10.8 C16.8 11.6 18 12.5 19.2 13.3 C24.3 16.9 29.5 20.2 34.8 23.5 C39.6 27.2 41.5 31.2 43 37 C43.3 43 43.3 49 43.3 55.1 C43.3 56.7 43.4 58.4 43.4 60.1 C43.5 71.8 41.7 80.1 35.9 90.6 C33.4 96.2 32.4 99.7 31.6 105.6 C30.7 112.4 29 117.7 26.1 123.9 C23 130.3 21.2 136 20 143.1 C18.8 149.9 17.2 155.2 14 161.4 C9.8 169.7 8.4 177.7 6.9 186.9 C5.8 193.3 3.6 199 1 205 C-1.6 211.6 -3.4 217.9 -4.8 224.8 C-6.3 231.9 -8.7 237.5 -12.2 243.9 C-15.4 251.2 -16.7 259.1 -18.5 266.9 C-20.2 273.7 -22.7 279.7 -25.5 286.1 C-27.1 290.1 -27.7 293.7 -28.2 297.9 C-29.1 306 -30.9 312 -35.5 318.7 C-38.3 323.4 -39 327.1 -39.8 332.5 C-41.4 341.1 -44.1 347.8 -48.2 355.5 C-50.6 360.2 -51.4 364.7 -52 370 C-53.1 377.8 -54.7 383.9 -58 391 C-61.2 399.5 -63.8 407.8 -65.7 416.7 C-67 421 -67 421 -69.9 427.1 C-73.1 434.1 -74.8 440.7 -76.4 448.2 C-78.7 458.2 -81.5 467.5 -85.4 477 C-87 481 -88 484.9 -89 489.1 C-90.7 496.4 -93.4 502.7 -96.5 509.5 C-99.2 515.7 -100 521.6 -100.6 528.4 C-102.1 536.7 -105.1 542.8 -108.9 550.2 C-110.9 554.8 -111.9 558.6 -112.6 563.4 C-114.1 571.4 -116.7 576.2 -121 583 C-122.7 588.9 -123.5 593.8 -124.1 599.8 C-125.4 609.1 -128 616.4 -132.1 624.7 C-133.9 628.8 -135 632.6 -135.9 636.9 C-137.7 645.1 -141.2 652.1 -145 659.6 C-147.4 664.9 -148.6 670.3 -150 676 C-152.7 680.9 -152.7 680.9 -156 686 C-156.6 687.1 -156.6 687.1 -159.8 692.5 C-166.4 702.7 -174.5 713.4 -186 718 C-192.2 719 -197.9 719.1 -204.2 719.1 C-205.5 719.1 -205.5 719.1 -211.8 719.1 C-214.6 719.1 -217.3 719.1 -220.1 719.1 C-222.9 719.1 -225.7 719.1 -228.6 719.1 C-234.5 719.1 -240.4 719.1 -246.4 719.1 C-253.9 719.1 -261.5 719.1 -269.1 719.1 C-274.9 719.1 -280.8 719.1 -286.6 719.1 C-289.4 719.1 -292.2 719.1 -295 719.1 C-298.9 719.1 -302.8 719.1 -306.8 719.1 C-309 719.1 -311.2 719.1 -313.5 719.1 C-332.2 718.8 -332.2 718.8 -341 715 C-348.1 703.2 -341.9 686.6 -339 674 C-337.3 668.8 -335.2 664 -333 659 C-330 649.4 -329.8 639.3 -329 629.3 C-327.7 619.9 -325.1 611.6 -321.4 602.9 C-318.8 595.6 -318.1 589.1 -317.4 581.4 C-316.6 573.5 -314.1 567.3 -310.9 560.1 C-307.4 551.5 -306.1 544.4 -305.6 535.2 C-304.8 525.3 -302.5 516.4 -298.4 507.2 C-295.3 500.5 -294.3 494.2 -293.6 486.9 C-292.4 475.8 -289.7 467 -285.3 456.7 C-282.6 449.9 -282 444.7 -281.6 437.4 C-281 427.4 -278.8 418.7 -274.9 409.6 C-271.6 401.5 -270.3 393.6 -269.7 384.9 C-268.9 374.1 -266.1 365.5 -261.8 355.5 C-258.7 347.8 -258 340.4 -257.3 332.1 C-256.6 325.2 -254.9 319.3 -252.6 312.8 C-248.4 300.9 -246.9 289.2 -245.6 276.8 C-244.6 268.4 -242.5 261.7 -239 254 C-235.9 246.3 -234.3 239.4 -233.6 231.2 C-232.5 221.6 -230.6 213.9 -227 205 C-223 194.4 -222.2 184.3 -221.7 173.1 C-220.8 165 -218.5 158.5 -214.4 151.6 C-210.5 144.2 -210.1 136.8 -209.7 128.5 C-208.8 119.9 -205.6 113.2 -201.8 105.6 C-197.9 95.8 -197.7 85.4 -197.4 74.9 C-196.6 67.1 -194 64 -188 59 C-184 58 -180 57.1 -176 56.2 C-170.5 54.9 -165.4 53 -160.2 50.9 C-151.2 47.5 -142.9 45.9 -133.4 44.8 C-127.4 43.7 -123.1 41.2 -118 38 C-112.2 34.9 -107.1 33.6 -100.7 32.7 C-92.6 31.4 -86.9 28.4 -80 24 C-74.5 22.4 -70.4 21.7 -64.8 21.2 C-54.8 20.2 -47.5 16.1 -39 11 C-36.3 10.5 -33.6 10.1 -30.9 9.8 C-22.8 8.4 -17 5.6 -10 1 C-7 0 -7 0 0 0 Z " transform="translate(1169,194)"/></clipPath><clipPath id="r4p3"><path d="M0 0 C1.8 0.5 3.5 1 5.3 1.5 C17.1 5.4 25.4 9.6 33.2 19.6 C35.1 24.7 35.1 28.8 34.6 34.2 C30.6 40.3 30.6 40.3 27.2 44.4 C22.2 51 18.2 58.2 14.2 65.5 C7.5 77.9 -0.1 89.4 -8.1 101 C-10.7 104.8 -13.3 108.6 -15.7 112.5 C-18.9 117.4 -22.3 121.9 -25.9 126.6 C-29.9 131.7 -33.5 136.8 -36.7 142.6 C-40.5 149.3 -44.7 155.2 -49.4 161.2 C-50.6 162.8 -51.7 164.3 -52.9 165.9 C-62.2 177.5 -69.3 184.6 -83.9 188.2 C-92.2 190.3 -100.3 192.8 -108.3 196 C-121.3 200 -134.1 199.3 -147.5 198.9 C-149.7 198.9 -151.9 198.8 -154.2 198.8 C-158.7 198.7 -163.3 198.5 -167.8 198.4 C-174 198.3 -180.2 198.1 -186.4 198 C-202.9 197.6 -219.4 197.2 -235.9 196.5 C-242.4 196.3 -249 196.1 -255.6 196 C-256.7 196 -256.7 196 -262.4 195.9 C-266.9 195.9 -271.3 195.8 -275.8 195.7 C-312.3 195.1 -312.3 195.1 -320.4 190.2 C-326.6 182.5 -325.8 177.1 -325.4 167.2 C-324.1 162.2 -322.2 158.8 -319.4 154.3 C-315.2 147.1 -314.5 141.5 -314 133.2 C-313.3 125.1 -312.3 119.8 -307.5 113.2 C-304.1 107.8 -303.1 103.6 -302 97.4 C-300.2 88.6 -297.7 82.6 -292.4 75.2 C-290.5 69.9 -290.3 64.9 -290 59.2 C-289.5 51.1 -288.2 45.8 -283.5 39.1 C-280.4 34.2 -280.4 34.2 -278.4 27.5 C-276.3 20.8 -274.1 17.9 -268.2 14.2 C-227.6 -2.4 -173.6 4.9 -130.8 4.7 C-123.1 4.7 -115.4 4.6 -107.7 4.6 C-105.4 4.6 -103.1 4.6 -100.7 4.6 C-79.2 4.4 -57.7 3.6 -36.4 0.2 C-34.3 -0.2 -32.1 -0.5 -29.8 -0.8 C-18.7 -2.7 -10.9 -3.2 0 0 Z " transform="translate(1585.4375,210.75)"/><path d="M0 0 C5.4 4.5 5.4 4.5 10 9 C11.3 10.1 12.5 11.2 13.8 12.4 C20.9 20.4 23.5 29.5 23 40 C19.7 53.2 14.5 64.7 7 76 C5.9 77.8 4.8 79.5 3.7 81.4 C-0.4 87.6 -4.7 93.7 -9.1 99.9 C-11.5 103.3 -13.8 106.8 -16.1 110.2 C-19.7 115.6 -23.5 120.6 -27.5 125.7 C-32.8 132.6 -37.6 139.8 -42.2 147.2 C-45.5 152.3 -48.9 157.3 -52.4 162.2 C-53.5 163.7 -54.5 165.2 -55.6 166.8 C-62.3 175.2 -69.8 179.9 -79.3 184.8 C-81.4 185.9 -83.6 187.1 -85.7 188.2 C-96.1 192.8 -105.7 193.3 -117 193.3 C-118.4 193.3 -119.8 193.3 -121.2 193.3 C-125.8 193.3 -130.5 193.3 -135.1 193.3 C-136.7 193.3 -138.3 193.3 -140 193.3 C-171.8 193.3 -203.5 192.5 -235.2 191.6 C-237.6 191.6 -239.9 191.5 -242.2 191.4 C-248.9 191.2 -255.5 191.1 -262.1 190.9 C-264.1 190.8 -266.1 190.7 -268.1 190.7 C-278.9 190.3 -289.3 189.5 -300 188 C-302.4 187.9 -304.9 187.8 -307.4 187.6 C-313.8 187 -318.3 185.9 -324 183 C-328.2 177.8 -330 174.4 -330.1 167.7 C-329.1 162.5 -327.7 158.7 -325.6 153.9 C-322 145.6 -320.5 137.9 -319 129 C-317.6 122 -315.9 116.8 -312.6 110.5 C-308.7 103.3 -307.6 96.2 -306.2 88.2 C-305 82.8 -303.2 78.2 -301 73.1 C-297.9 65.9 -296.2 59.3 -295 51.6 C-293.4 41.7 -290.7 36.1 -285 28 C-283.9 25.8 -282.9 23.6 -281.8 21.4 C-279 16 -279 16 -274 13 C-268.8 11.7 -264 11.8 -258.6 11.8 C-256.4 11.7 -254.1 11.7 -251.7 11.7 C-246.9 11.6 -242 11.5 -237.2 11.5 C-218.8 11.2 -201.4 9.7 -183.4 6 C-162.3 1.8 -141.6 -0.1 -120.2 -0.2 C-116.7 -0.3 -113.3 -0.3 -109.9 -0.3 C-104.5 -0.4 -99.2 -0.4 -93.8 -0.5 C-88.6 -0.5 -83.4 -0.6 -78.2 -0.6 C-76.7 -0.6 -75.1 -0.6 -73.5 -0.6 C-60.2 -0.8 -47 -1.6 -34.2 -5.1 C-20.5 -8.4 -12.4 -7.3 0 0 Z " transform="translate(1494,492)"/></clipPath></defs>
+      <g class="r4-mark__piece" clip-path="url(#r4p0)"><image href="assets/img/true/IMG_0272.webp" x="144" y="194" width="1476.32" height="719.15" preserveAspectRatio="xMidYMid slice"/></g><g class="r4-mark__piece" clip-path="url(#r4p1)"><image href="assets/img/true/IMG_0272.webp" x="144" y="194" width="1476.32" height="719.15" preserveAspectRatio="xMidYMid slice"/></g><g class="r4-mark__piece" clip-path="url(#r4p2)"><image href="assets/img/true/IMG_0272.webp" x="144" y="194" width="1476.32" height="719.15" preserveAspectRatio="xMidYMid slice"/></g><g class="r4-mark__piece" clip-path="url(#r4p3)"><image href="assets/img/true/IMG_0272.webp" x="144" y="194" width="1476.32" height="719.15" preserveAspectRatio="xMidYMid slice"/></g>
+    </svg>
+      <p class="r4-svc__desc" data-r4-desc aria-live="polite">Design and installation of stainless steel conveyor systems for food and drink production.</p>
+      <p class="r4-svc__links"><a class="r4-under" data-r4-link href="service-conveyor-systems.html">View conveyors</a><a class="r4-under" href="contact.html#enquiry" data-name="Request a quote">Ask about this work</a></p>
+    </div>
+    <ol class="r4-svc__list"><li><a href="service-conveyor-systems.html" data-r4-item data-src="assets/img/true/IMG_0272.webp" data-lead="Design and installation of stainless steel conveyor systems for food and drink production." data-short="conveyors" class="is-on"><span class="r4-svc__no">01</span><span class="r4-svc__name">Conveyor systems</span></a></li><li><a href="service-production-lines.html" data-r4-item data-src="assets/img/true/header13.webp" data-lead="Bespoke production line fabrications, designed and supplied by Marpet." data-short="production lines"><span class="r4-svc__no">02</span><span class="r4-svc__name">Production lines</span></a></li><li><a href="service-pipework.html" data-r4-item data-src="assets/img/true/pipeheader.webp" data-lead="Stainless steel pipework fabrication for food and drink processing." data-short="pipework"><span class="r4-svc__no">03</span><span class="r4-svc__name">Industrial pipework</span></a></li><li><a href="service-access-platforms.html" data-r4-item data-src="assets/img/true/header11.webp" data-lead="Bespoke stainless steel access platforms, stairs and handrails." data-short="access platforms"><span class="r4-svc__no">04</span><span class="r4-svc__name">Access platforms</span></a></li><li><a href="service-catering.html" data-r4-item data-src="assets/img/true/caterhead.webp" data-lead="Stainless fabrication for cafes, bars, clubs and restaurants, to your design or ours." data-short="catering"><span class="r4-svc__no">05</span><span class="r4-svc__name">Catering fabrication</span></a></li><li><a href="service-dentistry.html" data-r4-item data-src="assets/img/true/banner1.webp" data-lead="A range of dentistry equipment, fabricated to your design or ours." data-short="dentistry"><span class="r4-svc__no">06</span><span class="r4-svc__name">Dentistry equipment</span></a></li><li><a href="service-general-fabrication.html" data-r4-item data-src="assets/img/true/general-fabrication-1.webp" data-lead="Stainless steel, mild steel and aluminium fabrication, designed, manufactured and installed." data-short="general fabrication"><span class="r4-svc__no">07</span><span class="r4-svc__name">General fabrication</span></a></li></ol>
+  </div>
+</section>
 
-        <div class="btn-row"><a class="btn btn--ghost" href="https://jnrengineering.co.uk/" target="_blank" rel="noopener">Visit JNR Engineering<span class="visually-hidden"> (opens in a new tab)</span></a></div>
-      </div>
+<section class="r4-weld" id="welding" aria-labelledby="weld-title">
+  <div class="r4-weld__macro" aria-hidden="true"><picture><source media="(max-width: 750px)" srcset="assets/rev4/weld-m.webp" width="960" height="417"><img src="assets/rev4/weld.webp" alt="" width="1902" height="827" loading="lazy" decoding="async"></picture></div>
+  <div class="r4-weld__story">
+    <h2 id="weld-title">From drawing <span class="r4-br">to factory floor<span class="r4-dot" aria-hidden="true">.</span></span></h2>
+    <div class="r4-weld__text">
+      <p>Bring us a drawing or talk us through the job. We can work to your design or develop one with you.</p>
+      <p>Our team makes the metalwork at Clyde Workshops in Glasgow and fits it on site across Scotland and the North of England.</p>
+      <p>Marpet Fabrications (1997) Ltd was incorporated in 1997. Its work is made by skilled, time served tradesmen, and it has built a reputation for quality across sheet metal, engineering and fabrication. <a class="r4-under" href="about.html">About Marpet</a></p>
     </div>
   </div>
-</div></section>
+  <ol class="r4-steps">
+    <li><span class="r4-steps__no">01</span><h3>Designed</h3><p>Marpet designs the work, or makes it to your design.</p><a class="r4-under" href="services.html">Our services</a></li>
+    <li><span class="r4-steps__no">02</span><h3>Made in the workshop</h3><p>Made by skilled, time served tradesmen in the fabrication workshop.</p><a class="r4-under" href="about.html">About Marpet</a></li>
+    <li><span class="r4-steps__no">03</span><h3>Installed on site</h3><p>Fitted at your premises, from a single table to a complete production line.</p><a class="r4-under" href="work.html">Completed work</a></li>
+  </ol>
+  <dl class="r4-facts">
+    <div><dt>Materials</dt><dd>Stainless steel, mild steel and aluminium</dd></div>
+    <div><dt>Sectors</dt><dd>Food processing, packaging and catering</dd></div>
+    <div><dt>Area</dt><dd>Scotland and the North of England, by the M74</dd></div>
+  </dl>
+</section>
 
-<section class="section on-steel" id="linkedin"><div class="wrap">
-  <p class="eyebrow">Current work</p>
-  <div class="section-head"><h2>Connect with Marpet on LinkedIn</h2></div>
-  <p class="lead">Current jobs, new work and workshop news are posted on Marpet's LinkedIn page.</p>
-  <div class="btn-row"><span class="btn btn--steel" aria-disabled="true">Follow Marpet on LinkedIn</span> <span class="confirm">Page address to be added</span></div>
-</div></section>
+<section class="r4-work" id="work" aria-labelledby="work-title">
+  <div class="r4-work__head"><h2 id="work-title">In production<span class="r4-dot" aria-hidden="true">.</span></h2>
+    <div class="r4-ctrl"><a class="r4-under r4-ctrl__all" href="work.html">All 11 projects</a><button type="button" data-r4-prev aria-controls="r4-track">Previous</button><button type="button" data-r4-next aria-controls="r4-track">Next project</button></div></div>
+  <div class="r4-track" id="r4-track" data-r4-track role="region" aria-label="Completed projects, 11 photographs" tabindex="0">
+    <ul><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">01</span><a href="project-belt-conveyor-with-side-tables.html" data-name="Belt conveyor with side tables">Belt conveyor with side tables</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/IMG_0283.webp" data-lightbox data-w="1024" data-h="768" aria-label="Enlarge photograph: Belt conveyor with side tables"><img src="assets/img/true/IMG_0283.webp" alt="Belt conveyor with side tables, Marpet photograph" width="1024" height="768" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">02</span><a href="project-pin-conveyor-line.html" data-name="Pin conveyor line">Pin conveyor line</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/conheaeder.webp" data-lightbox data-w="652" data-h="309" aria-label="Enlarge photograph: Pin conveyor line"><img src="assets/img/true/conheaeder.webp" alt="Pin conveyor line, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">03</span><a href="project-biscuit-line-conveyors.html" data-name="Biscuit line conveyors">Biscuit line conveyors</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/header13.webp" data-lightbox data-w="652" data-h="309" aria-label="Enlarge photograph: Biscuit line conveyors"><img src="assets/img/true/header13.webp" alt="Biscuit line conveyors, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">04</span><a href="project-curved-modular-belt-conveyor.html" data-name="Curved modular belt conveyor">Curved modular belt conveyor</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/header7.webp" data-lightbox data-w="652" data-h="309" aria-label="Enlarge photograph: Curved modular belt conveyor"><img src="assets/img/true/header7.webp" alt="Curved modular belt conveyor, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">05</span><a href="project-inclined-roller-and-belt-conveyors.html" data-name="Inclined roller and belt conveyors">Inclined roller and belt conveyors</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/header1.webp" data-lightbox data-w="652" data-h="309" aria-label="Enlarge photograph: Inclined roller and belt conveyors"><img src="assets/img/true/header1.webp" alt="Inclined roller and belt conveyors, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">06</span><a href="project-crate-handling-line.html" data-name="Crate handling line">Crate handling line</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/prod1.webp" data-lightbox data-w="291" data-h="187" aria-label="Enlarge photograph: Crate handling line"><img src="assets/img/true/prod1.webp" alt="Crate handling line, Marpet photograph" width="291" height="187" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">07</span><a href="project-process-pipework.html" data-name="Process pipework">Process pipework</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/pipeheader.webp" data-lightbox data-w="652" data-h="309" aria-label="Enlarge photograph: Process pipework"><img src="assets/img/true/pipeheader.webp" alt="Process pipework, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">08</span><a href="project-access-platform-and-stairs.html" data-name="Access platform and stairs">Access platform and stairs</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/header11.webp" data-lightbox data-w="652" data-h="309" aria-label="Enlarge photograph: Access platform and stairs"><img src="assets/img/true/header11.webp" alt="Access platform and stairs, Marpet photograph" width="652" height="309" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">09</span><a href="project-stainless-kitchen-fit-out.html" data-name="Stainless kitchen fit-out">Stainless kitchen fit-out</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/newCatering2.webp" data-lightbox data-w="600" data-h="800" aria-label="Enlarge photograph: Stainless kitchen fit-out"><img src="assets/img/true/newCatering2.webp" alt="Stainless kitchen fit-out, Marpet photograph" width="600" height="800" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">10</span><a href="project-roller-table-with-enclosure.html" data-name="Roller table with enclosure">Roller table with enclosure</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/general-fabrication-1.webp" data-lightbox data-w="1000" data-h="930" aria-label="Enlarge photograph: Roller table with enclosure"><img src="assets/img/true/general-fabrication-1.webp" alt="Roller table with enclosure, Marpet photograph" width="1000" height="930" decoding="async" loading="lazy"></a>
+    </figure></li><li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">11</span><a href="project-dental-surgery-cabinets.html" data-name="Dental surgery cabinets">Dental surgery cabinets</a></figcaption>
+      <a class="r4-card__img" href="assets/img/true/banner1.webp" data-lightbox data-w="599" data-h="307" aria-label="Enlarge photograph: Dental surgery cabinets"><img src="assets/img/true/banner1.webp" alt="Dental surgery cabinets, Marpet photograph" width="599" height="307" decoding="async" loading="lazy"></a>
+    </figure></li></ul>
+  </div>
+  <div class="r4-rail" aria-hidden="true"><picture><source media="(max-width: 750px)" srcset="assets/rev4/rail-m.webp"><img src="assets/rev4/rail.webp" alt="" width="2172" height="724" loading="lazy" decoding="async"></picture></div>
+  <p class="visually-hidden" aria-live="polite" data-r4-status></p>
+</section>
 
-<section class="cta"><div class="wrap"><div><h2>Have a drawing or a line to fit out?</h2><p>Tell us what you need made and where it is going. Marpet will come back to you.</p></div><div class="btn-row" style="margin:0"><a class="btn btn--primary" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a><a class="btn btn--steel" href="tel:+441416411778">Call 0141 641 1778</a></div></div></section>
+<section class="r4-more" aria-label="Customers and sister company">
+  <div class="r4-more__col">
+    <h2>Who we work for</h2>
+    <p>Some of the companies Marpet works for.</p>
+    <ul class="r4-customers"><li>Warburtons Bread Bakery</li><li>Diageo Whisky Distillery</li><li>Barrs Soft Drinks</li><li>Lightbody Celebration Cakes</li><li>Lees of Scotland</li><li>Aulds Delicious Desserts</li><li>Pinneys of Annan</li><li>Walter Black Foods</li><li>Scotbeef</li><li>Vion (formerly Grampian)</li></ul>
+  </div>
+  <div class="r4-more__col">
+    <h2>Need it machined as well?</h2>
+    <p>JNR Engineering is Marpet's sister company. It does CNC milling, CNC turning and water jet profiling in Hamilton, with its own quotes and its own contact details.</p>
+    <p><a class="r4-under" href="https://jnrengineering.co.uk/" target="_blank" rel="noopener">Visit JNR Engineering<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+    <p class="r4-li">Current jobs and workshop news are posted on Marpet's LinkedIn page. <span class="confirm">Page address to be added</span></p>
+  </div>
+</section>
+
+<section class="r4-contact" id="contact" aria-labelledby="contact-title">
+  <div class="r4-plate">
+    <h2 id="contact-title">What do you <span class="r4-br">need made?</span></h2>
+    <div class="r4-plate__info"><a href="tel:+441416411778">0141 641 1778</a><a href="mailto:info@marpet.co.uk">info@marpet.co.uk</a></div>
+    <a class="r4-under r4-plate__cta" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a>
+  </div>
+</section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <div class="ft-top"><a class="ft-brand" href="index.html" data-name="Home"><img src="assets/img/logo-traced.svg" alt="Marpet Fabrications, home" width="3516" height="1284" loading="lazy"></a><p>Unit 4 Clyde Workshops, Fullarton Road, Glasgow, G32 8YL</p><a class="ft-back" href="#main">Back to top</a></div>
     <div class="cols">
-      <div><h2>Marpet Fabrications</h2><p>Sheet metal fabricators. Stainless steel, mild steel and aluminium.</p><p>Unit 4 Clyde Workshops, Fullarton Road, Glasgow, G32 8YL</p></div>
+      <div><h2>Marpet Fabrications</h2><p>Sheet metal fabricators. Stainless steel, mild steel and aluminium.</p><p class="ft-addr">Unit 4 Clyde Workshops, Fullarton Road, Glasgow, G32 8YL</p></div>
       <div><h2>Services</h2><ul><li><a href="service-conveyor-systems.html">Conveyor systems</a></li><li><a href="service-production-lines.html">Production lines</a></li><li><a href="service-pipework.html">Industrial pipework</a></li><li><a href="service-access-platforms.html">Access platforms</a></li><li><a href="service-catering.html">Catering fabrication</a></li><li><a href="service-dentistry.html">Dentistry equipment</a></li><li><a href="service-general-fabrication.html">General fabrication</a></li></ul></div>
       <div><h2>Company</h2><ul><li><a href="work.html">Our work</a></li><li><a href="about.html">About Marpet</a></li><li><a href="team.html">Meet the team</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h2>Contact</h2><ul><li><a href="tel:+441416411778">0141 641 1778</a></li><li><a href="mailto:info@marpet.co.uk">info@marpet.co.uk</a></li><li>Sister company: <a href="https://jnrengineering.co.uk/" target="_blank" rel="noopener">JNR Engineering<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></div>

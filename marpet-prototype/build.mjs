@@ -57,14 +57,14 @@ const orgLd = {
 };
 
 const built = [];
-const NAV = [['services', 'Services', 'services.html'], ['work', 'Our Work', 'work.html'], ['about', 'About', 'about.html'], ['team', 'Team', 'team.html'], ['contact', 'Contact', 'contact.html']];
+const NAV = [['services', 'Services', 'services.html'], ['work', 'Our work', 'work.html'], ['about', 'About', 'about.html'], ['team', 'Team', 'team.html'], ['contact', 'Contact', 'contact.html']];
 
 function page({ file, title, desc, section, page, main }) {
   const html = `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script>document.documentElement.classList.add('js')${page === 'home' ? `;try{if(!sessionStorage.getItem('mp-open')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]static/.test(location.search))document.documentElement.classList.add('forge-pending')}catch(e){}` : ''}</script>
+<script>document.documentElement.classList.add('js')${page === 'home' ? `;try{var q=location.search;if((/[?&]intro/.test(q)||!sessionStorage.getItem('mp-open4'))&&!/[?&]static/.test(q)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData)){document.documentElement.classList.add('r4-pending');var l=document.createElement('link');l.rel='preload';l.as='image';l.href=innerWidth<751?'assets/rev4/weld-m.webp':'assets/rev4/weld.webp';document.head.appendChild(l)}}catch(e){}` : ''}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>${esc(title)} | Marpet Fabrications</title>
@@ -73,7 +73,7 @@ function page({ file, title, desc, section, page, main }) {
 <link rel="preload" href="assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
-${page === 'home' ? `<link rel="preload" href="assets/img/true/IMG_0272.webp" as="image" fetchpriority="high" media="(min-width: 600px)">\n<link rel="preload" href="assets/img/true/IMG_0272-square.webp" as="image" fetchpriority="high" media="(max-width: 599px)">\n<script type="application/ld+json">${JSON.stringify(orgLd)}</script>\n` : ''}</head>
+${page === 'home' ? `<link rel="preload" href="assets/rev4/logo.webp" as="image" fetchpriority="high" media="(min-width: 751px)">\n<link rel="preload" href="assets/rev4/logo-m.webp" as="image" fetchpriority="high" media="(max-width: 750px)">\n<script type="application/ld+json">${JSON.stringify(orgLd)}</script>\n` : ''}</head>
 <body data-page="${page}" data-section="${section}" data-nav-scope>
 <a class="skip" href="#main">Skip to content</a>
 <p class="proto-bar">Development build. Not the live Marpet site. <a href="dev-notes.html">Open items and test pages</a> · <a href="shot-list.html">Shot list</a></p>
@@ -91,8 +91,9 @@ ${page === 'home' ? `<link rel="preload" href="assets/img/true/IMG_0272.webp" as
 ${main}
 <footer class="site-footer">
   <div class="wrap">
+    <div class="ft-top"><a class="ft-brand" href="index.html" data-name="Home"><img src="assets/img/${co.logoSvg || co.logo}" alt="Marpet Fabrications, home" width="3516" height="1284" loading="lazy"></a><p>${co.address.join(', ')}</p><a class="ft-back" href="#main">Back to top</a></div>
     <div class="cols">
-      <div><h2>Marpet Fabrications</h2><p>${co.strapline}</p><p>${co.address.join(', ')}</p></div>
+      <div><h2>Marpet Fabrications</h2><p>${co.strapline}</p><p class="ft-addr">${co.address.join(', ')}</p></div>
       <div><h2>Services</h2><ul>${services.map((s) => `<li><a href="service-${s.slug}.html">${s.name}</a></li>`).join('')}</ul></div>
       <div><h2>Company</h2><ul><li><a href="work.html">Our work</a></li><li><a href="about.html">About Marpet</a></li><li><a href="team.html">Meet the team</a></li><li><a href="contact.html">Contact</a></li></ul></div>
       <div><h2>Contact</h2><ul><li><a href="tel:${co.phoneHref}">${co.phone}</a></li><li><a href="mailto:${co.email}">${co.email}</a></li>${li.profileUrl ? `<li><a href="${esc(li.profileUrl)}" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>` : ''}<li>Sister company: <a href="https://jnrengineering.co.uk/" target="_blank" rel="noopener">JNR Engineering<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></div>
@@ -166,82 +167,110 @@ const linkedin = `
   <div class="btn-row">${li.profileUrl ? `<a class="btn btn--primary" href="${li.profileUrl}">Follow Marpet on LinkedIn</a>` : `<span class="btn btn--steel" aria-disabled="true">Follow Marpet on LinkedIn</span> <span class="confirm">Page address to be added</span>`}</div>
 </div></section>`;
 
-/* ---------------- Home ---------------- */
+/* ---------------- Home (Rev 4 design study) ---------------- */
+// Steel artwork in assets/rev4 is generated concept material for the private design study: branding only,
+// never in the project gallery, never described as Marpet's premises or work. Photographs are Marpet's own.
 const featured = projects.filter((p) => p.featured);
+const galleryProjects = [...featured, ...projects.filter((p) => !p.featured)];
+// the MF symbol: the first five paths of the company SVG (three bars, the two bars of the F), read from the file itself
+const brandSvg = readFileSync(new URL('./site/assets/img/logo-traced.svg', import.meta.url), 'utf8');
+const symbolPaths = [...brandSvg.matchAll(/<path d="([^"]+)" transform="translate\(([-\d.]+),([-\d.]+)\)"\/>/g)].slice(0, 5).map((m) => ({ d: m[1], x: +m[2], y: +m[3] }));
+if (symbolPaths.length !== 5) throw new Error('Could not read the MF symbol from logo-traced.svg');
+const SYM = { x: 144, y: 194, w: 1476.32, h: 719.15 }; // symbol bounds in the SVG's own units (measured from the paths)
+const pieces = [[1], [2], [0], [3, 4]]; // left to right: three bars, then the F
+// service photographs: the approved hero for each service; conveyors use IMG_0272, a Marpet conveyor photograph, as in the study
+const svcPhoto = (s) => (s.slug === 'conveyor-systems' ? 'IMG_0272.jpg' : s.hero);
+const trueSrc = (f) => `assets/img/true/${stem(f)}.webp`;
+const markSvg = (file) => `<svg class="r4-mark" viewBox="${SYM.x} ${SYM.y} ${SYM.w} ${SYM.h}" aria-hidden="true" focusable="false">
+      <defs>${pieces.map((ps, i) => `<clipPath id="r4p${i}">${ps.map((k) => `<path d="${symbolPaths[k].d}" transform="translate(${symbolPaths[k].x},${symbolPaths[k].y})"/>`).join('')}</clipPath>`).join('')}</defs>
+      ${pieces.map((_, i) => `<g class="r4-mark__piece" clip-path="url(#r4p${i})"><image href="${trueSrc(file)}" x="${SYM.x}" y="${SYM.y}" width="${SYM.w}" height="${SYM.h}" preserveAspectRatio="xMidYMid slice"/></g>`).join('')}
+    </svg>`;
+const dot = '<span class="r4-dot" aria-hidden="true">.</span>';
+const r4Card = (p, i) => { const [w, h] = dims[p.hero]; return `<li class="r4-card"><figure>
+      <figcaption><span class="r4-card__no">${String(i + 1).padStart(2, '0')}</span><a href="project-${p.slug}.html" data-name="${esc(p.title)}">${esc(p.title)}</a></figcaption>
+      <a class="r4-card__img" href="${trueSrc(p.hero)}" data-lightbox data-w="${w}" data-h="${h}" aria-label="Enlarge photograph: ${esc(p.title)}">${cimg(p.hero, p.title + ', Marpet photograph', 'loading="lazy"')}</a>
+    </figure></li>`; };
+
 page({ file: 'index.html', title: 'Stainless steel fabrication, Glasgow', desc: 'Marpet Fabrications design, manufacture and install stainless steel, mild steel and aluminium fabrication.', section: 'home', page: 'home', main: `
 <main id="main">
-<section class="hero forge" data-open aria-labelledby="hero-title">
-  <div class="forge__stage" aria-hidden="true">
-    <picture class="forge__pic"><source media="(max-width: 599px)" srcset="assets/img/true/IMG_0272-square.webp" width="590" height="590"><img class="forge__photo" src="assets/img/true/IMG_0272.webp" alt="" width="1024" height="768" fetchpriority="high" decoding="async"></picture>
-    ${slot('home-weld').video ? `<div class="forge__weld">${media('home-weld')}</div>` : ''}
-    <i class="forge__light"></i>
-    <i class="forge__sheen"></i>
+<section class="r4-hero" data-r4-hero aria-labelledby="hero-title">
+  <div class="r4-hero__art" aria-hidden="true"><picture><source media="(max-width: 750px)" srcset="assets/rev4/logo-m.webp" width="820" height="513"><img src="assets/rev4/logo.webp" alt="" width="1586" height="992" fetchpriority="high" decoding="async"></picture></div>
+  <div class="r4-hero__text">
+    <h1 id="hero-title"><span class="r4-line"><span>Metalwork</span></span> <span class="r4-line"><span>made to fit${dot}</span></span></h1>
+    <p class="r4-hero__lead">Sheet metal fabrication in Glasgow for food production and catering.</p>
+    <a class="r4-under r4-hero__link" href="#work">View our work</a>
   </div>
-  <p class="forge__cap"><span>Belt conveyor side frame, brushed stainless steel.</span> <span>Marpet photograph.</span></p>
-  <i class="forge__seam" aria-hidden="true"><i class="forge__head"></i></i>
-  <div class="forge__copy">
-    <div class="forge__above"><div class="forge__rise">
-      <p class="forge__kicker">Sheet metal fabricators, Glasgow</p>
-      <h1 id="hero-title">Fabricated <span>into place.</span></h1>
-    </div></div>
-    <div class="forge__below">
-      <p class="forge__lead">Marpet design, manufacture and install stainless steel, mild steel and aluminium fabrication, in the workshop or on site.</p>
-      <div class="btn-row"><a class="btn btn--primary" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a><a class="btn btn--ghost" href="services.html">Our services</a></div>
+  <div class="r4-open" aria-hidden="true"><i class="r4-open__weld"></i><i class="r4-open__emb"></i></div>
+  <button type="button" class="r4-skip" data-r4-skip hidden>Skip</button>
+</section>
+
+<section class="r4-svc" id="services" aria-labelledby="svc-title">
+  <div class="r4-svc__head"><h2 id="svc-title">What we make${dot}</h2><p>From a single prep table to a complete production line, we build around the space you’ve got.</p></div>
+  <div class="r4-svc__grid" data-r4-svc>
+    <div class="r4-svc__example">
+      ${markSvg(svcPhoto(services[0]))}
+      <p class="r4-svc__desc" data-r4-desc aria-live="polite">${services[0].lead}</p>
+      <p class="r4-svc__links"><a class="r4-under" data-r4-link href="service-${services[0].slug}.html">View ${services[0].short.toLowerCase()}</a><a class="r4-under" href="contact.html#enquiry" data-name="Request a quote">Ask about this work</a></p>
+    </div>
+    <ol class="r4-svc__list">${services.map((s, i) => `<li><a href="service-${s.slug}.html" data-r4-item data-src="${trueSrc(svcPhoto(s))}" data-lead="${esc(s.lead)}" data-short="${esc(s.short.toLowerCase())}"${i ? '' : ' class="is-on"'}><span class="r4-svc__no">${String(i + 1).padStart(2, '0')}</span><span class="r4-svc__name">${s.name}</span></a></li>`).join('')}</ol>
+  </div>
+</section>
+
+<section class="r4-weld" id="welding" aria-labelledby="weld-title">
+  <div class="r4-weld__macro" aria-hidden="true"><picture><source media="(max-width: 750px)" srcset="assets/rev4/weld-m.webp" width="960" height="417"><img src="assets/rev4/weld.webp" alt="" width="1902" height="827" loading="lazy" decoding="async"></picture></div>
+  <div class="r4-weld__story">
+    <h2 id="weld-title">From drawing <span class="r4-br">to factory floor${dot}</span></h2>
+    <div class="r4-weld__text">
+      <p>Bring us a drawing or talk us through the job. We can work to your design or develop one with you.</p>
+      <p>Our team makes the metalwork at Clyde Workshops in Glasgow and fits it on site across Scotland and the North of England.</p>
+      <p>${co.legalName} was incorporated in ${co.incorporated}. Its work is made by skilled, time served tradesmen, and it has built a reputation for quality across sheet metal, engineering and fabrication. <a class="r4-under" href="about.html">About Marpet</a></p>
     </div>
   </div>
-  <div class="hero__ctrl"><button type="button" data-hero-skip hidden>Skip</button><button type="button" data-hero-replay hidden>Replay opening</button></div>
-</section>
-<section class="section on-deep process"><div class="wrap">
-  <div class="process__head"><p class="eyebrow">How Marpet works</p><h2>One firm from drawing to fitted on site.</h2></div>
-  <ol class="process__list">
+  <ol class="r4-steps">
     ${[
-      ['home-design', 'Designed', 'Marpet designs the work, or makes it to your design.', 'services.html', 'Our services'],
-      ['home-workshop', 'Made in the workshop', 'Made by skilled, time served tradesmen in the fabrication workshop.', 'about.html', 'About Marpet'],
-      ['home-site', 'Installed on site', 'Fitted at your premises, from a single table to a complete production line.', 'work.html', 'Completed work'],
-    ].map(([id, h, lead, href, label], i) => `<li class="process__item">
-      <div class="process__media">${media(id, { attrs: 'loading="lazy"' })}${note(id)}</div>
-      <p class="process__no">${String(i + 1).padStart(2, '0')}</p>
-      <h3>${h}</h3>
-      <p>${lead}</p>
-      <a class="text-link" href="${href}">${label}</a>
-    </li>`).join('\n    ')}
+      ['Designed', 'Marpet designs the work, or makes it to your design.', 'services.html', 'Our services'],
+      ['Made in the workshop', 'Made by skilled, time served tradesmen in the fabrication workshop.', 'about.html', 'About Marpet'],
+      ['Installed on site', 'Fitted at your premises, from a single table to a complete production line.', 'work.html', 'Completed work'],
+    ].map(([h, t, href, label], i) => `<li><span class="r4-steps__no">${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3><p>${t}</p><a class="r4-under" href="${href}">${label}</a></li>`).join('\n    ')}
   </ol>
-</div></section>
-<div class="facts">
-  <div><b>Design, manufacture, install</b>One firm from drawing to fitted on site.</div>
-  <div><b>Stainless, mild steel, aluminium</b>Sheet metal and fabricated steelwork.</div>
-  <div><b>Food and drink</b>Food processing, packaging and catering sectors.</div>
-  <div><b>East of Glasgow</b>Scotland and the North of England by the M74.</div>
-</div>
-<section class="section on-deep wk-sec done-sec"><div class="wk-wrap">
-  <div class="done-head"><p class="eyebrow">Completed work</p><h2 class="done-title"><span>Finished,</span> <span>fitted,</span> <span>in production.</span></h2><a class="text-link" href="work.html">All completed work</a></div>
-  <ul class="ex ex--home">${featured.map(workCard).join('')}</ul>
-</div></section>
-<section class="section on-white"><div class="wrap split">
-  <div data-reveal>
-    <p class="eyebrow">About Marpet</p>
-    <h2>Stainless steel work for production floors</h2>
-    <p class="lead">Marpet Fabrications has built a reputation for quality across sheet metal, engineering and fabrication, with a client base across Scotland and the North of England.</p>
-    <p>The work is made by skilled, time served tradesmen, either in the fabrication workshop or on site at client premises.</p>
-    <p>${co.legalName} was incorporated in ${co.incorporated} and works from Clyde Workshops, to the east of Glasgow.</p>
-    <a class="text-link" href="about.html">About Marpet</a>
+  <dl class="r4-facts">
+    <div><dt>Materials</dt><dd>Stainless steel, mild steel and aluminium</dd></div>
+    <div><dt>Sectors</dt><dd>Food processing, packaging and catering</dd></div>
+    <div><dt>Area</dt><dd>Scotland and the North of England, by the M74</dd></div>
+  </dl>
+</section>
+
+<section class="r4-work" id="work" aria-labelledby="work-title">
+  <div class="r4-work__head"><h2 id="work-title">In production${dot}</h2>
+    <div class="r4-ctrl"><a class="r4-under r4-ctrl__all" href="work.html">All ${projects.length} projects</a><button type="button" data-r4-prev aria-controls="r4-track">Previous</button><button type="button" data-r4-next aria-controls="r4-track">Next project</button></div></div>
+  <div class="r4-track" id="r4-track" data-r4-track role="region" aria-label="Completed projects, ${projects.length} photographs" tabindex="0">
+    <ul>${galleryProjects.map(r4Card).join('')}</ul>
   </div>
-  <div class="beamed" data-reveal>${img('IMG_0276.jpg', 'Stainless steel side table beside a blue belt conveyor with the MF mark on its side panel', 'loading="lazy"')}</div>
-</div></section>
-<section class="section on-steel"><div class="wrap">
-  <p class="eyebrow">What we make</p>
-  <div class="section-head"><h2>Services</h2><a class="text-link" href="services.html">All services</a></div>
-  ${svx()}
-</div></section>
-<section class="section on-white"><div class="wrap">
-  <p class="eyebrow">Who we work for</p>
-  <div class="section-head"><h2>Customers</h2></div>
-  <p>Some of the companies Marpet works for.</p>
-  <ul class="customers">${co.customers.map((c) => `<li class="plate">${c}</li>`).join('')}</ul>
-</div></section>
-${jnr}
-${linkedin}
-${cta()}
+  <div class="r4-rail" aria-hidden="true"><picture><source media="(max-width: 750px)" srcset="assets/rev4/rail-m.webp"><img src="assets/rev4/rail.webp" alt="" width="2172" height="724" loading="lazy" decoding="async"></picture></div>
+  <p class="visually-hidden" aria-live="polite" data-r4-status></p>
+</section>
+
+<section class="r4-more" aria-label="Customers and sister company">
+  <div class="r4-more__col">
+    <h2>Who we work for</h2>
+    <p>Some of the companies Marpet works for.</p>
+    <ul class="r4-customers">${co.customers.map((c) => `<li>${c}</li>`).join('')}</ul>
+  </div>
+  <div class="r4-more__col">
+    <h2>Need it machined as well?</h2>
+    <p>${co.sisterCompany.name} is Marpet's sister company. It does CNC milling, CNC turning and water jet profiling in ${co.sisterCompany.place}, with its own quotes and its own contact details.</p>
+    <p><a class="r4-under" href="${co.sisterCompany.url}" target="_blank" rel="noopener">Visit ${co.sisterCompany.name}<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+    <p class="r4-li">${li.profileUrl ? `Current jobs and workshop news: <a class="r4-under" href="${esc(li.profileUrl)}" target="_blank" rel="noopener">Marpet on LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a>` : `Current jobs and workshop news are posted on Marpet's LinkedIn page. <span class="confirm">Page address to be added</span>`}</p>
+  </div>
+</section>
+
+<section class="r4-contact" id="contact" aria-labelledby="contact-title">
+  <div class="r4-plate">
+    <h2 id="contact-title">What do you <span class="r4-br">need made?</span></h2>
+    <div class="r4-plate__info"><a href="tel:${co.phoneHref}">${co.phone}</a><a href="mailto:${co.email}">${co.email}</a></div>
+    <a class="r4-under r4-plate__cta" href="contact.html#enquiry" data-name="Request a quote">Request a quote</a>
+  </div>
+</section>
 </main>` });
 
 /* ---------------- Shot list (development) ---------------- */

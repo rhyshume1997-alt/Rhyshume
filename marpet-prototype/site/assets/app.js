@@ -370,11 +370,135 @@
       count.textContent = `${i + 1} of ${links.length}`;
       if (!reduce.matches) im.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
     };
-    links.forEach((a, k) => on(a, 'click', (e) => { e.preventDefault(); opener = a; go(k); dlg.showModal(); $('[data-lb=close]', dlg).focus(); }));
+    links.forEach((a, k) => on(a, 'click', (e) => { if (!a.hasAttribute('data-lightbox')) return; e.preventDefault(); opener = a; go(k); dlg.showModal(); $('[data-lb=close]', dlg).focus(); }));
     on(dlg, 'click', (e) => { const b = e.target.closest('[data-lb]'); if (e.target === dlg || (b && b.dataset.lb === 'close')) dlg.close(); else if (b && b.dataset.lb === 'next') go(i + 1); else if (b && b.dataset.lb === 'prev') go(i - 1); });
     on(dlg, 'keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); });
     on(dlg, 'close', () => { if (opener) opener.focus(); });
     cleanup.push(() => { if (dlg.open) dlg.close(); });
+  }
+
+
+  // ---- Rev 4 homepage: the welded opening (an editorial cut between two stills; see motion.js) ----
+  function initR4Hero() {
+    const section = $('[data-r4-hero]');
+    if (!section) return;
+    const html = document.documentElement, skip = $('[data-r4-skip]', section), MP = window.MP;
+    let tl = null, gate = 0, started = false;
+    const settle = () => { clearTimeout(gate); started = true; html.classList.remove('r4-pending'); section.classList.remove('is-playing'); skip.hidden = true; };
+    if (!html.classList.contains('r4-pending')) return; // seen this session, reduced motion, data saver or ?static
+    if (!MP || !MP.weldCut || reduce.matches) { settle(); return; }
+    const art = $('.r4-hero__art img', section);
+    const need = [matchMedia('(max-width: 750px)').matches ? 'assets/rev4/weld-m.webp' : 'assets/rev4/weld.webp', art.currentSrc || art.src];
+    const play = () => {
+      if (started) return;
+      started = true; clearTimeout(gate);
+      try { sessionStorage.setItem('mp-open4', '1'); } catch (e) {}
+      section.classList.add('is-playing'); html.classList.remove('r4-pending'); skip.hidden = false;
+      tl = MP.weldCut(section).eventCallback('onComplete', () => { section.classList.remove('is-playing'); skip.hidden = true; });
+      tl.play(0);
+    };
+    // slow connection: if both stills are not ready quickly, show the finished page instead
+    gate = setTimeout(settle, 900);
+    cleanup.push(() => { clearTimeout(gate); if (tl) tl.progress(1).kill(); settle(); });
+    const load = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().then(ok, ok) : ok()); im.onerror = no; im.src = src; });
+    Promise.all(need.map(load)).then(play, settle);
+    const end = () => { if (tl && section.classList.contains('is-playing')) MP.gsap.to(tl, { progress: 1, duration: 0.45, ease: 'power2.out', overwrite: true }); };
+    on(skip, 'click', end);
+    on(window, 'keydown', (e) => { if (['Escape', 'ArrowDown', 'PageDown', ' '].includes(e.key)) end(); });
+    on(window, 'wheel', end, { passive: true });
+    on(window, 'touchmove', end, { passive: true });
+    on(window, 'scroll', end, { passive: true });
+    on(window, 'resize', () => { if (tl && section.classList.contains('is-playing')) tl.progress(1); });
+  }
+
+  // ---- Rev 4 services: one Marpet photograph seen through the MF symbol. Hover, focus or a first tap
+  // chooses a service; the link still goes to the service page (a second tap on touch). ----
+  function initR4Svc() {
+    const box = $('[data-r4-svc]');
+    if (!box) return;
+    const items = $$('[data-r4-item]', box), images = $$('.r4-mark image', box), desc = $('[data-r4-desc]', box), link = $('[data-r4-link]', box);
+    let cur = items.find((a) => a.classList.contains('is-on')) || items[0], want = cur, pointer = 'mouse', wasOn = false;
+    const cache = new Map();
+    const ready = (src) => {
+      if (!cache.has(src)) cache.set(src, new Promise((ok) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().then(ok, ok) : ok()); im.onerror = ok; im.src = src; }));
+      return cache.get(src);
+    };
+    const choose = (a) => {
+      if (a === want) return;
+      want = a;
+      items.forEach((b) => b.classList.toggle('is-on', b === a));
+      desc.textContent = a.dataset.lead;
+      link.href = a.getAttribute('href'); link.textContent = 'View ' + a.dataset.short;
+      ready(a.dataset.src).then(() => {
+        if (want !== a || cur === a) return;
+        cur = a;
+        images.forEach((im, j) => {
+          im.setAttribute('href', a.dataset.src);
+          if (!reduce.matches) im.animate({ transform: ['translateY(9%)', 'none'], opacity: [0.45, 1] }, { duration: 380, delay: 35 * j, easing: 'cubic-bezier(.18,.68,.21,1)', fill: 'backwards' });
+        });
+      });
+    };
+    items.forEach((a) => {
+      on(a, 'pointerenter', (e) => { if (e.pointerType === 'mouse') choose(a); });
+      // a tap focuses the link before it clicks, so remember whether it was already chosen when the finger went down
+      on(a, 'pointerdown', (e) => { pointer = e.pointerType; wasOn = want === a; });
+      on(a, 'focus', () => choose(a));
+      on(a, 'click', (e) => { if (pointer !== 'mouse' && !wasOn) { e.preventDefault(); e.stopPropagation(); choose(a); wasOn = true; } pointer = 'mouse'; }, true);
+    });
+  }
+
+  // ---- Rev 4 gallery: projects along the conveyor rail. Native horizontal scrolling (swipe, trackpad),
+  // previous/next buttons, arrow keys and mouse drag. Vertical scrolling is never taken over. ----
+  function initR4Gallery() {
+    const track = $('[data-r4-track]');
+    if (!track) return;
+    const prev = $('[data-r4-prev]'), next = $('[data-r4-next]'), status = $('[data-r4-status]'), cards = $$('.r4-card', track);
+    const step = () => (cards[1] ? cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left : cards[0].getBoundingClientRect().width);
+    const index = () => Math.round(track.scrollLeft / step());
+    const last = () => Math.ceil((track.scrollWidth - track.clientWidth - 2) / step());
+    let at = 0, settleT = 0; // the project we are moving to: repeated presses keep counting from it, not from mid-scroll
+    const sync = () => { const max = track.scrollWidth - track.clientWidth - 2; prev.disabled = track.scrollLeft <= 2 && at <= 0; next.disabled = track.scrollLeft >= max && at >= last(); };
+    const go = (dir) => {
+      const i = Math.max(0, Math.min(Math.min(cards.length - 1, last()), at + dir));
+      at = i;
+      track.scrollTo({ left: i * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+      status.textContent = `Project ${i + 1} of ${cards.length}: ${$('figcaption a', cards[i]).textContent}`;
+    };
+    on(prev, 'click', () => go(-1));
+    on(next, 'click', () => go(1));
+    on(track, 'scroll', () => { clearTimeout(settleT); settleT = setTimeout(() => { at = index(); sync(); }, 160); sync(); }, { passive: true });
+    cleanup.push(() => clearTimeout(settleT));
+    on(window, 'resize', sync);
+    on(track, 'keydown', (e) => {
+      if (e.target !== track) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+    // mouse drag: a real drag moves the photographs; a click still opens the viewer
+    let drag = null, moved = false;
+    on(track, 'pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, left: track.scrollLeft }; moved = false; });
+    on(window, 'pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 6 && !moved) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) track.scrollLeft = drag.left - dx;
+    });
+    on(window, 'pointerup', () => {
+      if (!drag) return;
+      drag = null; track.classList.remove('is-dragging');
+      if (moved) track.scrollTo({ left: index() * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+    });
+    on(track, 'click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    on(track, 'dragstart', (e) => e.preventDefault());
+    // a photograph that fails to load: say what it was, and let the caption's project page stand in for the viewer
+    cards.forEach((c) => {
+      const a = $('.r4-card__img', c), img = $('img', a), cap = $('figcaption a', c);
+      const broken = () => {
+        a.classList.add('is-broken'); a.href = cap.getAttribute('href'); a.removeAttribute('data-lightbox');
+        a.setAttribute('aria-label', 'Photograph unavailable. Open the project: ' + cap.textContent);
+      };
+      if (img.complete && img.naturalWidth === 0 && img.currentSrc) broken(); else on(img, 'error', broken);
+    });
+    sync();
   }
 
   // ---- Services: the viewing frame crossfades to the selected service's photographs ----
@@ -528,7 +652,7 @@
   function init() {
     document.documentElement.classList.add('js');
     if (window.MP) window.MP.init($('main'));
-    initHero(); initVideo(); initSvc(); initSvx(); initLightbox(); initFilter(); initReveal(); initForm(); initTest();
+    initHero(); initR4Hero(); initR4Svc(); initR4Gallery(); initVideo(); initSvc(); initSvx(); initLightbox(); initFilter(); initReveal(); initForm(); initTest();
   }
   init();
 })();

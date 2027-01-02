@@ -120,16 +120,48 @@ test('the shipped 3D bundle is the minified one and stays under budget', () => {
   assert.match(read('material-test.html'), /data-model="assets\/render\/conveyor\.glb"/);   // the 3D model stays available on the test pages
 });
 
-test('homepage opening uses genuine Marpet photographs only, and does not load the 3D bundle', () => {
+test('homepage: the Rev 4 steel artwork is branding only, and every photograph shown as work is a genuine Marpet photograph', () => {
   const html = read('index.html');
   assert.doesNotMatch(html, /viewer\.min\.js|data-model=/);
-  const hero = html.slice(html.indexOf('<section class="hero forge"'), html.indexOf('</section>', html.indexOf('<section class="hero forge"')));
-  const srcs = [...hero.matchAll(/(?:src|srcset)="assets\/img\/(?:true|cine)\/([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(srcs.length >= 2, 'hero photograph present');
-  const marpet = readdirSync(new URL('assets/img/', SITE)).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => f.replace(/\.\w+$/, ''));
-  const allowed = new Set([...marpet, 'steel-macro', 'steel-macro-portrait', 'steel-sheet', 'IMG_0272-square']);
-  for (const s of srcs) assert.ok(allowed.has(s.replace(/(-bg)?\.webp$/, '')), s + ' is derived from a Marpet photograph');
-  for (const s of srcs) assert.ok(existsSync(new URL('assets/img/true/' + s, SITE)) || existsSync(new URL('assets/img/cine/' + s, SITE)), s + ' exists');
+  // the generated artwork lives in assets/rev4 and is used on the homepage only, never as a project photograph
+  for (const f of pages.filter((p) => p !== 'index.html')) assert.doesNotMatch(read(f), /assets\/rev4\//, f + ' must not use the Rev 4 concept artwork');
+  // the project photographs (the conveyor rail under them is decorative artwork, outside the track)
+  const work = html.slice(html.indexOf('<div class="r4-track"'), html.indexOf('<div class="r4-rail"'));
+  const svc = html.slice(html.indexOf('<section class="r4-svc"'), html.indexOf('</section>', html.indexOf('<section class="r4-svc"')));
+  assert.doesNotMatch(work + svc, /assets\/rev4\//, 'gallery and services show Marpet photographs only');
+  const marpet = new Set(readdirSync(new URL('assets/img/', SITE)).filter((f) => /\.(jpe?g|png)$/i.test(f)).map((f) => f.replace(/\.\w+$/, '')));
+  const shown = [...(work + svc).matchAll(/(?:src|href|data-src)="assets\/img\/true\/([^"]+)\.webp"/g)].map((m) => m[1]);
+  assert.ok(shown.length >= 20);
+  for (const s of shown) assert.ok(marpet.has(s), s + ' is a Marpet photograph');
+  // the hero emblem and the opening stills
+  assert.match(html, /<div class="r4-hero__art" aria-hidden="true"><picture>.*assets\/rev4\/logo\.webp/);
+  assert.match(html, /<h1 id="hero-title">/);
+});
+
+test('homepage: all projects on the rail, all seven services through the mark, and the enquiry routes kept', () => {
+  const html = read('index.html');
+  const projects = JSON.parse(readFileSync(new URL('../content/projects.json', import.meta.url), 'utf8'));
+  const list = Array.isArray(projects) ? projects : projects.projects;
+  const cards = [...html.matchAll(/<li class="r4-card">/g)].length;
+  assert.equal(cards, list.length, 'every project is on the rail');
+  for (const p of list) assert.match(html, new RegExp(`href="project-${p.slug}\\.html"`), p.slug + ' links to its page');
+  assert.equal([...html.matchAll(/<a class="r4-card__img" href="assets\/img\/true\/[^"]+\.webp" data-lightbox/g)].length, list.length, 'each photograph opens in the viewer');
+  assert.match(html, /data-r4-prev[^>]*>Previous</); assert.match(html, /data-r4-next[^>]*>Next project</);
+  const items = [...html.matchAll(/<a href="(service-[a-z-]+\.html)" data-r4-item/g)].map((m) => m[1]);
+  assert.equal(items.length, 7);
+  for (const u of items) assert.ok(existsSync(new URL(u, SITE)), u);
+  // the mask is cut from the company's own symbol paths
+  const svg = readFileSync(new URL('assets/img/logo-traced.svg', SITE), 'utf8');
+  const firstFive = [...svg.matchAll(/<path d="([^"]+)"/g)].slice(0, 5).map((m) => m[1]);
+  for (const d of firstFive) assert.ok(html.includes(`<path d="${d}"`), 'symbol path used in the mask');
+  assert.equal([...html.matchAll(/<clipPath id="r4p\d">/g)].length, 4);
+  // enquiries: the live form route, the phone and the email on the nameplate
+  const plate = html.slice(html.indexOf('<section class="r4-contact"'), html.indexOf('</section>', html.indexOf('<section class="r4-contact"')));
+  assert.match(plate, /href="tel:\+?\d+"/); assert.match(plate, /href="mailto:[^"]+@[^"]+"/);
+  assert.match(plate, /<a class="r4-under r4-plate__cta" href="contact\.html#enquiry"[^>]*>Request a quote</);
+  assert.match(html, /class="btn btn--primary header-cta" href="contact\.html#enquiry"|class="[^"]*header-cta[^"]*" href="contact\.html#enquiry"/);
+  for (const n of ['services.html', 'work.html', 'about.html', 'team.html', 'contact.html']) assert.match(html, new RegExp(`<nav class="nav"[\\s\\S]*href="${n}"[\\s\\S]*</nav>`), n + ' in the navigation');
+  assert.doesNotMatch(html, /mailto:[^"]*\?subject/, 'no demonstration mailto quote link');
 });
 
 test('every video on the site is a registered media slot, and stock footage carries its source and licence', () => {

@@ -1231,3 +1231,243 @@ h1{font-weight:540}
   .forge__cap{padding-left:max(1.25rem,calc((100vw - min(1180px,100vw - 2.5rem)) / 2))}
   .forge__copy .forge__above,.forge__copy .forge__below{max-width:38rem}
 }
+
+/* =====================================================================
+   Rev 4 homepage design study (body[data-page=home]).
+   Proportions follow the supplied concept (preview.html, Desktop.png, Mobile.png).
+   The blue accent is the study's proposal, kept in one token for review.
+   ===================================================================== */
+body[data-page=home]{--r4-ink:#111216;--r4-blue:#234edf;--r4-blue-ink:#1842c3;--r4-milk:#f4f4f1;--r4-pad:5.3vw;--r4-rule:1px solid #181a2238;--r4-dark:#0d0e10;--r4-ease:cubic-bezier(.23,1,.32,1);
+  background:#101113;color:var(--r4-milk);font-family:Archivo,Arial,sans-serif;font-size:clamp(16px,1.4vw,24px);line-height:1.39;letter-spacing:-.02em}
+body[data-page=home] main,body[data-page=home] main button{font-family:Archivo,Arial,sans-serif}
+body[data-page=home] main p{max-width:none}
+body[data-page=home] main h1,body[data-page=home] main h2,body[data-page=home] main h3{font-family:Archivo,Arial,sans-serif;font-weight:525;line-height:.97;letter-spacing:-.062em;text-transform:none;margin:0;color:inherit}
+body[data-page=home] main h2{font-size:6.5vw}
+.r4-dot{display:inline-block;width:.15em;height:.15em;background:var(--r4-blue);border-radius:50%;color:transparent;line-height:0;vertical-align:baseline;margin-left:.035em;overflow:hidden}
+.r4-br{display:block}
+.r4-under{display:inline-block;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px;font-weight:550;line-height:1.3;transition:border-color .2s}
+.r4-under:hover{border-color:var(--r4-blue)}
+.r4-under:active{transform:scale(.98)}
+body[data-page=home] :focus-visible{outline:3px solid #659cff;outline-offset:4px}
+
+/* ---- development marker: out of the composition, still on screen ---- */
+body[data-page=home] .proto-bar{position:fixed;left:.75rem;bottom:.75rem;z-index:80;max-width:22rem;border-radius:3px;font-size:.72rem;text-align:left;padding:.35rem .6rem;opacity:.92}
+
+/* ---- header over the emblem ---- */
+body[data-page=home] .site-header{position:absolute;left:0;right:0;top:auto;background:none;backdrop-filter:none;border:0;z-index:40}
+body[data-page=home] .site-header .wrap{width:auto;max-width:none;margin:0;padding:1.7vw 3.4vw;min-height:0;gap:3.3vw}
+body[data-page=home] .brand{box-shadow:none;border-radius:0;width:clamp(145px,15.7vw,290px)}
+body[data-page=home] .brand img{width:100%;height:auto}
+body[data-page=home] .nav ul{gap:3.3vw}
+body[data-page=home] .nav a{white-space:nowrap;font:400 clamp(14px,1.18vw,22px)/1.2 Archivo,Arial,sans-serif;letter-spacing:-.02em;text-transform:none;color:var(--r4-milk);padding:.4em 0;background:none;border:0}
+body[data-page=home] .nav a::after{display:none}
+body[data-page=home] .nav a:hover{text-decoration:underline;text-underline-offset:.33em}
+body[data-page=home] .header-tel{display:none}
+body[data-page=home] .header-cta{background:none!important;color:var(--r4-milk)!important;border:1px solid currentColor;border-radius:0;box-shadow:none!important;font:400 clamp(14px,1.18vw,22px)/1 Archivo,Arial,sans-serif;letter-spacing:-.02em;text-transform:none;padding:.82em 1.27em;transition:background .24s,color .24s}
+body[data-page=home] .header-cta:hover{background:var(--r4-milk)!important;color:var(--r4-ink)!important}
+body[data-page=home] .header-cta:active{transform:scale(.98)}
+
+/* ---- 01 the finished emblem ---- */
+.r4-hero{position:relative;isolation:isolate;overflow:hidden;min-height:57vw;background:#101010;display:flex;align-items:center}
+.r4-hero__art{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.r4-hero__art img{width:100%;height:100%;object-fit:cover;object-position:50% 57%;transform-origin:62% 70%;will-change:transform}
+.r4-hero__text{padding:6vw 0 0 3.65vw;position:relative;z-index:1}
+.r4-hero h1{font-size:7vw}
+.r4-line{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.r4-line>span{display:block}
+.r4-hero__lead{width:33vw;min-width:250px;margin:2.15vw 0 2.85vw;font-size:clamp(15px,1.85vw,36px);line-height:1.27}
+.r4-skip{position:absolute;right:3.4vw;bottom:8.4vw;z-index:6;background:none;border:0;border-bottom:1px solid currentColor;color:var(--r4-milk);font:400 clamp(13px,1vw,18px)/1.3 Archivo,Arial,sans-serif;padding:.3em 0;cursor:pointer}
+
+/* the opening layer: the weld close-up, then the emblem it cuts to (aligned on the weld bead) */
+.r4-open{position:absolute;inset:0;z-index:0;overflow:hidden;background:#07080a;pointer-events:none;display:none}
+.r4-open__weld,.r4-open__emb{position:absolute;display:block;background-repeat:no-repeat;will-change:transform}
+.r4-open__weld{inset:0;background-size:cover;background-position:60% 52%;transform-origin:70% 63%}
+.r4-open__emb{left:0;top:0;width:100%;height:100%;background-size:100% 100%;transform-origin:0 0;visibility:hidden}
+.r4-pending .r4-open,.r4-hero.is-playing .r4-open{display:block}
+.r4-pending .r4-open__weld,.is-playing .r4-open__weld{background-image:url(rev4/weld.webp)}
+.r4-pending .r4-open__emb,.is-playing .r4-open__emb{background-image:url(rev4/logo.webp)}
+.r4-pending .r4-hero__text{opacity:0}
+.r4-track.is-dragging{cursor:grabbing;scroll-snap-type:none}
+.r4-track.is-dragging a{pointer-events:none}
+.r4-pending .r4-skip{display:none}
+
+/* the pale section opens from the plate's edge */
+.r4-svc{position:relative;background:var(--r4-milk);color:var(--r4-ink);padding:8vw var(--r4-pad) 8.3vw;isolation:isolate}
+.r4-svc::before{content:"";position:absolute;z-index:-1;bottom:calc(100% - 1px);right:0;width:44%;height:6vw;clip-path:polygon(0 100%,100% 0,100% 100%);background:inherit}
+.r4-svc__head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:var(--r4-rule);padding-bottom:2.7vw}
+.r4-svc__head p{width:33%;line-height:1.33;margin:0}
+.r4-svc__grid{margin-top:4.1vw;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:6vw}
+.r4-mark{display:block;width:100%;height:auto;overflow:visible}
+.r4-mark image{transform-box:fill-box;transform-origin:50% 50%;filter:contrast(1.05) saturate(.74)}
+.r4-mark__piece{transform-box:fill-box}
+.r4-svc__desc{margin:2.5vw 0 0;max-width:32em;min-height:2.7em;font-size:clamp(16px,1.55vw,30px);line-height:1.3}
+.r4-svc__links{display:flex;gap:1.6em;margin:1.2vw 0 0;font-size:clamp(14px,1.05vw,19px)}
+.r4-svc__list{list-style:none;margin:0;padding:0}
+.r4-svc__list a{position:relative;display:flex;align-items:center;width:100%;padding:.54em 0;font-size:clamp(17px,2.13vw,40px);border-bottom:var(--r4-rule);letter-spacing:-.045em;line-height:1.1;color:var(--r4-ink);text-decoration:none;transition:color .16s}
+.r4-svc__no{font:450 .5em Archivo,sans-serif;width:12%;flex:none;letter-spacing:0;font-variant-numeric:tabular-nums}
+.r4-svc__list a:hover,.r4-svc__list a.is-on{color:var(--r4-blue-ink)}
+.r4-svc__list a::after{content:"";width:.42em;height:.75em;background:currentColor;transform:skew(-17deg) scaleX(0);transform-origin:100% 50%;margin-left:auto;margin-right:.15em;transition:transform .32s var(--r4-ease)}
+.r4-svc__list a.is-on::after{transform:skew(-17deg) scaleX(1)}
+.r4-svc__list a:active .r4-svc__name{transform:translateX(2px)}
+.r4-svc__name{transition:transform .2s var(--r4-ease)}
+
+/* ---- 03 weld detail into the workshop story ---- */
+.r4-weld{position:relative;background:var(--r4-dark)}
+.r4-weld__macro{position:relative;height:39vw;overflow:hidden}
+.r4-weld__macro img{width:100%;height:115%;object-fit:cover;object-position:60% 52%;will-change:transform}
+.r4-weld__macro::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 76%,var(--r4-dark))}
+.r4-weld__story{padding:2.9vw var(--r4-pad) 6vw;display:grid;grid-template-columns:1.35fr 1fr;gap:7vw;align-items:start}
+.r4-weld__text p{padding-top:.5vw;margin:0;font-size:clamp(16px,1.65vw,30px);max-width:28em;color:#d3d4d6}
+.r4-weld__text p+p{margin-top:1.2em}
+.r4-weld__text p:last-child{font-size:clamp(15px,1.2vw,21px);color:#a9abb0}
+.r4-weld__text p:last-child .r4-under{color:#d3d4d6;margin-left:.2em}
+.r4-steps{list-style:none;margin:0 var(--r4-pad);padding:3.2vw 0 3vw;border-top:1px solid #494a4b;display:grid;grid-template-columns:repeat(3,1fr);gap:4vw}
+.r4-steps li{display:grid;gap:.6em;align-content:start}
+.r4-steps__no{font-size:clamp(12px,.85vw,15px);color:#b7b9bf;font-variant-numeric:tabular-nums;letter-spacing:0}
+body[data-page=home] .r4-steps h3{font-size:clamp(22px,2.1vw,38px);letter-spacing:-.045em;line-height:1.05}
+.r4-steps p{margin:0;color:#c2c4c8;font-size:clamp(15px,1.15vw,20px);max-width:24em}
+.r4-steps .r4-under{justify-self:start;font-size:clamp(14px,1.05vw,19px);color:#d3d4d6}
+.r4-facts{margin:0 var(--r4-pad);padding:0 0 4vw;display:grid;grid-template-columns:repeat(3,1fr);gap:4vw}
+.r4-facts div{display:grid;gap:.2em}
+.r4-facts dt{font-size:clamp(12px,.85vw,15px);color:#9a9ca2;letter-spacing:0}
+.r4-facts dd{margin:0;font-size:clamp(15px,1.15vw,20px);color:#d3d4d6}
+
+/* ---- 04 projects on the conveyor rail ---- */
+.r4-work{background:var(--r4-dark);padding-top:1vw;overflow:hidden}
+.r4-work__head{display:flex;align-items:flex-end;justify-content:space-between;margin:0 var(--r4-pad);padding:5vw 0 3.8vw;border-top:1px solid #494a4b}
+.r4-ctrl{display:flex;align-items:center;gap:2vw;font-size:clamp(14px,1.18vw,22px)}
+.r4-ctrl button{background:none;border:0;border-bottom:1px solid #888;color:var(--r4-milk);font:inherit;letter-spacing:inherit;padding:10px 0;cursor:pointer;transition:border-color .2s,color .2s}
+.r4-ctrl button:hover{border-color:#97adfe}
+.r4-ctrl button:active{transform:scale(.97)}
+.r4-ctrl button:disabled{color:#8e9096;border-color:#55575b;cursor:default;transform:none}
+.r4-ctrl__all{color:#b7b9bf;border-color:#55575b;font-weight:400;margin-right:1vw}
+.r4-track{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 var(--r4-pad);overscroll-behavior-x:contain;outline-offset:-3px}
+.r4-track::-webkit-scrollbar{display:none}
+.r4-track ul{display:flex;gap:2.7vw;list-style:none;margin:0;padding:0 var(--r4-pad);width:max-content}
+.r4-card{flex:none;width:41.1vw;scroll-snap-align:start}
+.r4-card:last-child{scroll-snap-align:end}
+.r4-card figure{margin:0}
+.r4-card figcaption{padding:0 0 1.3vw;font-size:clamp(14px,1.56vw,28px);display:flex;align-items:baseline;gap:1vw;letter-spacing:-.03em;white-space:nowrap}
+.r4-card figcaption a{color:var(--r4-milk);text-decoration:none}
+.r4-card figcaption a:hover{text-decoration:underline;text-underline-offset:.2em}
+.r4-card__no{font-size:.67em;color:#b7b9bf;letter-spacing:0;font-variant-numeric:tabular-nums}
+.r4-card__img{display:block;overflow:hidden;background:#1a1c20;position:relative}
+.r4-card__img img{display:block;width:100%;height:auto;aspect-ratio:1.77;object-fit:cover;filter:saturate(.82);transition:transform .55s var(--r4-ease)}
+.r4-card__img:hover img{transform:scale(1.035)}
+.r4-card__img.is-broken img{visibility:hidden}
+.r4-card__img.is-broken::after{content:attr(aria-label);position:absolute;inset:0;display:grid;place-items:center;padding:1em;text-align:center;color:#9a9ca2;font-size:clamp(13px,1vw,17px)}
+.r4-rail{position:relative;overflow:hidden;height:9.7vw;margin-top:-.34vw}
+.r4-rail img{position:absolute;top:3.1vw;left:0;width:100%;max-width:none;height:auto;transform:translateY(-50%)}
+.r4-rail::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 78%,#111214)}
+
+/* ---- customers, sister company ---- */
+.r4-more{background:#111214;padding:5vw var(--r4-pad) 1vw;display:grid;grid-template-columns:1.35fr 1fr;gap:7vw}
+body[data-page=home] .r4-more h2{font-size:clamp(26px,2.6vw,46px);letter-spacing:-.05em;line-height:1.02;margin-bottom:.6em}
+.r4-more p{margin:0 0 1em;color:#c2c4c8;font-size:clamp(15px,1.15vw,20px);max-width:32em}
+.r4-customers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);column-gap:2.5vw;font-size:clamp(15px,1.15vw,20px)}
+.r4-customers li{padding:.55em 0;border-top:1px solid #2e3034;color:#d3d4d6}
+.r4-li{font-size:clamp(14px,1vw,18px)!important;color:#9a9ca2!important}
+
+/* ---- 05 the nameplate ---- */
+.r4-contact{background:#111214;padding:5vw var(--r4-pad) 7vw}
+.r4-plate{position:relative;background:url(rev4/plate.webp) center/100% 100% no-repeat;aspect-ratio:2.5;color:#121317;display:flex;flex-direction:column;justify-content:center;padding:0 4% 0 38%;border-radius:4px;box-shadow:0 3px 0 #56595b,0 14px 24px #0009;isolation:isolate;overflow:hidden}
+.r4-plate::before{content:"";position:absolute;z-index:-1;inset:0;transform:translateX(var(--glint,-100%));background:linear-gradient(110deg,transparent 36%,#ffffff40 49%,transparent 63%);pointer-events:none}
+body[data-page=home] .r4-plate h2{font-size:5vw;line-height:1.01;font-weight:560;letter-spacing:-.055em;color:#121317}
+.r4-plate__info{padding-top:1.9vw;margin-top:2.3vw;border-top:1px solid #2227;display:flex;gap:3.3vw;font-size:clamp(13px,1.7vw,32px);font-weight:520}
+.r4-plate__info a{color:#121317;text-decoration:none}
+.r4-plate__info a:hover{text-decoration:underline;text-underline-offset:.17em}
+.r4-plate__cta{align-self:flex-start;margin-top:2.15vw;color:#121317;font-size:clamp(13px,1.45vw,27px)}
+
+/* ---- footer: nameplate row on the homepage, the full link set kept beneath ---- */
+.ft-top{display:none}
+body[data-page=home] .site-footer{background:#111214;border-top:1px solid #494a4b;color:#c7c7c7;font-family:Archivo,Arial,sans-serif}
+body[data-page=home] .site-footer .wrap{width:auto;max-width:none;margin:0;padding:2.25vw var(--r4-pad) 2.5vw}
+body[data-page=home] .ft-top{display:flex;align-items:center;gap:4vw;padding-bottom:2.25vw;margin-bottom:2.25vw;border-bottom:1px solid #2e3034;font-size:clamp(14px,1.18vw,22px)}
+body[data-page=home] .ft-brand{width:13vw;min-width:120px;display:block}
+body[data-page=home] .ft-brand img{width:100%;height:auto;display:block}
+body[data-page=home] .ft-top p{margin:0 auto 0 0;color:#c7c7c7}
+body[data-page=home] .ft-back{color:var(--r4-milk);text-decoration:none}
+body[data-page=home] .ft-back:hover{text-decoration:underline;text-underline-offset:.33em}
+body[data-page=home] .site-footer h2{font:500 clamp(14px,1vw,17px)/1.2 Archivo,Arial,sans-serif;letter-spacing:-.01em;color:#e7e8ea}
+body[data-page=home] .site-footer a{color:#c7c7c7}
+
+/* ---- phones: the design's own vertical layout ---- */
+@media (max-width:750px){
+  body[data-page=home]{--r4-pad:6vw}
+  body[data-page=home] .site-header{position:relative;background:#101010}
+  body[data-page=home] .site-header .wrap{padding:18px var(--r4-pad);gap:16px}
+  body[data-page=home] .brand{width:30vw}
+  body[data-page=home] .menu-btn{display:block;margin-left:auto;font:400 15px/1 Archivo,Arial,sans-serif;color:var(--r4-milk);padding:.7rem 0}
+  body[data-page=home] .header-cta{padding:11px 12px;font-size:15px}
+  body[data-page=home] .nav{background:#111214;padding:5vw var(--r4-pad) 9vw;box-shadow:0 15px 25px #0004;border:0}
+  body[data-page=home] .nav ul{gap:0}
+  body[data-page=home] .nav a{display:block;font-size:25px;padding:10px 0;border-top:1px solid #ffffff49}
+  .r4-hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;padding:22px 0 0}
+  .r4-hero__text{padding:0 var(--r4-pad)}
+  .r4-hero h1{font-size:14.45vw;line-height:.96}
+  .r4-hero__lead{width:83vw;font-size:clamp(17px,4.8vw,24px);margin:4.4vw 0 5.2vw}
+  .r4-hero__art{order:2;position:relative;inset:auto;height:85vw;margin-top:-6vw;-webkit-mask-image:linear-gradient(transparent 0%,#000 14%);mask-image:linear-gradient(transparent 0%,#000 14%)}
+  .r4-hero__art img{object-position:100% 60%;transform-origin:70% 70%}
+  .r4-open__weld{background-position:72% 50%}
+  .r4-pending .r4-open__weld,.is-playing .r4-open__weld{background-image:url(rev4/weld-m.webp)}
+  .r4-pending .r4-open__emb,.is-playing .r4-open__emb{background-image:url(rev4/logo-m.webp)}
+  .r4-skip{bottom:auto;top:calc(100% - 22vw);right:var(--r4-pad);font-size:14px}
+  body[data-page=home] main h2{font-size:11.5vw}
+  .r4-svc{padding:14vw var(--r4-pad)}
+  .r4-svc::before{height:12vw;width:100%}
+  .r4-svc__head{display:block;border:0;padding:0}
+  .r4-svc__head p{width:auto;margin-top:4.5vw;font-size:17px}
+  .r4-svc__grid{display:block;margin-top:8vw}
+  .r4-svc__example{position:sticky;top:0;z-index:2;background:var(--r4-milk);padding:3vw 0 1vw;margin:0 calc(-1 * var(--r4-pad));padding-left:var(--r4-pad);padding-right:var(--r4-pad)}
+  .r4-svc__desc{margin:4vw 0 2vw;min-height:2.6em;font-size:16px}
+  .r4-svc__links{font-size:15px;margin:0 0 4vw}
+  .r4-svc__list{border-top:var(--r4-rule)}
+  .r4-svc__list a{font-size:clamp(20px,5.5vw,29px);min-height:48px}
+  .r4-weld__macro{height:75vw}
+  .r4-weld__macro img{object-position:72% 50%}
+  .r4-weld__story{display:block;padding:4vw var(--r4-pad) 9vw}
+  .r4-weld__text p{font-size:17px;margin-top:5vw}
+  .r4-weld__text p:last-child{font-size:15px}
+  .r4-steps{grid-template-columns:1fr;gap:7vw;padding:8vw 0}
+  body[data-page=home] .r4-steps h3{font-size:24px}
+  .r4-steps p,.r4-facts dd{font-size:16px}
+  .r4-facts{grid-template-columns:1fr;gap:4vw;padding-bottom:10vw}
+  .r4-work__head{display:block;padding:11vw 0 5vw}
+  .r4-ctrl{justify-content:flex-start;gap:6vw;margin-top:3vw;font-size:15px;flex-wrap:wrap}
+  .r4-ctrl__all{order:3;flex-basis:100%;margin:2vw 0 0;justify-self:start}
+  .r4-ctrl__all{width:max-content;flex-basis:auto}
+  .r4-track ul{gap:5vw}
+  .r4-card{width:80vw}
+  .r4-card figcaption{font-size:18px;padding-bottom:4vw;gap:3vw}
+  .r4-card__img img{aspect-ratio:1.24}
+  .r4-rail{height:17vw}
+  .r4-rail img{width:180%;top:5.6vw}
+  .r4-more{display:block;padding:11vw var(--r4-pad) 2vw}
+  .r4-more__col+.r4-more__col{margin-top:10vw}
+  .r4-customers{grid-template-columns:1fr}
+  .r4-contact{padding:9vw var(--r4-pad) 11vw}
+  .r4-plate{padding:0;aspect-ratio:auto;overflow:visible;box-shadow:none;background:none;color:var(--r4-milk);border-radius:0}
+  .r4-plate::before{display:none}
+  body[data-page=home] .r4-plate h2{font-size:11.3vw;color:var(--r4-milk)}
+  .r4-plate__cta{margin-top:6vw;color:var(--r4-milk);font-size:16px}
+  .r4-plate__info{order:3;position:relative;background:url(rev4/plate-m.webp) center/100% 100% no-repeat;width:100%;aspect-ratio:2.5;flex-direction:column;justify-content:center;padding:0 0 0 37%;margin-top:9vw;border:0;color:#16171a;gap:.18em;font-size:4.35vw;letter-spacing:-.035em;box-shadow:0 3px #575757,0 10px 21px #0008;border-radius:3px}
+  .r4-plate__info a{color:#16171a}
+  body[data-page=home] .site-footer .wrap{padding:8vw var(--r4-pad)}
+  body[data-page=home] .ft-top{display:grid;grid-template-columns:1.4fr 1fr;gap:5vw 7vw;padding-bottom:6vw;margin-bottom:6vw}
+  body[data-page=home] .ft-brand{width:34vw}
+  body[data-page=home] .ft-top p{grid-row:2;grid-column:1/3;font-size:15px}
+  body[data-page=home] .ft-back{text-align:right;font-size:15px}
+}
+@media (min-width:751px) and (max-width:900px){
+  body[data-page=home] .site-header{background:linear-gradient(#101010,#10101000)}
+  body[data-page=home] .menu-btn{display:block;font:400 15px/1 Archivo,Arial,sans-serif;color:var(--r4-milk);margin-left:auto}
+  body[data-page=home] .nav{background:#111214;padding:2vw 3.4vw 4vw}
+  body[data-page=home] .nav a{display:block;font-size:22px;padding:10px 0;border-top:1px solid #ffffff49}
+}
+@media (min-width:1700px){
+  body[data-page=home] .site-header .wrap{padding:1.4vw 3.4vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .r4-card__img img,.r4-svc__list a::after,.r4-svc__name{transition:none!important}
+}
+body[data-page=home] .ft-addr{display:none}
