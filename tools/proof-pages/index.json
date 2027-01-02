@@ -1,5 +1,5 @@
 {
-  "generated": "2027-01-01T22:18:30.646Z",
+  "generated": "2027-01-02T00:25:00.342Z",
   "pages": [
     {
       "name": "EXAMPLE Roofing Glasgow",
@@ -989,6 +989,285 @@
       "slug": "r-hollis-contracting",
       "id": "zera",
       "url": "https://www.rhyshume.co.uk/for/r-hollis-contracting-zera/",
+      "example": false
+    },
+    {
+      "name": "Roof Class Scotland",
+      "town": "Glasgow",
+      "trade": "Roofing",
+      "slug": "roof-class-scotland",
+      "id": "abqi",
+      "url": "https://www.rhyshume.co.uk/for/roof-class-scotland-abqi/",
+      "example": false
+    },
+    {
+      "name": "Lock Solid Glasgow",
+      "town": "Glasgow",
+      "trade": "Locksmith",
+      "slug": "lock-solid-glasgow",
+      "id": "9s44",
+      "url": "https://www.rhyshume.co.uk/for/lock-solid-glasgow-9s44/",
+      "example": false
+    },
+    {
+      "name": "Kerr Pest Management Services",
+      "town": "Hamilton",
+      "trade": "Pest control",
+      "slug": "kerr-pest-management",
+      "id": "w2ke",
+      "url": "https://www.rhyshume.co.uk/for/kerr-pest-management-w2ke/",
+      "example": false
+    },
+    {
+      "name": "Wilson Gas Services",
+      "town": "Bellshill",
+      "trade": "Gas and heating",
+      "slug": "wilson-gas-services",
+      "id": "xa6z",
+      "url": "https://www.rhyshume.co.uk/for/wilson-gas-services-xa6z/",
+      "example": false
+    },
+    {
+      "name": "The Shower Expert",
+      "town": "Linwood",
+      "trade": "Shower repairs and installation",
+      "slug": "the-shower-expert",
+      "id": "uiwh",
+      "url": "https://www.rhyshume.co.uk/for/the-shower-expert-uiwh/",
+      "example": false
+    },
+    {
+      "name": "Select Electrician",
+      "town": "Glasgow",
+      "trade": "Electrician",
+      "slug": "select-electrician",
+      "id": "jaq9",
+      "url": "https://www.rhyshume.co.uk/for/select-electrician-jaq9/",
+      "example": false
+    },
+    {
+      "name": "R.E.M Locksmiths",
+      "town": "Glasgow",
+      "trade": "Locksmith",
+      "slug": "rem-locksmiths",
+      "id": "za5h",
+      "url": "https://www.rhyshume.co.uk/for/rem-locksmiths-za5h/",
+      "example": false
+    },
+    {
+      "name": "Absolute Dogs (Scotland)",
+      "town": "Paisley",
+      "trade": "Dog grooming",
+      "slug": "absolute-dogs",
+      "id": "hciy",
+      "url": "https://www.rhyshume.co.uk/for/absolute-dogs-hciy/",
+      "example": false
+    },
+    {
+      "name": "RapidFix Heating",
+      "town": "Glasgow",
+      "trade": "Heating",
+      "slug": "rapidfix-heating",
+      "id": "k4gq",
+      "url": "https://www.rhyshume.co.uk/for/rapidfix-heating-k4gq/",
+      "example": false
+    },
+    {
+      "name": "Hawthorn Electrical",
+      "town": "Glasgow",
+      "trade": "Electrician",
+      "slug": "hawthorn-electrical",
+      "id": "qtwh",
+      "url": "https://www.rhyshume.co.uk/for/hawthorn-electrical-qtwh/",
+      "example": false
+    },
+    {
+      "name": "J.H. Horn",
+      "town": "Glasgow",
+      "trade": "Plumbing and heating",
+      "slug": "jh-horn-glasgow",
+      "id": "227k",
+      "url": "https://www.rhyshume.co.uk/for/jh-horn-glasgow-227k/",
+      "example": false
+    },
+    {
+      "name": "Caledonia Plumbing and Heating",
+      "town": "Glasgow",
+      "trade": "Plumbing and heating",
+      "slug": "caledonia-plumbing-and-heating",
+      "id": "qhzm",
+      "url": "https://www.rhyshume.co.uk/for/caledonia-plumbing-and-heating-qhzm/",
+      "example": false
+    },
+    {
+      "name": "ABAS Heating & Plumbing",
+      "town": "Glasgow",
+      "trade": "Heating and plumbing",
+      "slug": "abas-heating-and-plumbing",
+      "id": "hm88",
+      "url": "https://www.rhyshume.co.uk/for/abas-heating-and-plumbing-hm88/",
+      "example": false
+    },
+    {
+      "name": "DW Plumbing & Heating",
+      "town": "Newton Mearns",
+      "trade": "Plumbing and heating",
+      "slug": "dw-plumbing-and-heating",
+      "id": "zrjv",
+      "url": "https://www.rhyshume.co.uk/for/dw-plumbing-and-heating-zrjv/",
+      "example": false
+    },
+    {
+      "name": "Boiler Repairs in Glasgow",
+      "town": "Glasgow",
+      "trade": "Boiler repairs",
+      "slug": "boiler-repairs-in-glasgow",
+      "id": "4yt7",
+      "url": "https://www.rhyshume.co.uk/for/boiler-repairs-in-glasgow-4yt7/",
+      "example": false
+    },
+    {
+      "name": "Strathclyde Heating & Utilities",
+      "town": "Glasgow",
+      "trade": "Heating and plumbing",
+      "slug": "strathclyde-heating-and-utilities",
+      "id": "jwp2",
+      "url": "https://www.rhyshume.co.uk/for/strathclyde-heating-and-utilities-jwp2/",
+      "example": false
+    },
+    {
+      "name": "M. McLaughlan Glaziers",
+      "town": "Paisley",
+      "trade": "Glazier",
+      "slug": "mclaughlan-glaziers",
+      "id": "mrnc",
+      "url": "https://www.rhyshume.co.uk/for/mclaughlan-glaziers-mrnc/",
+      "example": false
+    },
+    {
+      "name": "Man With Van Glasgow",
+      "town": "Glasgow",
+      "trade": "Removals",
+      "slug": "man-with-van-glasgow",
+      "id": "7bi5",
+      "url": "https://www.rhyshume.co.uk/for/man-with-van-glasgow-7bi5/",
+      "example": false
+    },
+    {
+      "name": "Brute Force Removals",
+      "town": "Glasgow",
+      "trade": "Removals",
+      "slug": "brute-force-removals",
+      "id": "u3a7",
+      "url": "https://www.rhyshume.co.uk/for/brute-force-removals-u3a7/",
+      "example": false
+    },
+    {
+      "name": "PRB Electrical",
+      "town": "Renfrew",
+      "trade": "Electrical inspections",
+      "slug": "prb-electrical",
+      "id": "eze5",
+      "url": "https://www.rhyshume.co.uk/for/prb-electrical-eze5/",
+      "example": false
+    },
+    {
+      "name": "GasFit Plumbing & Heating",
+      "town": "Bridge of Weir",
+      "trade": "Plumbing and heating",
+      "slug": "gasfit-plumbing-and-heating",
+      "id": "mv5k",
+      "url": "https://www.rhyshume.co.uk/for/gasfit-plumbing-and-heating-mv5k/",
+      "example": false
+    },
+    {
+      "name": "Dogs About Town",
+      "town": "Glasgow",
+      "trade": "Dog grooming",
+      "slug": "dogs-about-town-glasgow",
+      "id": "p5e9",
+      "url": "https://www.rhyshume.co.uk/for/dogs-about-town-glasgow-p5e9/",
+      "example": false
+    },
+    {
+      "name": "Young Double Glazing Repairs",
+      "town": "East Kilbride",
+      "trade": "Window and door repairs",
+      "slug": "young-double-glazing-repairs",
+      "id": "d92j",
+      "url": "https://www.rhyshume.co.uk/for/young-double-glazing-repairs-d92j/",
+      "example": false
+    },
+    {
+      "name": "Clan Electrical",
+      "town": "West Lothian",
+      "trade": "Electrician",
+      "slug": "clan-electrical",
+      "id": "3txx",
+      "url": "https://www.rhyshume.co.uk/for/clan-electrical-3txx/",
+      "example": false
+    },
+    {
+      "name": "M&S Electrical Solutions",
+      "town": "Falkirk",
+      "trade": "Electrician",
+      "slug": "ms-electrical-solutions",
+      "id": "774y",
+      "url": "https://www.rhyshume.co.uk/for/ms-electrical-solutions-774y/",
+      "example": false
+    },
+    {
+      "name": "Your Gas & Energy",
+      "town": "Falkirk",
+      "trade": "Gas and heating",
+      "slug": "your-gas-and-energy",
+      "id": "yp6q",
+      "url": "https://www.rhyshume.co.uk/for/your-gas-and-energy-yp6q/",
+      "example": false
+    },
+    {
+      "name": "Lanarkshire Plumbing",
+      "town": "Airdrie",
+      "trade": "Plumbing, bathrooms and kitchens",
+      "slug": "lanarkshire-plumbing",
+      "id": "fuu9",
+      "url": "https://www.rhyshume.co.uk/for/lanarkshire-plumbing-fuu9/",
+      "example": false
+    },
+    {
+      "name": "BMC2 Electrical",
+      "town": "Coatbridge",
+      "trade": "Electrician",
+      "slug": "bmc2-electrical",
+      "id": "y9br",
+      "url": "https://www.rhyshume.co.uk/for/bmc2-electrical-y9br/",
+      "example": false
+    },
+    {
+      "name": "Smart Roofing Glasgow",
+      "town": "Glasgow",
+      "trade": "Roofing",
+      "slug": "smart-roofing-glasgow",
+      "id": "supu",
+      "url": "https://www.rhyshume.co.uk/for/smart-roofing-glasgow-supu/",
+      "example": false
+    },
+    {
+      "name": "Man With A Van Glasgow",
+      "town": "Glasgow",
+      "trade": "Removals",
+      "slug": "man-with-a-van-glasgow-gregor",
+      "id": "33ct",
+      "url": "https://www.rhyshume.co.uk/for/man-with-a-van-glasgow-gregor-33ct/",
+      "example": false
+    },
+    {
+      "name": "Cameron Dalziel Skip Hire",
+      "town": "Motherwell",
+      "trade": "Skip hire",
+      "slug": "cameron-dalziel-skip-hire",
+      "id": "x22h",
+      "url": "https://www.rhyshume.co.uk/for/cameron-dalziel-skip-hire-x22h/",
       "example": false
     }
   ]
